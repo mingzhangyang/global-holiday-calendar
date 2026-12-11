@@ -71,8 +71,38 @@ describe('getCountryHolidayData', () => {
     expect(data.holidays[1].description).toBe('One of the 24 solar terms.');
   });
 
-  it('reports a country without a shard as unsupported', async () => {
-    expect((await getCountryHolidayData(2026, 'ZZ', datasetEnv())).quality.status).toBe('unsupported');
+  it('reports a country the dataset does not list as unsupported', async () => {
+    expect((await getCountryHolidayData(2026, 'ZZ', datasetEnv([US_2026]))).quality.status).toBe('unsupported');
+  });
+
+  it('reports a missing shard of a covered country as unavailable', async () => {
+    const env = datasetEnv([], { countries: [{ code: 'US', name: 'United States', popular: true }] });
+    expect((await getCountryHolidayData(2027, 'US', env)).quality).toMatchObject({ status: 'unavailable', reason: 'dataset shard missing' });
+  });
+
+  it('never treats an unreadable country list as proof of no coverage', async () => {
+    const noList = datasetEnv([], { countries: false });
+    expect((await getCountryHolidayData(2026, 'ZZ', noList)).quality.status).toBe('unavailable');
+
+    const badList = datasetEnv([], { countries: false, files: { '/data/countries.json': '{"countries":[]}' } });
+    expect((await getCountryHolidayData(2026, 'ZZ', badList)).quality.status).toBe('unavailable');
+
+    const brokenList = datasetEnv([], { countries: false, files: { '/data/countries.json': 'not json' } });
+    expect((await getCountryHolidayData(2026, 'ZZ', brokenList)).quality.status).toBe('unavailable');
+  });
+
+  it.each([
+    ['an empty holiday list', []],
+    ['a row without scope', [{ ...holiday('2026-01-01', 'New Year'), scope: undefined }]],
+    ['a scope that contradicts the type', [holiday('2026-01-01', 'New Year'), { ...holiday('2026-02-01', 'Other'), type: 'observance', scope: 'public' }]],
+    ['a date outside the year', [holiday('2025-12-31', 'Old Year')]],
+    ['an impossible date', [holiday('2026-02-30', 'Nowhere')]],
+    ['no public holiday', [holiday('2026-02-14', "Valentine's Day", { type: 'observance' })]],
+    ['a duplicate event UID', [holiday('2026-01-01', 'New Year'), holiday('2026-01-01', 'New Year')]],
+    ['an unknown type', [holiday('2026-01-01', 'New Year'), { ...holiday('2026-02-01', 'Other'), type: 'bank', scope: 'extended' }]]
+  ])('rejects a shard with %s as unavailable', async (_label, rows) => {
+    const env = datasetEnv([shard('US', 2026, rows)]);
+    expect((await getCountryHolidayData(2026, 'US', env)).quality).toMatchObject({ status: 'unavailable', reason: 'dataset shard malformed' });
   });
 
   it('reports an unreadable or malformed shard as unavailable, never as an empty year', async () => {
@@ -168,8 +198,23 @@ describe('GET /api/holidays', () => {
     expect(response.headers.get('Cache-Control')).toBe('no-store');
   });
 
+  it('answers a missing shard of a covered country with 502, not an empty year', async () => {
+    const response = await handleHolidays(request('/api/holidays?year=2027&country=US'), datasetEnv([US_2026]));
+    const body = await response.json();
+
+    expect(response.status).toBe(502);
+    expect(body.failed).toEqual(['US']);
+    expect(response.headers.get('Cache-Control')).toBe('no-store');
+  });
+
+  it('answers an empty shard with 502 and never caches it', async () => {
+    const response = await handleHolidays(request('/api/holidays?year=2026&country=US'), datasetEnv([shard('US', 2026, [])]));
+    expect(response.status).toBe(502);
+    expect(response.headers.get('Cache-Control')).toBe('no-store');
+  });
+
   it('answers an uncovered country with an explicit unsupported status', async () => {
-    const response = await handleHolidays(request('/api/holidays?year=2026&country=ZZ'), datasetEnv());
+    const response = await handleHolidays(request('/api/holidays?year=2026&country=ZZ'), datasetEnv([US_2026]));
     const body = await response.json();
 
     expect(response.status).toBe(200);

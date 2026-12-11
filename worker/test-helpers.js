@@ -22,8 +22,10 @@ export function holiday(date, name, overrides = {}) {
   };
 }
 
-/** One country-year shard as dataset/build.mjs writes it. */
+/** One country-year shard as dataset/build.mjs writes it. A nationwide row
+ * without jurisdictions gets the country's own, as the generator writes it. */
 export function shard(country, year, holidays, countryName = country) {
+  holidays = holidays.map(row => row.global && !row.jurisdictions?.length ? { ...row, jurisdictions: [country] } : row);
   return {
     schema: 'global-holiday-dataset-v1',
     country,
@@ -37,15 +39,17 @@ export function shard(country, year, holidays, countryName = country) {
 }
 
 /**
- * An env whose ASSETS binding serves the given shards (and an optional
- * countries.json). `failing` lists `CC` or `CC/YYYY` keys that answer 500;
- * `throwing` lists keys whose fetch rejects; `files` maps a raw path to a
- * body. Anything else is a 404.
+ * An env whose ASSETS binding serves the given shards and a countries.json.
+ * `countries` defaults to the shards' countries; pass `false` for no list.
+ * `failing` lists `CC` or `CC/YYYY` keys that answer 500; `throwing` lists
+ * keys whose fetch rejects; `files` maps a raw path to a body. Anything else
+ * is a 404.
  */
 export function datasetEnv(shards = [], { countries, failing = [], throwing = [], files: raw = {}, extra = {} } = {}) {
   const files = new Map(shards.map(entry => [`/data/holidays/${entry.country}/${entry.year}.json`, JSON.stringify(entry)]));
+  const list = countries ?? [...new Set(shards.map(entry => entry.country))].map(code => ({ code, name: code, popular: false }));
+  if (list !== false && list.length) files.set('/data/countries.json', JSON.stringify({ source: 'date-holidays', countries: list }));
   Object.entries(raw).forEach(([path, body]) => files.set(path, body));
-  if (countries) files.set('/data/countries.json', JSON.stringify({ source: 'date-holidays', countries }));
   const matches = (keys, path) => keys.some(key => path.startsWith(`/data/holidays/${key}`));
   const fetch = vi.fn(async request => {
     const path = new URL(request.url).pathname;

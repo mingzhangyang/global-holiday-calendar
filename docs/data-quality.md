@@ -16,6 +16,11 @@ The build fails when:
 - an official sample (`dataset/config/official-checks.json`) or an official 2027
   public date (`dataset/config/official-calendars-2027.json`) is missing.
 
+The build is skipped only when its inputs (date-holidays' resolved dependency
+tree in `package-lock.json` and the generator sources) are unchanged and every file
+in `public/data/` matches the SHA-256 recorded by the last successful build in
+`.cache/dataset/integrity.json`; otherwise it regenerates through every gate.
+
 Generator issues (a region that omits a national holiday, classification
 conflicts between regions, a missing English name) and extra engine dates next
 to an official calendar are review signals, written to
@@ -29,10 +34,15 @@ included.
 
 The holiday and search APIs return `qualityByCountry`, indexed by ISO code.
 
-- `complete`: the country-year shard was read.
-- `unsupported`: the dataset has no rules for the country (or the year is out of range).
-- `unavailable`: the shard could not be read or is malformed. A wholly failed holiday
-  query returns 502 and a wholly failed search returns 503.
+- `complete`: the country-year shard was read and satisfies the record contract the
+  build enforced (`dataset/lib/contract.mjs`: at least one public holiday, dates inside
+  the year, scope matching type, unique event UIDs).
+- `unsupported`: the generated country list does not include the country (or the year
+  is out of range).
+- `unavailable`: the shard is missing for a listed country, unreadable, empty or
+  invalid, or the country list itself cannot be read (a read failure never counts as
+  proof of no coverage). A wholly failed holiday query returns 502 and a wholly
+  failed search returns 503.
 - `stale` (browser only): an expired previously complete snapshot is shown on refresh
   failure with the last-known update time.
 

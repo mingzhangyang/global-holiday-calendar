@@ -55,8 +55,24 @@ describe('degraded dataset reads', () => {
     expect(response.status).toBe(503);
   });
 
+  it.each([
+    ['an empty shard', [], 'US'],
+    ['a row without scope', [{ ...holiday('2026-01-01', 'New Year'), scope: undefined }], 'US']
+  ])('rejects a subscription built from %s', async (_label, rows) => {
+    const response = await handleIcsFeed(request('/api/holidays.ics?year=2026&years=1&country=US'), datasetEnv([shard('US', 2026, rows)]));
+    expect(response.status).toBe(503);
+    expect(response.headers.get('Cache-Control')).toBe('no-store');
+    expect(await response.text()).not.toContain('BEGIN:VCALENDAR');
+  });
+
+  it('answers a retryable 503 for a covered country page whose shard is missing', async () => {
+    const response = await handleCountryMonthPage({ code: 'US', year: 2027, month: 1 }, request('/us/2027-01'), datasetEnv([US_2026]));
+    expect(response.status).toBe(503);
+    expect(response.headers.get('Cache-Control')).toBe('no-store');
+  });
+
   it('answers 404 for a country page the dataset does not cover', async () => {
-    const response = await handleCountryMonthPage({ code: 'ZZ', year: 2026, month: 1 }, request('/zz/2026-01'), datasetEnv());
+    const response = await handleCountryMonthPage({ code: 'ZZ', year: 2026, month: 1 }, request('/zz/2026-01'), datasetEnv([US_2026]));
     expect(response.status).toBe(404);
   });
 });

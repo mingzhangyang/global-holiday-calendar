@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "dev:worker": "npm run build:data && vite build --watch & pid=$!; trap 'kill $pid 2>/dev/null' EXIT INT TERM; wrangler dev",
+    "dev:worker": "npm run build:data && vite build && { vite build --watch & pid=$!; trap 'kill $pid 2>/dev/null' EXIT INT TERM; wrangler dev; }",
     "build:data": "node dataset/build.mjs",
     "build": "npm run build:data && vite build",
     "deploy": "npm run build && wrangler deploy",

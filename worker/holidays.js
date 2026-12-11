@@ -14,6 +14,7 @@
 import { getCountryCode, getCountryName, isValidCountryCode, parseCountryParams } from './countries.js';
 import { SCOPE_PUBLIC, normalizeScopeParam } from '../shared/holiday-taxonomy.js';
 import { MAX_BATCH_COUNTRIES } from '../shared/api-limits.js';
+import { validateRows } from '../dataset/lib/contract.mjs';
 
 export const MIN_YEAR = 2015;
 export const MAX_YEAR = 2035;
@@ -157,17 +158,51 @@ function unavailable(reason) {
   return { holidays: [], quality: { status: 'unavailable', reason } };
 }
 
-function isShard(shard, code, year) {
-  return shard?.country === code && shard.year === year && Array.isArray(shard.holidays) &&
-    shard.holidays.every(row => typeof row?.name === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(row.date ?? ''));
+/**
+ * True only for a shard that satisfies the same record contract the build
+ * enforced (dataset/lib/contract.mjs): the right country and year, at least one
+ * public holiday, dates inside the year, scope matching type, unique UIDs. An
+ * empty or damaged asset is unavailable, never a valid empty calendar.
+ */
+export function isValidShard(shard, code, year) {
+  if (shard?.country !== code || shard.year !== year || !Array.isArray(shard.holidays)) return false;
+  try {
+    validateRows(shard.holidays.map(row => ({ ...row, countryCode: code })), code, year);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * A missing shard is `unsupported` only when the generated country list says
+ * the dataset does not cover the country. A covered country with a missing
+ * file, or a list that cannot be read, is `unavailable`: a read failure must
+ * never establish a lack of coverage.
+ */
+async function classifyMissingShard(env, code) {
+  try {
+    const response = await readDatasetFile(env, 'countries.json');
+    if (!response.ok) return unavailable('dataset shard missing; country list unreadable');
+    const data = await response.json();
+    if (!Array.isArray(data?.countries) || data.countries.length === 0) {
+      return unavailable('dataset shard missing; country list malformed');
+    }
+    return data.countries.some(country => country?.code === code)
+      ? unavailable('dataset shard missing')
+      : { holidays: [], quality: { status: 'unsupported' } };
+  } catch {
+    return unavailable('dataset shard missing; country list unreadable');
+  }
 }
 
 /**
  * All holidays for one country and year, public and extended alike, so
  * switching scope in the UI is a filter rather than another lookup.
  *
- * A country the dataset does not cover is `unsupported`; a shard that cannot
- * be read is `unavailable`, never an empty year.
+ * A country the dataset does not cover is `unsupported`; a covered country
+ * whose shard is missing, unreadable or invalid is `unavailable`, never an
+ * empty year.
  */
 export async function getCountryHolidayData(year, countryCode, env) {
   const code = getCountryCode(countryCode);
@@ -178,14 +213,14 @@ export async function getCountryHolidayData(year, countryCode, env) {
   let shard;
   try {
     const response = await readDatasetFile(env, `holidays/${code}/${year}.json`);
-    if (response.status === 404) return { holidays: [], quality: { status: 'unsupported' } };
+    if (response.status === 404) return classifyMissingShard(env, code);
     if (!response.ok) return unavailable(`dataset responded ${response.status}`);
     shard = await response.json();
   } catch (error) {
     console.error(`Dataset read failed for ${code} ${year}:`, error.message);
     return unavailable('dataset unreadable');
   }
-  if (!isShard(shard, code, year)) return unavailable('dataset shard malformed');
+  if (!isValidShard(shard, code, year)) return unavailable('dataset shard malformed');
 
   const countryName = shard.countryName || getCountryName(code);
   const holidays = shard.holidays.map(row => withCulturalInfo({

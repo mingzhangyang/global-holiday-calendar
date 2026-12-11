@@ -97,7 +97,8 @@ npm run test:e2e      # Playwright against a production build (browsers: npm run
 ### Build & Deploy
 
 ```bash
-# Generate the holiday dataset (public/data/, skipped when its inputs are unchanged)
+# Generate the holiday dataset (public/data/; skipped only when the inputs are
+# unchanged and every generated file still matches its recorded hash)
 npm run build:data
 
 # Build static assets for production (runs build:data first)
