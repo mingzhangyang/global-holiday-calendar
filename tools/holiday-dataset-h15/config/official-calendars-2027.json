@@ -1,0 +1,8 @@
+[
+  {"country":"JP","year":2027,"authority":"Japan Cabinet Office, national public holidays and holidays under the Public Holiday Act","reference":"https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html","dates":["01-01","01-11","02-11","02-23","03-21","03-22","04-29","05-03","05-04","05-05","07-19","08-11","09-20","09-23","10-11","11-03","11-23"]},
+  {"country":"US","year":2027,"authority":"OPM federal observed workdays, calendar-year 2027 (includes 2027-12-31 from the 2028 New Year's Day schedule; not a list of state holidays)","reference":"https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/","dates":["01-01","01-18","02-15","05-31","06-18","07-05","09-06","10-11","11-11","11-25","12-24","12-31"]},
+  {"country":"GB","state":"ENG","year":2027,"authority":"GOV.UK bank holidays in England and Wales","reference":"https://www.gov.uk/bank-holidays","dates":["01-01","03-26","03-29","05-03","05-31","08-30","12-27","12-28"]},
+  {"country":"GB","state":"WLS","year":2027,"authority":"GOV.UK bank holidays in England and Wales","reference":"https://www.gov.uk/bank-holidays","dates":["01-01","03-26","03-29","05-03","05-31","08-30","12-27","12-28"]},
+  {"country":"GB","state":"SCT","year":2027,"authority":"GOV.UK bank holidays in Scotland","reference":"https://www.gov.uk/bank-holidays","dates":["01-01","01-04","03-26","05-03","05-31","08-02","11-30","12-27","12-28"]},
+  {"country":"GB","state":"NIR","year":2027,"authority":"GOV.UK bank holidays in Northern Ireland","reference":"https://www.gov.uk/bank-holidays","dates":["01-01","03-17","03-26","03-29","05-03","05-31","07-12","08-30","12-27","12-28"]}
+]

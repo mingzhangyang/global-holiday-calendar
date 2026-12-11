@@ -114,3 +114,7 @@ node scripts/smoke.mjs https://PREVIEW-ORIGIN ghc-2027.01 ./old-inventory.json .
 - 未上传 R2，未部署，未修改生产配置，未购买服务或联系供应商。
 
 结论：自主数据集的生成、审查发布、不可变存储读取、缓存与订阅保护已具备可执行隔离实现。不能在尚未实际生成和验证真实数据时把 H1.5 标为完成或上线。
+
+## Phase 2: real-engine candidate audit
+
+See [REAL-DATA-AUDIT.md](REAL-DATA-AUDIT.md) for upstream fixture evidence, full official 2027 date-set comparisons, the independent shard read-back and timezone audit, test results, and the untriggered candidate-only CI workflow. Actual generation remains blocked locally by npm DNS; the new workflow can obtain real engine outputs once an explicitly authorized PR update is made. No release or production switch is implied.
