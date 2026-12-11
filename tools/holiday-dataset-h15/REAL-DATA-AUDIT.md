@@ -22,7 +22,7 @@ Inspected the Git tree of date-holidays tag v3.26.0 (`0ca148e7630e95025988fe2fed
 
 Source: https://github.com/commenthol/date-holidays/tree/v3.26.0/test/fixtures
 
-Read and compared the actual stored fixture rows for JP 2019 and 2027; US 2015 and 2027; GB 2027 (root, ENG, WLS, SCT, NIR), plus a diagnostic CN 2027 sample. The nine original official sample dates are all present in the relevant fixture, with substitute and regional presence checks where applicable. These are upstream's committed test artifacts, not independently rerun engine output.
+Read and compared the actual stored fixture rows for JP 2019 and 2027; US 2015 and 2027; GB 2027 (root, ENG, WLS, SCT, NIR), plus a diagnostic CN 2027 sample. The nine original official sample dates are all present in the relevant fixture, with substitute and regional presence checks where applicable. These are upstream's committed test artifacts, not independently rerun engine output. The whole-calendar table below was later re-derived from the real engine and corrected (see the correction note under it).
 
 ### Whole-calendar-year public-date comparison (2027)
 
@@ -30,7 +30,7 @@ Date sets from the cited authorities were compared to distinct `type: public` da
 
 | Scope | Official dates | Fixture public dates | Matched | Missing | Extra |
 |---|---:|---:|---:|---:|---:|
-| Japan national | 17 | 17 | 17 | 0 | 0 |
+| Japan national | 17 | 17 | 17 | 0 | 0 (see correction) |
 | US federal observed workdays in calendar year | 12 | 15 | 12 | 0 | 3 |
 | England | 8 | 10 | 8 | 0 | 2 |
 | Wales | 8 | 10 | 8 | 0 | 2 |
@@ -41,6 +41,7 @@ Date sets from the cited authorities were compared to distinct `type: public` da
 - England, Wales, Northern Ireland: nominal December 25 and 26 are additional to the official weekday substitutes.
 - Scotland: nominal January 2, March 29 (Easter Monday), December 25, and December 26 are additional. Easter Monday is absent from the published Scotland bank-holiday list. Do not treat the fixture's entire public set as an exact substitute for the official Scottish bank-holiday set.
 - Japan: the 2027 public date sets coincide, including March 22 substitute day; this is still not a full name, translation, future-year or legal-accuracy review.
+- **Correction (real engine, date-holidays 3.26.0).** The Japan row and the "sets coincide" statement above were taken from upstream fixtures. Running the actual engine showed three extra dates for JP 2027 (January 2, January 3 and December 31) because the engine types them `bank` and the adapter mapped `bank` to `public`. `bank` (banks/offices closed, not a statutory holiday) is now mapped to the extended `observance` class, keeping `providerType: bank` for review, and JP 2027 has exactly the 17 official `scope=public` dates. The `bank` type occurs in 21 countries (AD AL AR AS AT AX BL BM CL DE FI GT IE JP LI MX NL NO PY SE SJ); these rows are no longer in `scope=public` and need H2 policy review per country. GB bank holidays are typed `public` by the engine and are unaffected. Real-engine probe for the other scopes: US 3 extra (June 19, July 4, December 25), England/Wales 2 extra each, Scotland 4, Northern Ireland 2, matching the table; all official dates are present.
 - CN 2027 contains rule-calculated festival days, including public labels for March 8, May 4, June 1 and August 1, and does not itself prove the official annual schedule and working-day adjustments. Record as a review area; do not invent an official schedule or change H2 policy here.
 
 Authorities checked:
@@ -69,7 +70,7 @@ Pinned fixture paths and blobs read:
 - `config/official-calendars-2027.json` and `scripts/probe-official-calendars.mjs`: independent full-calendar date-set check at national/region level, before normalization merges regions. Uses actual engine only, English names with documented fallback, reads adjacent years for cross-year events, applies the existing public/bank taxonomy, reports missing and extra records, and returns a nonzero review status for any difference. Does not alter source data.
 - `lib/candidate-audit.mjs` and `scripts/audit-candidates.mjs`: independently read back the generator's candidate-only report and files, verify exact inventory, all country/year rows, actual SHA-256, lock, source commit, record shape, provider types, local-name and jurisdiction provenance, H1 observances, official samples, and no orphaned/extra files. Summarize per year and country and report nominal/observed pairs as a review signal. Fail closed on missing/duplicate/corrupt data or unresolved generator issues. No release eligibility is assigned.
 - `.github/workflows/holiday-dataset-audit.yml`: isolated pull_request workflow. Resolves one lock, then runs identical locked dependency installations and full real-engine candidate generation in UTC+14 and UTC-11. Uploads the exact lock, logs, raw audit, independent summaries, official-calendar probes, and a candidate-only archive with upstream license/attribution. A comparison job checks per-shard output digests, statuses and official date results. A failure still retains evidence. No cloud credentials, vendor keys, deployment commands or production R2 bindings; repository token permissions are contents: read. The workflow is intended for an explicitly authorized PR #10 update, not an automatic deployment workflow.
-- Four positive/negative date-set probe tests and ten independent readback/comparison tests supplement the existing 49 tests (63 total per timezone).
+- Four positive/negative date-set probe tests and ten independent readback/comparison tests supplement the existing 49 tests (63 per timezone). The review-fix pass added 12 regression tests (75 per timezone).
 
 ## Run the real audit
 
@@ -97,7 +98,10 @@ Keep each failure's output; do not let shell `set -e` prevent the independent in
 ## Current validation and blockers
 
 - Node 22.16.0, `npm run check` passed.
-- `npm test`: UTC+14 63/63, UTC-11 63/63, total 126 successful executions, with fixed/synthetic fixtures. New workflow YAML parsed and every shell run block passed `bash -n`. No claim of Actions execution or full repo local lint/typecheck/build.
-- `npm view date-holidays@3.26.0 version --fetch-retries=0 --fetch-timeout=7000 --loglevel=error` returned `EAI_AGAIN registry.npmjs.org`. Direct tarball/CDN retrieval did not work. No installed or cached engine package was available. Real generator executions remain 0/4,179 in this session; no production manifest or data was generated.
+- `npm test`: UTC+14 75/75, UTC-11 75/75, total 150 successful executions, with fixed/synthetic fixtures for the unit tests.
+- Real-engine generation (date-holidays 3.26.0, clean checkout of H1 main `e24197a`, `TZ=Pacific/Kiritimati`): 4,179/4,179 country-years generated as candidates, 0 unavailable, 0 unsupported, 95,479 rows. Inspection gates `allCandidateShardsGenerated`, `catalogMatchesPinnedRules` and `officialSamplesPass` all pass. 321 shards carry generator issues; they are review items, not failures: 802 classification conflicts (a name/date typed differently in different regions; the national classification wins, otherwise the most common, then public), 385 national holidays that some regions omit (the row stays `global: true`, the regions are listed in the issue), 21 state-level holidays absent from one child region, and 3 holidays with no English name (CH 2016, 2022, 2033, local name used).
+- Issues found in review and fixed: a root-level holiday is nationwide even when states do not repeat it (SO, US federal holidays), a state-level holiday is kept when a child region lacks it (BA/BIH), a missing English name no longer fails the shard (CH), and `bank` days are not `scope=public` (JP).
+- CI gates: structural gates (all shards generated, catalog matches, official samples present, no missing official dates, byte parity across timezones) fail the check. Generator issues and extra official dates are reported as review signals (`reviewSignals` in the audit summary) and do not fail it, because per-shard `issuesResolved` review is already required by `release.mjs`.
+- `npm view` was unavailable in the original authoring session (EAI_AGAIN); the engine has since been installed and exercised for real.
 - Prior advertised country inventory, authorized legacy ICS UID snapshots, review and redistribution evidence remain unresolved. Actual generated output, not file presence or mock tests, must drive follow-up coverage and UID review. Do not reduce 2015-2035 or automatically treat fixture date mismatches as H2 fixes.
-- The new workflow has not been triggered. An explicit push/CI authorization is needed under the prior user constraints. Production integration and deployment remain separate gated decisions.
+- The workflow has still not run in GitHub Actions; the commands above were run locally. Production integration and deployment remain separate gated decisions.

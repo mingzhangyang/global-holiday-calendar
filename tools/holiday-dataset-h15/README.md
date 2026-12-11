@@ -70,7 +70,7 @@ npm run generate -- ./candidate-output-reviewed /path/to/h1-isolated-checkout ./
 
 `generate` 强制合并后 H1 main `e24197a6bc28c98197c0d205c919303b91c690a7` 或其后代；该提交为 squash merge，原 PR HEAD 不再作为祖先门禁。候选 `audit.json` 必须检查全部组合、引擎目录缺失、日期、地区和官方样本，不是只看进程退出码。任何候选缺失需补充合法来源或如实记录并保持发布阻断。
 
-发布前，取得**合法保存、完整、授权可用**的既有国家列表和旧订阅快照，填入 `old-inventory.json`（`reviewed: true, reference, reviewer, countries:[{code,name,popular}]`）。若无此证据不能凭估算发布。逐项审查填写 `reviews/<country>/<year>.json`；示例 `config/review.example.json` 所有审查默认 false。若官方数据需要校正，`corrections/<country>/<year>.json` 结构：`country, year, baseSha256, reference, reviewer, license, redistributionApproved, holidays`；完整替换记录必须逐项核对，不能仅修改日期而丢失观测、地区或名称字段。所有新增 UID 必须具体确认。若名称/日期变化导致旧 UID 消失，发布器直接阻断，输出差异供制定明确迁移映射。不能把旧 UID 快照缺失自动视为无旧订阅。
+发布前，取得**合法保存、完整、授权可用**的既有国家列表和旧订阅快照，填入 `old-inventory.json`（`reviewed: true, reference, reviewer, countries:[{code,name,popular}]`）。若无此证据不能凭估算发布。逐项审查填写 `reviews/<country>/<year>.json`；示例 `config/review.example.json` 所有审查默认 false。若官方数据需要校正，`corrections/<country>/<year>.json` 结构：`country, year, baseSha256, reference, reviewer, license, redistributionApproved, holidays`；完整替换记录必须逐项核对，不能仅修改日期而丢失观测、地区或名称字段。所有新增 UID 必须具体确认。若名称/日期变化导致旧 UID 消失，发布器直接阻断，输出差异供制定明确迁移映射。不能把旧 UID 快照缺失自动视为无旧订阅。发布被阻断时，`release` 返回 2，并把缺口明细写到 `<输出目录>.BLOCKED.json`，不留下 `.staging` 目录，可修复后直接重跑。
 
 ```sh
 # 独立许可证审查文件须由真实审查者填写，勿使用测试值
@@ -117,4 +117,4 @@ node scripts/smoke.mjs https://PREVIEW-ORIGIN ghc-2027.01 ./old-inventory.json .
 
 ## Phase 2: real-engine candidate audit
 
-See [REAL-DATA-AUDIT.md](REAL-DATA-AUDIT.md) for upstream fixture evidence, full official 2027 date-set comparisons, the independent shard read-back and timezone audit, test results, and the untriggered candidate-only CI workflow. Actual generation remains blocked locally by npm DNS; the new workflow can obtain real engine outputs once an explicitly authorized PR update is made. No release or production switch is implied.
+See [REAL-DATA-AUDIT.md](REAL-DATA-AUDIT.md) for upstream fixture evidence, full official 2027 date-set comparisons, the independent shard read-back and timezone audit, test results, and the untriggered candidate-only CI workflow. Real-engine generation has since been run locally: 4,179/4,179 country-years produce candidates, with 321 shards carrying review issues; see the audit file for details. No release or production switch is implied.
