@@ -87,7 +87,7 @@ const TYPE_LABELS = {
   observance: 'Observance'
 };
 
-export async function handleCountryMonthPage(match, request, env, ctx) {
+export async function handleCountryMonthPage(match, request, env) {
   const { code, year, month } = match;
   const url = new URL(request.url);
 
@@ -97,14 +97,15 @@ export async function handleCountryMonthPage(match, request, env, ctx) {
     return Response.redirect(`${url.origin}${canonicalPath}`, 301);
   }
 
-  const cache = caches.default;
-  const cacheKey = new Request(`${url.origin}${canonicalPath}?v=3&secondary=${Boolean(env?.CALENDARIFIC_API_KEY)}`, { method: 'GET' });
-  const cached = await cache.match(cacheKey);
-  if (cached) return cached;
-
   let holidays;
   try {
-    const data = await getCountryHolidayData(year, code, env, ctx);
+    const data = await getCountryHolidayData(year, code, env);
+    if (data.quality.status === 'unsupported') {
+      return new Response('No holiday data for this country.', {
+        status: 404,
+        headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' }
+      });
+    }
     if (data.quality.status !== 'complete') throw new SourceUnavailable('holiday data');
     holidays = data.holidays;
   } catch (error) {
@@ -123,18 +124,12 @@ export async function handleCountryMonthPage(match, request, env, ctx) {
 
   const html = renderCountryMonthPage({ code, year, month, holidays });
 
-  const response = new Response(html, {
+  return new Response(html, {
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': 'public, max-age=3600, s-maxage=86400'
     }
   });
-
-  const put = cache.put(cacheKey, response.clone());
-  if (ctx?.waitUntil) ctx.waitUntil(put);
-  else await put;
-
-  return response;
 }
 
 function renderCountryMonthPage({ code, year, month, holidays }) {
@@ -245,7 +240,8 @@ function renderCountryMonthPage({ code, year, month, holidays }) {
 
   <footer>
     <p>
-      Data from <a href="https://date.nager.at">Nager.Date</a> and Calendarific.
+      Data derived from <a href="https://github.com/commenthol/date-holidays">date-holidays</a>
+      (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, <a href="/data/ATTRIBUTION.txt">attribution</a>).
       Subscribe in your calendar app:
       <a href="/api/holidays.ics?country=${escapeHtml(code)}">holidays.ics</a>.
     </p>

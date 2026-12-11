@@ -1,11 +1,10 @@
 // The canonical holiday taxonomy — the one implementation, imported by both
 // the Worker and the client bundle.
 //
-// Upstream providers disagree wildly about `type` (Nager uses "Public",
-// "Bank", "Observance"; Calendarific returns free-form arrays like
-// ["National holiday", "Christian"]). Everything is normalized to one of the
-// five canonical types below so a legend colour, a category filter and an
-// API consumer all mean the same thing by "public holiday".
+// Every holiday record carries one of the five canonical types below, so a
+// legend colour, a category filter and an API consumer all mean the same
+// thing by "public holiday". The dataset build assigns them; the client
+// still normalizes defensively (cached or hand-written records).
 
 /** @typedef {'public' | 'religious' | 'cultural' | 'seasonal' | 'observance'} HolidayType */
 
@@ -73,35 +72,6 @@ function classifyHolidayType(rawType) {
 /** @param {unknown} rawType @returns {HolidayType} */
 export function normalizeHolidayType(rawType) {
   return classifyHolidayType(rawType) ?? 'observance';
-}
-
-/** True only for nonempty, recognized provider classification labels.
- * @param {unknown} rawType
- */
-export function hasRecognizedHolidayType(rawType) {
-  const values = Array.isArray(rawType) ? rawType : [rawType];
-  return values.length > 0 && values.every(value =>
-    typeof value === 'string' && classifyHolidayType(value) !== null);
-}
-
-/**
- * Nager reports a `types` array per holiday. Only "Public" and "Bank" close
- * offices; everything else is an extended observance.
- *
- * @param {unknown} types
- * @returns {HolidayType}
- */
-export function normalizeNagerType(types) {
-  const values = (Array.isArray(types) ? types : [types])
-    .filter(Boolean)
-    .map(value => String(value).toLowerCase());
-
-  if (values.length === 0) return 'public';
-  if (values.includes('public') || values.includes('bank')) return 'public';
-  if (values.includes('school') || values.includes('authorities') || values.includes('optional')) {
-    return 'cultural';
-  }
-  return 'observance';
 }
 
 /**

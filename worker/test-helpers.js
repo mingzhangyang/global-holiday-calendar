@@ -3,70 +3,63 @@ import { vi } from 'vitest';
 /** An execution context whose waitUntil does nothing, for handler tests. */
 export const TEST_CONTEXT = { waitUntil: () => {} };
 
-/** A cache that never hits, so every test exercises the fetch path. */
-export function stubEmptyCache() {
-  vi.stubGlobal('caches', {
-    default: {
-      match: vi.fn().mockResolvedValue(undefined),
-      put: vi.fn().mockResolvedValue(undefined)
-    }
-  });
+/** One dataset row with the fields dataset/build.mjs writes. */
+export function holiday(date, name, overrides = {}) {
+  const type = overrides.type ?? 'public';
+  return {
+    id: `dataset-${date}-${encodeURIComponent(name)}`,
+    name,
+    localName: name,
+    date,
+    type,
+    scope: type === 'public' ? 'public' : 'extended',
+    source: 'date-holidays',
+    global: true,
+    substitute: false,
+    subdivisionCodes: [],
+    jurisdictions: [],
+    ...overrides
+  };
+}
+
+/** One country-year shard as dataset/build.mjs writes it. */
+export function shard(country, year, holidays, countryName = country) {
+  return {
+    schema: 'global-holiday-dataset-v1',
+    country,
+    countryName,
+    year,
+    source: 'date-holidays',
+    sourceVersion: '3.26.0',
+    license: 'CC-BY-SA-3.0',
+    holidays
+  };
 }
 
 /**
- * Stub the upstream Nager call. The handler reads the body as text before
- * parsing (Nager answers 204 with no body for unsupported countries), so the
- * stub has to offer both.
+ * An env whose ASSETS binding serves the given shards (and an optional
+ * countries.json). `failing` lists `CC` or `CC/YYYY` keys that answer 500;
+ * `throwing` lists keys whose fetch rejects; `files` maps a raw path to a
+ * body. Anything else is a 404.
  */
-export function stubNagerResponse(holidays) {
-  const body = JSON.stringify(holidays);
-
-  vi.stubGlobal('fetch', vi.fn(async () => ({
-    ok: true,
-    status: 200,
-    text: async () => body,
-    json: async () => JSON.parse(body)
-  })));
-}
-
-/** Stub an upstream failure. */
-export function stubNagerFailure(status = 502) {
-  vi.stubGlobal('fetch', vi.fn(async () => ({
-    ok: false,
-    status,
-    text: async () => 'upstream down',
-    json: async () => {
-      throw new Error('not json');
-    }
-  })));
-}
-
-/**
- * A cache that rejects for one country and misses for every other, so a test
- * can exercise a per-country failure inside a batch.
- */
-export function stubCacheFailingFor(countryCode) {
-  vi.stubGlobal('caches', {
-    default: {
-      match: vi.fn(async request => {
-        if (String(request.url).includes(`country=${countryCode}`)) {
-          throw new Error('cache unavailable');
-        }
-        return undefined;
-      }),
-      put: vi.fn().mockResolvedValue(undefined)
-    }
+export function datasetEnv(shards = [], { countries, failing = [], throwing = [], files: raw = {}, extra = {} } = {}) {
+  const files = new Map(shards.map(entry => [`/data/holidays/${entry.country}/${entry.year}.json`, JSON.stringify(entry)]));
+  Object.entries(raw).forEach(([path, body]) => files.set(path, body));
+  if (countries) files.set('/data/countries.json', JSON.stringify({ source: 'date-holidays', countries }));
+  const matches = (keys, path) => keys.some(key => path.startsWith(`/data/holidays/${key}`));
+  const fetch = vi.fn(async request => {
+    const path = new URL(request.url).pathname;
+    if (matches(throwing, path)) throw new Error('assets unavailable');
+    if (matches(failing, path)) return new Response('down', { status: 500 });
+    const body = files.get(path);
+    return body === undefined
+      ? new Response('Not found', { status: 404 })
+      : new Response(body, { headers: { 'Content-Type': 'application/json' } });
   });
+  return { ASSETS: { fetch }, ...extra };
 }
 
-/** A cache that rejects for every lookup. */
-export function stubBrokenCache() {
-  vi.stubGlobal('caches', {
-    default: {
-      match: vi.fn(async () => {
-        throw new Error('cache unavailable');
-      }),
-      put: vi.fn().mockResolvedValue(undefined)
-    }
-  });
+/** A shard for every year in [from, to] built by `rows(year)`. */
+export function shardsFor(country, rows, { from = 2015, to = 2035, countryName } = {}) {
+  return Array.from({ length: to - from + 1 }, (_, offset) => shard(country, from + offset, rows(from + offset), countryName));
 }

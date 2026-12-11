@@ -1,40 +1,42 @@
-import { describe, it, expect, afterEach, vi } from 'vitest';
-import { fetchSupportedCountries, POPULAR_COUNTRY_CODES } from './countries.js';
+import { describe, it, expect } from 'vitest';
+import { handleCountries } from './country-list.js';
+import { getCountryName } from './countries.js';
+import { datasetEnv } from './test-helpers.js';
 
-afterEach(() => vi.unstubAllGlobals());
+const request = new Request('https://example.com/api/countries');
 
-describe('supported country list', () => {
-  it('keeps curated countries that Nager does not cover', async () => {
-    // Nager returns neither India nor Taiwan; Calendarific and the calculated
-    // observances do, so the picker must still offer them.
-    vi.stubGlobal('fetch', vi.fn(async () => ({
-      ok: true,
-      json: async () => [
-        { countryCode: 'US', name: 'United States' },
-        { countryCode: 'DE', name: 'Germany' },
-        { countryCode: 'ZW', name: 'Zimbabwe' }
+describe('GET /api/countries', () => {
+  it('serves the generated country list, popular countries flagged', async () => {
+    const env = datasetEnv([], { countries: [
+      { code: 'US', name: 'United States', popular: true },
+      { code: 'ZW', name: 'Zimbabwe', popular: false }
+    ] });
+    const response = await handleCountries(request, env);
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Cache-Control')).toBe('public, max-age=86400');
+    expect(body).toEqual({
+      source: 'dataset',
+      total: 2,
+      countries: [
+        { code: 'US', name: 'United States', popular: true },
+        { code: 'ZW', name: 'Zimbabwe', popular: false }
       ]
-    })));
-
-    const { countries, source } = await fetchSupportedCountries();
-    const codes = countries.map(country => country.code);
-
-    expect(source).toBe('nager');
-    expect(codes).toContain('IN');
-    expect(codes).toContain('TW');
-    // Countries outside the curated list come along, unflagged.
-    expect(countries.find(country => country.code === 'ZW')?.popular).toBe(false);
-    expect(countries.filter(country => country.popular)).toHaveLength(POPULAR_COUNTRY_CODES.length);
+    });
   });
 
-  it('falls back to the curated list when Nager is unreachable', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => {
-      throw new Error('network down');
-    }));
+  it('answers 503, not an empty list, when the list cannot be read', async () => {
+    const response = await handleCountries(request, datasetEnv());
+    expect(response.status).toBe(503);
+    expect(response.headers.get('Cache-Control')).toBe('no-store');
+  });
+});
 
-    const { countries, source } = await fetchSupportedCountries();
-
-    expect(source).toBe('fallback');
-    expect(countries).toHaveLength(POPULAR_COUNTRY_CODES.length);
+describe('getCountryName', () => {
+  it('uses the curated English name, then Intl, then the code', () => {
+    expect(getCountryName('tr')).toBe('Türkiye');
+    expect(getCountryName('ZW')).toBe('Zimbabwe');
+    expect(getCountryName('XX')).toBe('XX');
   });
 });

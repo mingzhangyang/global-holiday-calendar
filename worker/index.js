@@ -12,19 +12,19 @@ export default {
 
     // Route API requests to the appropriate handlers
     if (pathname === '/api/holidays') {
-      return handleHolidays(request, env, ctx);
+      return handleHolidays(request, env);
     }
 
     if (pathname === '/api/holidays/search') {
-      return handleHolidaySearch(request, env, ctx);
+      return handleHolidaySearch(request, env);
     }
 
     if (pathname === '/api/holidays.ics') {
-      return handleIcsFeed(request, env, ctx);
+      return handleIcsFeed(request, env);
     }
 
     if (pathname === '/api/countries') {
-      return handleCountries(request, env, ctx);
+      return handleCountries(request, env);
     }
 
     if (pathname === '/api/holiday-info') {
@@ -50,7 +50,7 @@ export default {
 
     const countryMonth = matchCountryMonthPath(pathname);
     if (countryMonth) {
-      return handleCountryMonthPage(countryMonth, request, env, ctx);
+      return handleCountryMonthPage(countryMonth, request, env);
     }
 
     // Fall through to static assets (the React SPA).

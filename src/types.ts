@@ -68,7 +68,6 @@ export interface Country {
   code: string;
   name: string;
   popular?: boolean;
-  coverage?: 'primary' | 'secondary' | 'unconfirmed' | 'unknown';
 }
 
 export interface LocalizedCountry extends Country {

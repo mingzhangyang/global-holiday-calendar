@@ -1,351 +1,180 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { handleHolidays, mergeHolidays, omitProse, parseYear } from './holidays.js';
-import {
-  TEST_CONTEXT as CONTEXT,
-  stubBrokenCache,
-  stubCacheFailingFor,
-  stubEmptyCache,
-  stubNagerResponse
-} from './test-helpers.js';
+import { describe, it, expect } from 'vitest';
+import { getCountryHolidayData, handleHolidays, omitProse, parseYear } from './holidays.js';
+import { datasetEnv, holiday, shard } from './test-helpers.js';
+
+const request = path => new Request(`https://example.com${path}`);
+
+const DE_2026 = shard('DE', 2026, [
+  holiday('2026-01-01', "New Year's Day", { localName: 'Neujahr' }),
+  holiday('2026-02-14', "Valentine's Day", { type: 'observance', localName: 'Valentinstag' })
+], 'Germany');
+const US_2026 = shard('US', 2026, [holiday('2026-01-01', "New Year's Day")], 'United States');
+const GB_2026 = shard('GB', 2026, [holiday('2026-01-01', "New Year's Day")], 'United Kingdom');
 
 describe('parseYear', () => {
-  it('accepts years the upstream providers cover and rejects the rest', () => {
-    expect(parseYear('2026')).toBe(2026);
-    expect(parseYear('1999')).toBeNull();
-    expect(parseYear('2999')).toBeNull();
+  it('accepts years the dataset covers and rejects the rest', () => {
+    expect(parseYear('2015')).toBe(2015);
+    expect(parseYear('2035')).toBe(2035);
+    expect(parseYear('2014')).toBeNull();
+    expect(parseYear('2036')).toBeNull();
     expect(parseYear('not-a-year')).toBeNull();
-  });
-});
-
-describe('mergeHolidays', () => {
-  it('prefers the authoritative source but keeps a statutory classification', () => {
-    const [merged] = mergeHolidays([
-      { date: '2026-01-01', name: 'New Year', source: 'calendarific', type: 'observance', scope: 'extended', description: 'from calendarific' },
-      { date: '2026-01-01', name: 'new year', source: 'nager', type: 'public', scope: 'public', localName: 'Neujahr' }
-    ]);
-
-    expect(merged.source).toBe('nager');
-    expect(merged.type).toBe('public');
-    expect(merged.scope).toBe('public');
-    expect(merged.localName).toBe('Neujahr');
-    expect(merged.description).toBe('from calendarific');
-  });
-
-  it('drops records without a usable calendar date', () => {
-    expect(mergeHolidays([{ date: 'not-a-date', name: 'Broken' }])).toHaveLength(0);
-  });
-
-  // Calendarific always writes `subtype`, sometimes as undefined. A plain
-  // object spread would let that erase the calculated record's real subtype,
-  // and with it the day's seasonal classification on the client.
-  it('does not let a field the winner merely declares erase the loser\'s value', () => {
-    const [merged] = mergeHolidays([
-      {
-        date: '2026-03-20',
-        name: 'Spring Equinox',
-        source: 'astronomical-calculation',
-        type: 'seasonal',
-        subtype: 'astronomical',
-        scope: 'extended'
-      },
-      {
-        date: '2026-03-20',
-        name: 'spring equinox',
-        source: 'calendarific',
-        type: 'seasonal',
-        subtype: undefined,
-        canonical_url: undefined,
-        scope: 'extended'
-      }
-    ]);
-
-    expect(merged.source).toBe('calendarific');
-    expect(merged.subtype).toBe('astronomical');
   });
 });
 
 describe('omitProse', () => {
   it('removes the prose fields without mutating the original', () => {
-    const holiday = { name: 'X', description: 'long', culturalInfo: {} };
-    const trimmed = omitProse(holiday);
+    const record = { name: 'X', description: 'long', culturalInfo: {} };
+    const trimmed = omitProse(record);
 
     expect(trimmed).toEqual({ name: 'X' });
-    expect(holiday.description).toBe('long');
+    expect(record.description).toBe('long');
+  });
+});
+
+describe('getCountryHolidayData', () => {
+  it('reads one shard through the ASSETS binding and adds country fields', async () => {
+    const env = datasetEnv([DE_2026]);
+    const data = await getCountryHolidayData(2026, 'DE', env);
+
+    expect(env.ASSETS.fetch).toHaveBeenCalledTimes(1);
+    expect(new URL(env.ASSETS.fetch.mock.calls[0][0].url).pathname).toBe('/data/holidays/DE/2026.json');
+    expect(data.quality).toMatchObject({ status: 'complete', dataset: 'date-holidays@3.26.0' });
+    expect(data.holidays[0]).toMatchObject({ countryCode: 'DE', country: 'Germany', localName: 'Neujahr' });
+    expect(data.holidays[0].description).toBe("New Year's Day is a public holiday in Germany.");
+  });
+
+  it('accepts a legacy display name and adds curated cultural context', async () => {
+    const data = await getCountryHolidayData(2026, 'united states', datasetEnv([US_2026]));
+    expect(data.holidays[0].culturalInfo?.significance).toMatch(/Gregorian/);
+  });
+
+  it('describes regional and bank days without calling them statutory', async () => {
+    const env = datasetEnv([shard('JP', 2027, [
+      holiday('2027-01-01', "New Year's Day"),
+      holiday('2027-12-31', "New Year's Eve", { type: 'observance', providerType: 'bank' })
+    ], 'Japan'), shard('GB', 2027, [
+      holiday('2027-03-17', "St Patrick's Day", { global: false, subdivisionCodes: ['GB-NIR'], jurisdictions: ['GB/NIR'] })
+    ], 'United Kingdom')]);
+
+    const jp = await getCountryHolidayData(2027, 'JP', env);
+    expect(jp.holidays[1].description).toMatch(/bank holiday in Japan; .*not a statutory/);
+    const gb = await getCountryHolidayData(2027, 'GB', env);
+    expect(gb.holidays[0].description).toBe("St Patrick's Day is a public holiday in parts of United Kingdom.");
+  });
+
+  it('keeps a description the dataset already carries', async () => {
+    const env = datasetEnv([shard('CN', 2026, [
+      holiday('2026-01-01', "New Year's Day"),
+      holiday('2026-02-04', '立春', { type: 'seasonal', subtype: 'solar-term', description: 'One of the 24 solar terms.' })
+    ])]);
+    const data = await getCountryHolidayData(2026, 'CN', env);
+    expect(data.holidays[1].description).toBe('One of the 24 solar terms.');
+  });
+
+  it('reports a country without a shard as unsupported', async () => {
+    expect((await getCountryHolidayData(2026, 'ZZ', datasetEnv())).quality.status).toBe('unsupported');
+  });
+
+  it('reports an unreadable or malformed shard as unavailable, never as an empty year', async () => {
+    const failing = datasetEnv([], { failing: ['US'] });
+    expect((await getCountryHolidayData(2026, 'US', failing)).quality.status).toBe('unavailable');
+
+    const throwing = datasetEnv([], { throwing: ['US'] });
+    expect((await getCountryHolidayData(2026, 'US', throwing)).quality.status).toBe('unavailable');
+
+    const wrongYear = datasetEnv([], { files: { '/data/holidays/US/2026.json': JSON.stringify(shard('US', 2025, [])) } });
+    expect((await getCountryHolidayData(2026, 'US', wrongYear)).quality.status).toBe('unavailable');
+
+    const badRow = datasetEnv([shard('US', 2026, [{ name: 'X', date: 'tomorrow' }])]);
+    expect((await getCountryHolidayData(2026, 'US', badRow)).quality.status).toBe('unavailable');
+
+    const notJson = datasetEnv([], { files: { '/data/holidays/US/2026.json': '<html>' } });
+    expect((await getCountryHolidayData(2026, 'US', notJson)).quality.status).toBe('unavailable');
+  });
+
+  it('does not read the dataset for an out-of-range year', async () => {
+    const env = datasetEnv([US_2026]);
+    expect((await getCountryHolidayData(2040, 'US', env)).quality.status).toBe('unsupported');
+    expect(env.ASSETS.fetch).not.toHaveBeenCalled();
   });
 });
 
 describe('GET /api/holidays', () => {
-  beforeEach(() => {
-    stubEmptyCache();
-  });
-
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
   it('returns only statutory days by default', async () => {
-    stubNagerResponse([
-      { date: '2026-01-01', localName: 'Neujahr', name: "New Year's Day", types: ['Public'] },
-      { date: '2026-02-14', localName: 'Valentinstag', name: "Valentine's Day", types: ['Observance'] }
-    ]);
-
-    const response = await handleHolidays(
-      new Request('https://example.com/api/holidays?year=2026&country=DE'),
-      {},
-      CONTEXT
-    );
+    const response = await handleHolidays(request('/api/holidays?year=2026&country=DE'), datasetEnv([DE_2026]));
     const body = await response.json();
 
     expect(response.status).toBe(200);
+    expect(response.headers.get('Cache-Control')).toBe('public, max-age=86400');
     expect(body.scope).toBe('public');
-    expect(body.holidays.map(holiday => holiday.name)).toEqual(["New Year's Day"]);
+    expect(body.country).toBe('Germany');
+    expect(body.holidays.map(entry => entry.name)).toEqual(["New Year's Day"]);
   });
 
-  it('returns the extended set on request, including calculated observances', async () => {
-    stubNagerResponse([{ date: '2026-01-01', localName: '元旦', name: "New Year's Day", types: ['Public'] }]);
+  it('returns the extended set on request; scope=extended means the same', async () => {
+    const env = datasetEnv([DE_2026]);
+    const all = await (await handleHolidays(request('/api/holidays?year=2026&country=DE&scope=all'), env)).json();
+    const extended = await (await handleHolidays(request('/api/holidays?year=2026&country=DE&scope=extended'), env)).json();
 
-    const response = await handleHolidays(
-      new Request('https://example.com/api/holidays?year=2026&country=CN&scope=all'),
-      {},
-      CONTEXT
-    );
-    const body = await response.json();
-
-    expect(body.scope).toBe('all');
-    expect(body.holidays.filter(holiday => holiday.type === 'seasonal')).toHaveLength(24);
-    expect(body.holidays[0].date <= body.holidays[1].date).toBe(true);
+    expect(all.scope).toBe('all');
+    expect(all.holidays.map(entry => entry.name)).toEqual(["New Year's Day", "Valentine's Day"]);
+    expect(extended.scope).toBe('all');
+    expect(extended.total).toBe(all.total);
   });
 
   it('answers a batch request keyed by country', async () => {
-    stubNagerResponse([{ date: '2026-01-01', localName: 'New Year', name: "New Year's Day", types: ['Public'] }]);
-
-    const response = await handleHolidays(
-      new Request('https://example.com/api/holidays?year=2026&countries=US,GB'),
-      {},
-      CONTEXT
-    );
+    const response = await handleHolidays(request('/api/holidays?year=2026&countries=US,GB'), datasetEnv([US_2026, GB_2026]));
     const body = await response.json();
 
     expect(Object.keys(body.countries)).toEqual(['US', 'GB']);
     expect(body.total).toBe(2);
   });
 
+  it('omits prose when asked', async () => {
+    const response = await handleHolidays(request('/api/holidays?year=2026&country=US&description=false'), datasetEnv([US_2026]));
+    const body = await response.json();
+    expect(body.holidays[0].description).toBeUndefined();
+    expect(body.holidays[0].culturalInfo).toBeUndefined();
+  });
+
   it('serves compact JSON', async () => {
-    stubNagerResponse([{ date: '2026-01-01', localName: 'New Year', name: "New Year's Day", types: ['Public'] }]);
-
-    const response = await handleHolidays(
-      new Request('https://example.com/api/holidays?year=2026&country=US'),
-      {},
-      CONTEXT
-    );
-
+    const response = await handleHolidays(request('/api/holidays?year=2026&country=US'), datasetEnv([US_2026]));
     expect(await response.text()).not.toContain('\n');
   });
 
   it('rejects unusable parameters', async () => {
-    const badYear = await handleHolidays(
-      new Request('https://example.com/api/holidays?year=1900&country=US'),
-      {},
-      CONTEXT
-    );
-    expect(badYear.status).toBe(400);
-
-    const badCountry = await handleHolidays(
-      new Request('https://example.com/api/holidays?year=2026&country=123'),
-      {},
-      CONTEXT
-    );
-    expect(badCountry.status).toBe(400);
-  });
-
-  it('does not cache a failed statutory lookup, and tries the upstream again', async () => {
-    const fetchMock = vi.fn(async () => ({
-      ok: false,
-      status: 500,
-      text: async () => 'upstream down',
-      json: async () => {
-        throw new Error('not json');
-      }
-    }));
-    vi.stubGlobal('fetch', fetchMock);
-    const cachePut = vi.fn().mockResolvedValue(undefined);
-    vi.stubGlobal('caches', {
-      default: {
-        match: vi.fn().mockResolvedValue(undefined),
-        put: cachePut
-      }
-    });
-
-    const first = await handleHolidays(
-      new Request('https://example.com/api/holidays?year=2026&country=US'),
-      {},
-      CONTEXT
-    );
-    const second = await handleHolidays(
-      new Request('https://example.com/api/holidays?year=2026&country=US'),
-      {},
-      CONTEXT
-    );
-
-    expect(first.status).toBe(502);
-    expect(second.status).toBe(502);
-    expect(cachePut).not.toHaveBeenCalled();
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const env = datasetEnv([US_2026]);
+    expect((await handleHolidays(request('/api/holidays?year=1900&country=US'), env)).status).toBe(400);
+    expect((await handleHolidays(request('/api/holidays?year=2026&country=123'), env)).status).toBe(400);
+    expect((await handleHolidays(new Request('https://example.com/api/holidays', { method: 'POST' }), env)).status).toBe(405);
   });
 
   it('reports one failed country in a batch instead of an empty holiday list', async () => {
-    const cachePut = vi.fn().mockResolvedValue(undefined);
-    vi.stubGlobal('caches', {
-      default: {
-        match: vi.fn().mockResolvedValue(undefined),
-        put: cachePut
-      }
-    });
-    vi.stubGlobal('fetch', vi.fn(async (url) => {
-      if (String(url).includes('/US')) {
-        return {
-          ok: false,
-          status: 500,
-          text: async () => 'down',
-          json: async () => {
-            throw new Error('not json');
-          }
-        };
-      }
-
-      const body = JSON.stringify([
-        { date: '2026-01-01', localName: 'Neujahr', name: "New Year's Day", types: ['Public'] }
-      ]);
-      return {
-        ok: true,
-        status: 200,
-        text: async () => body,
-        json: async () => JSON.parse(body)
-      };
-    }));
-
-    const response = await handleHolidays(
-      new Request('https://example.com/api/holidays?year=2026&countries=DE,US'),
-      {},
-      CONTEXT
-    );
+    const response = await handleHolidays(request('/api/holidays?year=2026&countries=DE,US'), datasetEnv([DE_2026], { failing: ['US'] }));
     const body = await response.json();
 
     expect(response.status).toBe(200);
     expect(body.failed).toEqual(['US']);
-    expect(body.countries.US).toBeUndefined();
-    expect(body.countries.DE.length).toBeGreaterThan(0);
-    expect(response.headers.get('Cache-Control')).toBe('no-store');
-
-    const cachedFor = cachePut.mock.calls.map(([request]) => String(request.url));
-    expect(cachedFor.some(url => url.includes('country=US'))).toBe(false);
-    expect(cachedFor.some(url => url.includes('country=DE'))).toBe(true);
-  });
-});
-
-describe('unsupported countries', () => {
-  beforeEach(() => {
-    stubEmptyCache();
-  });
-
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
-  it('treats an empty 204 body as "no data", not as a failure', async () => {
-    // Nager answers 204 with no body for India, Malaysia, Thailand, Taiwan.
-    vi.stubGlobal('fetch', vi.fn(async () => ({
-      ok: true,
-      status: 204,
-      text: async () => '',
-      json: async () => {
-        throw new Error('Unexpected end of JSON input');
-      }
-    })));
-
-    const response = await handleHolidays(
-      new Request('https://example.com/api/holidays?year=2026&country=IN&scope=all'),
-      {},
-      CONTEXT
-    );
-    const body = await response.json();
-
-    expect(response.status).toBe(200);
-    expect(body.qualityByCountry.IN.status).toBe('unsupported');
-    expect(response.headers.get('Cache-Control')).toBe('no-store');
-    // Only the calculated observances remain.
-    expect(body.holidays.every(holiday => holiday.scope === 'extended')).toBe(true);
-    expect(body.holidays.length).toBeGreaterThan(0);
-  });
-});
-
-describe('batch requests', () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
-  it('keeps the countries that resolved when one of them fails', async () => {
-    stubCacheFailingFor('JP');
-    stubNagerResponse([
-      { date: '2026-01-01', localName: 'Neujahr', name: "New Year's Day", types: ['Public'] }
-    ]);
-
-    const response = await handleHolidays(
-      new Request('https://example.com/api/holidays?year=2026&countries=DE,JP'),
-      {},
-      CONTEXT
-    );
-    const body = await response.json();
-
-    expect(response.status).toBe(200);
-    expect(body.failed).toEqual(['JP']);
-    expect(body.countries.DE.length).toBeGreaterThan(0);
     // Absent, not empty: the client must be able to tell a failure from a
     // country that genuinely has no holidays.
-    expect(body.countries.JP).toBeUndefined();
+    expect(body.countries.US).toBeUndefined();
+    expect(body.countries.DE.length).toBeGreaterThan(0);
     expect(response.headers.get('Cache-Control')).toBe('no-store');
   });
 
   it('fails the request when nothing at all resolved', async () => {
-    stubBrokenCache();
-    stubNagerResponse([]);
-
-    const response = await handleHolidays(
-      new Request('https://example.com/api/holidays?year=2026&countries=DE,JP'),
-      {},
-      CONTEXT
-    );
-
+    const response = await handleHolidays(request('/api/holidays?year=2026&countries=DE,JP'), datasetEnv([], { throwing: ['DE', 'JP'] }));
     expect(response.status).toBe(502);
-  });
-});
-
-describe('scope parsing', () => {
-  beforeEach(() => {
-    stubEmptyCache();
-    stubNagerResponse([
-      { date: '2026-01-01', localName: 'Neujahr', name: "New Year's Day", types: ['Public'] },
-      { date: '2026-02-14', localName: 'Valentinstag', name: "Valentine's Day", types: ['Observance'] }
-    ]);
+    expect(response.headers.get('Cache-Control')).toBe('no-store');
   });
 
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
+  it('answers an uncovered country with an explicit unsupported status', async () => {
+    const response = await handleHolidays(request('/api/holidays?year=2026&country=ZZ'), datasetEnv());
+    const body = await response.json();
 
-  it('treats scope=extended the same as scope=all', async () => {
-    const read = async scope => {
-      const response = await handleHolidays(
-        new Request(`https://example.com/api/holidays?year=2026&country=DE&scope=${scope}`),
-        {},
-        CONTEXT
-      );
-      return response.json();
-    };
-
-    const [all, extended] = await Promise.all([read('all'), read('extended')]);
-
-    expect(extended.scope).toBe('all');
-    expect(extended.total).toBe(all.total);
+    expect(response.status).toBe(200);
+    expect(body.qualityByCountry.ZZ.status).toBe('unsupported');
+    expect(body.holidays).toEqual([]);
+    expect(response.headers.get('Cache-Control')).toBe('no-store');
   });
 });

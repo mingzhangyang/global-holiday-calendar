@@ -7,7 +7,6 @@ export default {
   "quality.stale": "正在显示此前保存的数据",
   "quality.noConfirmedResults": "暂无已确认的结果",
   "quality.availableUpcoming": "下一个已知节日",
-  "quality.coverageHint": "该国家或地区的法定假日覆盖尚未确认。",
   'app.title': '全球节日日历',
   'app.subtitle': '探索世界各地的文化庆典',
   'header.about': '关于',
@@ -60,6 +59,8 @@ export default {
 
   'about.button': '关于',
   'about.title': '关于全球节日日历',
+  'about.dataSource': '数据来源',
+  'about.dataSourceBody': '节日日期由开源项目 date-holidays（v3.26.0）的规则计算得出，按 CC BY-SA 3.0 许可提供。日期基于规则推算，可能与后续发布的官方安排（如调休）不同。',
   'about.description': '通过世界各地的节日和传统探索和庆祝文化多样性。我们的交互式日历帮助您发现丰富多彩的全球庆典，促进跨文化理解和欣赏。',
   'about.howToUse': '如何使用：',
   'about.usage': [

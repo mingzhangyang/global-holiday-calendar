@@ -9,6 +9,8 @@ routes = [
   { pattern = "holidays.orangely.xyz", custom_domain = true }
 ]
 
+# dist/ includes the generated holiday dataset under /data (dataset/build.mjs),
+# which the Worker reads through this binding.
 [assets]
 directory = "./dist"
 binding = "ASSETS"
@@ -27,4 +29,3 @@ simple = { limit = 10, period = 60 }
 # Secrets (set via: wrangler secret put <KEY_NAME>)
 # GEMINI_API_KEY        - Gemini API key (primary AI provider)
 # ZHIPU_API_KEY         - BigModel API key (fallback AI provider)
-# CALENDARIFIC_API_KEY  - Calendarific API key (optional, extra holiday data)

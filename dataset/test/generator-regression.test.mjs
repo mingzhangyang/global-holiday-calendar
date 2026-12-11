@@ -1,13 +1,7 @@
-import test from 'node:test';
+import {test} from 'vitest';
 import assert from 'node:assert/strict';
-import {spawnSync} from 'node:child_process';
-import {mkdtempSync,mkdirSync,writeFileSync,existsSync,readFileSync,rmSync} from 'node:fs';
-import {tmpdir} from 'node:os';
-import {join} from 'node:path';
-import {fileURLToPath} from 'node:url';
-import {generateCountryYear} from '../lib/generator.mjs';
+import {generateCountryYear,checkOfficial} from '../lib/generator.mjs';
 import {canonicalType} from '../lib/contract.mjs';
-import {createReleaseFixture} from './release-fixture.mjs';
 // Regression tests for the PR #10 review findings. Engines are synthetic
 // fixtures that reproduce the real date-holidays behaviours that were observed.
 const row=(date,name,rule,extra={})=>({date:`${date} 00:00:00`,name,rule,type:'public',...extra});
@@ -90,32 +84,24 @@ test('bank days are provider-typed but not scope=public (JP Jan 2/3, Dec 31)',()
   const h=find(generateCountryYear(E,'XX',2027),'January 2nd');
   assert.equal(h.providerType,'bank');assert.equal(h.scope,'extended');assert.equal(h.type,'observance');
 });
-test('check.mjs does not depend on the caller working directory',()=>{
-  const r=spawnSync(process.execPath,[fileURLToPath(new URL('../scripts/check.mjs',import.meta.url))],{cwd:tmpdir(),encoding:'utf8'});
-  assert.equal(r.status,0,r.stderr);
+test('regional public holiday in a minority of regions becomes a local (cultural, extended) holiday',()=>{
+  const E=engine({A:'A',B:'B',C:'C'},{},({state,y})=>[row(`${y}-01-01`,"New Year's Day",'01-01'),...(state==='A'?[row(`${y}-03-01`,'A Day','03-01')]:[]),...(state==='A'||state==='B'?[row(`${y}-04-01`,'AB Day','04-01')]:[])]);
+  const c=generateCountryYear(E,'XX',2027);
+  assert.deepEqual({type:find(c,'A Day').type,scope:find(c,'A Day').scope,providerType:find(c,'A Day').providerType,global:find(c,'A Day').global},{type:'cultural',scope:'extended',providerType:'public',global:false});
+  assert.deepEqual({type:find(c,'AB Day').type,scope:find(c,'AB Day').scope},{type:'public',scope:'public'});
+  assert.equal(find(c,"New Year's Day").scope,'public');
 });
-test('release.mjs: a blocked run leaves no staging directory and can be re-run',async t=>{
-  const dir=mkdtempSync(join(tmpdir(),'h15-release-'));
-  t.after(()=>rmSync(dir,{recursive:true,force:true}));
-  const fixture=await createReleaseFixture(dir);
-  mkdirSync(join(dir,'out.staging')); // stale leftover from an earlier interrupted run
-  for(let i=0;i<2;i++){
-    const r=fixture.runRelease();
-    assert.equal(r.status,2,r.stderr);
-    assert(!existsSync(join(dir,'out.staging')));assert(!existsSync(join(dir,'out')));
-    const gaps=JSON.parse(readFileSync(join(dir,'out.BLOCKED.json'),'utf8'));
-    assert.equal(gaps.length,56*21);
-    assert(gaps.every(g=>g.reason.includes('ENOENT')&&g.reason.includes('/reviews/')), 'every gap must be a deliberately missing shard review');
-    assert(r.stderr.includes('out.BLOCKED.json'));
-  }
+test('exactly half of the regions is not a majority; a state covered through all its sub-regions counts',()=>{
+  const E=engine({A:'A',B:'B'},{B:{R1:'R1',R2:'R2'}},({state,region,y})=>[row(`${y}-01-01`,"New Year's Day",'01-01'),...(state==='A'?[row(`${y}-03-01`,'Half Day','03-01')]:[]),...(state==='A'||(state==='B'&&region)?[row(`${y}-05-01`,'Spread Day','05-01')]:[])]);
+  const c=generateCountryYear(E,'XX',2027);
+  assert.equal(find(c,'Half Day').scope,'extended');
+  assert.equal(find(c,'Spread Day').scope,'public');
+  assert.deepEqual(find(c,'Spread Day').jurisdictions,['XX/A','XX/B/R1','XX/B/R2']);
 });
-test('release.mjs rejects a mismatched candidate-run approval before publishing',async t=>{
-  const dir=mkdtempSync(join(tmpdir(),'h15-release-provenance-'));
-  t.after(()=>rmSync(dir,{recursive:true,force:true}));
-  const fixture=await createReleaseFixture(dir);
-  writeFileSync(fixture.licenseReviewFile,JSON.stringify({...fixture.licenseReview,candidateRun:{...fixture.licenseReview.candidateRun,auditSha256:'b'.repeat(64)}}));
-  const r=fixture.runRelease();
-  assert.equal(r.status,1,r.stderr);
-  assert.match(r.stderr,/license review not bound to candidate run/);
-  assert(!existsSync(join(dir,'out.staging')));assert(!existsSync(join(dir,'out')));assert(!existsSync(join(dir,'out.BLOCKED.json')));
+test('a state-specific official sample accepts a local holiday that is statutory there',()=>{
+  const E=engine({A:'A',B:'B',C:'C'},{},({state,y})=>[row(`${y}-01-01`,"New Year's Day",'01-01'),...(state==='A'?[row(`${y}-03-01`,'A Day','03-01')]:[])]);
+  const c=generateCountryYear(E,'XX',2027);
+  const [regional]=checkOfficial(c,[{country:'XX',year:2027,date:'2027-03-01',state:'A'}]);
+  const [national]=checkOfficial(c,[{country:'XX',year:2027,date:'2027-03-01'}]);
+  assert.equal(regional.passed,true);assert.equal(national.passed,false);
 });

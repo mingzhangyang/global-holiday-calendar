@@ -1,4 +1,4 @@
-import {SOURCE,SOURCE_VERSION,SCHEMA,LICENSE,isCountry,isYear,isDate,nonempty,assert,canonicalType,sortUnique,validateRows,legacyUid,canonicalJson,sha256} from './contract.mjs';
+import {SOURCE,SOURCE_VERSION,SCHEMA,LICENSE,isCountry,isYear,isDate,nonempty,assert,canonicalType,sortUnique,validateRows,eventUid,canonicalJson} from './contract.mjs';
 // Rule strings are internal matching keys, not cross-provider IDs. Preserve
 // local calendar date instead of UTC-converting Date.start.
 function collect(instance,year) {
@@ -21,6 +21,23 @@ function collect(instance,year) {
   return rows;
 }
 function pathId(country,state,region) { return [country,state,region].filter(Boolean).map(s=>String(s).toUpperCase()).join('/'); }
+// A regional public holiday stays in scope=public only when it covers more
+// than this share of the country's top-level regions (US states, DE Länder,
+// GB nations). Otherwise it is a local holiday: `cultural`, scope=extended,
+// with providerType 'public' recording that it is statutory where it applies.
+export const MAJORITY_SHARE=0.5;
+// Share of top-level regions a holiday covers in full: the state itself, or
+// every one of its listed sub-regions.
+export function regionalShare(country,states,paths,jurisdictions){
+  if(!states.length)return 0;
+  const listed=new Set(jurisdictions);
+  const covered=states.filter(state=>{
+    if(listed.has(pathId(country,state)))return true;
+    const children=paths.filter(p=>p.state===state&&p.region);
+    return children.length>0&&children.every(p=>listed.has(p.id));
+  });
+  return covered.length/states.length;
+}
 function optionsMap(x) { if(x==null)return {}; assert(typeof x==='object'&&!Array.isArray(x),'invalid jurisdiction map');return x; }
 export function generateCountryYear(Engine,country,year,countryName=country) {
   assert(isCountry(country)&&isYear(year),'invalid country-year');
@@ -35,7 +52,7 @@ export function generateCountryYear(Engine,country,year,countryName=country) {
   }
   assert(new Set(paths.map(x=>x.id)).size===paths.length,'duplicate jurisdiction path');
   const issues=[], events=new Map(), occurrences=new Map();
-  // Event identity is the H1 name-based UID; the date/rule occurrence is used
+  // Event identity is the name-based ICS UID; the date/rule occurrence is used
   // only to recognise a region that renames a holiday instead of omitting it.
   const occKey=(date,rule)=>`${date}|${rule}`;
   for(const p of paths){
@@ -48,7 +65,7 @@ export function generateCountryYear(Engine,country,year,countryName=country) {
     const occ=new Map();occurrences.set(p.id,occ);
     for(const [key,localRow] of localized){
       const h=english.get(key)??localRow, localName=localRow.name;
-      const uid=legacyUid({...h,countryCode:country});
+      const uid=eventUid({...h,countryCode:country});
       if(!english.has(key))issues.push(`no English name, local name used: ${uid}`);
       if(!events.has(uid))events.set(uid,{date:h.date,name:h.name,localNames:new Map(),pathIds:new Set(),rules:new Set(),variants:new Map()});
       const row=events.get(uid);
@@ -101,7 +118,9 @@ export function generateCountryYear(Engine,country,year,countryName=country) {
     const variants=[...h.variants.values()].sort((a,b)=>Number(b.pathIds.has(country))-Number(a.pathIds.has(country))||b.pathIds.size-a.pathIds.size||Number(canonicalType(b.rawType)==='public')-Number(canonicalType(a.rawType)==='public')||`${a.rawType}|${a.substitute}`.localeCompare(`${b.rawType}|${b.substitute}`));
     const chosen=variants[0];
     if(variants.length>1)issues.push(`classification conflict: ${uid} (kept ${chosen.rawType}${chosen.substitute?'/substitute':''})`);
-    const type=canonicalType(chosen.rawType), localName=h.localNames.get(country)??[...h.localNames.values()][0];
+    let type=canonicalType(chosen.rawType);
+    if(type==='public'&&!nationwide&&regionalShare(country,states,paths,jurisdictions)<=MAJORITY_SHARE)type='cultural';
+    const localName=h.localNames.get(country)??[...h.localNames.values()][0];
     const localNameVariants=Object.fromEntries([...h.localNames,...extraNames].sort(([a],[b])=>a.localeCompare(b)));
     holidays.push({id:`dataset-${h.date}-${encodeURIComponent(h.name)}-${country}`,name:h.name,localName,date:h.date,countryCode:country,country:countryName,type,scope:type==='public'?'public':'extended',source:SOURCE,sourceVersion:SOURCE_VERSION,global:nationwide,subdivisionCodes:sortUnique(subdivisionCodes),jurisdictions:sortUnique(jurisdictions),substitute:chosen.substitute,providerType:chosen.rawType,rules:sortUnique(h.rules),localNameVariants});
   }
@@ -109,33 +128,24 @@ export function generateCountryYear(Engine,country,year,countryName=country) {
   validateRows(holidays,country,year);
   return {schema:SCHEMA,country,year,status:'candidate',source:SOURCE,sourceVersion:SOURCE_VERSION,license:LICENSE,issues:sortUnique(issues),jurisdictionInventory:paths.map(p=>p.id),holidays};
 }
-// Reviewed, year-specific whole-record replacements; no AI or automatic
-// guesswork. Corrections bind to the exact original candidate digest.
-export async function applyCorrections(candidate,correction) {
-  if(!correction)return candidate;
-  assert(correction.country===candidate.country&&correction.year===candidate.year&&correction.baseSha256===await sha256(canonicalJson(candidate)),'correction base mismatch');
-  assert(nonempty(correction.reference)&&nonempty(correction.reviewer)&&nonempty(correction.license)&&correction.redistributionApproved===true,'unapproved correction');
-  validateRows(correction.holidays,candidate.country,candidate.year);
-  return {...candidate,holidays:correction.holidays,correction:{reference:correction.reference,reviewer:correction.reviewer,license:correction.license,baseSha256:correction.baseSha256},issues:sortUnique([...candidate.issues,'official correction requires release review'])};
-}
 export function checkOfficial(candidate,checks){
-  return checks.filter(c=>c.country===candidate.country&&c.year===candidate.year).map(c=>({...c,passed:candidate.holidays.some(h=>h.date===c.date&&h.scope==='public'&&(c.substitute===undefined||h.substitute===c.substitute)&&(!c.state||(!h.global&&h.jurisdictions.includes(`${c.country}/${c.state}`)))&&(!c.namePattern||new RegExp(c.namePattern,'i').test(h.name+' '+h.localName))&&(!c.excludedState||!h.jurisdictions.includes(`${c.country}/${c.excludedState}`)))}));
+  return checks.filter(c=>c.country===candidate.country&&c.year===candidate.year).map(c=>({...c,passed:candidate.holidays.some(h=>h.date===c.date&&(h.scope==='public'||(Boolean(c.state)&&h.providerType==='public'))&&(c.substitute===undefined||h.substitute===c.substitute)&&(!c.state||(!h.global&&h.jurisdictions.includes(`${c.country}/${c.state}`)))&&(!c.namePattern||new RegExp(c.namePattern,'i').test(h.name+' '+h.localName))&&(!c.excludedState||!h.jurisdictions.includes(`${c.country}/${c.excludedState}`)))}));
 }
 
-// Keep H1's existing computed observance implementation separate from the
-// third-party rules. It is injected from the exact H1 checkout at build time.
-// Do not reimplement astronomical or regional cultural rules in H1.5.
-export function appendH1Observances(candidate,observances){
+// The app's own calculated observances (worker/observances.js: solar terms,
+// equinoxes, regional seasonal markers) are merged in at build time, after the
+// third-party rules; a same-name same-day rule-based holiday wins.
+export function appendObservances(candidate,observances){
   assert(candidate.status==='candidate'&&Array.isArray(observances),'invalid observances');
   const byKey=new Map(candidate.holidays.map(h=>[`${h.date}/${h.name.toLowerCase().trim().replace(/\s+/g,' ')}`,h]));
   const issues=[...candidate.issues];
   for(const row of observances){
-    assert(row?.countryCode===candidate.country&&isDate(row.date,candidate.year)&&nonempty(row.name)&&row.scope==='extended','invalid H1 calculated observance');
+    assert(row?.countryCode===candidate.country&&isDate(row.date,candidate.year)&&nonempty(row.name)&&row.scope==='extended','invalid calculated observance');
     const key=`${row.date}/${row.name.toLowerCase().trim().replace(/\s+/g,' ')}`;
     if(byKey.has(key)){const h=byKey.get(key);if(h.name!==row.name)issues.push(`observance UID spelling collision: ${key}`);continue;}
     byKey.set(key,{...row,localName:row.localName||row.name,global:true,jurisdictions:[candidate.country],subdivisionCodes:[],substitute:false,source:row.source||'calculated'});
   }
   const holidays=[...byKey.values()].sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name,'en'));
   validateRows(holidays,candidate.country,candidate.year);
-  return {...candidate,holidays,issues:sortUnique(issues),h1ObservancesIncluded:true};
+  return {...candidate,holidays,issues:sortUnique(issues),observancesIncluded:true};
 }

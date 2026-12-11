@@ -1,8 +1,7 @@
 // GET /api/holidays/search?q=diwali&year=2026
 //
-// Cross-country search runs at the edge, where the per-country holiday cache
-// already lives. The client used to pull every supported country's full year
-// into the browser just to filter it locally; now it sends the query instead.
+// Cross-country search runs in the Worker, next to the dataset shards, so the
+// browser sends the query instead of downloading every country's year.
 
 import { getCountryHolidayData, omitProse, CORS_HEADERS, parseYear } from './holidays.js';
 import { parseCountryParams } from './countries.js';
@@ -13,7 +12,7 @@ import { SEARCH_COUNTRY_CODES } from '../shared/search-countries.js';
 const MAX_RESULTS = 30;
 const MIN_QUERY_LENGTH = 2;
 
-export async function handleHolidaySearch(request, env, ctx) {
+export async function handleHolidaySearch(request, env) {
   const url = new URL(request.url);
 
   if (request.method === 'OPTIONS') {
@@ -35,22 +34,9 @@ export async function handleHolidaySearch(request, env, ctx) {
     ? parseCountryParams(url.searchParams, { max: 20 })
     : SEARCH_COUNTRY_CODES;
 
-  const cache = caches.default;
-  const cacheKey = new Request(
-    `https://holiday-cache.internal/search?v=4&secondary=${Boolean(env?.CALENDARIFIC_API_KEY)}&q=${encodeURIComponent(query)}&year=${year}&scope=${scope}&countries=${requested.join(',')}`,
-    { method: 'GET' }
-  );
-
-  const cached = await cache.match(cacheKey);
-  if (cached) {
-    const response = new Response(cached.body, cached);
-    Object.entries(CORS_HEADERS).forEach(([key, value]) => response.headers.set(key, value));
-    return response;
-  }
-
   const perCountry = await Promise.all(requested.map(async code => {
     try {
-      return { code, ...await getCountryHolidayData(year, code, env, ctx) };
+      return { code, ...await getCountryHolidayData(year, code, env) };
     } catch (error) {
       console.warn(`Search skipped ${code}:`, error.message);
       return { code, holidays: [], quality: { status: 'unavailable' } };
@@ -73,7 +59,7 @@ export async function handleHolidaySearch(request, env, ctx) {
     .slice(0, MAX_RESULTS)
     .map(omitProse);
 
-  const response = jsonResponse({
+  return jsonResponse({
     query,
     year,
     scope,
@@ -84,14 +70,6 @@ export async function handleHolidaySearch(request, env, ctx) {
     results,
     total: results.length
   }, degraded ? 'no-store' : undefined);
-
-  if (!degraded) {
-    const put = cache.put(cacheKey, response.clone());
-    if (ctx?.waitUntil) ctx.waitUntil(put);
-    else await put;
-  }
-
-  return response;
 }
 
 function jsonResponse(data, cacheControl = 'public, max-age=86400', status = 200) {

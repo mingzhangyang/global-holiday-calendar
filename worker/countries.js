@@ -1,9 +1,9 @@
-// Shared country metadata for the Worker.
+// Shared country metadata for the Worker and the dataset build.
 //
 // The app addresses countries by ISO 3166-1 alpha-2 code everywhere. The
-// curated list below is the "popular countries" whitelist: it is intersected
-// with Nager's live AvailableCountries list at request time, so a code that
-// Nager drops (or never supported) disappears on its own.
+// curated list below is the "popular countries" short list the picker shows
+// first. dataset/build.mjs fails if any of them has no holiday rules, so the
+// picker can never offer a popular country the API cannot answer for.
 
 export const POPULAR_COUNTRY_CODES = [
   // Americas
@@ -60,9 +60,17 @@ export function getCountryCode(country) {
   return NAME_TO_CODE[raw.toLowerCase()] || raw.toUpperCase();
 }
 
+let regionNames;
+
 export function getCountryName(code) {
   const normalized = String(code || '').toUpperCase();
-  return COUNTRY_NAMES[normalized] || normalized;
+  if (COUNTRY_NAMES[normalized]) return COUNTRY_NAMES[normalized];
+  try {
+    regionNames ??= new Intl.DisplayNames(['en'], { type: 'region' });
+    return regionNames.of(normalized) || normalized;
+  } catch {
+    return normalized;
+  }
 }
 
 export function isValidCountryCode(code) {
@@ -81,64 +89,4 @@ export function parseCountryParams(searchParams, { max = 12, fallback = 'US' } =
     .filter(isValidCountryCode);
 
   return [...new Set(codes)].slice(0, max);
-}
-
-const NAGER_COUNTRIES_URL = 'https://date.nager.at/api/v3/AvailableCountries';
-
-/**
- * Fetch Nager's supported-country list, intersected with the curated
- * whitelist. Falls back to the whitelist when the upstream call fails so the
- * country picker is never empty.
- */
-export async function fetchSupportedCountries({ hasSecondary = false } = {}) {
-  try {
-    const response = await fetch(NAGER_COUNTRIES_URL, {
-      headers: { 'User-Agent': 'Holiday-Calendar-Worker/1.0' },
-      cf: { cacheTtlByStatus: { '200-599': -1 } }
-    });
-
-    if (!response.ok) {
-      throw new Error(`Nager AvailableCountries error: ${response.status}`);
-    }
-
-    const data = await response.json();
-    if (!Array.isArray(data) || data.length === 0) {
-      throw new Error('Nager AvailableCountries returned no data');
-    }
-
-    const upstream = new Map(
-      data
-        .filter(entry => isValidCountryCode(entry?.countryCode))
-        .map(entry => [entry.countryCode.toUpperCase(), entry.name])
-    );
-
-    // Union, not intersection: a curated country stays on the list even when
-    // Nager has no data for it (India, Malaysia, Thailand and Taiwan are
-    // covered by Calendarific and by the calculated observances instead).
-    const popular = POPULAR_COUNTRY_CODES.map(code => ({
-      code,
-      name: COUNTRY_NAMES[code] || upstream.get(code) || code,
-      popular: true,
-      coverage: upstream.has(code) ? 'primary' : hasSecondary ? 'secondary' : 'unconfirmed'
-    }));
-
-    const popularCodes = new Set(popular.map(entry => entry.code));
-    const rest = [...upstream.entries()]
-      .filter(([code]) => !popularCodes.has(code))
-      .map(([code, name]) => ({ code, name: COUNTRY_NAMES[code] || name, popular: false, coverage: 'primary' }))
-      .sort((a, b) => a.name.localeCompare(b.name));
-
-    return { countries: [...popular, ...rest], source: 'nager' };
-  } catch (error) {
-    console.warn('Falling back to the built-in country list:', error.message);
-    return {
-      countries: POPULAR_COUNTRY_CODES.map(code => ({
-        code,
-        name: COUNTRY_NAMES[code] || code,
-        popular: true,
-        coverage: 'unknown'
-      })),
-      source: 'fallback'
-    };
-  }
 }
