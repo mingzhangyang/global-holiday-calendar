@@ -5,29 +5,20 @@
 //   GET /api/holidays?year=2026&countries=US,GB&scope=all → batch, everything
 //
 // `scope` defaults to `public`: only days that actually close offices. Every
-// other observance (Calendarific's observances, solar terms, equinoxes,
+// other observance (bank days, optional days, solar terms, equinoxes,
 // regional seasonal markers) is `extended` and is returned only on request.
+//
+// The data is the build-time dataset (dataset/build.mjs), served by this
+// Worker's own ASSETS binding: no third-party API is called at request time.
 
 import { getCountryCode, getCountryName, isValidCountryCode, parseCountryParams } from './countries.js';
-import {
-  SCOPE_EXTENDED,
-  SCOPE_PUBLIC,
-  getScopeForType,
-  hasRecognizedHolidayType,
-  normalizeHolidayType,
-  normalizeNagerType,
-  normalizeScopeParam
-} from '../shared/holiday-taxonomy.js';
+import { SCOPE_PUBLIC, normalizeScopeParam } from '../shared/holiday-taxonomy.js';
 import { MAX_BATCH_COUNTRIES } from '../shared/api-limits.js';
-import { getCulturalObservances } from './observances.js';
+import { validateRows } from '../dataset/lib/contract.mjs';
+import { isCoveredCountry } from './coverage.js';
 
-const MIN_YEAR = 2015;
-const MAX_YEAR = 2035;
-// Bumped whenever the shape or the content of a cached payload changes, so
-// a deployed edge cache cannot keep serving the previous version for a day.
-// v4: a failed upstream lookup is no longer stored as an empty year.
-// v6: provider classifications must be validated before caching.
-const CACHE_VERSION = '6';
+export const MIN_YEAR = 2015;
+export const MAX_YEAR = 2035;
 
 export const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -58,7 +49,7 @@ export function parseYear(value) {
   return year;
 }
 
-export async function handleHolidays(request, env, ctx) {
+export async function handleHolidays(request, env) {
   const url = new URL(request.url);
 
   if (request.method === 'OPTIONS') {
@@ -90,7 +81,7 @@ export async function handleHolidays(request, env, ctx) {
     // `countries`, so the client can tell "no data" from "no holidays".
     const results = await Promise.all(countryCodes.map(async code => {
       try {
-        return { code, ...await getCountryHolidayData(year, code, env, ctx) };
+        return { code, ...await getCountryHolidayData(year, code, env) };
       } catch (error) {
         console.error(`Holiday lookup failed for ${code} ${year}:`, error.message);
         return { code, holidays: [], quality: { status: 'unavailable' } };
@@ -156,84 +147,83 @@ function shapeHolidays(holidays, scope, includeDescription) {
   return scoped.map(omitProse);
 }
 
+// Any origin works: the ASSETS binding only looks at the path.
+const ASSET_ORIGIN = 'https://assets.local';
+
+/** Fetch one generated dataset file through the ASSETS binding. */
+export async function readDatasetFile(env, path) {
+  return env.ASSETS.fetch(new Request(`${ASSET_ORIGIN}/data/${path}`));
+}
+
+function unavailable(reason) {
+  return { holidays: [], quality: { status: 'unavailable', reason } };
+}
+
 /**
- * All known holidays for one country and year, normalized and de-duplicated.
- *
- * The edge cache always holds the full (public + extended) set so switching
- * scope in the UI is a filter, not another origin fetch.
+ * True only for a shard that satisfies the same record contract the build
+ * enforced (dataset/lib/contract.mjs): the right country and year, at least one
+ * public holiday, dates inside the year, scope matching type, unique UIDs. An
+ * empty or damaged asset is unavailable, never a valid empty calendar.
  */
-export async function getCountryHolidayData(year, countryCode, env, ctx) {
-  const code = getCountryCode(countryCode);
-  if (!isValidCountryCode(code)) return { holidays: [], quality: { status: 'unsupported' } };
-  const cache = caches.default;
-  const cacheKey = new Request(
-    `https://holiday-cache.internal/holidays?year=${year}&country=${code}&v=${CACHE_VERSION}&secondary=${Boolean(env?.CALENDARIFIC_API_KEY)}`,
-    { method: 'GET' }
-  );
-  const cached = await cache.match(cacheKey);
-  if (cached) {
-    try {
-      const data = await cached.json();
-      if (Array.isArray(data.holidays) && data.quality?.status === 'complete') return data;
-    } catch (error) {
-      console.warn('Discarding unreadable holiday cache entry:', error.message);
-    }
-  }
-  const data = await fetchHolidays(year, code, env);
-  if (data.quality.status === 'complete') {
-    const cacheableResponse = new Response(JSON.stringify(data), {
-      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=86400' }
-    });
-    if (ctx?.waitUntil) ctx.waitUntil(cache.put(cacheKey, cacheableResponse));
-    else await cache.put(cacheKey, cacheableResponse);
-  }
-  return data;
-}
-
-export async function getCountryHolidays(year, countryCode, env, ctx) {
-  const data = await getCountryHolidayData(year, countryCode, env, ctx);
-  if (data.quality.status !== 'complete') throw new SourceUnavailable('holiday data');
-  return data.holidays;
-}
-
-async function fetchHolidays(year, countryCode, env) {
-  const sources = { nager: 'unavailable', calendarific: env?.CALENDARIFIC_API_KEY ? 'unavailable' : 'disabled' };
-  let nagerHolidays = [];
-  let calendarificHolidays = [];
+export function isValidShard(shard, code, year) {
+  if (shard?.country !== code || shard.year !== year || !Array.isArray(shard.holidays)) return false;
   try {
-    const result = await fetchFromNager(year, countryCode);
-    sources.nager = result.status;
-    nagerHolidays = result.holidays;
-  } catch (error) {
-    console.warn(`Nager unavailable for ${countryCode} ${year}:`, error.message);
+    validateRows(shard.holidays.map(row => ({ ...row, countryCode: code })), code, year);
+    return true;
+  } catch {
+    return false;
   }
-  if (env?.CALENDARIFIC_API_KEY) {
-    try {
-      calendarificHolidays = await fetchFromCalendarific(year, countryCode, env.CALENDARIFIC_API_KEY);
-      sources.calendarific = 'ok';
-    } catch (error) {
-      console.warn(`Calendarific unavailable for ${countryCode} ${year}:`, error.message);
-    }
-  }
-  const status = classifyQuality(sources, calendarificHolidays.some(holiday => holiday.scope === SCOPE_PUBLIC));
-  const quality = { status, sources, updatedAt: new Date().toISOString() };
-  if (status === 'unavailable') return { holidays: [], quality };
-  const holidays = mergeHolidays([...nagerHolidays, ...calendarificHolidays, ...getCulturalObservances(year, countryCode)])
-    .map(holiday => withCulturalInfo(holiday, getCountryName(countryCode)))
-    .sort((a, b) => a.date.localeCompare(b.date));
-  return { holidays, quality };
 }
 
-// 'complete' means the configured providers answered and at least one has
-// statutory coverage; it is not a claim of official or exhaustive coverage.
-export function classifyQuality(sources, secondaryHasPublic) {
-  if (sources.nager === 'ok') return sources.calendarific === 'unavailable' ? 'partial' : 'complete';
-  if (sources.nager === 'unsupported') {
-    if (sources.calendarific === 'ok' && secondaryHasPublic) return 'complete';
-    if (sources.calendarific === 'unavailable' || sources.calendarific === 'ok') return 'partial';
-    return 'unsupported';
+/**
+ * All holidays for one country and year, public and extended alike, so
+ * switching scope in the UI is a filter rather than another lookup.
+ *
+ * A country the dataset does not cover is `unsupported`; a covered country
+ * whose shard is missing, unreadable or invalid is `unavailable`, never an
+ * empty year.
+ */
+export async function getCountryHolidayData(year, countryCode, env) {
+  const code = getCountryCode(countryCode);
+  // Coverage comes from the pinned inventory, never from whether an asset
+  // happens to be readable: a covered country's missing shard is unavailable.
+  if (!isValidCountryCode(code) || !isCoveredCountry(code) ||
+      !Number.isInteger(year) || year < MIN_YEAR || year > MAX_YEAR) {
+    return { holidays: [], quality: { status: 'unsupported' } };
   }
-  return sources.calendarific === 'ok' ? 'partial' : 'unavailable';
+
+  let shard;
+  try {
+    const response = await readDatasetFile(env, `holidays/${code}/${year}.json`);
+    if (response.status === 404) return unavailable('dataset shard missing');
+    if (!response.ok) return unavailable(`dataset responded ${response.status}`);
+    shard = await response.json();
+  } catch (error) {
+    console.error(`Dataset read failed for ${code} ${year}:`, error.message);
+    return unavailable('dataset unreadable');
+  }
+  if (!isValidShard(shard, code, year)) return unavailable('dataset shard malformed');
+
+  const countryName = shard.countryName || getCountryName(code);
+  const holidays = shard.holidays.map(row => withCulturalInfo({
+    ...row,
+    countryCode: code,
+    country: countryName,
+    description: row.description || describe(row, countryName)
+  }));
+  return {
+    holidays,
+    quality: { status: 'complete', sources: { dataset: 'ok' }, dataset: `${shard.source}@${shard.sourceVersion}` }
+  };
+}
+
+function describe(holiday, countryName) {
+  const where = holiday.global ? countryName : `parts of ${countryName}`;
+  // providerType 'public' outside scope=public: a local holiday, statutory
+  // only in a minority of the country's regions.
+  if (holiday.scope === SCOPE_PUBLIC || holiday.providerType === 'public') return `${holiday.name} is a public holiday in ${where}.`;
+  if (holiday.providerType === 'bank') return `${holiday.name} is a bank holiday in ${where}; many offices close, but it is not a statutory public holiday.`;
+  return `${holiday.name} is observed in ${where}.`;
 }
 
 export class SourceUnavailable extends Error {
@@ -242,132 +232,6 @@ export class SourceUnavailable extends Error {
     this.name = 'SourceUnavailable';
     this.source = source;
   }
-}
-
-async function fetchFromNager(year, countryCode) {
-  const apiUrl = `https://date.nager.at/api/v3/PublicHolidays/${year}/${countryCode}`;
-
-  let response;
-  try {
-    response = await fetch(apiUrl, {
-      headers: { 'User-Agent': 'Holiday-Calendar-Worker/1.0' },
-      // Cache only normalized, validated results in the Worker cache.
-      cf: { cacheTtlByStatus: { '200-599': -1 } }
-    });
-  } catch (error) {
-    console.error(`Nager API request failed for ${countryCode} ${year}:`, error.message);
-    throw new SourceUnavailable('nager');
-  }
-
-  if (!response.ok) {
-    console.error(`Nager API error ${response.status} for ${countryCode} ${year}`);
-    throw new SourceUnavailable('nager');
-  }
-
-  // 204 means this provider does not cover the country/year. A malformed
-  // successful response is a failure, not a confirmed empty dataset.
-  if (response.status === 204) return { status: 'unsupported', holidays: [] };
-  const body = await response.text();
-  const data = JSON.parse(body);
-  if (!Array.isArray(data) || !data.every(holiday =>
-    validProviderRecord(holiday?.name, holiday?.date) && validNagerTypes(holiday.types))) {
-    throw new SourceUnavailable('nager');
-  }
-
-  const countryName = getCountryName(countryCode);
-
-  return { status: 'ok', holidays: data.map(holiday => {
-    const type = normalizeNagerType(holiday.types);
-    const date = toDateOnly(holiday.date);
-
-    return {
-      id: `nager-${date}-${slug(holiday.name)}`,
-      name: holiday.name,
-      localName: holiday.localName || holiday.name,
-      date,
-      country: countryName,
-      countryCode,
-      type,
-      scope: getScopeForType(type),
-      source: 'nager',
-      global: holiday.global,
-      fixed: holiday.fixed,
-      description: `${holiday.name} is a ${type === 'public' ? 'public holiday' : 'day observed'} in ${countryName}.`
-    };
-  }) };
-}
-
-async function fetchFromCalendarific(year, countryCode, apiKey) {
-  const apiUrl = `https://calendarific.com/api/v2/holidays?api_key=${apiKey}&country=${countryCode}&year=${year}`;
-
-  const response = await fetch(apiUrl, {
-    headers: { 'User-Agent': 'Holiday-Calendar-Worker/1.0' }
-  });
-
-  if (!response.ok) {
-    console.error(`Calendarific API error ${response.status} for ${countryCode} ${year}`);
-    throw new SourceUnavailable('calendarific');
-  }
-
-  const data = await response.json();
-
-  if (!Array.isArray(data.response?.holidays) ||
-      !data.response.holidays.every(holiday =>
-        validProviderRecord(holiday?.name, holiday?.date?.iso) &&
-        hasRecognizedHolidayType(holiday.primary_type || holiday.type))) {
-    throw new SourceUnavailable('calendarific');
-  }
-
-  const countryName = getCountryName(countryCode);
-
-  return data.response.holidays.map(holiday => {
-    // Astronomical events come back as full ISO datetimes
-    // ("2026-06-21T08:24:00+08:00"); keep only the calendar date.
-    const date = toDateOnly(holiday.date?.iso);
-    const rawType = holiday.primary_type || holiday.type;
-    const type = normalizeHolidayType(rawType);
-
-    return {
-      id: `calendarific-${date}-${slug(holiday.name)}`,
-      name: holiday.name,
-      localName: holiday.name,
-      date,
-      country: countryName,
-      countryCode,
-      type,
-      subtype: typeof holiday.primary_type === 'string' ? holiday.primary_type : undefined,
-      scope: getScopeForType(type),
-      source: 'calendarific',
-      description: holiday.description || `${holiday.name} is observed in ${countryName}.`,
-      canonical_url: holiday.canonical_url
-    };
-  });
-}
-
-// Nager's types field is a nonempty array of documented enum values.
-const NAGER_TYPES = new Set(['public', 'bank', 'school', 'authorities', 'optional', 'observance']);
-
-function validNagerTypes(types) {
-  return Array.isArray(types) && types.length > 0 && types.every(type =>
-    typeof type === 'string' && NAGER_TYPES.has(type.toLowerCase()));
-}
-
-function validProviderRecord(name, rawDate) {
-  if (typeof name !== 'string' || !name.trim() || typeof rawDate !== 'string') return false;
-  const date = toDateOnly(rawDate);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
-  const parsed = new Date(`${date}T00:00:00Z`);
-  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date;
-}
-
-function toDateOnly(value) {
-  return typeof value === 'string' ? value.split('T')[0] : String(value ?? '');
-}
-
-function slug(value) {
-  return String(value ?? '')
-    .toLowerCase()
-    .replace(/\s+/g, '-');
 }
 
 function normalizeName(name) {
@@ -382,71 +246,6 @@ export function matchesHolidayName(holiday, name) {
   const target = normalizeName(name);
   if (!target) return false;
   return normalizeName(holiday?.name) === target || normalizeName(holiday?.localName) === target;
-}
-
-// Nager is authoritative for statutory days; Calendarific fills in the rest;
-// calculated observances come last and never displace a real holiday.
-const SOURCE_PRIORITY = { nager: 3, calendarific: 2 };
-
-function sourceRank(holiday) {
-  return SOURCE_PRIORITY[holiday.source] ?? 1;
-}
-
-/**
- * Overlay `winner` onto `loser`, ignoring keys the winner only declares.
- *
- * Object spread skips *missing* keys but not keys present with the value
- * `undefined`, so a plain `{...loser, ...winner}` lets a source that merely
- * mentions a field (Calendarific always writes `subtype`, sometimes as
- * undefined) erase the other source's real value.
- */
-function mergeDefined(loser, winner) {
-  const merged = { ...loser };
-
-  Object.entries(winner).forEach(([key, value]) => {
-    if (value !== undefined) merged[key] = value;
-  });
-
-  return merged;
-}
-
-/**
- * Collapse the same day reported by several sources into one entry, keeping
- * the highest-priority record and backfilling fields the winner lacks.
- */
-export function mergeHolidays(holidays) {
-  const byKey = new Map();
-
-  holidays
-    .filter(holiday => /^\d{4}-\d{2}-\d{2}$/.test(holiday.date))
-    .forEach(holiday => {
-      const key = `${holiday.date}-${normalizeName(holiday.name)}`;
-      const existing = byKey.get(key);
-
-      if (!existing) {
-        byKey.set(key, holiday);
-        return;
-      }
-
-      const winner = sourceRank(holiday) > sourceRank(existing) ? holiday : existing;
-      const loser = winner === holiday ? existing : holiday;
-
-      byKey.set(key, {
-        ...mergeDefined(loser, winner),
-        // A statutory classification from any source wins: Calendarific often
-        // knows a day is national when Nager files it as an observance.
-        type: winner.type === 'public' || loser.type === 'public' ? 'public' : winner.type,
-        scope:
-          winner.scope === SCOPE_PUBLIC || loser.scope === SCOPE_PUBLIC
-            ? SCOPE_PUBLIC
-            : SCOPE_EXTENDED,
-        localName: winner.localName || loser.localName,
-        description: winner.description || loser.description,
-        culturalInfo: winner.culturalInfo || loser.culturalInfo
-      });
-    });
-
-  return [...byKey.values()];
 }
 
 // Curated context for the handful of holidays where a generic sentence would

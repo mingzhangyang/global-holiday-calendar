@@ -10,6 +10,10 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+
+# Generated holiday dataset (npm run build:data)
+/public/data/
+/.cache/
 *.local
 
 # Wrangler

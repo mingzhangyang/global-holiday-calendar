@@ -1,1 +1,0 @@
-{"name":"global-holiday-dataset-h15","private":true,"type":"module","engines":{"node":">=22 <26"},"scripts":{"test":"TZ=Pacific/Kiritimati node --test test/*.node-test.mjs && TZ=Pacific/Niue node --test test/*.node-test.mjs","generate":"node scripts/generate.mjs","release":"node scripts/release.mjs","check":"node scripts/check.mjs"},"dependencies":{"date-holidays":"3.26.0"}}

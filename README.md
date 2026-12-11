@@ -18,16 +18,18 @@ Live: [https://holidays.orangely.xyz](https://holidays.orangely.xyz)
 - **One canonical taxonomy** — `public`, `religious`, `seasonal`, `cultural`, `observance` —
   shared by the API, the calendar dots, the category chips and the legend, so a colour on
   screen always means the same thing
-- **Real-time holiday data** from Nager.Date and Calendarific, merged and de-duplicated at the edge
+- **Self-contained holiday dataset** generated at build time from the open-source
+  [date-holidays](https://github.com/commenthol/date-holidays) rules (199 countries, 2015–2035,
+  CC BY-SA 3.0) and served from the Worker's own static assets: no third-party holiday API at runtime
 - **AI-powered detailed information** using Gemini (with Zhipu BigModel fallback)
 - **Calculated observances** no provider offers: the 24 Chinese solar terms (China Standard
   Time), equinoxes and solstices (Meeus, resolved to each country's local date), and regional
   seasonal markers
-- **Smart caching** at the edge and in the browser: a month is fetched once per country and year
+- **Smart caching** in the browser: a month is fetched once per country and year
 
 ### 🌐 Country Filtering
 - Countries are addressed by **ISO 3166-1 alpha-2 code** everywhere — state, URLs, storage and API
-- Country list comes from **Nager's live coverage**, with a curated short list of ~56 common
+- Country list comes from **the generated dataset**, with a curated short list of ~56 common
   countries shown first and a searchable long tail behind "show all"
 - Names are localized per UI language via `Intl.DisplayNames`; flags are derived from the code
 - Up to 12 countries at a time, matching what the API answers in one request
@@ -69,9 +71,6 @@ Live: [https://holidays.orangely.xyz](https://holidays.orangely.xyz)
 
    # Set fallback AI provider secret (Zhipu BigModel GLM-4.7-Flash, format: id.secret)
    npx wrangler secret put ZHIPU_API_KEY
-
-   # (Optional) Set Calendarific API key for extended holiday data
-   npx wrangler secret put CALENDARIFIC_API_KEY
    ```
 
 4. **Start the development server**
@@ -98,14 +97,20 @@ npm run test:e2e      # Playwright against a production build (browsers: npm run
 ### Build & Deploy
 
 ```bash
-# Build static assets for production
+# Generate the holiday dataset (public/data/; skipped only when the inputs are
+# unchanged and every generated file still matches its recorded hash)
+npm run build:data
+
+# Build static assets for production (runs build:data first)
 npm run build
 
 # Deploy full-stack application (frontend assets + worker) to Cloudflare
 npm run deploy
 ```
 
-The built files will be in the `dist` directory and deployed alongside the worker.
+The built files, including the dataset under `dist/data/`, are deployed alongside the worker.
+A cold `build:data` takes a few minutes; it fails if any country-year cannot be generated or an
+official sample date is missing, and writes review signals to `.cache/dataset/report.json`.
 
 ## 🛠️ Technology Stack
 
@@ -124,7 +129,8 @@ The built files will be in the `dist` directory and deployed alongside the worke
 ### Edge & Serverless Backend
 - **Cloudflare Workers** - Serverless runtime hosting both static assets and API routes
 - **Gemini 3.5 Flash-Lite & Zhipu GLM-4.7-Flash** - Dual-AI pipeline for detailed holiday backgrounds
-- **Cloudflare Cache API** - Edge caching for upstream holiday and AI queries
+- **Workers static assets** - The generated holiday dataset, read through the `ASSETS` binding
+- **Cloudflare Cache API** - Edge caching for AI answers
 
 ### Development Tools
 - **Vitest** - Unit and timezone regression testing
@@ -184,8 +190,13 @@ global-holiday-calendar/
 │   ├── types.ts                  # Shared Holiday / Country shapes
 │   ├── App.jsx                   # Application root and data orchestration
 │   └── index.css                 # Global Tailwind styles & design tokens
+├── dataset/                      # Build-time holiday dataset (date-holidays → public/data)
+│   ├── build.mjs                 # npm run build:data: generate, validate, write shards
+│   ├── lib/                      # Generator, record contract, official-calendar probe
+│   ├── config/                   # Pinned rule inventory and official date samples
+│   └── test/                     # Fixture-engine and real-engine tests
 ├── worker/
-│   ├── countries.js              # ISO helpers, curated whitelist, Nager country list
+│   ├── countries.js              # ISO helpers, curated short list, English names
 │   ├── country-list.js           # GET /api/countries
 │   ├── holiday-info.js           # POST /api/holiday-info (AI background)
 │   ├── holidays.js               # GET /api/holidays (single + batch, scoped)
@@ -196,7 +207,7 @@ global-holiday-calendar/
 │   └── index.js                  # Routing for /api/*, indexable pages, static assets
 ├── shared/                       # Imported by BOTH the Worker and the bundle
 │   ├── api-limits.js             # The batch ceiling the API and the picker share
-│   ├── holiday-taxonomy.js       # Provider type → canonical type, the one copy
+│   ├── holiday-taxonomy.js       # Canonical holiday types and scopes, the one copy
 │   └── ics-format.js             # RFC 5545 escaping, dates, and octet-safe folding
 ├── playwright.config.ts          # E2E config (builds and previews the app)
 ├── tsconfig.json                 # TypeScript configuration

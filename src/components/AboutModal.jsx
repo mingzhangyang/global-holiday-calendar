@@ -67,6 +67,18 @@ const AboutModal = ({ isOpen, onClose }) => {
               </ul>
             </div>
             
+            <div className="surface-card-muted rounded-2xl p-4">
+              <h3 className="mb-2 font-semibold text-slate-900 dark:text-white">
+                {t('about.dataSource')}
+              </h3>
+              <p className="text-sm leading-relaxed">{t('about.dataSourceBody')}</p>
+              <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                <a className="focus-ring rounded text-teal-700 underline dark:text-teal-300" href="https://github.com/commenthol/date-holidays" target="_blank" rel="noopener noreferrer">date-holidays</a>
+                <a className="focus-ring rounded text-teal-700 underline dark:text-teal-300" href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>
+                <a className="focus-ring rounded text-teal-700 underline dark:text-teal-300" href="/data/ATTRIBUTION.txt" target="_blank" rel="noopener noreferrer">Attribution</a>
+              </p>
+            </div>
+
             <div className="soft-divider border-t pt-4">
               <p className="text-sm text-slate-500 dark:text-slate-400">
                 {t('legend.note')}

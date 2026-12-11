@@ -7,7 +7,6 @@ export default {
   "quality.stale": "Données enregistrées précédemment",
   "quality.noConfirmedResults": "Aucun résultat confirmé",
   "quality.availableUpcoming": "Prochain jour férié connu",
-  "quality.coverageHint": "La couverture des jours fériés de ce pays reste à confirmer.",
   'app.title': 'Calendrier des Fêtes Mondiales',
   'app.subtitle': 'Découvrez les célébrations culturelles du monde entier',
   'header.about': 'À propos',
@@ -60,6 +59,8 @@ export default {
 
   'about.button': 'À propos',
   'about.title': 'À propos du Calendrier des Fêtes Mondiales',
+  'about.dataSource': 'Source des données',
+  'about.dataSourceBody': 'Les dates sont calculées à partir des règles open source de date-holidays (v3.26.0) et partagées sous CC BY-SA 3.0. Elles reposent sur des règles et peuvent différer d’annonces officielles tardives.',
   'about.description': 'Explorez et célébrez la diversité culturelle à travers les fêtes et traditions du monde entier. Notre calendrier interactif vous aide à découvrir la riche tapisserie des célébrations mondiales, favorisant la compréhension et l\'appréciation interculturelles.',
   'about.howToUse': 'Comment utiliser :',
   'about.usage': [

@@ -7,7 +7,6 @@ export default {
   "quality.stale": "Mostrando datos guardados anteriormente",
   "quality.noConfirmedResults": "No hay resultados confirmados",
   "quality.availableUpcoming": "Próximo festivo conocido",
-  "quality.coverageHint": "La cobertura de festivos oficiales de este país no está confirmada.",
   'app.title': 'Calendario de Fiestas Globales',
   'app.subtitle': 'Descubre celebraciones culturales en todo el mundo',
   'header.about': 'Acerca de',
@@ -60,6 +59,8 @@ export default {
 
   'about.button': 'Acerca de',
   'about.title': 'Acerca del Calendario de Fiestas Globales',
+  'about.dataSource': 'Fuente de datos',
+  'about.dataSourceBody': 'Las fechas se calculan con las reglas de código abierto de date-holidays (v3.26.0) y se comparten bajo CC BY-SA 3.0. Se basan en reglas y pueden diferir de anuncios oficiales posteriores.',
   'about.description': 'Explore y celebre la diversidad cultural a través de fiestas y tradiciones de todo el mundo. Nuestro calendario interactivo le ayuda a descubrir el rico tapiz de celebraciones globales, fomentando la comprensión y apreciación intercultural.',
   'about.howToUse': 'Cómo usar:',
   'about.usage': [

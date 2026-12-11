@@ -1,12 +1,12 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { handleCountryMonthPage, handleSitemap, matchCountryMonthPath } from './pages.js';
 import { handleIcsFeed } from './ics.js';
-import { TEST_CONTEXT as CONTEXT, stubEmptyCache, stubNagerResponse } from './test-helpers.js';
+import { datasetEnv, holiday, shard } from './test-helpers.js';
 
-function stubEdge(holidays = []) {
-  stubEmptyCache();
-  stubNagerResponse(holidays);
-}
+const DE_2026 = shard('DE', 2026, [
+  holiday('2026-01-01', "New Year's Day", { localName: 'Neujahr' }),
+  holiday('2026-02-01', 'Later Holiday')
+], 'Germany');
 
 describe('country/month page routing', () => {
   it('matches the indexable path shape', () => {
@@ -24,22 +24,12 @@ describe('country/month page routing', () => {
 });
 
 describe('rendered country/month page', () => {
-  beforeEach(() => {
-    stubEdge([
-      { date: '2026-01-01', localName: 'Neujahr', name: "New Year's Day", types: ['Public'] },
-      { date: '2026-02-01', localName: 'Later', name: 'Later Holiday', types: ['Public'] }
-    ]);
-  });
-
-  afterEach(() => vi.unstubAllGlobals());
-
   it('serves indexable HTML for the requested month only', async () => {
     const match = matchCountryMonthPath('/de/2026-01');
     const response = await handleCountryMonthPage(
       match,
       new Request('https://example.com/de/2026-01'),
-      {},
-      CONTEXT
+      datasetEnv([DE_2026])
     );
     const html = await response.text();
 
@@ -57,23 +47,20 @@ describe('rendered country/month page', () => {
     const response = await handleCountryMonthPage(
       match,
       new Request('https://example.com/DE/2026-01'),
-      {},
-      CONTEXT
+      datasetEnv([DE_2026])
     );
 
     expect(response.status).toBe(301);
     expect(response.headers.get('Location')).toBe('https://example.com/de/2026-01');
   });
 
-  it('escapes upstream text instead of injecting it', async () => {
-    vi.unstubAllGlobals();
-    stubEdge([{ date: '2026-01-05', localName: '<script>x</script>', name: '<script>alert(1)</script>', types: ['Public'] }]);
+  it('escapes dataset text instead of injecting it', async () => {
+    const env = datasetEnv([shard('DE', 2026, [holiday('2026-01-05', '<script>alert(1)</script>', { localName: '<script>x</script>' })])]);
 
     const response = await handleCountryMonthPage(
       matchCountryMonthPath('/de/2026-01'),
       new Request('https://example.com/de/2026-01'),
-      {},
-      CONTEXT
+      env
     );
     const html = await response.text();
 
@@ -95,17 +82,10 @@ describe('sitemap', () => {
 });
 
 describe('ICS feed', () => {
-  beforeEach(() => {
-    stubEdge([{ date: '2026-01-01', localName: 'Neujahr', name: "New Year's Day", types: ['Public'] }]);
-  });
-
-  afterEach(() => vi.unstubAllGlobals());
-
   it('serves a subscribable calendar', async () => {
     const response = await handleIcsFeed(
-      new Request('https://example.com/api/holidays.ics?country=DE&years=1'),
-      {},
-      CONTEXT
+      new Request('https://example.com/api/holidays.ics?country=DE&year=2026&years=1'),
+      datasetEnv([DE_2026])
     );
     const body = await response.text();
 
@@ -115,15 +95,26 @@ describe('ICS feed', () => {
     expect(body).toContain('SUMMARY:New Year\'s Day (Neujahr)');
     expect(body).toContain('DTSTART;VALUE=DATE:20260101');
     expect(body.endsWith('END:VCALENDAR')).toBe(true);
+    expect(body).toContain("UID:20260101-New%20Year's%20Day-DE@global-holiday-calendar");
     // RFC 5545 requires CRLF line endings.
     expect(body).toContain('\r\n');
+  });
+
+  it('includes extended observances only for scope=all', async () => {
+    const env = datasetEnv([shard('DE', 2026, [
+      holiday('2026-01-01', "New Year's Day"),
+      holiday('2026-02-14', "Valentine's Day", { type: 'observance' })
+    ])]);
+    const read = async scope => (await handleIcsFeed(new Request(`https://example.com/api/holidays.ics?country=DE&year=2026&years=1&scope=${scope}`), env)).text();
+
+    expect(await read('public')).not.toContain("Valentine's Day");
+    expect(await read('all')).toContain("Valentine's Day");
   });
 
   it('rejects a request without a usable country', async () => {
     const response = await handleIcsFeed(
       new Request('https://example.com/api/holidays.ics?country=zzz1'),
-      {},
-      CONTEXT
+      datasetEnv([DE_2026])
     );
 
     expect(response.status).toBe(400);

@@ -172,7 +172,6 @@ const CountryFilter = ({
                 >
                   <span className="text-lg" aria-hidden="true">{getCountryFlag(country.code)}</span>
                   <span className="font-medium flex-1 truncate">{country.displayName}</span>
-                  {country.coverage !== 'primary' && <span className="text-xs text-amber-700 dark:text-amber-300" role="img" aria-label={t('quality.coverageHint')} title={t('quality.coverageHint')}>?</span>}
                   {isSelected && (
                     <span className="h-2.5 w-2.5 rounded-full bg-teal-500 shadow-[0_0_0_4px_rgba(20,184,166,0.15)]" />
                   )}

@@ -7,7 +7,6 @@ export default {
   "quality.stale": "Showing previously saved data",
   "quality.noConfirmedResults": "No confirmed results",
   "quality.availableUpcoming": "Next known holiday",
-  "quality.coverageHint": "Statutory coverage has not been confirmed for this country.",
   // 页面标题和头部
   'app.title': 'Global Holiday Calendar',
   'app.subtitle': 'Discover cultural celebrations worldwide',
@@ -66,6 +65,8 @@ export default {
   // 关于页面
   'about.button': 'About',
   'about.title': 'About Global Holiday Calendar',
+  'about.dataSource': 'Data source',
+  'about.dataSourceBody': 'Holiday dates are calculated from the open-source date-holidays rules (v3.26.0) and shared under CC BY-SA 3.0. They are rule-based and may differ from late official announcements.',
   'about.description': 'Explore and celebrate cultural diversity through holidays and traditions from around the world. Our interactive calendar helps you discover the rich tapestry of global celebrations, fostering cross-cultural understanding and appreciation.',
   'about.howToUse': 'How to use:',
   'about.usage': [

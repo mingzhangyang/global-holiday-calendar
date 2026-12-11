@@ -7,7 +7,6 @@ export default {
   "quality.stale": "Zuvor gespeicherte Daten",
   "quality.noConfirmedResults": "Keine bestätigten Ergebnisse",
   "quality.availableUpcoming": "Nächster bekannter Feiertag",
-  "quality.coverageHint": "Die Abdeckung gesetzlicher Feiertage für dieses Land ist nicht bestätigt.",
   'app.title': 'Globaler Feiertagskalender',
   'app.subtitle': 'Entdecken Sie kulturelle Feiern weltweit',
   'header.about': 'Über uns',
@@ -60,6 +59,8 @@ export default {
 
   'about.button': 'Über uns',
   'about.title': 'Über den Globalen Feiertagskalender',
+  'about.dataSource': 'Datenquelle',
+  'about.dataSourceBody': 'Die Feiertage werden aus den Open-Source-Regeln von date-holidays (v3.26.0) berechnet und unter CC BY-SA 3.0 bereitgestellt. Sie sind regelbasiert und können von späteren amtlichen Bekanntmachungen abweichen.',
   'about.description': 'Erkunden und feiern Sie kulturelle Vielfalt durch Feiertage und Traditionen aus aller Welt. Unser interaktiver Kalender hilft Ihnen, das reiche Geflecht globaler Feiern zu entdecken und fördert interkulturelles Verständnis und Wertschätzung.',
   'about.howToUse': 'Verwendung:',
   'about.usage': [

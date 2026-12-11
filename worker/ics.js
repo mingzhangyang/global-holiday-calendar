@@ -11,7 +11,7 @@ import { compactDate, escapeIcsText, foldLine, nextDayCompact } from '../shared/
 const MAX_YEARS = 3;
 const DEFAULT_YEARS = 2;
 
-export async function handleIcsFeed(request, env, ctx) {
+export async function handleIcsFeed(request, env) {
   if (request.method === 'OPTIONS') {
     return new Response(null, { status: 204, headers: CORS_HEADERS });
   }
@@ -36,7 +36,7 @@ export async function handleIcsFeed(request, env, ctx) {
 
   const collected = await Promise.all(years.flatMap(year => countryCodes.map(async code => {
     try {
-      return await getCountryHolidayData(year, code, env, ctx);
+      return await getCountryHolidayData(year, code, env);
     } catch (error) {
       console.warn(`ICS feed skipped ${code} ${year}:`, error.message);
       return { holidays: [], quality: { status: 'unavailable' } };

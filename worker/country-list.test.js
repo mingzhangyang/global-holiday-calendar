@@ -1,40 +1,60 @@
-import { describe, it, expect, afterEach, vi } from 'vitest';
-import { fetchSupportedCountries, POPULAR_COUNTRY_CODES } from './countries.js';
+import { describe, it, expect } from 'vitest';
+import { handleCountries } from './country-list.js';
+import { getCountryName } from './countries.js';
+import { COVERED_COUNTRY_CODES, isCoveredCountry, validateCountryList } from './coverage.js';
+import { datasetEnv } from './test-helpers.js';
 
-afterEach(() => vi.unstubAllGlobals());
+const request = new Request('https://example.com/api/countries');
+const fullList = () => [...COVERED_COUNTRY_CODES].map(code => ({ code, name: `Name ${code}`, popular: code === 'US' }));
 
-describe('supported country list', () => {
-  it('keeps curated countries that Nager does not cover', async () => {
-    // Nager returns neither India nor Taiwan; Calendarific and the calculated
-    // observances do, so the picker must still offer them.
-    vi.stubGlobal('fetch', vi.fn(async () => ({
-      ok: true,
-      json: async () => [
-        { countryCode: 'US', name: 'United States' },
-        { countryCode: 'DE', name: 'Germany' },
-        { countryCode: 'ZW', name: 'Zimbabwe' }
-      ]
-    })));
-
-    const { countries, source } = await fetchSupportedCountries();
-    const codes = countries.map(country => country.code);
-
-    expect(source).toBe('nager');
-    expect(codes).toContain('IN');
-    expect(codes).toContain('TW');
-    // Countries outside the curated list come along, unflagged.
-    expect(countries.find(country => country.code === 'ZW')?.popular).toBe(false);
-    expect(countries.filter(country => country.popular)).toHaveLength(POPULAR_COUNTRY_CODES.length);
+describe('pinned coverage', () => {
+  it('is the 199-code inventory the dataset build enforces', () => {
+    expect(COVERED_COUNTRY_CODES.size).toBe(199);
+    expect(isCoveredCountry('us')).toBe(true);
+    expect(isCoveredCountry('ZZ')).toBe(false);
   });
 
-  it('falls back to the curated list when Nager is unreachable', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => {
-      throw new Error('network down');
-    }));
+  it.each([
+    ['not an array', { countries: [] }],
+    ['an empty entry', [...fullList().slice(1), {}]],
+    ['a null entry', [...fullList().slice(1), null]],
+    ['a missing name', [...fullList().slice(1), { code: fullList()[0].code, name: ' ' }]],
+    ['an uncovered code', [...fullList(), { code: 'ZZ', name: 'Nowhere' }]],
+    ['a duplicate code', [...fullList(), fullList()[0]]],
+    ['a truncated list', fullList().slice(0, 1)]
+  ])('rejects a country list with %s', (_label, countries) => {
+    expect(() => validateCountryList(countries)).toThrow();
+  });
+});
 
-    const { countries, source } = await fetchSupportedCountries();
+describe('GET /api/countries', () => {
+  it('serves the generated country list once it matches the pinned coverage', async () => {
+    const response = await handleCountries(request, datasetEnv([], { countries: fullList() }));
+    const body = await response.json();
 
-    expect(source).toBe('fallback');
-    expect(countries).toHaveLength(POPULAR_COUNTRY_CODES.length);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Cache-Control')).toBe('public, max-age=86400');
+    expect(body.source).toBe('dataset');
+    expect(body.total).toBe(199);
+    expect(body.countries[0]).toEqual({ code: fullList()[0].code, name: fullList()[0].name, popular: fullList()[0].popular });
+    expect(body.countries.filter(country => country.popular)).toEqual([{ code: 'US', name: 'Name US', popular: true }]);
+  });
+
+  it.each([
+    ['missing', false],
+    ['truncated', [{ code: 'US', name: 'United States', popular: true }]],
+    ['malformed', [{}]]
+  ])('answers 503, not a shorter picker, when the list is %s', async (_label, countries) => {
+    const response = await handleCountries(request, datasetEnv([], { countries }));
+    expect(response.status).toBe(503);
+    expect(response.headers.get('Cache-Control')).toBe('no-store');
+  });
+});
+
+describe('getCountryName', () => {
+  it('uses the curated English name, then Intl, then the code', () => {
+    expect(getCountryName('tr')).toBe('Türkiye');
+    expect(getCountryName('ZW')).toBe('Zimbabwe');
+    expect(getCountryName('XX')).toBe('XX');
   });
 });

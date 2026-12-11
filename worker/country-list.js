@@ -1,54 +1,38 @@
 // GET /api/countries — the country picker's source of truth.
 //
-// Backed by Nager's AvailableCountries list so the picker can never offer a
-// country the holiday API cannot answer for. `popular` marks the curated
-// short list the UI shows first.
+// The list is generated with the holiday dataset (dataset/build.mjs) and
+// checked against the pinned coverage before it is served, so the picker can
+// never offer a country the holiday API cannot answer for, and a truncated or
+// malformed list is a 503 rather than a silently shorter picker.
+// `popular` marks the curated short list the UI shows first.
 
-import { fetchSupportedCountries } from './countries.js';
-import { CORS_HEADERS } from './holidays.js';
+import { CORS_HEADERS, readDatasetFile } from './holidays.js';
+import { validateCountryList } from './coverage.js';
 
-// v2: the list is now a union with the curated whitelist, not an
-// intersection with Nager's coverage.
-const CACHE_KEY = 'https://holiday-cache.internal/countries?v=3';
+function jsonResponse(body, status, cacheControl) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...CORS_HEADERS, 'Content-Type': 'application/json', 'Cache-Control': cacheControl }
+  });
+}
 
-export async function handleCountries(request, env, ctx) {
+export async function handleCountries(request, env) {
   if (request.method === 'OPTIONS') {
     return new Response(null, { status: 204, headers: CORS_HEADERS });
   }
 
   if (request.method !== 'GET') {
-    return new Response(JSON.stringify({ error: 'Method not allowed' }), {
-      status: 405,
-      headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' }
-    });
+    return jsonResponse({ error: 'Method not allowed' }, 405, 'no-store');
   }
 
-  const cache = caches.default;
-  const cacheKey = new Request(`${CACHE_KEY}&secondary=${Boolean(env?.CALENDARIFIC_API_KEY)}`, { method: 'GET' });
-
-  const cached = await cache.match(cacheKey);
-  if (cached) {
-    const response = new Response(cached.body, cached);
-    Object.entries(CORS_HEADERS).forEach(([key, value]) => response.headers.set(key, value));
-    return response;
+  try {
+    const response = await readDatasetFile(env, 'countries.json');
+    if (!response.ok) throw new Error(`dataset responded ${response.status}`);
+    const data = await response.json();
+    const countries = validateCountryList(data?.countries);
+    return jsonResponse({ countries, total: countries.length, source: 'dataset' }, 200, 'public, max-age=86400');
+  } catch (error) {
+    console.error('Country list unavailable:', error.message);
+    return jsonResponse({ error: 'Country list unavailable' }, 503, 'no-store');
   }
-
-  const { countries, source } = await fetchSupportedCountries({ hasSecondary: Boolean(env?.CALENDARIFIC_API_KEY) });
-  const body = JSON.stringify({ countries, total: countries.length, source });
-
-  const response = new Response(body, {
-    headers: {
-      ...CORS_HEADERS,
-      'Content-Type': 'application/json',
-      'Cache-Control': source === 'nager' ? 'public, max-age=604800' : 'no-store'
-    }
-  });
-
-  if (source === 'nager') {
-    const put = cache.put(cacheKey, response.clone());
-    if (ctx?.waitUntil) ctx.waitUntil(put);
-    else await put;
-  }
-
-  return response;
 }
