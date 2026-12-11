@@ -1,0 +1,79 @@
+[
+  {
+    "country": "JP",
+    "year": 2019,
+    "date": "2019-05-06",
+    "substitute": true,
+    "reference": "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html",
+    "namePattern": "振替|substitut|Children"
+  },
+  {
+    "country": "JP",
+    "year": 2027,
+    "date": "2027-03-22",
+    "substitute": true,
+    "reference": "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html",
+    "namePattern": "equinox|春分|振替"
+  },
+  {
+    "country": "GB",
+    "year": 2027,
+    "date": "2027-01-04",
+    "state": "SCT",
+    "substitute": true,
+    "reference": "https://www.gov.uk/bank-holidays",
+    "namePattern": "new year|january",
+    "excludedState": "ENG"
+  },
+  {
+    "country": "GB",
+    "year": 2027,
+    "date": "2027-03-17",
+    "state": "NIR",
+    "reference": "https://www.gov.uk/bank-holidays",
+    "namePattern": "patrick",
+    "excludedState": "ENG"
+  },
+  {
+    "country": "GB",
+    "year": 2027,
+    "date": "2027-08-02",
+    "state": "SCT",
+    "reference": "https://www.gov.uk/bank-holidays",
+    "namePattern": "summer",
+    "excludedState": "ENG"
+  },
+  {
+    "country": "GB",
+    "year": 2027,
+    "date": "2027-08-30",
+    "state": "ENG",
+    "reference": "https://www.gov.uk/bank-holidays",
+    "namePattern": "summer",
+    "excludedState": "SCT"
+  },
+  {
+    "country": "US",
+    "year": 2027,
+    "date": "2027-06-18",
+    "substitute": true,
+    "reference": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
+    "namePattern": "juneteenth"
+  },
+  {
+    "country": "US",
+    "year": 2027,
+    "date": "2027-07-05",
+    "substitute": true,
+    "reference": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
+    "namePattern": "independence"
+  },
+  {
+    "country": "US",
+    "year": 2027,
+    "date": "2027-12-24",
+    "substitute": true,
+    "reference": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
+    "namePattern": "christmas"
+  }
+]

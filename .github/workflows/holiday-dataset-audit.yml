@@ -1,0 +1,189 @@
+name: H1.5 candidate dataset audit
+
+# Candidate generation only. No deployment, production R2, provider keys, or
+# production data release. Runs on explicitly pushed changes to the audit tools.
+on:
+  pull_request:
+    paths:
+      - 'tools/holiday-dataset-h15/**'
+      - '.github/workflows/holiday-dataset-audit.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: h15-candidate-audit-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  lock:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: tools/holiday-dataset-h15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Resolve one exact dependency tree for both timezones
+        run: |
+          if [ ! -f package-lock.json ]; then
+            npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          fi
+          node -e 'const p=require("./package-lock.json").packages["node_modules/date-holidays"]; if(p?.version!=="3.26.0" || !p.integrity?.startsWith("sha512-")) process.exit(1);'
+          sha256sum package-lock.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: h15-dependency-lock
+          path: tools/holiday-dataset-h15/package-lock.json
+          if-no-files-found: error
+          retention-days: 14
+
+  audit:
+    needs: lock
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: plus14
+            tz: Pacific/Kiritimati
+          - label: minus11
+            tz: Pacific/Niue
+    env:
+      TZ: ${{ matrix.tz }}
+    defaults:
+      run:
+        working-directory: tools/holiday-dataset-h15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - uses: actions/download-artifact@v4
+        with:
+          name: h15-dependency-lock
+          path: tools/holiday-dataset-h15
+      - name: Install exact lock and run existing checks
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run check
+          npm test
+      - name: Independently compare real-engine 2027 public dates with official calendars
+        id: official
+        run: |
+          mkdir -p "$RUNNER_TEMP/h15-report"
+          cp node_modules/date-holidays/LICENSE "$RUNNER_TEMP/h15-report/UPSTREAM-LICENSE.txt"
+          cat > "$RUNNER_TEMP/h15-report/CANDIDATE-NOTICE.txt" <<'NOTICE'
+          Unapproved candidate data and diagnostic evidence, not an official calendar or production release.
+          Derived from date-holidays 3.26.0 by commenthol and contributors.
+          Source: https://github.com/commenthol/date-holidays/tree/v3.26.0
+          Data: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/).
+          The included upstream LICENSE contains attribution information.
+          Engine code: ISC. Derived data changed by rule evaluation, date/name/type and jurisdiction normalization, and addition of existing H1 observances.
+          Official date comparisons are diagnostic only, with references in the report.
+          No historical vendor data or unreviewed official-data corrections are used.
+          NOTICE
+          set +e
+          node scripts/probe-official-calendars.mjs "$RUNNER_TEMP/h15-report/official-calendar-audit.json" 2>&1 | tee "$RUNNER_TEMP/h15-report/official-calendar.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+      - name: Generate all country/year candidates with the real engine
+        id: generate
+        run: |
+          mkdir -p "$RUNNER_TEMP/h15-report"
+          set +e
+          npm run generate -- "$RUNNER_TEMP/h15-candidates" "$GITHUB_WORKSPACE" ./config/inventory.candidate-only.json 2>&1 | tee "$RUNNER_TEMP/h15-report/generation.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          if [ -f "$RUNNER_TEMP/h15-candidates/audit.json" ]; then
+            cp "$RUNNER_TEMP/h15-candidates/audit.json" "$RUNNER_TEMP/h15-report/audit.json"
+          fi
+      - name: Independently read back and verify all candidate shards
+        id: inspect
+        run: |
+          set +e
+          node scripts/audit-candidates.mjs inspect "$RUNNER_TEMP/h15-candidates" "$RUNNER_TEMP/h15-report/audit-summary.json" "$(git rev-parse HEAD)" 2>&1 | tee "$RUNNER_TEMP/h15-report/inspection.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+      - name: Archive unapproved candidate data with attribution (UTC+14 only)
+        if: ${{ always() && matrix.label == 'plus14' }}
+        run: |
+          if [ -d "$RUNNER_TEMP/h15-candidates" ] && [ -f "$RUNNER_TEMP/h15-candidates/UPSTREAM-LICENSE.txt" ]; then
+            cp "$RUNNER_TEMP/h15-report/CANDIDATE-NOTICE.txt" "$RUNNER_TEMP/h15-candidates/CANDIDATE-NOTICE.txt"
+            tar -czf "$RUNNER_TEMP/h15-candidates-UNAPPROVED.tar.gz" -C "$RUNNER_TEMP" h15-candidates
+          fi
+      - name: Upload candidate-only audit evidence even when checks fail
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: h15-audit-${{ matrix.label }}
+          path: ${{ runner.temp }}/h15-report/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Upload candidate archive (not a release)
+        if: ${{ always() && matrix.label == 'plus14' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: h15-candidates-UNAPPROVED
+          path: ${{ runner.temp }}/h15-candidates-UNAPPROVED.tar.gz
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Fail the audit on generation or inspection gaps
+        if: ${{ always() }}
+        env:
+          GENERATE_CODE: ${{ steps.generate.outputs.code }}
+          INSPECT_CODE: ${{ steps.inspect.outputs.code }}
+          OFFICIAL_CODE: ${{ steps.official.outputs.code }}
+        run: test "$GENERATE_CODE" = 0 && test "$INSPECT_CODE" = 0 && test "$OFFICIAL_CODE" = 0
+
+  compare:
+    needs: [lock, audit]
+    if: ${{ always() && needs.lock.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: h15-audit-*
+          path: ${{ runner.temp }}/h15-audits
+      - name: Compare every country-year digest and official check across timezones
+        run: |
+          set +e
+          node tools/holiday-dataset-h15/scripts/audit-candidates.mjs compare \
+            "$RUNNER_TEMP/h15-audits/h15-audit-plus14/audit-summary.json" \
+            "$RUNNER_TEMP/h15-audits/h15-audit-minus11/audit-summary.json" \
+            "$RUNNER_TEMP/h15-timezone-comparison.json"
+          code=$?
+          cmp "$RUNNER_TEMP/h15-audits/h15-audit-plus14/official-calendar-audit.json" "$RUNNER_TEMP/h15-audits/h15-audit-minus11/official-calendar-audit.json"
+          probe_code=$?
+          set -e
+          test "$code" = 0 && test "$probe_code" = 0
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: h15-timezone-comparison
+          path: ${{ runner.temp }}/h15-timezone-comparison.json
+          if-no-files-found: warn
+          retention-days: 14

@@ -1,0 +1,9 @@
+node_modules/
+candidate-output*/
+release-output*/
+integration-overlay*/
+old-inventory.json
+reviews/
+corrections/
+license-review.json
+BLOCKED.json
