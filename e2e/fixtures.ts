@@ -74,11 +74,11 @@ export async function stubHolidayApi(page: Page) {
       codes.map(code => [code, code === 'US' && year === '2026' ? US_HOLIDAYS : []])
     );
 
-    return route.fulfill({ json: { year: Number(year), scope: 'public', countries, total: 0 } });
+    return route.fulfill({ json: { year: Number(year), scope: 'public', countries, qualityByCountry: Object.fromEntries(codes.map(code => [code, { status: 'complete' }])), total: 0 } });
   });
 
   await page.route('**/api/holidays/search?*', route =>
-    route.fulfill({ json: { results: US_HOLIDAYS, total: US_HOLIDAYS.length } })
+    route.fulfill({ json: { results: US_HOLIDAYS, total: US_HOLIDAYS.length, qualityByCountry: { US: { status: 'complete' } } } })
   );
 }
 

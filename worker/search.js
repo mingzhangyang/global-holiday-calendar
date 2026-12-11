@@ -4,7 +4,7 @@
 // already lives. The client used to pull every supported country's full year
 // into the browser just to filter it locally; now it sends the query instead.
 
-import { getCountryHolidays, omitProse, CORS_HEADERS, parseYear } from './holidays.js';
+import { getCountryHolidayData, omitProse, CORS_HEADERS, parseYear } from './holidays.js';
 import { parseCountryParams } from './countries.js';
 import { normalizeScopeParam } from '../shared/holiday-taxonomy.js';
 
@@ -22,7 +22,7 @@ export async function handleHolidaySearch(request, env, ctx) {
 
   const query = (url.searchParams.get('q') || '').trim().toLowerCase();
   if (query.length < MIN_QUERY_LENGTH) {
-    return jsonResponse({ query, results: [], total: 0 }, 'no-store');
+    return jsonResponse({ query, results: [], total: 0, qualityByCountry: {} }, 'no-store');
   }
 
   const year = parseYear(url.searchParams.get('year') || new Date().getUTCFullYear().toString());
@@ -37,7 +37,7 @@ export async function handleHolidaySearch(request, env, ctx) {
 
   const cache = caches.default;
   const cacheKey = new Request(
-    `https://holiday-cache.internal/search?v=2&q=${encodeURIComponent(query)}&year=${year}&scope=${scope}&countries=${requested.join(',')}`,
+    `https://holiday-cache.internal/search?v=4&secondary=${Boolean(env?.CALENDARIFIC_API_KEY)}&q=${encodeURIComponent(query)}&year=${year}&scope=${scope}&countries=${requested.join(',')}`,
     { method: 'GET' }
   );
 
@@ -48,19 +48,22 @@ export async function handleHolidaySearch(request, env, ctx) {
     return response;
   }
 
-  let degraded = false;
-  const perCountry = await Promise.all(
-    requested.map(code =>
-      getCountryHolidays(year, code, env, ctx).catch(error => {
-        degraded = true;
-        console.warn(`Search skipped ${code}:`, error.message);
-        return [];
-      })
-    )
-  );
+  const perCountry = await Promise.all(requested.map(async code => {
+    try {
+      return { code, ...await getCountryHolidayData(year, code, env, ctx) };
+    } catch (error) {
+      console.warn(`Search skipped ${code}:`, error.message);
+      return { code, holidays: [], quality: { status: 'unavailable' } };
+    }
+  }));
+  const qualityByCountry = Object.fromEntries(perCountry.map(({ code, quality }) => [code, quality]));
+  const degraded = perCountry.some(entry => entry.quality.status !== 'complete');
+  if (perCountry.length && perCountry.every(entry => entry.quality.status === 'unavailable')) {
+    return jsonResponse({ error: 'Holiday search unavailable', qualityByCountry }, 'no-store', 503);
+  }
 
   const results = perCountry
-    .flat()
+    .flatMap(entry => entry.holidays)
     .filter(holiday => (scope === 'all' ? true : holiday.scope === 'public'))
     .filter(holiday =>
       holiday.name?.toLowerCase().includes(query) ||
@@ -77,9 +80,10 @@ export async function handleHolidaySearch(request, env, ctx) {
     // This is the common-country list (or the caller's own selection), not
     // every country the calendar can show.
     searchedCountries: requested,
+    qualityByCountry,
     results,
     total: results.length
-  });
+  }, degraded ? 'no-store' : undefined);
 
   if (!degraded) {
     const put = cache.put(cacheKey, response.clone());

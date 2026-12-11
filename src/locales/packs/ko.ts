@@ -1,5 +1,13 @@
 // 韩语
 export default {
+  "quality.incomplete": "일부 공휴일 데이터가 누락되었을 수 있습니다.",
+  "quality.partial": "일부 데이터 출처가 불완전하거나 사용 불가합니다",
+  "quality.unavailable": "일시적으로 데이터를 사용할 수 없습니다",
+  "quality.unsupported": "법정 공휴일 범위가 확인되지 않았습니다",
+  "quality.stale": "이전에 저장한 데이터를 표시 중입니다",
+  "quality.noConfirmedResults": "확인된 결과가 없습니다",
+  "quality.availableUpcoming": "다음으로 확인된 공휴일",
+  "quality.coverageHint": "이 국가의 법정 공휴일 제공 범위는 확인되지 않았습니다.",
   'app.title': '글로벌 휴일 달력',
   'app.subtitle': '전 세계 문화 축제를 발견하세요',
   'header.about': '정보',

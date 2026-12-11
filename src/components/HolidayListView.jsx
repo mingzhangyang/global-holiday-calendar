@@ -17,6 +17,7 @@ const HolidayListView = ({
   monthHolidays = {},
   loading = false,
   error = null,
+  incomplete = false,
   onRetry,
   hasSelection = true,
   selectedCategory = 'all',
@@ -114,10 +115,10 @@ const HolidayListView = ({
           <div className="py-8 text-center">
             <Calendar className="mx-auto mb-4 h-16 w-16 text-slate-400 dark:text-slate-500" />
             <h3 className="mb-2 text-lg font-semibold text-slate-900 dark:text-white">
-              {t('listView.noHolidays')}
+              {t(incomplete ? 'quality.noConfirmedResults' : 'listView.noHolidays')}
             </h3>
             <p className="text-slate-600 dark:text-slate-400">
-              {t('listView.noHolidaysDescription')}
+              {t(incomplete ? 'quality.incomplete' : 'listView.noHolidaysDescription')}
             </p>
           </div>
         )}

@@ -5,7 +5,7 @@
 import type { Country } from '../types';
 
 const COUNTRIES_ENDPOINT = '/api/countries';
-const STORAGE_KEY = 'country-list-v1';
+const STORAGE_KEY = 'country-list-v2';
 const STORAGE_TTL = 7 * 24 * 60 * 60 * 1000;
 
 // Offline fallback: mirrors the Worker's curated whitelist so the picker
@@ -176,13 +176,15 @@ export async function fetchCountries(): Promise<Country[]> {
         throw new Error('Empty country list');
       }
 
-      countriesCache = data.countries as Country[];
-      persistCountries(countriesCache);
-      return countriesCache;
+      const countries = data.countries as Country[];
+      if (data.source === 'nager') {
+        countriesCache = countries;
+        persistCountries(countriesCache);
+      }
+      return countries;
     } catch (error) {
       console.warn('Falling back to the built-in country list:', error);
-      countriesCache = FALLBACK_COUNTRIES;
-      return countriesCache;
+      return FALLBACK_COUNTRIES;
     } finally {
       inFlightRequest = null;
     }

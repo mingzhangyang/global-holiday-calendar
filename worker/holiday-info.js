@@ -7,7 +7,7 @@
 // The prompt is built from that record's name, not from the raw request body.
 
 import { getCountryCode, getCountryName, isValidCountryCode } from './countries.js';
-import { getCountryHolidays, matchesHolidayName, parseYear } from './holidays.js';
+import { getCountryHolidayData, matchesHolidayName, parseYear } from './holidays.js';
 
 const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
 const DEFAULT_ZHIPU_MODEL = 'glm-4.7-flash';
@@ -225,15 +225,18 @@ async function resolveKnownHoliday({ holiday, country, countryCode, date, env, c
     return { error: 'Unknown country.', status: 400 };
   }
 
-  let holidays;
+  let data;
   try {
-    holidays = await getCountryHolidays(year, code, env, ctx);
+    data = await getCountryHolidayData(year, code, env, ctx);
   } catch (error) {
     console.error(`AI lookup skipped; holiday data unavailable for ${code} ${year}:`, error.message);
     return { error: 'Holiday data is temporarily unavailable.', status: 503 };
   }
 
-  const match = holidays.find(entry => matchesHolidayName(entry, holiday));
+  const match = data.holidays.find(entry => matchesHolidayName(entry, holiday));
+  if (!match && data.quality.status !== 'complete') {
+    return { error: 'Holiday data is temporarily unavailable.', status: 503 };
+  }
   if (!match) {
     return { error: 'Unknown holiday.', status: 404 };
   }

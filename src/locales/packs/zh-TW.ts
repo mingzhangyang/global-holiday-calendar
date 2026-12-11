@@ -1,5 +1,13 @@
 // 繁体中文
 export default {
+  "quality.incomplete": "部分節日資料可能缺漏。",
+  "quality.partial": "部分來源資料不完整或暫不可用",
+  "quality.unavailable": "資料暫不可用",
+  "quality.unsupported": "尚無確認的法定假日涵蓋範圍",
+  "quality.stale": "正在顯示先前儲存的資料",
+  "quality.noConfirmedResults": "暫無已確認的結果",
+  "quality.availableUpcoming": "下一個已知節日",
+  "quality.coverageHint": "該國家或地區的法定假日涵蓋範圍尚未確認。",
   'app.title': '全球節日日曆',
   'app.subtitle': '探索世界各地的文化慶典',
   'header.about': '關於',

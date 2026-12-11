@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getHolidaysForMonth } from '../services/holidayApi';
 import { useStableCountries } from './useStableCountries';
-import type { HolidaysByDate, RequestScope } from '../types';
+import type { HolidaysByDate, RequestScope, HolidayQualityByCountry } from '../types';
 
 interface MonthHolidaysState {
   holidaysByDate: HolidaysByDate;
   failedCountries: string[];
+  qualityByCountry: HolidayQualityByCountry;
   loading: boolean;
   error: 'fetch-failed' | null;
 }
@@ -31,6 +32,7 @@ export function useMonthHolidays({
   const [state, setState] = useState<MonthHolidaysState>({
     holidaysByDate: {},
     failedCountries: [],
+    qualityByCountry: {},
     loading: false,
     error: null
   });
@@ -41,22 +43,23 @@ export function useMonthHolidays({
 
   useEffect(() => {
     if (selected.length === 0) {
-      setState({ holidaysByDate: {}, failedCountries: [], loading: false, error: null });
+      setState({ holidaysByDate: {}, failedCountries: [], qualityByCountry: {}, loading: false, error: null });
       return undefined;
     }
 
     const requestId = ++requestIdRef.current;
     let isActive = true;
 
-    setState(previous => ({ ...previous, loading: true, error: null }));
+    setState({ holidaysByDate: {}, failedCountries: [], qualityByCountry: {}, loading: true, error: null });
 
     getHolidaysForMonth(year, month, selected, { scope })
-      .then(({ holidaysByDate, failedCountries }) => {
+      .then(({ holidaysByDate, failedCountries, qualityByCountry }) => {
         if (!isActive || requestId !== requestIdRef.current) return;
 
         setState({
           holidaysByDate,
           failedCountries,
+          qualityByCountry,
           loading: false,
           // Only a total failure is an error state: a partial one still has
           // something worth showing.
@@ -70,6 +73,7 @@ export function useMonthHolidays({
         setState({
           holidaysByDate: {},
           failedCountries: selected,
+          qualityByCountry: Object.fromEntries(selected.map(code => [code, { status: 'unavailable' as const }])),
           loading: false,
           error: 'fetch-failed'
         });

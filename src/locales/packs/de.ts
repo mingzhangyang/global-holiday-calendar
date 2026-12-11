@@ -1,5 +1,13 @@
 // 德语
 export default {
+  "quality.incomplete": "Einige Feiertagsdaten fehlen möglicherweise.",
+  "quality.partial": "Einige Quellen sind unvollständig oder nicht verfügbar",
+  "quality.unavailable": "Daten vorübergehend nicht verfügbar",
+  "quality.unsupported": "Keine bestätigte Abdeckung gesetzlicher Feiertage",
+  "quality.stale": "Zuvor gespeicherte Daten",
+  "quality.noConfirmedResults": "Keine bestätigten Ergebnisse",
+  "quality.availableUpcoming": "Nächster bekannter Feiertag",
+  "quality.coverageHint": "Die Abdeckung gesetzlicher Feiertage für dieses Land ist nicht bestätigt.",
   'app.title': 'Globaler Feiertagskalender',
   'app.subtitle': 'Entdecken Sie kulturelle Feiern weltweit',
   'header.about': 'Über uns',

@@ -1,5 +1,13 @@
 // 日语
 export default {
+  "quality.incomplete": "一部の祝日データが不足している可能性があります。",
+  "quality.partial": "一部のデータ提供元が不完全または利用できません",
+  "quality.unavailable": "データを一時的に取得できません",
+  "quality.unsupported": "法定祝日の提供範囲が未確認です",
+  "quality.stale": "以前保存したデータを表示しています",
+  "quality.noConfirmedResults": "確認済みの結果はありません",
+  "quality.availableUpcoming": "次の確認済みの祝日",
+  "quality.coverageHint": "この国の法定祝日の提供範囲は未確認です。",
   'app.title': 'グローバル祝日カレンダー',
   'app.subtitle': '世界中の文化的祝祭を発見',
   'header.about': 'について',

@@ -10,7 +10,7 @@ import { getHolidayCountryLabel, getHolidayDisplayName } from '../utils/holidayD
  * so it keeps counting when the visitor browses back — and finds January's
  * holidays from December.
  */
-const UpcomingHolidayWidget = ({ upcomingHolidays = [], onSelectHoliday }) => {
+const UpcomingHolidayWidget = ({ upcomingHolidays = [], incomplete = false, loading = false, onSelectHoliday }) => {
   const { t, language } = useTranslation();
   const locale = getLocaleFromLanguage(language);
 
@@ -34,7 +34,7 @@ const UpcomingHolidayWidget = ({ upcomingHolidays = [], onSelectHoliday }) => {
           {t('stats.nextHoliday')}
         </div>
         <div className="text-sm font-semibold text-slate-800 dark:text-slate-100">
-          {t('stats.noUpcoming')}
+          {t(loading ? 'calendar.loading' : incomplete ? 'quality.noConfirmedResults' : 'stats.noUpcoming')}
         </div>
       </div>
     );
@@ -61,7 +61,7 @@ const UpcomingHolidayWidget = ({ upcomingHolidays = [], onSelectHoliday }) => {
       <div className="flex items-center justify-between gap-2 mb-1.5">
         <span className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-[0.16em] text-teal-600 dark:text-teal-400">
           <Sparkles size={13} className="animate-pulse" />
-          <span>{t('stats.nextHoliday')}</span>
+          <span>{t(incomplete ? 'quality.availableUpcoming' : 'stats.nextHoliday')}</span>
         </span>
         <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
           upcomingHoliday.diffDays === 0

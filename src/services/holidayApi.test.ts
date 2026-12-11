@@ -18,7 +18,7 @@ function mockHolidayApi(byCountry: Record<string, Partial<Holiday>[]>) {
 
     return {
       ok: true,
-      json: async () => ({ year: 2026, scope: 'public', countries })
+      json: async () => ({ year: 2026, scope: 'public', countries, qualityByCountry: Object.fromEntries(requested.map(code => [code, { status: 'complete' }])) })
     };
   });
 }
@@ -60,7 +60,8 @@ describe('holidayApi - empty query handling', () => {
 
     await expect(getHolidaysForMonth(2026, 0, [])).resolves.toEqual({
       holidaysByDate: {},
-      failedCountries: []
+      failedCountries: [],
+      qualityByCountry: {}
     });
     await expect(getUpcomingHolidays({ countries: [] })).resolves.toEqual([]);
 
@@ -120,7 +121,7 @@ describe('holidayApi - month data is fetched once per country', () => {
 
       return {
         ok: true,
-        json: async () => ({ countries: Object.fromEntries(countries.map(code => [code, holidays])) })
+        json: async () => ({ countries: Object.fromEntries(countries.map(code => [code, holidays])), qualityByCountry: Object.fromEntries(countries.map(code => [code, { status: 'complete' }])) })
       };
     });
     vi.stubGlobal('fetch', fetchMock);
@@ -217,6 +218,7 @@ describe('holidayApi - partial failures', () => {
         countries: {
           DE: [{ date: '2026-01-01', name: "New Year's Day", type: 'public', scope: 'public' }]
         },
+        qualityByCountry: { DE: { status: 'complete' }, JP: { status: 'unavailable' } },
         failed: ['JP']
       })
     })));
@@ -229,5 +231,44 @@ describe('holidayApi - partial failures', () => {
     expect(byCountry.DE).toHaveLength(1);
     expect(byCountry.JP).toBeUndefined();
     expect(failedCountries).toEqual(['JP']);
+  });
+});
+
+describe('H1 data quality', () => {
+  beforeEach(() => { installBrowserGlobals(); clearCache(); });
+  afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
+
+  it('does not persist partial or unconfirmed results and recovers on retry', async () => {
+    const response = (status: string) => ({ ok: true, json: async () => ({ countries: { US: [] }, qualityByCountry: { US: { status } } }) });
+    const fetchMock = vi.fn().mockResolvedValueOnce(response('partial')).mockResolvedValueOnce(response('complete'));
+    vi.stubGlobal('fetch', fetchMock);
+    expect((await fetchHolidays({ year: 2026, countries: ['US'] })).qualityByCountry.US.status).toBe('partial');
+    expect((await fetchHolidays({ year: 2026, countries: ['US'] })).qualityByCountry.US.status).toBe('complete');
+    await fetchHolidays({ year: 2026, countries: ['US'] });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('marks expired complete empty snapshots stale on failure for concurrent callers', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-01T00:00:00Z'));
+    const fetchMock = mockHolidayApi({ US: [] });
+    vi.stubGlobal('fetch', fetchMock);
+    await fetchHolidays({ year: 2026, countries: ['US'] });
+    vi.setSystemTime(new Date('2026-12-03T00:00:00Z'));
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 503 })));
+    const results = await Promise.all([fetchHolidays({ year: 2026, countries: ['US'] }), fetchHolidays({ year: 2026, countries: ['US'] })]);
+    for (const result of results) {
+      expect(result.byCountry.US).toEqual([]);
+      expect(result.qualityByCountry.US.status).toBe('stale');
+    }
+  });
+
+  it('does not cache a legacy success response without quality metadata', async () => {
+    const fetchMock = vi.fn(async () => ({ ok: true, json: async () => ({ countries: { US: [] } }) }));
+    vi.stubGlobal('fetch', fetchMock);
+    for (let i = 0; i < 2; i++) {
+      expect((await fetchHolidays({ year: 2026, countries: ['US'] })).qualityByCountry.US.status).toBe('partial');
+    }
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });

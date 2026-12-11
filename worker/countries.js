@@ -90,11 +90,11 @@ const NAGER_COUNTRIES_URL = 'https://date.nager.at/api/v3/AvailableCountries';
  * whitelist. Falls back to the whitelist when the upstream call fails so the
  * country picker is never empty.
  */
-export async function fetchSupportedCountries() {
+export async function fetchSupportedCountries({ hasSecondary = false } = {}) {
   try {
     const response = await fetch(NAGER_COUNTRIES_URL, {
       headers: { 'User-Agent': 'Holiday-Calendar-Worker/1.0' },
-      cf: { cacheTtl: 86400 }
+      cf: { cacheTtlByStatus: { '200-599': -1 } }
     });
 
     if (!response.ok) {
@@ -118,13 +118,14 @@ export async function fetchSupportedCountries() {
     const popular = POPULAR_COUNTRY_CODES.map(code => ({
       code,
       name: COUNTRY_NAMES[code] || upstream.get(code) || code,
-      popular: true
+      popular: true,
+      coverage: upstream.has(code) ? 'primary' : hasSecondary ? 'secondary' : 'unconfirmed'
     }));
 
     const popularCodes = new Set(popular.map(entry => entry.code));
     const rest = [...upstream.entries()]
       .filter(([code]) => !popularCodes.has(code))
-      .map(([code, name]) => ({ code, name: COUNTRY_NAMES[code] || name, popular: false }))
+      .map(([code, name]) => ({ code, name: COUNTRY_NAMES[code] || name, popular: false, coverage: 'primary' }))
       .sort((a, b) => a.name.localeCompare(b.name));
 
     return { countries: [...popular, ...rest], source: 'nager' };
@@ -134,7 +135,8 @@ export async function fetchSupportedCountries() {
       countries: POPULAR_COUNTRY_CODES.map(code => ({
         code,
         name: COUNTRY_NAMES[code] || code,
-        popular: true
+        popular: true,
+        coverage: 'unknown'
       })),
       source: 'fallback'
     };

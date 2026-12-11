@@ -4,7 +4,7 @@
 // May" was invisible to search engines. These pages answer that query as
 // static HTML in one round trip, and link into the app for everything else.
 
-import { getCountryHolidays } from './holidays.js';
+import { getCountryHolidayData, SourceUnavailable } from './holidays.js';
 import { POPULAR_COUNTRY_CODES, getCountryName, isValidCountryCode } from './countries.js';
 
 const PATH_PATTERN = /^\/([a-zA-Z]{2})\/(\d{4})-(\d{2})\/?$/;
@@ -98,13 +98,15 @@ export async function handleCountryMonthPage(match, request, env, ctx) {
   }
 
   const cache = caches.default;
-  const cacheKey = new Request(`${url.origin}${canonicalPath}?v=1`, { method: 'GET' });
+  const cacheKey = new Request(`${url.origin}${canonicalPath}?v=3&secondary=${Boolean(env?.CALENDARIFIC_API_KEY)}`, { method: 'GET' });
   const cached = await cache.match(cacheKey);
   if (cached) return cached;
 
   let holidays;
   try {
-    holidays = await getCountryHolidays(year, code, env, ctx);
+    const data = await getCountryHolidayData(year, code, env, ctx);
+    if (data.quality.status !== 'complete') throw new SourceUnavailable('holiday data');
+    holidays = data.holidays;
   } catch (error) {
     console.error(`Country page skipped ${code} ${year}-${month}:`, error.message);
     return new Response('Holiday data is temporarily unavailable.', {
