@@ -1,7 +1,7 @@
 import {readFile, readdir} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {assert, canonicalJson, isCountry, isYear, isDigest, nonempty, MIN_YEAR, MAX_YEAR, SOURCE, SOURCE_VERSION, canonicalType, sha256} from './contract.mjs';
-import {candidateIdentity} from './release.mjs';
+import {candidateIdentity,validateLockedDependency} from './release.mjs';
 import {checkOfficial} from './generator.mjs';
 
 export const AUDIT_SCHEMA = 'ghc-candidate-audit-v1';
@@ -36,12 +36,16 @@ export function countNominalObservedPairs(rows) {
 // Independent read-back of the real generator's output. Only the candidate-only
 // inventory is allowed here: this audit is not a production inventory approval.
 export async function inspectCandidateRun({directory, config, officialChecks, expectedCommit}) {
-  const report = await readJson(resolve(directory, 'audit.json'));
+  const auditText = await readFile(resolve(directory, 'audit.json'), 'utf8');
+  const report = JSON.parse(auditText);
+  const auditSha256 = await sha256(auditText);
   assert(report.sourceVersion === SOURCE_VERSION && report.releaseEligible === 0, 'not a candidate-only generation report');
   assert(/^[a-f0-9]{40}$/.test(report.repoHead) && (!expectedCommit || report.repoHead === expectedCommit), 'checkout revision mismatch');
   const lock = await readFile(resolve(directory, 'dependency-lock.json'), 'utf8');
-  const pkg = JSON.parse(lock).packages?.['node_modules/date-holidays'];
-  assert(pkg?.version === SOURCE_VERSION && typeof pkg.integrity === 'string' && pkg.integrity.startsWith('sha512-') && await sha256(lock) === report.lockSha256, 'missing or mismatched dependency lock');
+  validateLockedDependency(lock);
+  assert(await sha256(lock) === report.lockSha256, 'missing or mismatched dependency lock');
+  const license = await readFile(resolve(directory, 'UPSTREAM-LICENSE.txt'), 'utf8');
+  assert(nonempty(license) && await sha256(license) === report.licenseSha256, 'missing or mismatched upstream license');
   const pinned = uniqueCodes(config.ruleCountries.split(' '), 'pinned country codes');
   const popular = uniqueCodes(config.h1Popular.split(' '), 'H1 popular codes');
   const missing = uniqueCodes(report.catalogMissing, 'missing engine codes');
@@ -139,7 +143,7 @@ export async function inspectCandidateRun({directory, config, officialChecks, ex
   const reviewSignals = {noUnresolvedGeneratorIssues: totals.issueShards === 0, issueShards: totals.issueShards};
   return {
     schema: AUDIT_SCHEMA, scope: 'candidate-only', sourceVersion: SOURCE_VERSION,
-    repoHead: report.repoHead, lockSha256: report.lockSha256, expectedCountryYears: expected.size,
+    repoHead: report.repoHead, lockSha256: report.lockSha256, licenseSha256: report.licenseSha256, auditSha256, expectedCountryYears: expected.size,
     releaseEligible: 0, previousInventoryVerified: false, previousUidsVerified: false,
     missing, added, popularMissing, totals, byYear, byCountry, officialChecks: checks, gates, reviewSignals, entries
   };
@@ -150,7 +154,7 @@ export function compareCandidateAudits(left, right) {
     assert(s?.schema === AUDIT_SCHEMA && s.scope === 'candidate-only' && s.releaseEligible === 0 && s.sourceVersion === SOURCE_VERSION && Array.isArray(s.entries) && s.entries.length === s.expectedCountryYears, 'invalid candidate audit summary');
     assert(s.entries.every(e => isCountry(e.country) && isYear(e.year) && STATUSES.includes(e.status) && (e.status === 'unavailable' ? nonempty(e.reason) : isDigest(e.sha256))) && new Set(s.entries.map(e => key(e.country, e.year))).size === s.entries.length, 'invalid candidate audit entries');
   }
-  assert(left.repoHead === right.repoHead && left.lockSha256 === right.lockSha256, 'different source/lock: timezones not comparable');
+  assert(left.repoHead === right.repoHead && left.lockSha256 === right.lockSha256 && left.licenseSha256 === right.licenseSha256, 'different source/lock: timezones not comparable');
   const a = new Map(left.entries.map(e => [key(e.country, e.year), e]));
   const b = new Map(right.entries.map(e => [key(e.country, e.year), e]));
   const differences = [];

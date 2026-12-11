@@ -29,7 +29,9 @@ before(async()=>{
   directory=await mkdtemp(join(tmpdir(),'h15-audit-test-'));
   await mkdir(join(directory,'candidates'));
   for (const country of pinned) await mkdir(join(directory,'candidates',country));
-  const lock=canonicalJson({packages:{'node_modules/date-holidays':{version:SOURCE_VERSION,integrity:'sha512-syntheticFixtureOnly'}}});
+  const lock=canonicalJson({packages:{'':{dependencies:{'date-holidays':SOURCE_VERSION}},'node_modules/date-holidays':{version:SOURCE_VERSION,integrity:'sha512-syntheticFixtureOnly',license:'(ISC AND CC-BY-3.0)'}}});
+  const license='fixture upstream license';
+  await writeFile(join(directory,'UPSTREAM-LICENSE.txt'),license);
   await writeFile(join(directory,'dependency-lock.json'),lock);
   candidateText=canonicalJson(candidate); await writeFile(shardPath(),candidateText);
   const digest=await sha256(candidateText);
@@ -37,7 +39,7 @@ before(async()=>{
     const year=MIN_YEAR+i;
     return country==='US'&&year===2027?{country,year,status:'candidate',holidayCount:rows.length,issues:candidate.issues,sha256:digest}:{country,year,status:'unavailable',reason:'synthetic test; no engine execution'};
   }));
-  report={sourceVersion:SOURCE_VERSION,repoHead:commit,lockSha256:await sha256(lock),candidateCountryCount:pinned.length,ruleFileCount:pinned.length,engineCountryCount:pinned.length,catalogMissing:[],catalogAdded:[],popularMissing:[],oldInventoryMissing:[],results,summary:{candidate:1,unsupported:0,unavailable:results.length-1},officialChecks:[{...checks[0],passed:true}],releaseEligible:0};
+  report={sourceVersion:SOURCE_VERSION,repoHead:commit,lockSha256:await sha256(lock),licenseSha256:await sha256(license),candidateCountryCount:pinned.length,ruleFileCount:pinned.length,engineCountryCount:pinned.length,catalogMissing:[],catalogAdded:[],popularMissing:[],oldInventoryMissing:[],results,summary:{candidate:1,unsupported:0,unavailable:results.length-1},officialChecks:[{...checks[0],passed:true}],releaseEligible:0};
   await setReport(report);
 });
 after(async()=>{if(directory)await rm(directory,{recursive:true,force:true});});
@@ -91,6 +93,7 @@ test('candidate audit refuses an unavailable row with a data file',async()=>{
 test('candidate audit binds to checkout and real dependency-lock bytes',async()=>{
   await assert.rejects(()=>inspectCandidateRun({directory,config,officialChecks:checks,expectedCommit:'b'.repeat(40)}),/revision mismatch/);
   await withReport(x=>x.lockSha256='a'.repeat(64),async()=>assert.rejects(inspect,/dependency lock/));
+  await withReport(x=>x.licenseSha256='a'.repeat(64),async()=>assert.rejects(inspect,/upstream license/));
 });
 test('nominal/observed date pairing does not remove or reclassify the records',()=>{
   assert.equal(countNominalObservedPairs(rows),1);

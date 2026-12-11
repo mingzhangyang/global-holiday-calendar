@@ -13,36 +13,62 @@ export function candidateIdentity(candidate,country,year) {
   validateRows(candidate.holidays,country,year);
   return candidate;
 }
+// Each existing subscription scope has its own independently reviewed UID contract.
+export function reviewScopeUids(review, rows, scope) {
+  assert(scope==='public'||scope==='all','invalid UID scope');
+  const s=review?.uidScopes?.[scope];
+  assert(nonempty(s?.previousUidReference)&&s.previousSnapshotAuthorized===true&&s.previousSnapshotComplete===true,`missing lawful complete old UID snapshot (${scope})`);
+  assert(Array.isArray(s.previousUids)&&(s.previousUids.length>0||nonempty(s.noPreviousUidsReason)),`missing prior UIDs (${scope})`);
+  const diff=diffUids(s.previousUids,scope==='public'?rows.filter(h=>h.scope==='public'):rows);
+  assert(diff.removed.length===0,`legacy UID loss (${scope}): ${diff.removed.join(', ')}`);
+  assert(s.additionsReviewed===true,`new UID additions not reviewed (${scope})`);
+  assert(Array.isArray(s.approvedAddedUids)&&canonicalJson([...s.approvedAddedUids].sort())===canonicalJson(diff.added),`UID additions mismatch (${scope})`);
+  return diff;
+}
+export function validateLockedDependency(text) {
+  const lock=JSON.parse(text),pkg=lock.packages?.['node_modules/date-holidays'];
+  assert(lock.packages?.['']?.dependencies?.['date-holidays']===SOURCE_VERSION&&pkg?.version===SOURCE_VERSION&&typeof pkg.integrity==='string'&&pkg.integrity.startsWith('sha512-')&&nonempty(pkg.license),'missing or mismatched dependency lock');
+  return pkg;
+}
+function runIdentity(audit) {
+  const {repoHead,lockSha256,licenseSha256,auditSha256}=audit??{};
+  assert(typeof repoHead==='string'&&/^[a-f0-9]{40}$/.test(repoHead)&&[lockSha256,licenseSha256,auditSha256].every(isDigest),'invalid candidate run provenance');
+  return {repoHead,lockSha256,licenseSha256,auditSha256};
+}
 export async function reviewCandidate(candidate,review,country,year) {
   candidateIdentity(candidate,country,year);
   const digest=await sha256(canonicalJson(candidate));
   assert(review?.country===country&&review.year===year&&review.candidateSha256===digest&&review.approved===true&&nonempty(review.reviewer)&&Array.isArray(review.references)&&review.references.length&&review.references.every(nonempty),'missing/mismatched independent coverage review');
   assert(review.coverageVerified===true&&review.localNamesVerified===true&&review.regionsVerified===true&&review.observedDatesVerified===true&&review.licenseVerified===true&&review.issuesResolved===true,'unverified data contract');
   assert(['official','rule-calculated','mixed'].includes(review.dateAuthority),'missing official vs calculated distinction');
-  assert(nonempty(review.previousUidReference)&&review.previousSnapshotAuthorized===true&&review.previousSnapshotComplete===true,'missing lawful complete old UID snapshot');
-  // Empty previous UID snapshots must be deliberately justified, e.g. no
-  // historical subscription coverage; absence of old data is not approval.
-  assert(Array.isArray(review.previousUids)&&(review.previousUids.length>0||nonempty(review.noPreviousUidsReason)),'missing prior UIDs');
-  const diff=diffUids(review.previousUids,candidate.holidays);
-  assert(diff.removed.length===0,`legacy UID loss: ${diff.removed.join(', ')}`);
-  assert(review.additionsReviewed===true,'new UID additions not reviewed');
-  // Explicitly bind reviewed additions to the exact set, rather than a blanket flag.
-  assert(Array.isArray(review.approvedAddedUids)&&canonicalJson([...review.approvedAddedUids].sort())===canonicalJson(diff.added),'UID additions mismatch');
+  reviewScopeUids(review,candidate.holidays,'public');
+  reviewScopeUids(review,candidate.holidays,'all');
+  assert(review.uidScopes.public.previousUids.every(uid=>review.uidScopes.all.previousUids.includes(uid)),'inconsistent public/all prior snapshots');
   return {schema:SCHEMA,country,year,status:'complete',source:SOURCE,sourceVersion:SOURCE_VERSION,license:LICENSE,dateAuthority:review.dateAuthority,candidateSha256:digest,reviewReference:review.references,...(candidate.correction?{correction:candidate.correction}:{}),holidays:candidate.holidays};
 }
-export async function makeRelease({version,inventory,popularCodes=[],readCandidate,readReview,readOfficialChecks,licenseText,dependencyLock,licenseReview,writeShard,years=[MIN_YEAR,MAX_YEAR]}) {
+export async function makeRelease({version,inventory,popularCodes=[],readCandidate,readReview,readOfficialChecks,licenseText,dependencyLock,licenseReview,candidateAudit,writeShard,years=[MIN_YEAR,MAX_YEAR]}) {
   assert(isVersion(version),'invalid release version');
   // No publication of a narrowed range, even if a caller uses a subset in tests.
   assert(years[0]===MIN_YEAR&&years[1]===MAX_YEAR&&years.length===2,'release must retain full year range');
   const countries=validateInventory(inventory);
   assert(popularCodes.every(code=>countries.some(c=>c.code===code)),'old curated country omitted');
   assert(nonempty(licenseText)&&nonempty(dependencyLock)&&licenseReview?.approved===true&&nonempty(licenseReview.reference)&&nonempty(licenseReview.reviewer)&&licenseReview.dataLicense===LICENSE&&licenseReview.codeLicense==='ISC'&&licenseReview.attributionVerified===true&&licenseReview.redistributionVerified===true,'license/dependency release gate not passed');
-  const manifest={schema:SCHEMA,version,status:'release',source:SOURCE,sourceVersion:SOURCE_VERSION,license:LICENSE,licenseSha256:await sha256(licenseText),lockSha256:await sha256(dependencyLock),licenseReviewReference:licenseReview.reference,inventoryReference:inventory.reference,countries:[...countries].sort((a,b)=>a.code.localeCompare(b.code)),minYear:MIN_YEAR,maxYear:MAX_YEAR,entries:{}};
+  const pkg=validateLockedDependency(dependencyLock);
+  assert(candidateAudit?.schema==='ghc-candidate-audit-v1'&&candidateAudit.scope==='candidate-only'&&candidateAudit.sourceVersion===SOURCE_VERSION&&candidateAudit.releaseEligible===0&&Array.isArray(candidateAudit.entries)&&candidateAudit.entries.length===candidateAudit.expectedCountryYears,'missing independently inspected candidate run');
+  const candidateRun=runIdentity(candidateAudit);
+  assert(candidateRun.lockSha256===await sha256(dependencyLock)&&candidateRun.licenseSha256===await sha256(licenseText),'candidate run lock/license mismatch');
+  assert(canonicalJson(licenseReview.candidateRun??null)===canonicalJson(candidateRun)&&licenseReview.packageLicense===pkg.license,'license review not bound to candidate run and package license');
+  const audited=new Map(candidateAudit.entries.map(e=>[keyFor(e.country,e.year),e]));
+  assert(audited.size===candidateAudit.entries.length,'duplicate candidate audit entries');
+  const manifest={schema:SCHEMA,version,status:'release',source:SOURCE,sourceVersion:SOURCE_VERSION,license:LICENSE,candidateRun,packageLicense:pkg.license,licenseSha256:candidateRun.licenseSha256,lockSha256:candidateRun.lockSha256,licenseReviewReference:licenseReview.reference,inventoryReference:inventory.reference,countries:[...countries].sort((a,b)=>a.code.localeCompare(b.code)),minYear:MIN_YEAR,maxYear:MAX_YEAR,entries:{}};
   const gaps=[], correctionNotices=new Set();
   for(const {code} of manifest.countries) for(let year=MIN_YEAR;year<=MAX_YEAR;year++){
     const key=keyFor(code,year);
     try {
       const candidate=await readCandidate(code,year),review=await readReview(code,year);
+      const entry=audited.get(key);
+      assert(entry?.status==='candidate'&&entry.sha256===await sha256(canonicalJson(candidate)),'candidate not part of audited run');
+      assert(canonicalJson(review?.candidateRun??null)===canonicalJson(candidateRun),'coverage review not bound to candidate run');
       const checks=await readOfficialChecks(candidate);
       assert(Array.isArray(checks)&&checks.every(x=>x.passed===true),'official sample mismatch');
       const shard=await reviewCandidate(candidate,review,code,year);
@@ -63,6 +89,8 @@ export async function makeRelease({version,inventory,popularCodes=[],readCandida
 }
 export function validateManifest(m,version) {
   assert(m?.schema===SCHEMA&&m.version===version&&m.status==='release'&&m.source===SOURCE&&m.sourceVersion===SOURCE_VERSION&&m.license===LICENSE&&m.minYear===MIN_YEAR&&m.maxYear===MAX_YEAR&&isDigest(m.licenseSha256)&&isDigest(m.attributionSha256)&&isDigest(m.lockSha256)&&nonempty(m.licenseReviewReference)&&nonempty(m.inventoryReference),'invalid release manifest');
+  const run=runIdentity(m.candidateRun);
+  assert(run.lockSha256===m.lockSha256&&run.licenseSha256===m.licenseSha256&&nonempty(m.packageLicense),'manifest provenance mismatch');
   assert(Array.isArray(m.countries)&&m.countries.length>0&&m.countries.every(c=>isCountry(c.code)&&nonempty(c.name)&&typeof c.popular==='boolean')&&new Set(m.countries.map(c=>c.code)).size===m.countries.length,'invalid release inventory');
   assert(m.entries&&typeof m.entries==='object'&&!Array.isArray(m.entries)&&Object.keys(m.entries).length===m.countries.length*(MAX_YEAR-MIN_YEAR+1),'incomplete manifest');
   for(const {code} of m.countries) for(let year=MIN_YEAR;year<=MAX_YEAR;year++){

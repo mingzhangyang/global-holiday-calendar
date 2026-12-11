@@ -11,6 +11,7 @@ const expected={
  'worker/observances.js':'4d62577734c822014c6cc64fc43e39bca5ab92de',
  'worker/index.js':'59710f480ad9834d113b159ffcb4d5d6f2801bd2',
  'worker/ics.js':'25f7c1bfe59ca170f6be43b2043061774a62268a',
+ 'worker/search.js':'f0d1bfa5c43dd20dc2935565f2f623182a73938f',
  'src/services/countryService.ts':'aec25e9ef62c139a280524079ba85f976c46b644',
  'src/services/holidayApi.ts':'6e9144fcddda258d64d44a9f1cc6e2afc5f46bbc',
  'src/types.ts':'1de2ff0de9314c88877bbfc27fd0ef69cff7c526'
@@ -34,6 +35,37 @@ export function transform(path,s){
    s=replaceSpan(s,'async function fetchFromNager(','function normalizeName(', '');
    assert(!s.includes('date.nager.at')&&!s.includes('calendarific.com/api'),'old holiday upstream still present');
    return s;
+ }
+ if(path==='worker/search.js'){
+   s=replaceOne(s,"import { normalizeScopeParam } from '../shared/holiday-taxonomy.js';","import { normalizeScopeParam } from '../shared/holiday-taxonomy.js';\nimport { datasetPin } from './dataset/worker-dataset.mjs';");
+   s=replaceOne(s,'  const cache = caches.default;',`  let pin;
+  try { pin = datasetPin(env); }
+  catch { return jsonResponse({ error: 'Dataset pin unavailable' }, 'no-store', 503); }
+  const identity = { datasetVersion: pin.version, datasetManifestSha256: pin.digest };
+  const cache = caches.default;`);
+   s=replaceOne(s,'search?v=4&secondary=${Boolean(env?.CALENDARIFIC_API_KEY)}','search?v=5&dataset=${encodeURIComponent(pin.version)}&manifest=${pin.digest}');
+   s=replaceSpan(s,'  const cached = await cache.match(cacheKey);','  const perCountry =',`  try {
+    const cached = await cache.match(cacheKey);
+    if (cached) {
+      const data = await cached.clone().json();
+      if (data.datasetVersion === pin.version && data.datasetManifestSha256 === pin.digest &&
+          data.query === query && data.year === year && data.scope === scope &&
+          JSON.stringify(data.searchedCountries) === JSON.stringify(requested) &&
+          Array.isArray(data.results) && requested.every(code => data.qualityByCountry?.[code]?.status === 'complete' && data.qualityByCountry[code].datasetVersion === pin.version)) {
+        const response = new Response(cached.body, cached);
+        Object.entries(CORS_HEADERS).forEach(([key, value]) => response.headers.set(key, value));
+        return response;
+      }
+    }
+  } catch { /* A stale, corrupt or unavailable cache must not block search. */ }
+
+`);
+   s=replaceOne(s,'      return { code, ...await getCountryHolidayData(year, code, env, ctx) };',`      const data = await getCountryHolidayData(year, code, env, ctx);
+      if (data.quality.status === 'complete' && data.quality.datasetVersion !== pin.version) {
+        return { code, holidays: [], quality: { status: 'unavailable' } };
+      }
+      return { code, ...data };`);
+   return replaceOne(s,'  const response = jsonResponse({\n    query,','  const response = jsonResponse({\n    ...identity,\n    query,');
  }
  if(path==='worker/country-list.js'){
    return `import { CORS_HEADERS } from './holidays.js';
@@ -61,6 +93,14 @@ export async function handleCountries(request, env) {
     if (quality.status === 'complete' && (!import.meta.env.VITE_HOLIDAY_DATASET_VERSION || quality.datasetVersion !== import.meta.env.VITE_HOLIDAY_DATASET_VERSION)) {
       return { ...result, [code]: { quality: { status: 'unavailable' } } };
     }`);
+   s=replaceOne(s,"if (!Array.isArray(data.results) || !data.qualityByCountry) throw new Error('Invalid search response');",`if (!Array.isArray(data.results) || !data.qualityByCountry) throw new Error('Invalid search response');
+  const version = import.meta.env.VITE_HOLIDAY_DATASET_VERSION;
+  const digest = import.meta.env.VITE_HOLIDAY_DATASET_MANIFEST_SHA256;
+  if (!version || !digest || data.datasetVersion !== version || data.datasetManifestSha256 !== digest ||
+      Object.values(data.qualityByCountry).some(value => {
+        const quality = readQuality(value);
+        return quality.status === 'complete' && quality.datasetVersion !== version;
+      })) throw new Error('Search dataset identity mismatch');`);
    return s;
  }
  if(path==='worker/index.js'){

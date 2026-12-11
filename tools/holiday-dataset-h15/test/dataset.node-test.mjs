@@ -33,13 +33,24 @@ class FixtureEngine {
   }
 }
 const candidate=(c,y)=>appendH1Observances(generateCountryYear(FixtureEngine,c,y),[]);
-const review=async(c,oldUids=c.holidays.map(legacyUid))=>({country:c.country,year:c.year,candidateSha256:await sha256(canonicalJson(c)),approved:true,reviewer:'TEST FIXTURE',references:['fixture only'],coverageVerified:true,localNamesVerified:true,regionsVerified:true,observedDatesVerified:true,licenseVerified:true,issuesResolved:true,dateAuthority:'rule-calculated',previousUidReference:'fixture old snapshot',previousSnapshotAuthorized:true,previousSnapshotComplete:true,previousUids:oldUids,additionsReviewed:true,approvedAddedUids:c.holidays.map(legacyUid).filter(uid=>!oldUids.includes(uid))});
+const scopeReview=(rows,oldUids)=>({previousUidReference:'fixture old snapshot',previousSnapshotAuthorized:true,previousSnapshotComplete:true,previousUids:oldUids,additionsReviewed:true,approvedAddedUids:rows.map(legacyUid).filter(uid=>!oldUids.includes(uid))});
+const review=async(c,oldUids=c.holidays.map(legacyUid))=>{
+  const publicRows=c.holidays.filter(h=>h.scope==='public');
+  return {country:c.country,year:c.year,candidateSha256:await sha256(canonicalJson(c)),approved:true,reviewer:'TEST FIXTURE',references:['fixture only'],coverageVerified:true,localNamesVerified:true,regionsVerified:true,observedDatesVerified:true,licenseVerified:true,issuesResolved:true,dateAuthority:'rule-calculated',uidScopes:{public:scopeReview(publicRows,oldUids.filter(uid=>publicRows.some(h=>legacyUid(h)===uid))),all:scopeReview(c.holidays,oldUids)}};
+};
 const checks=JSON.parse(await readFile(new URL('../config/official-checks.json',import.meta.url),'utf8'));
 const inventory={reviewed:true,reference:'TEST inventory',reviewer:'TEST',countries:['US','GB','JP'].map(code=>({code,name:code,popular:true}))};
 const licenseReview={approved:true,reference:'TEST license review',reviewer:'TEST',dataLicense:'CC-BY-SA-3.0',codeLicense:'ISC',attributionVerified:true,redistributionVerified:true};
 async function fixtureRelease(version='fixture-1',overrides={}){
   const objects=new Map();
-  const r=await makeRelease({version,inventory,popularCodes:['US','GB','JP'],licenseText:'TEST license text only',dependencyLock:'TEST lock',licenseReview,readCandidate:(c,y)=>candidate(c,y),readReview:async(c,y)=>review(candidate(c,y)),readOfficialChecks:c=>checkOfficial(c,checks),writeShard:async(p,t)=>objects.set(p,t),...overrides});
+  const licenseText='TEST license text only',packageLicense='(ISC AND CC-BY-3.0)';
+  const dependencyLock=canonicalJson({packages:{'':{dependencies:{'date-holidays':'3.26.0'}},'node_modules/date-holidays':{version:'3.26.0',integrity:'sha512-fixture',license:packageLicense}}});
+  const candidateRun={repoHead:'a'.repeat(40),lockSha256:await sha256(dependencyLock),licenseSha256:await sha256(licenseText),auditSha256:'b'.repeat(64)};
+  const entries=[];
+  for(const {code} of inventory.countries)for(let year=MIN_YEAR;year<=MAX_YEAR;year++)entries.push({country:code,year,status:'candidate',sha256:await sha256(canonicalJson(candidate(code,year)))});
+  const candidateAudit={...candidateRun,schema:'ghc-candidate-audit-v1',scope:'candidate-only',sourceVersion:'3.26.0',releaseEligible:0,expectedCountryYears:entries.length,entries};
+  const readReview=overrides.readReview??((c,y)=>review(candidate(c,y)));
+  const r=await makeRelease({version,inventory,popularCodes:['US','GB','JP'],licenseText,dependencyLock,licenseReview:{...licenseReview,packageLicense,candidateRun},candidateAudit,readCandidate:(c,y)=>candidate(c,y),readOfficialChecks:c=>checkOfficial(c,checks),writeShard:async(p,t)=>objects.set(p,t),...overrides,readReview:async(c,y)=>{const value=await readReview(c,y);return value?{candidateRun,...value}:value;}});
   if(r.manifest){objects.set(`datasets/${version}/manifest.json`,r.text);objects.set(`datasets/${version}/attribution.txt`,r.attributionText);}
   return {...r,objects,version};
 }
@@ -68,10 +79,31 @@ test('legacy UID exact H1 format and country separation',()=>{assert.equal(legac
 test('unreviewed candidate cannot release',async()=>{const c=candidate('US',2027);await assert.rejects(()=>reviewCandidate(c,null,'US',2027),/review/);});
 test('H1 observance provenance required',async()=>{const c=generateCountryYear(FixtureEngine,'US',2027);await assert.rejects(()=>reviewCandidate(c,{},'US',2027),/observances/);});
 test('digest binds coverage to exact data fields',async()=>{const c=candidate('US',2027),r=await review(c);c.holidays[0].localName='changed';await assert.rejects(()=>reviewCandidate(c,r,'US',2027),/mismatched/);});
-test('old UID deletion blocks release',async()=>{const c=candidate('JP',2027),r=await review(c,['20270101-Old%20Name-JP@global-holiday-calendar']);await assert.rejects(()=>reviewCandidate(c,r,'JP',2027),/legacy UID loss/);});
-test('new UID additions explicitly reviewed and exact',async()=>{const c=candidate('US',2027),r=await review(c,[legacyUid(c.holidays[0])]);r.approvedAddedUids=[];await assert.rejects(()=>reviewCandidate(c,r,'US',2027),/additions mismatch/);});
-test('no prior UID data requires explicit justification',async()=>{const c=candidate('US',2027),r=await review(c,[]);await assert.rejects(()=>reviewCandidate(c,r,'US',2027),/missing prior/);r.noPreviousUidsReason='fixture only, no prior subscription';assert.equal((await reviewCandidate(c,r,'US',2027)).status,'complete');});
-test('missing legal source permission blocks release',async()=>{const c=candidate('US',2027),r=await review(c);r.previousSnapshotAuthorized=false;await assert.rejects(()=>reviewCandidate(c,r,'US',2027),/lawful/);});
+test('old UID deletion blocks release',async()=>{const c=candidate('JP',2027),r=await review(c);for(const scope of ['public','all'])r.uidScopes[scope].previousUids.push('20270101-Old%20Name-JP@global-holiday-calendar');await assert.rejects(()=>reviewCandidate(c,r,'JP',2027),/legacy UID loss/);});
+test('new UID additions explicitly reviewed and exact',async()=>{const c=candidate('US',2027),r=await review(c,[legacyUid(c.holidays[0])]);r.uidScopes.all.approvedAddedUids=[];await assert.rejects(()=>reviewCandidate(c,r,'US',2027),/additions mismatch/);});
+test('no prior UID data requires explicit justification',async()=>{const c=candidate('US',2027),r=await review(c,[]);await assert.rejects(()=>reviewCandidate(c,r,'US',2027),/missing prior/);for(const scope of ['public','all'])r.uidScopes[scope].noPreviousUidsReason='fixture only, no prior subscription';assert.equal((await reviewCandidate(c,r,'US',2027)).status,'complete');});
+test('missing legal source permission blocks release',async()=>{const c=candidate('US',2027),r=await review(c);r.uidScopes.public.previousSnapshotAuthorized=false;await assert.rejects(()=>reviewCandidate(c,r,'US',2027),/lawful/);});
+test('public to extended transition loses public UID even when all feed is unchanged',async()=>{
+  const c=candidate('US',2027),r=await review(c);
+  const holiday=c.holidays.find(h=>h.scope==='public');
+  holiday.type='observance';holiday.scope='extended';
+  r.candidateSha256=await sha256(canonicalJson(c));
+  await assert.rejects(()=>reviewCandidate(c,r,'US',2027),/legacy UID loss \(public\)/);
+});
+test('public additions need separate approval even when all UIDs are reviewed',async()=>{
+  const c=candidate('US',2027),r=await review(c);
+  r.uidScopes.public.previousUids.pop();
+  await assert.rejects(()=>reviewCandidate(c,r,'US',2027),/UID additions mismatch \(public\)/);
+});
+test('release rejects substituted lock, license, and unaudited candidate run',async()=>{
+  await assert.rejects(()=>fixtureRelease('x',{dependencyLock:'{}'}),/dependency lock/);
+  await assert.rejects(()=>fixtureRelease('x',{licenseText:'different license'}),/lock\/license mismatch/);
+  await assert.rejects(()=>fixtureRelease('x',{candidateAudit:null}),/inspected candidate run/);
+  const r=await fixtureRelease('x',{readReview:async(c,y)=>({...await review(candidate(c,y)),candidateRun:{repoHead:'c'.repeat(40)}})});
+  assert.equal(r.manifest,null);assert(r.gaps.every(g=>g.reason.includes('coverage review not bound')));
+  const mix=await fixtureRelease('x',{readCandidate:(c,y)=>{const x=candidate(c,y);x.holidays[0].localName+=' altered';return x;}});
+  assert.equal(mix.manifest,null);assert(mix.gaps.every(g=>g.reason.includes('candidate not part of audited run')));
+});
 test('full fixture release spans all inventory countries and years',async()=>{const r=await fixtureRelease();assert.equal(r.gaps.length,0);assert.equal(Object.keys(r.manifest.entries).length,3*21);assert.equal(r.objects.size,65);assert(validateManifest(r.manifest,r.version));});
 test('inventory narrowing, date range narrowing, license gate fail',async()=>{await assert.rejects(()=>fixtureRelease('a',{popularCodes:['US','ZZ']}),/omitted/);await assert.rejects(()=>fixtureRelease('a',{years:[2027,2035]}),/full year/);await assert.rejects(()=>fixtureRelease('a',{licenseReview:{}}),/license/);});
 test('one missing year blocks manifest publication',async()=>{const r=await fixtureRelease('x',{readReview:async(c,y)=>y===2035&&c==='JP'?undefined:review(candidate(c,y))});assert.equal(r.manifest,null);assert.equal(r.gaps.length,1);assert.equal(r.gaps[0].year,2035);});

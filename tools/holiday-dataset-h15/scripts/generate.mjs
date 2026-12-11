@@ -38,7 +38,7 @@ await mkdir(resolve(out,'candidates'));
 await copyFile(resolve(packageRoot,'LICENSE'),resolve(out,'UPSTREAM-LICENSE.txt'));
 await copyFile(resolve(root,'package-lock.json'),resolve(out,'dependency-lock.json'));
 await copyFile(resolve(root,'config/official-checks.json'),resolve(out,'official-checks.json'));
-const report={sourceVersion:SOURCE_VERSION,repoHead,lockSha256:await sha256(lock),candidateCountryCount:codes.length,ruleFileCount:pinned.length,engineCountryCount:Object.keys(actual).length,catalogMissing:pinned.filter(x=>!Object.hasOwn(actual,x)),catalogAdded:Object.keys(actual).filter(x=>!pinned.includes(x)),popularMissing:popular.filter(x=>!Object.hasOwn(actual,x)),oldInventoryMissing:old.filter(x=>!Object.hasOwn(actual,x)),inventoryReference:inventory.reference??null,results:[],officialChecks:[]};
+const report={sourceVersion:SOURCE_VERSION,repoHead,lockSha256:await sha256(lock),licenseSha256:await sha256(await readFile(resolve(out,'UPSTREAM-LICENSE.txt'),'utf8')),candidateCountryCount:codes.length,ruleFileCount:pinned.length,engineCountryCount:Object.keys(actual).length,catalogMissing:pinned.filter(x=>!Object.hasOwn(actual,x)),catalogAdded:Object.keys(actual).filter(x=>!pinned.includes(x)),popularMissing:popular.filter(x=>!Object.hasOwn(actual,x)),oldInventoryMissing:old.filter(x=>!Object.hasOwn(actual,x)),inventoryReference:inventory.reference??null,results:[],officialChecks:[]};
 for(const country of codes){
   await mkdir(resolve(out,'candidates',country));
   for(let year=MIN_YEAR;year<=MAX_YEAR;year++){
