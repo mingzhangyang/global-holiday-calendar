@@ -98,7 +98,7 @@ export async function handleCountryMonthPage(match, request, env, ctx) {
   }
 
   const cache = caches.default;
-  const cacheKey = new Request(`${url.origin}${canonicalPath}?v=2&secondary=${Boolean(env?.CALENDARIFIC_API_KEY)}`, { method: 'GET' });
+  const cacheKey = new Request(`${url.origin}${canonicalPath}?v=3&secondary=${Boolean(env?.CALENDARIFIC_API_KEY)}`, { method: 'GET' });
   const cached = await cache.match(cacheKey);
   if (cached) return cached;
 

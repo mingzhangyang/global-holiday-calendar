@@ -35,7 +35,7 @@ const HOLIDAYS_WORKER_URL = '/api/holidays';
 const HOLIDAY_INFO_WORKER_URL = '/api/holiday-info';
 
 const CACHE_DURATION = 24 * 60 * 60 * 1000;
-const CACHE_STORAGE_PREFIX = 'holiday-cache-v3';
+const CACHE_STORAGE_PREFIX = 'holiday-cache-v4';
 
 const memoryCache = new Map<string, CacheEntry>();
 const inFlightRequests = new Map<string, Promise<CountryResult>>();

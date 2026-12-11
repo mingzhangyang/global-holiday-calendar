@@ -37,7 +37,7 @@ export async function handleHolidaySearch(request, env, ctx) {
 
   const cache = caches.default;
   const cacheKey = new Request(
-    `https://holiday-cache.internal/search?v=3&secondary=${Boolean(env?.CALENDARIFIC_API_KEY)}&q=${encodeURIComponent(query)}&year=${year}&scope=${scope}&countries=${requested.join(',')}`,
+    `https://holiday-cache.internal/search?v=4&secondary=${Boolean(env?.CALENDARIFIC_API_KEY)}&q=${encodeURIComponent(query)}&year=${year}&scope=${scope}&countries=${requested.join(',')}`,
     { method: 'GET' }
   );
 

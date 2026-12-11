@@ -124,7 +124,7 @@ const HolidaySearchModal = ({ isOpen, onClose, onSelectHoliday, currentYear, sel
     setGlobalError(false);
     setIsSearchingGlobally(false);
     return () => globalRequest.current?.abort();
-  }, [searchTerm, debouncedTerm, currentYear, scope, isOpen]);
+  }, [searchTerm, debouncedTerm, currentYear, scope, countries, isOpen]);
 
   const handleGlobalSearch = useCallback(async () => {
     if (debouncedTerm.length < 2 || searchTerm.trim().toLowerCase() !== debouncedTerm) return;
@@ -132,18 +132,18 @@ const HolidaySearchModal = ({ isOpen, onClose, onSelectHoliday, currentYear, sel
     const controller = new AbortController();
     globalRequest.current = controller;
     setIsSearchingGlobally(true);
-    setGlobalError(false);
     try {
       const found = await searchHolidays(debouncedTerm, { year: currentYear, scope, signal: controller.signal });
       if (controller.signal.aborted) return;
       setGlobalResults(found.results);
       setGlobalQuality(found.qualityByCountry);
+      setGlobalError(false);
       setSelectedIndex(0);
     } catch (error) {
       if (controller.signal.aborted) return;
       console.warn('Global holiday search failed:', error);
-      setGlobalResults([]);
-      setGlobalQuality({});
+      // Preserve the last response and its provenance for this search. On
+      // the first failure, globalResults stays null and local matches remain.
       setGlobalError(true);
     } finally {
       if (!controller.signal.aborted) setIsSearchingGlobally(false);
@@ -151,34 +151,31 @@ const HolidaySearchModal = ({ isOpen, onClose, onSelectHoliday, currentYear, sel
   }, [currentYear, debouncedTerm, scope, searchTerm]);
 
   const shownQuality = globalResults === null ? localQuality : globalQuality;
-  const shownError = globalResults === null ? localError : globalError;
+  const shownError = globalError || (globalResults === null && localError);
   const incomplete = shownError || Object.values(shownQuality).some(quality => quality.status !== 'complete');
-  const retrySearch = globalResults === null ? () => setRetryToken(token => token + 1) : handleGlobalSearch;
+  const hasGlobalSearch = globalResults !== null || globalError;
+  const retrySearch = hasGlobalSearch ? handleGlobalSearch : () => setRetryToken(token => token + 1);
 
   const handleItemClick = useCallback((holiday) => {
     onSelectHoliday({ holiday, date: parseDateKey(holiday.date) });
     onClose();
   }, [onSelectHoliday, onClose]);
 
-  useEffect(() => {
-    if (!isOpen) return undefined;
-
-    const handleKeyDown = (event) => {
-      if (event.key === 'ArrowDown') {
-        event.preventDefault();
-        setSelectedIndex(previous => (previous + 1) % (results.length || 1));
-      } else if (event.key === 'ArrowUp') {
-        event.preventDefault();
-        setSelectedIndex(previous => (previous - 1 + results.length) % (results.length || 1));
-      } else if (event.key === 'Enter' && results[selectedIndex]) {
-        event.preventDefault();
-        handleItemClick(results[selectedIndex]);
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, results, selectedIndex, handleItemClick]);
+  // Only the search input owns result-navigation shortcuts. Focused
+  // buttons (including Retry and result rows) retain native activation.
+  const handleSearchKeyDown = (event) => {
+    if (event.nativeEvent.isComposing) return;
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      setSelectedIndex(previous => (previous + 1) % (results.length || 1));
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      setSelectedIndex(previous => (previous - 1 + results.length) % (results.length || 1));
+    } else if (event.key === 'Enter' && results[selectedIndex]) {
+      event.preventDefault();
+      handleItemClick(results[selectedIndex]);
+    }
+  };
 
   useEffect(() => {
     resultsRef.current?.children[selectedIndex]?.scrollIntoView({ block: 'nearest' });
@@ -186,7 +183,7 @@ const HolidaySearchModal = ({ isOpen, onClose, onSelectHoliday, currentYear, sel
 
   if (!isOpen) return null;
 
-  const canSearchGlobally = debouncedTerm.length >= 2 && searchTerm.trim().toLowerCase() === debouncedTerm && globalResults === null;
+  const canSearchGlobally = debouncedTerm.length >= 2 && searchTerm.trim().toLowerCase() === debouncedTerm && !hasGlobalSearch;
 
   return createPortal(
     <div
@@ -209,6 +206,7 @@ const HolidaySearchModal = ({ isOpen, onClose, onSelectHoliday, currentYear, sel
             type="text"
             value={searchTerm}
             onChange={(event) => setSearchTerm(event.target.value)}
+            onKeyDown={handleSearchKeyDown}
             placeholder={t('search.placeholder')}
             className="w-full bg-transparent text-base sm:text-lg text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none"
             aria-label={t('search.placeholder')}

@@ -48,14 +48,14 @@ function matchesAny(value, patterns) {
  * conservative bucket: it never claims a day is statutory.
  *
  * @param {unknown} rawType
- * @returns {HolidayType}
+ * @returns {HolidayType | null}
  */
-export function normalizeHolidayType(rawType) {
+function classifyHolidayType(rawType) {
   const value = (Array.isArray(rawType) ? rawType.join(' ') : String(rawType || ''))
     .toLowerCase()
     .trim();
 
-  if (!value) return 'observance';
+  if (!value) return null;
   if (HOLIDAY_TYPES.includes(/** @type {HolidayType} */ (value))) {
     return /** @type {HolidayType} */ (value);
   }
@@ -67,7 +67,21 @@ export function normalizeHolidayType(rawType) {
   if (matchesAny(value, CULTURAL_PATTERNS)) return 'cultural';
   if (matchesAny(value, OBSERVANCE_PATTERNS)) return 'observance';
 
-  return 'observance';
+  return null;
+}
+
+/** @param {unknown} rawType @returns {HolidayType} */
+export function normalizeHolidayType(rawType) {
+  return classifyHolidayType(rawType) ?? 'observance';
+}
+
+/** True only for nonempty, recognized provider classification labels.
+ * @param {unknown} rawType
+ */
+export function hasRecognizedHolidayType(rawType) {
+  const values = Array.isArray(rawType) ? rawType : [rawType];
+  return values.length > 0 && values.every(value =>
+    typeof value === 'string' && classifyHolidayType(value) !== null);
 }
 
 /**

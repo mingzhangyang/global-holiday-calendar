@@ -64,6 +64,52 @@ describe('H1 data quality', () => {
     expect(caches.default.put).not.toHaveBeenCalled();
   });
 
+  it.each([undefined, [], 'Public', {}, ['Unknown'], ['Public', {}]].map(types => ({ types })))(
+    'rejects Nager records with invalid classification $types', async ({ types }) => {
+      upstream(() => Response.json([{ ...publicHoliday, types }]), broken);
+      const response = await handleHolidays(request('/api/holidays?year=2026&country=US'), {}, TEST_CONTEXT);
+      expect(response.status).toBe(502);
+      expect((await response.json()).qualityByCountry.US.status).toBe('unavailable');
+      expect(response.headers.get('Cache-Control')).toBe('no-store');
+      expect(caches.default.put).not.toHaveBeenCalled();
+    }
+  );
+
+  it.each([{}, { type: [] }, { type: ['Unknown'] }, { type: [{}] }, { primary_type: 'Unknown' }])(
+    'downgrades malformed Calendarific classification %j without discarding Nager', async fields => {
+      upstream(nagerOk, () => Response.json({ response: { holidays: [
+        { name: 'Unverified', date: { iso: '2026-01-02' }, ...fields }
+      ] } }));
+      const response = await handleHolidays(request('/api/holidays?year=2026&country=US&scope=all'), env, TEST_CONTEXT);
+      const body = await response.json();
+      expect(response.status).toBe(200);
+      expect(body.qualityByCountry.US.status).toBe('partial');
+      expect(body.holidays.map(holiday => holiday.name)).toContain('New Year');
+      expect(body.holidays.map(holiday => holiday.name)).not.toContain('Unverified');
+      expect(response.headers.get('Cache-Control')).toBe('no-store');
+      expect(caches.default.put).not.toHaveBeenCalled();
+    }
+  );
+
+  it('accepts genuine empty provider arrays as complete', async () => {
+    upstream(() => Response.json([]), () => Response.json({ response: { holidays: [] } }));
+    const response = await handleHolidays(request('/api/holidays?year=2026&country=US'), env, TEST_CONTEXT);
+    const body = await response.json();
+    expect(body.qualityByCountry.US.status).toBe('complete');
+    expect(body.holidays).toEqual([]);
+    expect(caches.default.put).toHaveBeenCalled();
+  });
+
+  it('accepts recognized Calendarific type arrays without primary_type', async () => {
+    upstream(nagerMissing, () => Response.json({ response: { holidays: [
+      { name: 'Holiday', date: { iso: '2026-01-01' }, type: ['National holiday', 'Christian'] }
+    ] } }));
+    const response = await handleHolidays(request('/api/holidays?year=2026&country=IN'), env, TEST_CONTEXT);
+    const body = await response.json();
+    expect(body.qualityByCountry.IN.status).toBe('complete');
+    expect(body.holidays).toHaveLength(1);
+  });
+
   it('makes degraded search results explicit and non-cacheable', async () => {
     upstream(nagerOk, broken);
     const response = await handleHolidaySearch(request('/api/holidays/search?year=2026&countries=US&q=New'), env, TEST_CONTEXT);

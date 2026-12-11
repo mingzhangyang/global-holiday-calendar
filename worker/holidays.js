@@ -13,6 +13,7 @@ import {
   SCOPE_EXTENDED,
   SCOPE_PUBLIC,
   getScopeForType,
+  hasRecognizedHolidayType,
   normalizeHolidayType,
   normalizeNagerType,
   normalizeScopeParam
@@ -25,7 +26,8 @@ const MAX_YEAR = 2035;
 // Bumped whenever the shape or the content of a cached payload changes, so
 // a deployed edge cache cannot keep serving the previous version for a day.
 // v4: a failed upstream lookup is no longer stored as an empty year.
-const CACHE_VERSION = '5';
+// v6: provider classifications must be validated before caching.
+const CACHE_VERSION = '6';
 
 export const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -267,7 +269,8 @@ async function fetchFromNager(year, countryCode) {
   if (response.status === 204) return { status: 'unsupported', holidays: [] };
   const body = await response.text();
   const data = JSON.parse(body);
-  if (!Array.isArray(data) || !data.every(holiday => validProviderRecord(holiday?.name, holiday?.date))) {
+  if (!Array.isArray(data) || !data.every(holiday =>
+    validProviderRecord(holiday?.name, holiday?.date) && validNagerTypes(holiday.types))) {
     throw new SourceUnavailable('nager');
   }
 
@@ -309,7 +312,9 @@ async function fetchFromCalendarific(year, countryCode, apiKey) {
   const data = await response.json();
 
   if (!Array.isArray(data.response?.holidays) ||
-      !data.response.holidays.every(holiday => validProviderRecord(holiday?.name, holiday?.date?.iso))) {
+      !data.response.holidays.every(holiday =>
+        validProviderRecord(holiday?.name, holiday?.date?.iso) &&
+        hasRecognizedHolidayType(holiday.primary_type || holiday.type))) {
     throw new SourceUnavailable('calendarific');
   }
 
@@ -337,6 +342,14 @@ async function fetchFromCalendarific(year, countryCode, apiKey) {
       canonical_url: holiday.canonical_url
     };
   });
+}
+
+// Nager's types field is a nonempty array of documented enum values.
+const NAGER_TYPES = new Set(['public', 'bank', 'school', 'authorities', 'optional', 'observance']);
+
+function validNagerTypes(types) {
+  return Array.isArray(types) && types.length > 0 && types.every(type =>
+    typeof type === 'string' && NAGER_TYPES.has(type.toLowerCase()));
 }
 
 function validProviderRecord(name, rawDate) {
