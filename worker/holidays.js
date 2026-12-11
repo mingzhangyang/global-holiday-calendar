@@ -15,6 +15,7 @@ import { getCountryCode, getCountryName, isValidCountryCode, parseCountryParams 
 import { SCOPE_PUBLIC, normalizeScopeParam } from '../shared/holiday-taxonomy.js';
 import { MAX_BATCH_COUNTRIES } from '../shared/api-limits.js';
 import { validateRows } from '../dataset/lib/contract.mjs';
+import { isCoveredCountry } from './coverage.js';
 
 export const MIN_YEAR = 2015;
 export const MAX_YEAR = 2035;
@@ -175,28 +176,6 @@ export function isValidShard(shard, code, year) {
 }
 
 /**
- * A missing shard is `unsupported` only when the generated country list says
- * the dataset does not cover the country. A covered country with a missing
- * file, or a list that cannot be read, is `unavailable`: a read failure must
- * never establish a lack of coverage.
- */
-async function classifyMissingShard(env, code) {
-  try {
-    const response = await readDatasetFile(env, 'countries.json');
-    if (!response.ok) return unavailable('dataset shard missing; country list unreadable');
-    const data = await response.json();
-    if (!Array.isArray(data?.countries) || data.countries.length === 0) {
-      return unavailable('dataset shard missing; country list malformed');
-    }
-    return data.countries.some(country => country?.code === code)
-      ? unavailable('dataset shard missing')
-      : { holidays: [], quality: { status: 'unsupported' } };
-  } catch {
-    return unavailable('dataset shard missing; country list unreadable');
-  }
-}
-
-/**
  * All holidays for one country and year, public and extended alike, so
  * switching scope in the UI is a filter rather than another lookup.
  *
@@ -206,14 +185,17 @@ async function classifyMissingShard(env, code) {
  */
 export async function getCountryHolidayData(year, countryCode, env) {
   const code = getCountryCode(countryCode);
-  if (!isValidCountryCode(code) || !Number.isInteger(year) || year < MIN_YEAR || year > MAX_YEAR) {
+  // Coverage comes from the pinned inventory, never from whether an asset
+  // happens to be readable: a covered country's missing shard is unavailable.
+  if (!isValidCountryCode(code) || !isCoveredCountry(code) ||
+      !Number.isInteger(year) || year < MIN_YEAR || year > MAX_YEAR) {
     return { holidays: [], quality: { status: 'unsupported' } };
   }
 
   let shard;
   try {
     const response = await readDatasetFile(env, `holidays/${code}/${year}.json`);
-    if (response.status === 404) return classifyMissingShard(env, code);
+    if (response.status === 404) return unavailable('dataset shard missing');
     if (!response.ok) return unavailable(`dataset responded ${response.status}`);
     shard = await response.json();
   } catch (error) {

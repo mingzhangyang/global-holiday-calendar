@@ -1,10 +1,13 @@
 // GET /api/countries — the country picker's source of truth.
 //
-// The list is generated with the holiday dataset (dataset/build.mjs), so the
-// picker can never offer a country the holiday API cannot answer for.
+// The list is generated with the holiday dataset (dataset/build.mjs) and
+// checked against the pinned coverage before it is served, so the picker can
+// never offer a country the holiday API cannot answer for, and a truncated or
+// malformed list is a 503 rather than a silently shorter picker.
 // `popular` marks the curated short list the UI shows first.
 
 import { CORS_HEADERS, readDatasetFile } from './holidays.js';
+import { validateCountryList } from './coverage.js';
 
 function jsonResponse(body, status, cacheControl) {
   return new Response(JSON.stringify(body), {
@@ -26,8 +29,7 @@ export async function handleCountries(request, env) {
     const response = await readDatasetFile(env, 'countries.json');
     if (!response.ok) throw new Error(`dataset responded ${response.status}`);
     const data = await response.json();
-    if (!Array.isArray(data?.countries) || data.countries.length === 0) throw new Error('empty country list');
-    const countries = data.countries.map(({ code, name, popular }) => ({ code, name, popular: Boolean(popular) }));
+    const countries = validateCountryList(data?.countries);
     return jsonResponse({ countries, total: countries.length, source: 'dataset' }, 200, 'public, max-age=86400');
   } catch (error) {
     console.error('Country list unavailable:', error.message);

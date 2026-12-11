@@ -37,12 +37,15 @@ The holiday and search APIs return `qualityByCountry`, indexed by ISO code.
 - `complete`: the country-year shard was read and satisfies the record contract the
   build enforced (`dataset/lib/contract.mjs`: at least one public holiday, dates inside
   the year, scope matching type, unique event UIDs).
-- `unsupported`: the generated country list does not include the country (or the year
-  is out of range).
-- `unavailable`: the shard is missing for a listed country, unreadable, empty or
-  invalid, or the country list itself cannot be read (a read failure never counts as
-  proof of no coverage). A wholly failed holiday query returns 502 and a wholly
-  failed search returns 503.
+- `unsupported`: the country is not in the pinned coverage (`dataset/config/countries.json`,
+  which the build forces the dataset to match exactly), or the year is out of range.
+  Coverage never depends on whether an asset is readable.
+- `unavailable`: a covered country's shard is missing, unreadable, empty or invalid.
+  A wholly failed holiday query returns 502 and a wholly failed search returns 503.
+
+`/api/countries` serves the generated list only after checking it against the same
+pinned coverage (one named entry per covered code, nothing else); a truncated or
+malformed list is a 503.
 - `stale` (browser only): an expired previously complete snapshot is shown on refresh
   failure with the last-known update time.
 

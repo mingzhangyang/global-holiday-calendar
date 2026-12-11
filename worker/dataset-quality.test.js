@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { handleHolidays } from './holidays.js';
 import { handleHolidaySearch } from './search.js';
 import { handleIcsFeed } from './ics.js';
 import { handleCountryMonthPage } from './pages.js';
@@ -65,10 +66,19 @@ describe('degraded dataset reads', () => {
     expect(await response.text()).not.toContain('BEGIN:VCALENDAR');
   });
 
-  it('answers a retryable 503 for a covered country page whose shard is missing', async () => {
-    const response = await handleCountryMonthPage({ code: 'US', year: 2027, month: 1 }, request('/us/2027-01'), datasetEnv([US_2026]));
-    expect(response.status).toBe(503);
-    expect(response.headers.get('Cache-Control')).toBe('no-store');
+  it.each([
+    ['a truncated country list', [{ code: 'GB', name: 'United Kingdom', popular: true }]],
+    ['a malformed country list', [{}]]
+  ])('answers API 502 and page 503 for a covered country whose shard is missing, even with %s', async (_label, countries) => {
+    const env = datasetEnv([], { countries });
+    const api = await handleHolidays(request('/api/holidays?year=2027&country=US'), env);
+    expect(api.status).toBe(502);
+    expect((await api.json()).failed).toEqual(['US']);
+    expect(api.headers.get('Cache-Control')).toBe('no-store');
+
+    const page = await handleCountryMonthPage({ code: 'US', year: 2027, month: 1 }, request('/us/2027-01'), env);
+    expect(page.status).toBe(503);
+    expect(page.headers.get('Cache-Control')).toBe('no-store');
   });
 
   it('answers 404 for a country page the dataset does not cover', async () => {

@@ -71,24 +71,20 @@ describe('getCountryHolidayData', () => {
     expect(data.holidays[1].description).toBe('One of the 24 solar terms.');
   });
 
-  it('reports a country the dataset does not list as unsupported', async () => {
-    expect((await getCountryHolidayData(2026, 'ZZ', datasetEnv([US_2026]))).quality.status).toBe('unsupported');
+  it('reports a country outside the pinned coverage as unsupported without reading assets', async () => {
+    const env = datasetEnv([US_2026]);
+    expect((await getCountryHolidayData(2026, 'ZZ', env)).quality.status).toBe('unsupported');
+    expect(env.ASSETS.fetch).not.toHaveBeenCalled();
   });
 
-  it('reports a missing shard of a covered country as unavailable', async () => {
-    const env = datasetEnv([], { countries: [{ code: 'US', name: 'United States', popular: true }] });
+  it.each([
+    ['no country list', false],
+    ['a truncated country list', [{ code: 'GB', name: 'United Kingdom', popular: true }]],
+    ['a malformed nonempty list', [{}]],
+    ['a list of nulls', [null]]
+  ])('reports a missing shard of a covered country as unavailable with %s', async (_label, countries) => {
+    const env = datasetEnv([], { countries });
     expect((await getCountryHolidayData(2027, 'US', env)).quality).toMatchObject({ status: 'unavailable', reason: 'dataset shard missing' });
-  });
-
-  it('never treats an unreadable country list as proof of no coverage', async () => {
-    const noList = datasetEnv([], { countries: false });
-    expect((await getCountryHolidayData(2026, 'ZZ', noList)).quality.status).toBe('unavailable');
-
-    const badList = datasetEnv([], { countries: false, files: { '/data/countries.json': '{"countries":[]}' } });
-    expect((await getCountryHolidayData(2026, 'ZZ', badList)).quality.status).toBe('unavailable');
-
-    const brokenList = datasetEnv([], { countries: false, files: { '/data/countries.json': 'not json' } });
-    expect((await getCountryHolidayData(2026, 'ZZ', brokenList)).quality.status).toBe('unavailable');
   });
 
   it.each([
