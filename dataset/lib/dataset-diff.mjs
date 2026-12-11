@@ -1,0 +1,85 @@
+// Offline comparison of two generated asset trees. v1 identities include date
+// and name: a date/name correction is reported as remove+add, not guessed.
+// When H2-G ships stable identities, a later schema-aware comparator can use
+// them. Never pair different events merely because their names look similar.
+import { readFile, readdir } from 'node:fs/promises';
+import { join } from 'node:path';
+import { assert, canonicalJson, isCountry, isYear, isDate, nonempty, sortUnique } from './contract.mjs';
+
+const readJson = async path => JSON.parse(await readFile(path, 'utf8'));
+const classification = row => JSON.stringify([row.type, row.scope, row.global, row.providerType ?? null]);
+
+export async function readSnapshot(root) {
+  const manifest = await readJson(join(root, 'manifest.json'));
+  const { countries } = await readJson(join(root, 'countries.json'));
+  assert(Array.isArray(countries) && countries.length === manifest.countryCount && countries.every(c => isCountry(c.code)), 'country manifest mismatch');
+  const codes = sortUnique(countries.map(c => c.code));
+  assert(codes.length === countries.length && Array.isArray(manifest.years) && manifest.years.length === 2 && manifest.years.every(isYear) && manifest.years[0] <= manifest.years[1], 'invalid snapshot coverage');
+  const [first, last] = manifest.years;
+  const years = Array.from({ length: last - first + 1 }, (_, i) => first + i);
+  const dir = join(root, 'holidays');
+  assert(canonicalJson((await readdir(dir)).sort()) === canonicalJson(codes), 'unexpected snapshot country directories');
+  const shards = new Map();
+  const classes = new Map();
+  let rowCount = 0;
+  for (const code of codes) {
+    const files = (await readdir(join(dir, code))).sort();
+    assert(canonicalJson(files) === canonicalJson(years.map(year => `${year}.json`)), `missing or extra shard files: ${code}`);
+    for (const year of years) {
+      const shard = await readJson(join(dir, code, `${year}.json`));
+      assert(shard.country === code && shard.year === year && shard.schema === manifest.schema && Array.isArray(shard.holidays) && shard.holidays.length > 0, `invalid snapshot shard: ${code}/${year}`);
+      const rows = new Map();
+      for (const row of shard.holidays) {
+        assert(nonempty(row.id) && isDate(row.date, year) && nonempty(row.name), `invalid snapshot row: ${code}/${year}`);
+        assert(!rows.has(row.id), `duplicate snapshot row id: ${code}/${year}/${row.id}`);
+        rows.set(row.id, row);
+        const key = classification(row);
+        classes.set(key, (classes.get(key) ?? 0) + 1);
+        rowCount++;
+      }
+      shards.set(`${code}/${year}`, rows);
+    }
+  }
+  assert(shards.size === manifest.shardCount && rowCount === manifest.rowCount, 'snapshot manifest counts mismatch');
+  return { manifest, shards, classes, codes, years, rowCount };
+}
+
+export function compareSnapshots(before, after) {
+  // A schema change may change ID semantics. Fail explicitly rather than
+  // silently report every row as a genuine new holiday.
+  assert(before.manifest.schema === after.manifest.schema, 'snapshot schemas differ; use a reviewed schema-aware identity mapping');
+  const added = [], removed = [], changed = [];
+  const allKeys = sortUnique([...before.shards.keys(), ...after.shards.keys()]);
+  for (const key of allKeys) {
+    const oldRows = before.shards.get(key) ?? new Map();
+    const newRows = after.shards.get(key) ?? new Map();
+    for (const id of sortUnique([...oldRows.keys(), ...newRows.keys()])) {
+      const old = oldRows.get(id), current = newRows.get(id);
+      if (!old) added.push({ shard: key, row: current });
+      else if (!current) removed.push({ shard: key, row: old });
+      else if (canonicalJson(old) !== canonicalJson(current)) {
+        const fields = sortUnique([...Object.keys(old), ...Object.keys(current)]).filter(field => canonicalJson(old[field]) !== canonicalJson(current[field]));
+        changed.push({ shard: key, id, fields, before: old, after: current });
+      }
+    }
+  }
+  const classifications = sortUnique([...before.classes.keys(), ...after.classes.keys()]).map(key => {
+    const [type, scope, global, providerType] = JSON.parse(key);
+    const old = before.classes.get(key) ?? 0, current = after.classes.get(key) ?? 0;
+    return { type, scope, global, providerType, before: old, after: current, delta: current - old };
+  });
+  return {
+    schema: 'global-holiday-snapshot-diff-v1', identity: 'exact row id within country/year; date/name changes may be remove+add',
+    before: before.manifest, after: after.manifest,
+    coverage: {
+      addedCountries: after.codes.filter(code => !before.codes.includes(code)),
+      removedCountries: before.codes.filter(code => !after.codes.includes(code)),
+      addedYears: after.years.filter(year => !before.years.includes(year)),
+      removedYears: before.years.filter(year => !after.years.includes(year)),
+      addedShards: allKeys.filter(key => !before.shards.has(key)),
+      removedShards: allKeys.filter(key => !after.shards.has(key))
+    },
+    counts: { rowsBefore: before.rowCount, rowsAfter: after.rowCount, added: added.length, removed: removed.length, changed: changed.length },
+    classifications, added, removed, changed
+  };
+}

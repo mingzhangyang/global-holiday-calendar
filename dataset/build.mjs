@@ -28,6 +28,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { generateCountryYear, appendObservances, checkOfficial } from './lib/generator.mjs';
 import { compareOfficialCalendar } from './lib/official-calendar-audit.mjs';
+import { AUDIT_SCHEMA, auditLegacyRegionalRows, auditPublishedCalendar, summarizeQualityReport } from './lib/quality-audit.mjs';
 import { dependencyClosure, isUpToDate, writeIntegrity } from './lib/build-cache.mjs';
 import { MIN_YEAR, MAX_YEAR, SCHEMA, SOURCE, SOURCE_VERSION, LICENSE, canonicalJson, sha256, assert } from './lib/contract.mjs';
 import { getCulturalObservances } from '../worker/observances.js';
@@ -52,6 +53,7 @@ const INPUT_FILES = [
   'dataset/lib/contract.mjs',
   'dataset/lib/generator.mjs',
   'dataset/lib/official-calendar-audit.mjs',
+  'dataset/lib/quality-audit.mjs',
   'dataset/config/countries.json',
   'dataset/config/official-checks.json',
   'dataset/config/official-calendars-2027.json',
@@ -73,7 +75,21 @@ const inputHash = await sha256(canonicalJson({
   files: Object.fromEntries(await Promise.all(INPUT_FILES.map(async file => [file, await readFile(resolve(root, file), 'utf8')])))
 }));
 
-if (!args.force && await isUpToDate(out, integrityPath, inputHash)) {
+// H2 also needs a usable audit report for a cached build. A missing or stale
+// report is not evidence of zero issues; regenerate it through the same gates.
+async function hasCurrentAuditReport() {
+  try {
+    const report = JSON.parse(await readFile(reportPath, 'utf8'));
+    return report.inputHash === inputHash && report.manifest?.inputHash === inputHash &&
+      report.qualityAudit?.schema === AUDIT_SCHEMA && report.qualityAudit.inputHash === inputHash &&
+      Array.isArray(report.legacyRegionalIssues) && Array.isArray(report.publishedCalendars) &&
+      Array.isArray(report.failures) && report.failures.length === 0;
+  } catch {
+    return false;
+  }
+}
+
+if (!args.force && await hasCurrentAuditReport() && await isUpToDate(out, integrityPath, inputHash)) {
   const previous = JSON.parse(await readFile(resolve(out, 'manifest.json'), 'utf8'));
   console.log(`Holiday dataset is up to date (${previous.countryCount} countries, ${previous.shardCount} shards, all files verified).`);
   process.exit(0);
@@ -125,7 +141,7 @@ const staging = `${out}.staging`;
 await rm(staging, { recursive: true, force: true });
 await mkdir(resolve(staging, 'holidays'), { recursive: true });
 
-const report = { schema: SCHEMA, sourceVersion: SOURCE_VERSION, inputHash, reviewSignals: [], officialChecks: [], officialCalendars: [] };
+const report = { schema: SCHEMA, sourceVersion: SOURCE_VERSION, inputHash, reviewSignals: [], officialChecks: [], officialCalendars: [], legacyRegionalIssues: [], publishedCalendars: [] };
 let shardCount = 0;
 let rowCount = 0;
 
@@ -153,6 +169,14 @@ for (const code of codes) {
       license: LICENSE,
       holidays: candidate.holidays.map(toShardRow)
     };
+    report.legacyRegionalIssues.push(...auditLegacyRegionalRows(shard));
+    for (const spec of officialCalendars.filter(spec => spec.country === code && spec.year === year)) {
+      try {
+        report.publishedCalendars.push(auditPublishedCalendar(shard, spec, candidate.jurisdictionInventory));
+      } catch (error) {
+        failures.push(`published calendar audit ${code}${spec.state ? `/${spec.state}` : ''} ${year}: ${error.message}`);
+      }
+    }
     await writeFile(resolve(staging, 'holidays', code, `${year}.json`), canonicalJson(shard));
     shardCount++;
     rowCount += shard.holidays.length;
@@ -165,7 +189,7 @@ for (const check of report.officialChecks) {
 for (const spec of officialCalendars) {
   try {
     const { publicRows, ...result } = compareOfficialCalendar(Engine, spec);
-    report.officialCalendars.push(result);
+    report.officialCalendars.push({ ...result, dateBasis: spec.dateBasis });
     if (result.missing.length) failures.push(`official ${spec.country}${spec.state ? `/${spec.state}` : ''} ${spec.year} dates missing: ${result.missing.join(',')}`);
   } catch (error) {
     failures.push(`official calendar ${spec.country} ${spec.year}: ${error.message}`);
@@ -207,6 +231,7 @@ const manifest = {
 };
 report.manifest = manifest;
 report.failures = failures;
+report.qualityAudit = summarizeQualityReport(report);
 await mkdir(dirname(reportPath), { recursive: true });
 await writeFile(reportPath, JSON.stringify(report, null, 2) + '\n');
 

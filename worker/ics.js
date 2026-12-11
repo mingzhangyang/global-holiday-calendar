@@ -6,7 +6,7 @@
 import { getCountryHolidayData, CORS_HEADERS, parseYear } from './holidays.js';
 import { getCountryName, parseCountryParams } from './countries.js';
 import { SCOPE_PUBLIC, normalizeScopeParam } from '../shared/holiday-taxonomy.js';
-import { compactDate, escapeIcsText, foldLine, nextDayCompact } from '../shared/ics-format.js';
+import { compactDate, escapeIcsText, nextDayCompact, serializeIcsLines } from '../shared/ics-format.js';
 
 const MAX_YEARS = 3;
 const DEFAULT_YEARS = 2;
@@ -106,5 +106,5 @@ export function buildCalendar(holidays, calendarName) {
 
   lines.push('END:VCALENDAR');
 
-  return lines.map(foldLine).join('\r\n');
+  return serializeIcsLines(lines);
 }
