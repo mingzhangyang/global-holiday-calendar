@@ -9,7 +9,7 @@ import { CORS_HEADERS } from './holidays.js';
 
 // v2: the list is now a union with the curated whitelist, not an
 // intersection with Nager's coverage.
-const CACHE_KEY = 'https://holiday-cache.internal/countries?v=2';
+const CACHE_KEY = 'https://holiday-cache.internal/countries?v=3';
 
 export async function handleCountries(request, env, ctx) {
   if (request.method === 'OPTIONS') {
@@ -24,7 +24,7 @@ export async function handleCountries(request, env, ctx) {
   }
 
   const cache = caches.default;
-  const cacheKey = new Request(CACHE_KEY, { method: 'GET' });
+  const cacheKey = new Request(`${CACHE_KEY}&secondary=${Boolean(env?.CALENDARIFIC_API_KEY)}`, { method: 'GET' });
 
   const cached = await cache.match(cacheKey);
   if (cached) {
@@ -33,14 +33,14 @@ export async function handleCountries(request, env, ctx) {
     return response;
   }
 
-  const { countries, source } = await fetchSupportedCountries();
+  const { countries, source } = await fetchSupportedCountries({ hasSecondary: Boolean(env?.CALENDARIFIC_API_KEY) });
   const body = JSON.stringify({ countries, total: countries.length, source });
 
   const response = new Response(body, {
     headers: {
       ...CORS_HEADERS,
       'Content-Type': 'application/json',
-      'Cache-Control': 'public, max-age=604800'
+      'Cache-Control': source === 'nager' ? 'public, max-age=604800' : 'no-store'
     }
   });
 

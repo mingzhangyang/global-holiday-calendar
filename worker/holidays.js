@@ -25,7 +25,7 @@ const MAX_YEAR = 2035;
 // Bumped whenever the shape or the content of a cached payload changes, so
 // a deployed edge cache cannot keep serving the previous version for a day.
 // v4: a failed upstream lookup is no longer stored as an empty year.
-const CACHE_VERSION = '4';
+const CACHE_VERSION = '5';
 
 export const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -86,55 +86,42 @@ export async function handleHolidays(request, env, ctx) {
     // One country failing must not blank the rest of the batch: a code we
     // could not answer for is reported in `failed` and left out of
     // `countries`, so the client can tell "no data" from "no holidays".
-    const results = await Promise.all(
-      countryCodes.map(code =>
-        getCountryHolidays(year, code, env, ctx).then(
-          holidays => ({ code, holidays }),
-          error => {
-            console.error(`Holiday lookup failed for ${code} ${year}:`, error.stack || error);
-            return { code, holidays: null };
-          }
-        )
-      )
-    );
+    const results = await Promise.all(countryCodes.map(async code => {
+      try {
+        return { code, ...await getCountryHolidayData(year, code, env, ctx) };
+      } catch (error) {
+        console.error(`Holiday lookup failed for ${code} ${year}:`, error.message);
+        return { code, holidays: [], quality: { status: 'unavailable' } };
+      }
+    }));
 
     const byCountry = {};
+    const qualityByCountry = {};
     const failed = [];
     let total = 0;
-    results.forEach(({ code, holidays }) => {
-      if (holidays === null) {
+    for (const { code, holidays, quality } of results) {
+      qualityByCountry[code] = quality;
+      if (quality.status === 'unavailable') {
         failed.push(code);
-        return;
+        continue;
       }
       const shaped = shapeHolidays(holidays, scope, includeDescription);
       byCountry[code] = shaped;
       total += shaped.length;
-    });
-
-    // Nothing resolved: that is a server problem, not a partial answer.
+    }
+    const complete = results.every(result => result.quality.status === 'complete');
+    const responseOptions = complete ? undefined : { cacheControl: 'no-store' };
     if (failed.length === countryCodes.length) {
-      return errorResponse('Holiday lookup failed', 502);
+      return jsonResponse({ error: 'Holiday lookup failed', year, scope, qualityByCountry, failed },
+        { status: 502, cacheControl: 'no-store' });
     }
-
-    // A partial answer must not sit in the edge cache for a day.
-    const responseOptions = failed.length > 0 ? { cacheControl: 'no-store' } : undefined;
-
     if (isBatch || countryCodes.length > 1) {
-      return jsonResponse(
-        { year, scope, countries: byCountry, total, ...(failed.length > 0 ? { failed } : {}) },
-        responseOptions
-      );
+      return jsonResponse({ year, scope, countries: byCountry, qualityByCountry, total,
+        ...(failed.length ? { failed } : {}) }, responseOptions);
     }
-
     const code = countryCodes[0];
-    return jsonResponse({
-      year,
-      scope,
-      country: getCountryName(code),
-      countryCode: code,
-      holidays: byCountry[code],
-      total
-    });
+    return jsonResponse({ year, scope, country: getCountryName(code), countryCode: code,
+      holidays: byCountry[code], qualityByCountry, total }, responseOptions);
   } catch (error) {
     console.error('Worker error:', error.stack || error);
     return jsonResponse(
@@ -173,74 +160,78 @@ function shapeHolidays(holidays, scope, includeDescription) {
  * The edge cache always holds the full (public + extended) set so switching
  * scope in the UI is a filter, not another origin fetch.
  */
-export async function getCountryHolidays(year, countryCode, env, ctx) {
+export async function getCountryHolidayData(year, countryCode, env, ctx) {
   const code = getCountryCode(countryCode);
-  if (!isValidCountryCode(code)) {
-    return [];
-  }
-
+  if (!isValidCountryCode(code)) return { holidays: [], quality: { status: 'unsupported' } };
   const cache = caches.default;
   const cacheKey = new Request(
-    `https://holiday-cache.internal/holidays?year=${year}&country=${code}&v=${CACHE_VERSION}`,
+    `https://holiday-cache.internal/holidays?year=${year}&country=${code}&v=${CACHE_VERSION}&secondary=${Boolean(env?.CALENDARIFIC_API_KEY)}`,
     { method: 'GET' }
   );
-
   const cached = await cache.match(cacheKey);
   if (cached) {
     try {
-      return await cached.json();
+      const data = await cached.json();
+      if (Array.isArray(data.holidays) && data.quality?.status === 'complete') return data;
     } catch (error) {
       console.warn('Discarding unreadable holiday cache entry:', error.message);
     }
   }
-
-  const { holidays, cacheable } = await fetchHolidays(year, code, env);
-
-  if (!cacheable) {
-    return holidays;
+  const data = await fetchHolidays(year, code, env);
+  if (data.quality.status === 'complete') {
+    const cacheableResponse = new Response(JSON.stringify(data), {
+      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=86400' }
+    });
+    if (ctx?.waitUntil) ctx.waitUntil(cache.put(cacheKey, cacheableResponse));
+    else await cache.put(cacheKey, cacheableResponse);
   }
+  return data;
+}
 
-  const cacheableResponse = new Response(JSON.stringify(holidays), {
-    headers: {
-      'Content-Type': 'application/json',
-      'Cache-Control': 'public, max-age=86400'
-    }
-  });
-
-  if (ctx?.waitUntil) {
-    ctx.waitUntil(cache.put(cacheKey, cacheableResponse));
-  } else {
-    await cache.put(cacheKey, cacheableResponse);
-  }
-
-  return holidays;
+export async function getCountryHolidays(year, countryCode, env, ctx) {
+  const data = await getCountryHolidayData(year, countryCode, env, ctx);
+  if (data.quality.status !== 'complete') throw new SourceUnavailable('holiday data');
+  return data.holidays;
 }
 
 async function fetchHolidays(year, countryCode, env) {
-  // A statutory-source failure must throw. Swallowing it and caching `[]`
-  // makes the next day of requests report "no public holidays".
-  const nagerHolidays = await fetchFromNager(year, countryCode);
-
+  const sources = { nager: 'unavailable', calendarific: env?.CALENDARIFIC_API_KEY ? 'unavailable' : 'disabled' };
+  let nagerHolidays = [];
   let calendarificHolidays = [];
-  let cacheable = true;
-
+  try {
+    const result = await fetchFromNager(year, countryCode);
+    sources.nager = result.status;
+    nagerHolidays = result.holidays;
+  } catch (error) {
+    console.warn(`Nager unavailable for ${countryCode} ${year}:`, error.message);
+  }
   if (env?.CALENDARIFIC_API_KEY) {
     try {
       calendarificHolidays = await fetchFromCalendarific(year, countryCode, env.CALENDARIFIC_API_KEY);
+      sources.calendarific = 'ok';
     } catch (error) {
-      // Nager still answers. Skip the cache so the optional source is retried
-      // instead of being missing for a day.
-      cacheable = false;
-      console.error('Calendarific API failed:', error.message);
+      console.warn(`Calendarific unavailable for ${countryCode} ${year}:`, error.message);
     }
   }
-
-  const observances = getCulturalObservances(year, countryCode);
-  const holidays = mergeHolidays([...nagerHolidays, ...calendarificHolidays, ...observances])
+  const status = classifyQuality(sources, calendarificHolidays.some(holiday => holiday.scope === SCOPE_PUBLIC));
+  const quality = { status, sources, updatedAt: new Date().toISOString() };
+  if (status === 'unavailable') return { holidays: [], quality };
+  const holidays = mergeHolidays([...nagerHolidays, ...calendarificHolidays, ...getCulturalObservances(year, countryCode)])
     .map(holiday => withCulturalInfo(holiday, getCountryName(countryCode)))
-    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+    .sort((a, b) => a.date.localeCompare(b.date));
+  return { holidays, quality };
+}
 
-  return { holidays, cacheable };
+// 'complete' means the configured providers answered and at least one has
+// statutory coverage; it is not a claim of official or exhaustive coverage.
+export function classifyQuality(sources, secondaryHasPublic) {
+  if (sources.nager === 'ok') return sources.calendarific === 'unavailable' ? 'partial' : 'complete';
+  if (sources.nager === 'unsupported') {
+    if (sources.calendarific === 'ok' && secondaryHasPublic) return 'complete';
+    if (sources.calendarific === 'unavailable' || sources.calendarific === 'ok') return 'partial';
+    return 'unsupported';
+  }
+  return sources.calendarific === 'ok' ? 'partial' : 'unavailable';
 }
 
 export class SourceUnavailable extends Error {
@@ -258,8 +249,8 @@ async function fetchFromNager(year, countryCode) {
   try {
     response = await fetch(apiUrl, {
       headers: { 'User-Agent': 'Holiday-Calendar-Worker/1.0' },
-      // Cache successful GETs only. cacheEverything would pin a 5xx for a day.
-      cf: { cacheTtl: 86400 }
+      // Cache only normalized, validated results in the Worker cache.
+      cf: { cacheTtlByStatus: { '200-599': -1 } }
     });
   } catch (error) {
     console.error(`Nager API request failed for ${countryCode} ${year}:`, error.message);
@@ -271,23 +262,18 @@ async function fetchFromNager(year, countryCode) {
     throw new SourceUnavailable('nager');
   }
 
-  // Nager answers 204 with an empty body for countries it does not cover
-  // (India, Malaysia, Thailand, Taiwan …). That is an answer, not a failure:
-  // those countries are served by Calendarific and the calculated observances.
+  // 204 means this provider does not cover the country/year. A malformed
+  // successful response is a failure, not a confirmed empty dataset.
+  if (response.status === 204) return { status: 'unsupported', holidays: [] };
   const body = await response.text();
-  if (!body.trim()) {
-    return [];
-  }
-
   const data = JSON.parse(body);
-  if (!Array.isArray(data)) {
-    console.warn('Nager API did not return an array for', { year, countryCode });
-    return [];
+  if (!Array.isArray(data) || !data.every(holiday => validProviderRecord(holiday?.name, holiday?.date))) {
+    throw new SourceUnavailable('nager');
   }
 
   const countryName = getCountryName(countryCode);
 
-  return data.map(holiday => {
+  return { status: 'ok', holidays: data.map(holiday => {
     const type = normalizeNagerType(holiday.types);
     const date = toDateOnly(holiday.date);
 
@@ -305,7 +291,7 @@ async function fetchFromNager(year, countryCode) {
       fixed: holiday.fixed,
       description: `${holiday.name} is a ${type === 'public' ? 'public holiday' : 'day observed'} in ${countryName}.`
     };
-  });
+  }) };
 }
 
 async function fetchFromCalendarific(year, countryCode, apiKey) {
@@ -322,13 +308,9 @@ async function fetchFromCalendarific(year, countryCode, apiKey) {
 
   const data = await response.json();
 
-  if (!data.response?.holidays || !Array.isArray(data.response.holidays)) {
-    if (data.meta?.error_detail) {
-      console.warn(`Calendarific API error for ${countryCode}, ${year}: ${data.meta.error_detail}`);
-      throw new SourceUnavailable('calendarific');
-    }
-    console.warn('Calendarific response.holidays missing or not an array for', { year, countryCode });
-    return [];
+  if (!Array.isArray(data.response?.holidays) ||
+      !data.response.holidays.every(holiday => validProviderRecord(holiday?.name, holiday?.date?.iso))) {
+    throw new SourceUnavailable('calendarific');
   }
 
   const countryName = getCountryName(countryCode);
@@ -355,6 +337,14 @@ async function fetchFromCalendarific(year, countryCode, apiKey) {
       canonical_url: holiday.canonical_url
     };
   });
+}
+
+function validProviderRecord(name, rawDate) {
+  if (typeof name !== 'string' || !name.trim() || typeof rawDate !== 'string') return false;
+  const date = toDateOnly(rawDate);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+  const parsed = new Date(`${date}T00:00:00Z`);
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date;
 }
 
 function toDateOnly(value) {

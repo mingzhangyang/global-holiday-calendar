@@ -3,7 +3,7 @@
 // A subscribable calendar feed. Calendar clients poll this URL, so holidays
 // keep showing up in someone's calendar long after they last opened the site.
 
-import { getCountryHolidays, CORS_HEADERS, parseYear } from './holidays.js';
+import { getCountryHolidayData, CORS_HEADERS, parseYear } from './holidays.js';
 import { getCountryName, parseCountryParams } from './countries.js';
 import { SCOPE_PUBLIC, normalizeScopeParam } from '../shared/holiday-taxonomy.js';
 import { compactDate, escapeIcsText, foldLine, nextDayCompact } from '../shared/ics-format.js';
@@ -34,23 +34,26 @@ export async function handleIcsFeed(request, env, ctx) {
   );
   const years = Array.from({ length: yearCount }, (_, offset) => startYear + offset);
 
-  let degraded = false;
-  const collected = await Promise.all(
-    years.flatMap(year =>
-      countryCodes.map(code =>
-        getCountryHolidays(year, code, env, ctx).catch(error => {
-          degraded = true;
-          console.warn(`ICS feed skipped ${code} ${year}:`, error.message);
-          return [];
-        })
-      )
-    )
-  );
-
-  const holidays = collected
-    .flat()
+  const collected = await Promise.all(years.flatMap(year => countryCodes.map(async code => {
+    try {
+      return await getCountryHolidayData(year, code, env, ctx);
+    } catch (error) {
+      console.warn(`ICS feed skipped ${code} ${year}:`, error.message);
+      return { holidays: [], quality: { status: 'unavailable' } };
+    }
+  })));
+  // Never send a successful but truncated subscription snapshot: a calendar
+  // client may remove previously imported events that disappear from the feed.
+  if (collected.some(result => result.quality.status !== 'complete')) {
+    return new Response('Holiday data is incomplete. Please retry later.', {
+      status: 503,
+      headers: { ...CORS_HEADERS, 'Content-Type': 'text/plain; charset=utf-8',
+        'Cache-Control': 'no-store', 'Retry-After': '3600' }
+    });
+  }
+  const holidays = collected.flatMap(result => result.holidays)
     .filter(holiday => (scope === 'all' ? true : holiday.scope === SCOPE_PUBLIC))
-    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+    .sort((a, b) => a.date.localeCompare(b.date));
 
   const calendarName = `${countryCodes.map(getCountryName).join(', ')} holidays`;
   const body = buildCalendar(holidays, calendarName);
@@ -61,8 +64,7 @@ export async function handleIcsFeed(request, env, ctx) {
       ...CORS_HEADERS,
       'Content-Type': 'text/calendar; charset=utf-8',
       'Content-Disposition': `inline; filename="${filename}"`,
-      // A failed year must not be subscribed as an empty calendar for a day.
-      'Cache-Control': degraded ? 'no-store' : 'public, max-age=86400'
+      'Cache-Control': 'public, max-age=86400'
     }
   });
 }

@@ -7,11 +7,12 @@ import { toDateKey, toMonthPrefix } from '../utils/dateUtils';
 import { getHolidayType } from '../utils/holidayColors';
 import { toCountryCode, toCountryCodes } from './countryService';
 import { MAX_BATCH_COUNTRIES } from '../../shared/api-limits.js';
-import type { Holiday, HolidayLike, HolidaysByDate, RequestScope } from '../types';
+import type { Holiday, HolidayLike, HolidaysByDate, RequestScope, HolidayDataQuality, HolidayQualityByCountry } from '../types';
 
 interface CacheEntry {
   data: Holiday[];
   expiry: number;
+  quality: HolidayDataQuality;
 }
 
 interface FetchOptions {
@@ -22,16 +23,22 @@ interface FetchOptions {
 export interface HolidayFetchResult {
   byCountry: Record<string, Holiday[]>;
   failedCountries: string[];
+  qualityByCountry: HolidayQualityByCountry;
+}
+
+interface CountryResult {
+  holidays?: Holiday[];
+  quality: HolidayDataQuality;
 }
 
 const HOLIDAYS_WORKER_URL = '/api/holidays';
 const HOLIDAY_INFO_WORKER_URL = '/api/holiday-info';
 
 const CACHE_DURATION = 24 * 60 * 60 * 1000;
-const CACHE_STORAGE_PREFIX = 'holiday-cache-v2';
+const CACHE_STORAGE_PREFIX = 'holiday-cache-v3';
 
 const memoryCache = new Map<string, CacheEntry>();
-const inFlightRequests = new Map<string, Promise<Holiday[]>>();
+const inFlightRequests = new Map<string, Promise<CountryResult>>();
 
 function createApiUrl(path: string): URL {
   const baseUrl = typeof window !== 'undefined' ? window.location.origin : 'http://localhost';
@@ -62,7 +69,7 @@ function readPersistedEntry(cacheKey: string): CacheEntry | null {
     if (!raw) return null;
 
     const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed?.data) || !parsed?.expiry) return null;
+    if (!Array.isArray(parsed?.data) || !parsed?.expiry || parsed.quality?.status !== 'complete') return null;
 
     return parsed;
   } catch (error) {
@@ -71,28 +78,30 @@ function readPersistedEntry(cacheKey: string): CacheEntry | null {
   }
 }
 
-function persistEntry(cacheKey: string, data: Holiday[], expiry: number): void {
+function persistEntry(cacheKey: string, entry: CacheEntry): void {
   if (typeof window === 'undefined') return;
 
   try {
-    window.localStorage.setItem(getStorageKey(cacheKey), JSON.stringify({ data, expiry }));
+    window.localStorage.setItem(getStorageKey(cacheKey), JSON.stringify(entry));
   } catch (error) {
     console.warn('Error persisting holiday cache:', error);
   }
 }
 
-function setCacheEntry(cacheKey: string, data: Holiday[]): void {
-  const expiry = Date.now() + CACHE_DURATION;
-  memoryCache.set(cacheKey, { data, expiry });
-  persistEntry(cacheKey, data, expiry);
+function setCacheEntry(cacheKey: string, data: Holiday[], quality: HolidayDataQuality): void {
+  if (quality.status !== 'complete') return;
+  const entry = { data, quality: { ...quality, updatedAt: quality.updatedAt || new Date().toISOString() }, expiry: Date.now() + CACHE_DURATION };
+  memoryCache.set(cacheKey, entry);
+  persistEntry(cacheKey, entry);
 }
 
 function readCacheEntry(
   year: number,
   countryCode: string,
   scope: RequestScope,
-  includeDescription: boolean
-): Holiday[] | null {
+  includeDescription: boolean,
+  allowStale = false
+): CacheEntry | null {
   // Preference order: the exact payload first, then anything that is a
   // superset of it. A full-prose entry answers a prose-free request as-is,
   // and an extended entry answers a `public` one once filtered.
@@ -114,10 +123,10 @@ function readCacheEntry(
 
   for (const { key, publicOnly } of candidates) {
     const cached = memoryCache.get(key) || readPersistedEntry(key);
-    if (!cached || cached.expiry <= Date.now()) continue;
+    if (!cached || (!allowStale && cached.expiry <= Date.now())) continue;
 
     memoryCache.set(key, cached);
-    return publicOnly ? cached.data.filter(holiday => holiday.scope === 'public') : cached.data;
+    return { ...cached, data: publicOnly ? cached.data.filter(holiday => holiday.scope === 'public') : cached.data };
   }
 
   return null;
@@ -152,7 +161,7 @@ async function requestBatch(
   countryCodes: string[],
   scope: RequestScope,
   includeDescription: boolean
-): Promise<Record<string, Holiday[]>> {
+): Promise<Record<string, CountryResult>> {
   const url = createApiUrl(HOLIDAYS_WORKER_URL);
   url.searchParams.set('year', String(year));
   url.searchParams.set('countries', countryCodes.join(','));
@@ -161,7 +170,7 @@ async function requestBatch(
     url.searchParams.set('description', 'false');
   }
 
-  const response = await fetch(url.toString());
+  const response = await fetch(url.toString(), { cache: 'no-store' });
   if (!response.ok) {
     throw new Error(`Holiday API responded with ${response.status}`);
   }
@@ -170,16 +179,23 @@ async function requestBatch(
   const countries = data.countries || (data.countryCode ? { [data.countryCode]: data.holidays } : {});
   const failed = new Set<string>(Array.isArray(data.failed) ? data.failed : []);
 
-  // A country the Worker could not answer for is left out entirely rather
-  // than mapped to `[]`, so the caller's partial-failure path can tell "no
-  // data" apart from "no holidays this year".
-  return countryCodes.reduce<Record<string, Holiday[]>>((result, code) => {
+  return countryCodes.reduce<Record<string, CountryResult>>((result, code) => {
     const holidays = countries[code];
-    if (failed.has(code) || !Array.isArray(holidays)) return result;
-
-    result[code] = holidays.map((holiday: HolidayLike) => normalizeHoliday(holiday, code));
+    const quality = readQuality(data.qualityByCountry?.[code]);
+    if (failed.has(code) || !Array.isArray(holidays) || quality.status === 'unavailable') {
+      result[code] = { quality: { ...quality, status: 'unavailable' } };
+    } else {
+      result[code] = { holidays: holidays.map((holiday: HolidayLike) => normalizeHoliday(holiday, code)), quality };
+    }
     return result;
   }, {});
+}
+
+function readQuality(value: unknown): HolidayDataQuality {
+  const quality = value as HolidayDataQuality | undefined;
+  if (quality && ['complete', 'partial', 'unavailable', 'unsupported'].includes(quality.status)) return quality;
+  // An older Worker without the quality contract must not seed the new cache.
+  return { status: 'partial' };
 }
 
 function chunk<T>(items: T[], size: number): T[][] {
@@ -206,85 +222,53 @@ export async function fetchHolidays({
   const codes = toCountryCodes(countries);
   const normalizedScope = normalizeScope(scope);
   const byCountry: Record<string, Holiday[]> = {};
+  const qualityByCountry: HolidayQualityByCountry = {};
   const missing: string[] = [];
-
-  codes.forEach(code => {
-    const cached = readCacheEntry(year, code, normalizedScope, includeDescription);
-    if (cached) {
-      byCountry[code] = cached;
-    } else {
-      missing.push(code);
-    }
-  });
-
-  if (missing.length === 0) {
-    return { byCountry, failedCountries: [] };
-  }
-
-  const failedCountries: string[] = [];
   const pending: Promise<void>[] = [];
   const toRequest: string[] = [];
 
-  missing.forEach(code => {
+  function accept(code: string, result: CountryResult) {
+    if (result.holidays) byCountry[code] = result.holidays;
+    qualityByCountry[code] = result.quality;
+  }
+  function fallback(code: string): CountryResult {
+    const stale = readCacheEntry(year, code, normalizedScope, includeDescription, true);
+    return stale
+      ? { holidays: stale.data, quality: { ...stale.quality, status: 'stale' } }
+      : { quality: { status: 'unavailable' } };
+  }
+  function consume(code: string, promise: Promise<CountryResult>) {
+    pending.push(promise.then(result => {
+      accept(code, result.quality.status === 'unavailable' ? fallback(code) : result);
+    }).catch(() => accept(code, fallback(code))));
+  }
+  for (const code of codes) {
+    const cached = readCacheEntry(year, code, normalizedScope, includeDescription);
+    if (cached) accept(code, { holidays: cached.data, quality: cached.quality });
+    else missing.push(code);
+  }
+  for (const code of missing) {
     const requestKey = getCacheKey(year, code, normalizedScope, includeDescription);
     const existing = inFlightRequests.get(requestKey);
-
-    if (existing) {
-      pending.push(
-        existing
-          .then(holidays => {
-            byCountry[code] = holidays;
-          })
-          .catch(() => {
-            failedCountries.push(code);
-          })
-      );
-    } else {
-      toRequest.push(code);
-    }
-  });
-
-  chunk(toRequest, MAX_BATCH_COUNTRIES).forEach(batch => {
+    if (existing) consume(code, existing);
+    else toRequest.push(code);
+  }
+  for (const batch of chunk(toRequest, MAX_BATCH_COUNTRIES)) {
     const request = requestBatch(year, batch, normalizedScope, includeDescription);
-
-    batch.forEach(code => {
-      const requestKey = getCacheKey(year, code, normalizedScope, includeDescription);
+    for (const code of batch) {
+      const key = getCacheKey(year, code, normalizedScope, includeDescription);
       const countryRequest = request.then(result => {
-        const holidays = result[code];
-        if (!holidays) {
-          throw new Error(`No holiday data returned for ${code}`);
-        }
-
-        setCacheEntry(requestKey, holidays);
-        return holidays;
-      });
-
-      inFlightRequests.set(requestKey, countryRequest);
-
-      pending.push(
-        countryRequest
-          .then(holidays => {
-            byCountry[code] = holidays;
-          })
-          .catch(error => {
-            console.error(`Error fetching holidays for ${code}:`, error);
-            const stale = readPersistedEntry(requestKey);
-            if (stale?.data?.length) {
-              byCountry[code] = stale.data;
-            } else {
-              failedCountries.push(code);
-            }
-          })
-          .finally(() => {
-            inFlightRequests.delete(requestKey);
-          })
-      );
-    });
-  });
-
+        const entry = result[code] ?? { quality: { status: 'unavailable' } as HolidayDataQuality };
+        if (entry.holidays) setCacheEntry(key, entry.holidays, entry.quality);
+        return entry;
+      }).finally(() => inFlightRequests.delete(key));
+      inFlightRequests.set(key, countryRequest);
+      consume(code, countryRequest);
+    }
+  }
   await Promise.all(pending);
-
-  return { byCountry, failedCountries };
+  const failedCountries = codes.filter(code => qualityByCountry[code]?.status === 'unavailable');
+  return { byCountry, failedCountries, qualityByCountry };
 }
 
 /**
@@ -357,18 +341,19 @@ export async function getHolidaysForMonth(
   month: number,
   countries: unknown = [],
   options: FetchOptions = {}
-): Promise<{ holidaysByDate: HolidaysByDate; failedCountries: string[] }> {
+): Promise<{ holidaysByDate: HolidaysByDate; failedCountries: string[]; qualityByCountry: HolidayQualityByCountry }> {
   const codes = toCountryCodes(countries);
   if (codes.length === 0) {
-    return { holidaysByDate: {}, failedCountries: [] };
+    return { holidaysByDate: {}, failedCountries: [], qualityByCountry: {} };
   }
 
   const monthPrefix = toMonthPrefix(year, month);
-  const { byCountry, failedCountries } = await fetchHolidays({ year, countries: codes, ...options });
+  const { byCountry, failedCountries, qualityByCountry } = await fetchHolidays({ year, countries: codes, ...options });
 
   return {
     holidaysByDate: groupByDate(byCountry, holiday => holiday.date.startsWith(monthPrefix)),
-    failedCountries
+    failedCountries,
+    qualityByCountry
   };
 }
 
@@ -377,7 +362,7 @@ export async function getHolidaysForMonth(
  * and past the end of the year — so late December never shows "nothing
  * upcoming" while New Year's Day sits days away.
  */
-export async function getUpcomingHolidays({
+export async function getUpcomingHolidayData({
   fromDate = new Date(),
   countries = [],
   scope = 'public',
@@ -387,15 +372,17 @@ export async function getUpcomingHolidays({
   countries?: unknown;
   scope?: RequestScope;
   limit?: number;
-} = {}): Promise<Holiday[]> {
+} = {}): Promise<{ holidays: Holiday[]; incomplete: boolean }> {
   const codes = toCountryCodes(countries);
-  if (codes.length === 0) return [];
+  if (codes.length === 0) return { holidays: [], incomplete: false };
 
   const fromKey = toDateKey(fromDate);
   const year = fromDate.getFullYear();
 
+  let incomplete = false;
   const collect = async (targetYear: number): Promise<Holiday[]> => {
-    const { byCountry } = await fetchHolidays({ year: targetYear, countries: codes, scope });
+    const { byCountry, qualityByCountry } = await fetchHolidays({ year: targetYear, countries: codes, scope });
+    incomplete ||= Object.values(qualityByCountry).some(quality => quality.status !== 'complete');
     return mergeAcrossCountries(Object.values(byCountry).flat());
   };
 
@@ -403,13 +390,15 @@ export async function getUpcomingHolidays({
 
   // Within the last weeks of a year the answer usually lives in the next one.
   if (candidates.length < limit) {
-    const nextYear = await collect(year + 1).catch(() => []);
+    const nextYear = await collect(year + 1).catch(() => { incomplete = true; return []; });
     candidates = [...candidates, ...nextYear.filter(holiday => holiday.date >= fromKey)];
   }
 
-  return candidates
-    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
-    .slice(0, limit);
+  return { holidays: candidates.sort((a, b) => a.date.localeCompare(b.date)).slice(0, limit), incomplete };
+}
+
+export async function getUpcomingHolidays(options?: Parameters<typeof getUpcomingHolidayData>[0]): Promise<Holiday[]> {
+  return (await getUpcomingHolidayData(options)).holidays;
 }
 
 /**
@@ -422,22 +411,26 @@ export async function getUpcomingHolidays({
 export async function searchHolidays(
   query: string,
   { year, scope = 'public', signal }: { year: number; scope?: RequestScope; signal?: AbortSignal }
-): Promise<Holiday[]> {
+): Promise<{ results: Holiday[]; qualityByCountry: HolidayQualityByCountry }> {
   const term = String(query || '').trim();
-  if (term.length < 2) return [];
+  if (term.length < 2) return { results: [], qualityByCountry: {} };
 
   const url = createApiUrl('/api/holidays/search');
   url.searchParams.set('q', term);
   url.searchParams.set('year', String(year));
   url.searchParams.set('scope', normalizeScope(scope));
 
-  const response = await fetch(url.toString(), { signal });
+  const response = await fetch(url.toString(), { signal, cache: 'no-store' });
   if (!response.ok) {
     throw new Error(`Search API responded with ${response.status}`);
   }
 
   const data = await response.json();
-  return (data.results || []).map((holiday: HolidayLike) => normalizeHoliday(holiday, holiday.countryCode ?? ''));
+  if (!Array.isArray(data.results) || !data.qualityByCountry) throw new Error('Invalid search response');
+  return {
+    results: data.results.map((holiday: HolidayLike) => normalizeHoliday(holiday, holiday.countryCode ?? '')),
+    qualityByCountry: Object.fromEntries(Object.entries(data.qualityByCountry).map(([code, value]) => [code, readQuality(value)]))
+  };
 }
 
 /**

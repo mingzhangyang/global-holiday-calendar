@@ -8,6 +8,7 @@ import LanguageSelector from './components/LanguageSelector';
 import ThemeSelector from './components/ThemeSelector';
 import CategoryFilter from './components/CategoryFilter';
 import HolidaySearchModal from './components/HolidaySearchModal';
+import DataQualityNotice from './components/DataQualityNotice';
 import UpcomingHolidayWidget from './components/UpcomingHolidayWidget';
 import HolidayBreakdownWidget from './components/HolidayBreakdownWidget';
 import CulturalTriviaWidget from './components/CulturalTriviaWidget';
@@ -78,14 +79,19 @@ function App() {
 
   // One month fetch for the whole screen: the calendar, the list and the
   // insight widgets all read this.
-  const { holidaysByDate, loading, error, retry } = useMonthHolidays({
+  const { holidaysByDate, qualityByCountry, loading, error, retry } = useMonthHolidays({
     year: currentDate.getFullYear(),
     month: currentDate.getMonth(),
     countries: selectedCountries,
     scope
   });
 
-  const upcomingHolidays = useUpcomingHolidays({ countries: selectedCountries, scope, limit: 3 });
+  const [qualityReloadToken, setQualityReloadToken] = useState(0);
+  const upcoming = useUpcomingHolidays({ countries: selectedCountries, scope, limit: 3, reloadToken: qualityReloadToken });
+  const retryData = useCallback(() => {
+    retry();
+    setQualityReloadToken(token => token + 1);
+  }, [retry]);
 
   useEffect(() => {
     const handleResize = () => {
@@ -482,6 +488,7 @@ function App() {
             aria-live="polite"
             aria-label="Holiday results"
           >
+            {!loading && <DataQualityNotice qualityByCountry={qualityByCountry} onRetry={retryData} />}
             {currentView === 'calendar' ? (
               <Calendar
                 currentDate={currentDate}
@@ -489,7 +496,7 @@ function App() {
                 monthHolidays={holidaysByDate}
                 loading={loading}
                 error={error}
-                onRetry={retry}
+                onRetry={retryData}
                 selectedCategory={selectedCategory}
                 onSelectDay={handleSelectDay}
               />
@@ -500,8 +507,9 @@ function App() {
                 monthHolidays={holidaysByDate}
                 loading={loading}
                 error={error}
-                onRetry={retry}
+                onRetry={retryData}
                 hasSelection={selectedCountries.length > 0}
+                incomplete={Object.values(qualityByCountry).some(quality => quality.status !== 'complete')}
                 selectedCategory={selectedCategory}
                 onSelectDay={handleSelectDay}
               />
@@ -509,14 +517,16 @@ function App() {
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4 mb-2">
               <UpcomingHolidayWidget
-                upcomingHolidays={upcomingHolidays}
+                upcomingHolidays={upcoming.holidays}
+                incomplete={upcoming.incomplete}
+                loading={upcoming.loading}
                 onSelectHoliday={handleSelectUpcomingHoliday}
               />
-              <HolidayBreakdownWidget
+              {!loading && Object.values(qualityByCountry).every(quality => quality.status === 'complete') && <HolidayBreakdownWidget
                 monthHolidays={holidaysByDate}
                 selectedCategory={selectedCategory}
                 onSelectCategory={setSelectedCategory}
-              />
+              />}
               <CulturalTriviaWidget
                 monthHolidays={holidaysByDate}
                 onSelectHoliday={openHoliday}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getUpcomingHolidays } from '../services/holidayApi';
+import { getUpcomingHolidayData } from '../services/holidayApi';
 import { useStableCountries } from './useStableCountries';
 import type { Holiday, RequestScope } from '../types';
 
@@ -11,36 +11,39 @@ import type { Holiday, RequestScope } from '../types';
 export function useUpcomingHolidays({
   countries,
   scope = 'public',
-  limit = 3
+  limit = 3,
+  reloadToken = 0
 }: {
   countries: string[];
   scope?: RequestScope;
   limit?: number;
-}): Holiday[] {
-  const [holidays, setHolidays] = useState<Holiday[]>([]);
+  reloadToken?: number;
+}): { holidays: Holiday[]; incomplete: boolean; loading: boolean } {
+  const [state, setState] = useState<{ holidays: Holiday[]; incomplete: boolean; loading: boolean }>({ holidays: [], incomplete: false, loading: true });
   const selected = useStableCountries(countries);
 
   useEffect(() => {
     if (selected.length === 0) {
-      setHolidays([]);
+      setState({ holidays: [], incomplete: false, loading: false });
       return undefined;
     }
 
     let isActive = true;
 
-    getUpcomingHolidays({ fromDate: new Date(), countries: selected, scope, limit })
+    setState({ holidays: [], incomplete: false, loading: true });
+    getUpcomingHolidayData({ fromDate: new Date(), countries: selected, scope, limit })
       .then(result => {
-        if (isActive) setHolidays(result);
+        if (isActive) setState({ ...result, loading: false });
       })
       .catch(error => {
         console.warn('Error loading upcoming holidays:', error);
-        if (isActive) setHolidays([]);
+        if (isActive) setState({ holidays: [], incomplete: true, loading: false });
       });
 
     return () => {
       isActive = false;
     };
-  }, [selected, scope, limit]);
+  }, [selected, scope, limit, reloadToken]);
 
-  return holidays;
+  return state;
 }

@@ -271,6 +271,8 @@ describe('unsupported countries', () => {
     const body = await response.json();
 
     expect(response.status).toBe(200);
+    expect(body.qualityByCountry.IN.status).toBe('unsupported');
+    expect(response.headers.get('Cache-Control')).toBe('no-store');
     // Only the calculated observances remain.
     expect(body.holidays.every(holiday => holiday.scope === 'extended')).toBe(true);
     expect(body.holidays.length).toBeGreaterThan(0);

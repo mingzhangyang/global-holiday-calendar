@@ -1,5 +1,13 @@
 // 西班牙语
 export default {
+  "quality.incomplete": "Es posible que falten algunos datos.",
+  "quality.partial": "Algunas fuentes están incompletas o no disponibles",
+  "quality.unavailable": "Datos temporalmente no disponibles",
+  "quality.unsupported": "Cobertura de festivos oficiales sin confirmar",
+  "quality.stale": "Mostrando datos guardados anteriormente",
+  "quality.noConfirmedResults": "No hay resultados confirmados",
+  "quality.availableUpcoming": "Próximo festivo conocido",
+  "quality.coverageHint": "La cobertura de festivos oficiales de este país no está confirmada.",
   'app.title': 'Calendario de Fiestas Globales',
   'app.subtitle': 'Descubre celebraciones culturales en todo el mundo',
   'header.about': 'Acerca de',

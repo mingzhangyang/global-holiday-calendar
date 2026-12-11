@@ -1,5 +1,13 @@
 // 英语
 export default {
+  "quality.incomplete": "Some holiday data may be missing.",
+  "quality.partial": "Some sources are incomplete or unavailable",
+  "quality.unavailable": "Data temporarily unavailable",
+  "quality.unsupported": "No confirmed statutory coverage",
+  "quality.stale": "Showing previously saved data",
+  "quality.noConfirmedResults": "No confirmed results",
+  "quality.availableUpcoming": "Next known holiday",
+  "quality.coverageHint": "Statutory coverage has not been confirmed for this country.",
   // 页面标题和头部
   'app.title': 'Global Holiday Calendar',
   'app.subtitle': 'Discover cultural celebrations worldwide',

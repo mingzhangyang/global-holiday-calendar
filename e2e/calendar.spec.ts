@@ -42,3 +42,29 @@ test('a shared link opens the holiday it points at', async ({ page }) => {
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('heading', { name: "New Year's Day" })).toBeVisible();
 });
+
+
+test('partial month data is labelled and retried instead of cached', async ({ page }) => {
+  let recovered = false;
+  await page.route('**/api/holidays?*', route => {
+    const url = new URL(route.request().url());
+    if (url.searchParams.get('year') !== '2026') return route.fallback();
+    const codes = (url.searchParams.get('countries') || '').split(',');
+    const countries = Object.fromEntries(codes.map(code => [code, [{
+      name: 'New Year', localName: 'New Year', date: '2026-01-01',
+      countryCode: code, type: 'public', scope: 'public'
+    }]]));
+    const qualityByCountry = Object.fromEntries(codes.map(code => [code, {
+      status: recovered ? 'complete' : 'partial'
+    }]));
+    return route.fulfill({ json: { countries, qualityByCountry } });
+  });
+  await page.goto(JANUARY_2026);
+  const notice = page.getByRole('status').filter({ hasText: 'Some holiday data may be missing.' });
+  await expect(notice).toBeVisible();
+  await expect(page.getByRole('button', { name: /January 1, 2026, 1 holiday/ })).toBeVisible();
+  recovered = true;
+  await notice.getByRole('button').click();
+  await expect(notice).toBeHidden();
+  await expect(page.getByRole('button', { name: /January 1, 2026, 1 holiday/ })).toBeVisible();
+});

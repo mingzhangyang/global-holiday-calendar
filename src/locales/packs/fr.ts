@@ -1,5 +1,13 @@
 // 法语
 export default {
+  "quality.incomplete": "Certaines données peuvent manquer.",
+  "quality.partial": "Certaines sources sont incomplètes ou indisponibles",
+  "quality.unavailable": "Données temporairement indisponibles",
+  "quality.unsupported": "Couverture des jours fériés non confirmée",
+  "quality.stale": "Données enregistrées précédemment",
+  "quality.noConfirmedResults": "Aucun résultat confirmé",
+  "quality.availableUpcoming": "Prochain jour férié connu",
+  "quality.coverageHint": "La couverture des jours fériés de ce pays reste à confirmer.",
   'app.title': 'Calendrier des Fêtes Mondiales',
   'app.subtitle': 'Découvrez les célébrations culturelles du monde entier',
   'header.about': 'À propos',

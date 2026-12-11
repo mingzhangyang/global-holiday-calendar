@@ -54,10 +54,21 @@ export type HolidayLike = Omit<Partial<Holiday>, 'type'> & {
   subtype?: string;
 };
 
+export type HolidayDataStatus = 'complete' | 'partial' | 'unavailable' | 'unsupported' | 'stale';
+
+export interface HolidayDataQuality {
+  status: HolidayDataStatus;
+  updatedAt?: string;
+  sources?: Record<string, string>;
+}
+
+export type HolidayQualityByCountry = Record<string, HolidayDataQuality>;
+
 export interface Country {
   code: string;
   name: string;
   popular?: boolean;
+  coverage?: 'primary' | 'secondary' | 'unconfirmed' | 'unknown';
 }
 
 export interface LocalizedCountry extends Country {
