@@ -1,7 +1,7 @@
 // Calendar Export and Share Utilities (.ics, Google Calendar, Web Share)
 
 import type { HolidayLike } from '../types';
-import { compactDate, escapeIcsText, foldLine, nextDayCompact } from '../../shared/ics-format.js';
+import { compactDate, escapeIcsText, nextDayCompact, serializeIcsLines } from '../../shared/ics-format.js';
 
 export { escapeIcsText };
 
@@ -76,7 +76,7 @@ export function generateIcsContent(holiday: ExportableHoliday): string {
     'END:VCALENDAR'
   ];
 
-  return lines.map(foldLine).join('\r\n');
+  return serializeIcsLines(lines);
 }
 
 /**

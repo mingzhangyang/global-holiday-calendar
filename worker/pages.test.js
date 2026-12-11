@@ -94,7 +94,7 @@ describe('ICS feed', () => {
     expect(body).toContain('BEGIN:VCALENDAR');
     expect(body).toContain('SUMMARY:New Year\'s Day (Neujahr)');
     expect(body).toContain('DTSTART;VALUE=DATE:20260101');
-    expect(body.endsWith('END:VCALENDAR')).toBe(true);
+    expect(body.endsWith('END:VCALENDAR\r\n')).toBe(true);
     expect(body).toContain("UID:20260101-New%20Year's%20Day-DE@global-holiday-calendar");
     // RFC 5545 requires CRLF line endings.
     expect(body).toContain('\r\n');

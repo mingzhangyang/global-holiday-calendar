@@ -86,3 +86,13 @@ export function foldLine(line) {
 
   return chunks.map((chunk, index) => (index === 0 ? chunk : ` ${chunk}`)).join('\r\n');
 }
+
+/**
+ * Serialize content lines with their final CRLF, including END:VCALENDAR.
+ * RFC 5545 section 3.1: contentline = name *(";" param) ":" value CRLF.
+ * @param {string[]} lines
+ * @returns {string}
+ */
+export function serializeIcsLines(lines) {
+  return `${lines.map(foldLine).join('\r\n')}\r\n`;
+}

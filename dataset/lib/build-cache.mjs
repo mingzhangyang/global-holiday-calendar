@@ -56,10 +56,11 @@ export async function hashTree(dir) {
 }
 
 /** Record what a successful build wrote to `out`. */
-export async function writeIntegrity(out, integrityPath, inputHash) {
+export async function writeIntegrity(out, integrityPath, inputHash, reportPath) {
   const files = await hashTree(out);
   await mkdir(dirname(integrityPath), { recursive: true });
-  await writeFile(integrityPath, JSON.stringify({ inputHash, files }) + '\n');
+  const reportSha256 = reportPath === undefined ? undefined : sha256(await readFile(reportPath));
+  await writeFile(integrityPath, JSON.stringify({ inputHash, files, reportSha256 }) + '\n');
   return files;
 }
 
@@ -68,12 +69,16 @@ export async function writeIntegrity(out, integrityPath, inputHash) {
  * the recorded files with the recorded contents. Any read error is "not up to
  * date": a rebuild is always safe, a wrong skip is not.
  */
-export async function isUpToDate(out, integrityPath, inputHash) {
+export async function isUpToDate(out, integrityPath, inputHash, audit) {
   try {
     const recorded = JSON.parse(await readFile(integrityPath, 'utf8'));
     if (recorded?.inputHash !== inputHash || !recorded.files || !Object.keys(recorded.files).length) return false;
     const manifest = JSON.parse(await readFile(join(out, 'manifest.json'), 'utf8'));
     if (manifest?.inputHash !== inputHash) return false;
+    if (audit !== undefined) {
+      const bytes = await readFile(audit.reportPath);
+      if (recorded.reportSha256 !== sha256(bytes) || !audit.validate(JSON.parse(bytes.toString('utf8')), manifest)) return false;
+    }
     const actual = await hashTree(out);
     const expected = Object.entries(recorded.files);
     return expected.length === Object.keys(actual).length && expected.every(([path, digest]) => actual[path] === digest);

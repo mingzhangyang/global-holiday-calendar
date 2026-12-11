@@ -28,6 +28,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { generateCountryYear, appendObservances, checkOfficial } from './lib/generator.mjs';
 import { compareOfficialCalendar } from './lib/official-calendar-audit.mjs';
+import { auditLegacyRegionalRows, auditPublishedCalendar, summarizeQualityReport, validateAuditReport } from './lib/quality-audit.mjs';
 import { dependencyClosure, isUpToDate, writeIntegrity } from './lib/build-cache.mjs';
 import { MIN_YEAR, MAX_YEAR, SCHEMA, SOURCE, SOURCE_VERSION, LICENSE, canonicalJson, sha256, assert } from './lib/contract.mjs';
 import { getCulturalObservances } from '../worker/observances.js';
@@ -52,6 +53,8 @@ const INPUT_FILES = [
   'dataset/lib/contract.mjs',
   'dataset/lib/generator.mjs',
   'dataset/lib/official-calendar-audit.mjs',
+  'dataset/lib/quality-audit.mjs',
+  'dataset/lib/build-cache.mjs',
   'dataset/config/countries.json',
   'dataset/config/official-checks.json',
   'dataset/config/official-calendars-2027.json',
@@ -73,7 +76,12 @@ const inputHash = await sha256(canonicalJson({
   files: Object.fromEntries(await Promise.all(INPUT_FILES.map(async file => [file, await readFile(resolve(root, file), 'utf8')])))
 }));
 
-if (!args.force && await isUpToDate(out, integrityPath, inputHash)) {
+const readConfig = async name => JSON.parse(await readFile(resolve(root, 'dataset/config', name), 'utf8'));
+const officialChecks = await readConfig('official-checks.json');
+const officialCalendars = await readConfig('official-calendars-2027.json');
+// Validate the same report bytes that are bound to the last successful build.
+const audit = { reportPath, validate: (report, manifest) => validateAuditReport(report, manifest, officialChecks, officialCalendars) };
+if (!args.force && await isUpToDate(out, integrityPath, inputHash, audit)) {
   const previous = JSON.parse(await readFile(resolve(out, 'manifest.json'), 'utf8'));
   console.log(`Holiday dataset is up to date (${previous.countryCount} countries, ${previous.shardCount} shards, all files verified).`);
   process.exit(0);
@@ -81,10 +89,7 @@ if (!args.force && await isUpToDate(out, integrityPath, inputHash)) {
 
 const started = Date.now();
 const { default: Engine } = await import('date-holidays');
-const readConfig = async name => JSON.parse(await readFile(resolve(root, 'dataset/config', name), 'utf8'));
 const pinned = (await readConfig('countries.json')).ruleCountries.split(' ');
-const officialChecks = await readConfig('official-checks.json');
-const officialCalendars = await readConfig('official-calendars-2027.json');
 
 const catalog = new Engine().getCountries('en') ?? {};
 const codes = Object.keys(catalog).sort();
@@ -125,7 +130,7 @@ const staging = `${out}.staging`;
 await rm(staging, { recursive: true, force: true });
 await mkdir(resolve(staging, 'holidays'), { recursive: true });
 
-const report = { schema: SCHEMA, sourceVersion: SOURCE_VERSION, inputHash, reviewSignals: [], officialChecks: [], officialCalendars: [] };
+const report = { schema: SCHEMA, sourceVersion: SOURCE_VERSION, inputHash, reviewSignals: [], officialChecks: [], officialCalendars: [], legacyRegionalIssues: [], publishedCalendars: [] };
 let shardCount = 0;
 let rowCount = 0;
 
@@ -153,6 +158,14 @@ for (const code of codes) {
       license: LICENSE,
       holidays: candidate.holidays.map(toShardRow)
     };
+    report.legacyRegionalIssues.push(...auditLegacyRegionalRows(shard));
+    for (const spec of officialCalendars.filter(spec => spec.country === code && spec.year === year)) {
+      try {
+        report.publishedCalendars.push(auditPublishedCalendar(shard, spec, candidate.jurisdictionInventory));
+      } catch (error) {
+        failures.push(`published calendar audit ${code}${spec.state ? `/${spec.state}` : ''} ${year}: ${error.message}`);
+      }
+    }
     await writeFile(resolve(staging, 'holidays', code, `${year}.json`), canonicalJson(shard));
     shardCount++;
     rowCount += shard.holidays.length;
@@ -165,7 +178,7 @@ for (const check of report.officialChecks) {
 for (const spec of officialCalendars) {
   try {
     const { publicRows, ...result } = compareOfficialCalendar(Engine, spec);
-    report.officialCalendars.push(result);
+    report.officialCalendars.push({ ...result, dateBasis: spec.dateBasis });
     if (result.missing.length) failures.push(`official ${spec.country}${spec.state ? `/${spec.state}` : ''} ${spec.year} dates missing: ${result.missing.join(',')}`);
   } catch (error) {
     failures.push(`official calendar ${spec.country} ${spec.year}: ${error.message}`);
@@ -207,6 +220,7 @@ const manifest = {
 };
 report.manifest = manifest;
 report.failures = failures;
+report.qualityAudit = summarizeQualityReport(report);
 await mkdir(dirname(reportPath), { recursive: true });
 await writeFile(reportPath, JSON.stringify(report, null, 2) + '\n');
 
@@ -222,6 +236,8 @@ if (failures.length) {
   process.exit(1);
 }
 
+assert(audit.validate(report, manifest), 'incomplete successful audit report');
+
 // manifest.json is written last so an interrupted build is never up to date.
 await writeFile(resolve(staging, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
 await rm(out, { recursive: true, force: true });
@@ -231,5 +247,5 @@ const written = (await readdir(resolve(out, 'holidays'))).length;
 assert(written === codes.length, 'dataset directory incomplete after rename');
 // Recorded last: an interrupted build leaves no integrity record, so the next
 // run regenerates instead of trusting a half-written directory.
-const recorded = await writeIntegrity(out, integrityPath, inputHash);
+const recorded = await writeIntegrity(out, integrityPath, inputHash, reportPath);
 assert(Object.keys(recorded).length === shardCount + 4, `expected ${shardCount + 4} dataset files, found ${Object.keys(recorded).length}`);

@@ -1,0 +1,280 @@
+# H2 — Global holiday accuracy and jurisdiction governance
+
+Status: **H2.1 code prepared; full-engine verification pending** (2026-12-11).
+This document distinguishes implemented code, evidence, and proposed designs.
+It is not a statement that the dates are all officially verified.
+
+## Baseline and scope
+
+Repository `mingzhangyang/global-holiday-calendar`, main
+`53feb64e0d18af6810bfcd84e7b81f4d11eddcac` (PRs #9, #10, #11 merged; no open PRs
+or H2 branch returned by the GitHub queries on 2026-12-11). No remote write,
+PR or deployment was performed. Reviewed README, `docs/data-quality.md`,
+`dataset/build.mjs`, generator/contract/cache/official audit, generator tests,
+Worker holidays/search/ICS/quality tests, frontend export/types/navigation and CI.
+No repository-level AGENTS.md was present in the recursive main tree.
+
+Evidence: [main commit](https://github.com/mingzhangyang/global-holiday-calendar/commit/53feb64e0d18af6810bfcd84e7b81f4d11eddcac),
+[CI run 48887994525](https://github.com/mingzhangyang/global-holiday-calendar/actions/runs/48887994525).
+The `checks` and `e2e` jobs succeeded. The checks job log independently confirms
+both time zones had 214 passing tests (22 files each) and a real-engine cold
+build generated the following baseline:
+
+| Metric | H1.5 baseline | H2.1 result |
+| --- | ---: | --- |
+| Countries/territories | 199 | Not measured |
+| Calendar years | 2015–2035 | Not measured |
+| Shards | 4,179 | Not measured |
+| Holiday rows | 95,479 | Not measured |
+| Generator issues | 1,211 | Not measured |
+| Shards with generator issues | 321 | Not measured |
+| Extra official-calendar comparison rows | 13 | Not measured |
+| Published-calendar comparison | Not implemented | Not measured |
+| Legacy regional legal-classification signals | Not measured | Not measured |
+
+The original generator/record schema and published date/classification values are
+not intentionally changed by H2.1. The input hash and report will change; do not
+claim a zero row delta until a real-engine comparison has run.
+
+H2 does not introduce a live holiday API, databases, KV/R2/D1, a new UI overhaul,
+AI-security work or an unrelated SEO redesign. Keep H1 completeness and degraded
+response handling, including non-cacheable failures and no incomplete successful
+ICS feeds. Keep both UTC+14 and UTC−11 tests. No backward compatibility layer for
+unreleased new data semantics is required. Public repository CI must run normally
+when pushing is separately authorized.
+
+## H2 delivery order and exit gates
+
+| Phase | Requested work | Implementation and exit gate | State |
+| --- | --- | --- | --- |
+| H2.1 | A | Diagnostic report and dataset diff; baseline and full-engine report; preserve all signals, assign review queue | Code prepared; full report pending |
+| H2.2 | B, C, G identity | Shared v2 contract, region inventory/default policies, exact jurisdiction coverage, stable identity and legal variants, Worker/client integration for new schema | Proposed; depends on H2.1 full evidence |
+| H2.3 | D, E | Deterministic offline correction engine; official scope-aware annual fixtures with both missing and extra checks; 9-country 2026/2027 + historical tests | Proposed; depends on H2.2 contract |
+| H2.4 | F, G confirmation | Astronomical and traditional rules, local dates/time zones, independent confirmation/provenance statuses | Proposed; depends on H2.2/3 |
+| H2.5 | H | All consumer paths, i18n, date limits, stable ICS identity/status, Playwright, final full-engine diff and production readiness | Proposed; CRLF fix prepared early |
+
+Each phase must update this document and `docs/data-quality.md` when behavior
+changes. H2.2 must migrate generator, contract, shards, Worker and consumers
+coherently, not ship a generator-only classification change that silently alters
+country defaults. H2.3–5 must not mark unverified rows as official.
+
+## H2.1 implementation and review taxonomy
+
+`dataset/lib/quality-audit.mjs` classifies all known v1 warning prefixes and
+retains unrecognized signals verbatim as P1 review items. It reports affected
+country-years, counts by code/category/priority/country/year, source evidence,
+and a suggested action. `dataset/build.mjs` embeds the summary, audits the
+actual serialized shard (not a second raw-engine probe), and records the
+legacy regional-public rows separately. Cache reuse also requires a current
+H2 audit report; existing output integrity checks remain. No existing generator
+or official sample/calendar gate is removed or weakened. A malformed published
+calendar spec fails the build; observed differences stay visible for review.
+
+`official-calendars-2027.json` now explicitly distinguishes Japan's national
+public calendar, US federal observed workdays, and GB regional bank calendars.
+An OPM nominal weekend date next to an observed date is a scope discrepancy,
+not automatically an invalid holiday. A regional bank calendar is not a
+national statutory calendar. Date-only set equality cannot establish names,
+legal classification, partial-day rules or substitute linkage. Source-specific
+identity-aware equality is a required H2.3 exit gate. Existing official sample
+checks are not relaxed. The new published-calendar review is diagnostic until
+its scopes and known legitimate extra dates have been validated.
+
+The national audit uses nationwide rows only; the regional audit uses inherited
+national rows, explicitly applicable state rows, or rows covering every listed
+child. Partial child coverage alone does not imply statewide coverage. This is
+an audit of the **existing v1 representation**, not an assertion that all engine
+jurisdiction inventories are official administrative boundaries.
+
+| Issue class | Initial priority | Detection / next action |
+| --- | --- | --- |
+| Missing statutory holiday | P1 | Official date missing in final or engine set; verify scope and identity |
+| Extra statutory holiday | P1 | Official comparison extra rows; distinguish nominal dates, actual dates, bank-only or regional exceptions |
+| Date offset | P1 | Investigate missing/extra pairs against official identity; no automatic pairing |
+| Substitute/workday | P1 | Audit known substitute samples; separate observed, substitute and compensatory workday in H2.2–3 |
+| National/local mixing | P1 | Quantify v1 regional-public demotion and inclusion in the country default |
+| Jurisdiction rule conflict | P1 | National/state rule absent in descendants; verify applicability and exception law |
+| Identity/duplicate | P1/P2 | Preserve classification/name collision warnings; separate variants with stable identity in H2.2 |
+| Name/translation | P2 | Preserve missing English and local-name conflict evidence; reviewed aliases |
+| Historical rule expiry | P1 | Not yet measured; effective-date fixtures and reviewed corrections in H2.3 |
+| Future unconfirmed dates | P1 | Not yet measured; evidence/verification status in H2.4 |
+| Structural coverage / build failure | P0 | Keep existing hard failure checks; never publish incomplete data |
+| Unknown signal | P1 | Retained unmodified; triage rather than suppress |
+
+The report records the evidence for every existing generator warning, official
+missing date/extra row and legacy regional discrepancy. These are distinct
+metrics, not a single defect total. A warning is not a confirmed legal error.
+Report counts for unavailable measurements are null, never zero.
+
+Known code-level defects (not full-engine findings):
+
+- `generator.mjs`: `MAJORITY_SHARE` and `regionalShare` demote regional statutory
+  holidays with minority coverage to cultural and admit majority coverage into
+  country default public scope. Remove this rule in H2.2, not by deleting checks.
+- `generator.mjs`: name/date-based UID groups legal and substitute variants,
+  then picks root or most-covered variant. A regional rename can create a second
+  event. Preserve legal variants/aliases; add negative tests for collisions.
+- `official-calendar-audit.mjs`: raw-engine comparison checks dates rather than
+  the final publication. H2.1 adds the published layer; H2.3 strengthens it.
+- `checkOfficial`: a national sample can match a majority-region public row in
+  v1; national scope must be explicit in H2.2.
+- `src/types.ts`: client model lacks several jurisdiction/verification fields.
+  Review cross-country aggregation, cache keys, default filtering and URL state.
+- `worker/ics.js` and `src/utils/calendarExport.ts`: previously omitted trailing
+  CRLF. Both now use `serializeIcsLines`; RFC 5545 §3.1
+  (https://www.rfc-editor.org/rfc/rfc5545.html#section-3.1). UTF-8 75-octet folding
+  and exclusive all-day DTEND remain. UID and confirmation status work is still
+  pending H2.2/H2.4, including unconditional `STATUS:CONFIRMED` today.
+- `MonthYearPicker.jsx`: hardcoded 2020–2030 differs from 2015–2035; month arrows,
+  URL parsing and today/upcoming/search paths need a shared range in H2.5.
+
+## Proposed v2 record contract (H2.2; not yet shipped)
+
+Use a small number of independent dimensions instead of one mixed category:
+
+| Field | Meaning / constraints |
+| --- | --- |
+| `id` | Stable occurrence identity for one country, holiday key, cycle year, role and applicable legal variant. Independent of display name and corrected date. |
+| `holidayKey` | Stable curated/source-backed holiday identity; provider rule keys are evidence, not universal identity. Never guess aliases from name alone. |
+| `date` | ISO civil date in the stated legal jurisdiction; not a UTC conversion of midnight. |
+| `legalNature` | `statutory`, `bank`, `sector`, `none`, `unknown`. A statutory bank holiday can have `statutory` with an additional sector restriction. |
+| `kind` | `holiday`, `religious`, `cultural`, `astronomical`, `observance`, `workday`. Can coexist with a statutory legal nature. |
+| `jurisdictions` | Exact covered legal paths, national root only when truly national; explicit exclusions when supported by evidence. |
+| `role` | `nominal`, `observed`, `substitute`, `additional`, `compensatory-workday`; link to nominal occurrence when applicable. |
+| `verification` | `official-confirmed`, `official-rule-derived`, `rule-predicted`, `pending-confirmation`; evidence references and `corrected`/correction IDs orthogonal to status. |
+| `name`, `localName`, `aliases` | Display and search values; never identity. |
+| `provenance` | Source/rule/version and reviewed correction IDs; compact source catalog rather than duplicated prose in every shard. |
+
+Exact names are proposed for implementation review. Avoid storing multiple
+contradictory classifications; a display category or `scope` must be derived
+by one shared predicate, not treated as legal evidence. A country may have
+federal, country-wide, sector-only or regional calendars: encode a small explicit
+country-default policy (for example US federal default, GB common bank dates
+with clearly labeled constituent calendars). Do not count regions or population
+to determine legal applicability. A nation without an established root rule
+must not be called officially nationwide just because all engine paths agree;
+use explicit policy and evidence. For AU, CA, IN and DE preserve state/province
+and local rules; support child queries only if the inventory identifies them.
+
+A region selector appears only where useful. Use canonical path values in
+calendar/search/upcoming/share/ICS and cache keys. National rows appear in
+regional results only when applicable; include exclusion/inheritance rules.
+Return a clear invalid/unsupported region response rather than silently using
+another calendar. Keep `quality.status=complete` only as coverage/readability
+contract; show verification independently. Preserve distinct legal and regional
+variants when cross-country UI groups events; group display, not source identity.
+
+## H2.3 official evidence and correction plan
+
+Priority: official dated annual announcement/legal regulation > reviewed
+long-term official rule > pinned engine > cultural/astronomical calculation.
+Keep a reviewed, versioned source/override inventory under `dataset/config/`.
+No build-time web calls. Each correction needs a stable ID, country/path, year
+or effective period, exact selector and expected match cardinality, operation,
+source URL and authority, review date, explanation, verification state and a
+regression fixture. Supported operations: add/remove, amend date/name/nature,
+change jurisdictions, add substitute or workday and apply historical exceptions.
+No silent no-op, ambiguous selector or contradictory equal-priority rule.
+Record before/after evidence in the report; build validates after correction.
+
+Initial source queue (not a claim of completed certification). The first three
+links are already repository fixtures; the others are entry points located for
+future scope-aware review, not imported correction rules.
+
+| Country | Official source / scope | Review work |
+| --- | --- | --- |
+| JP | https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html | Cabinet Office holidays; 2019/2020/2021 special dates, substitutes, citizens' holiday, equinoxes |
+| US | https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/ | Federal observed workdays vs nominal statutory days; federal law, state sources, Juneteenth effective year |
+| GB | https://www.gov.uk/bank-holidays | England/Wales, Scotland, Northern Ireland calendars and substitute dates |
+| CN | https://www.beijing.gov.cn/zhengce/zhengcefagui/202511/t20251104_4258873.html (State Council 2026 notice republished by Beijing, 国办发明电〔2025〕7号); https://sousuo.www.gov.cn/zcwjk/policyDocumentLibrary | Statutory law vs annual rest/work schedule; 2027 notice independently confirm; historical policy revisions |
+| DE | https://www.gesetze-im-internet.de/einigvtr/art_2.html ; https://www.gesetze-bayern.de/Content/Document/BayFTG-1 | Länder statutes and municipality scope; all states, not just Bavaria |
+| FR | https://www.service-public.gouv.fr/particuliers/vosdroits/F2405 | National legal days, Alsace-Moselle and overseas scope; Good Friday conditional at municipal level |
+| CA | https://www.canada.ca/en/services/jobs/workplace/federal-labour-standards/vacations-holidays.html | Federal labour standards apply to federally regulated employees; province/territory sources required |
+| AU | https://www.fairwork.gov.au/employment-conditions/public-holidays/2026-public-holidays ; https://www.fairwork.gov.au/employment-conditions/public-holidays | State/territory and partial-day arrangements; official state links and NES |
+| IN | https://dopt.gov.in/ ; https://ctb.rajbhasha.gov.in/pdf/holiday_list_2026.pdf (candidate 2026 DoPT memorandum; not yet reviewed) | Central government office scope, restricted holidays, state/UT gazettes; 2027 official notice and local lunar decisions |
+
+Only compare authoritative scopes with their corresponding output. Do not use
+federal offices as evidence for every workplace. Annual fixture coverage must be
+explicit for 2026/2027 and representative historical years; record the review
+version and any unavailable annual announcements. Exact matching must include
+negative expectations and known nominal/observed distinctions; do not simply
+ignore extras. No corrections have been applied in H2.1.
+
+## H2.4–5 observances and integration gates
+
+Audit `worker/observances.js`: Chinese solar terms, Japanese Setsubun/Higan/
+Hachijuhachiya/Hangesho, equinoxes/solstices, leap/year boundaries, actual IANA
+zones and DST, and multi-zone jurisdiction date policy. Distinguish astronomical
+instant from local civil date and traditional rule date. Recheck 2025 Japanese
+examples with a reliable source; do not replace changing dates with constants.
+Verify prediction vs published official dates and reviewed correction markers.
+
+Integrate country inventory, calendar/list/upcoming/search/URL/share, ICS export
+and feed, SEO country/month pages and all eight locale packs. Add stable ICS UIDs
+and accurate confirmation status; no incomplete successful subscriptions.
+Validate RFC 5545 UTF-8 octet folding, CRLF, escaping, all-day DTEND and date range.
+Constrain month picker, arrow/swipe, URL state, search/upcoming and exports to the
+supported dataset years. Test region selection, reload, share, subscription and
+quality failures with Playwright. Do not expand to H3–5 scope outside H2 needs.
+
+## Reproducible baseline and H2.1 verification
+
+Run in a complete repository checkout with Node 22 (CI's version). Save the
+original generated assets and report outside the modified worktree. Do not commit
+these large generated files. A force build must use the real `date-holidays`
+3.26.0 engine with its pinned dependencies; synthetic fixtures are only unit tests.
+
+```sh
+# In an independent checkout at 53feb64 (before applying H2):
+npm ci
+node dataset/build.mjs --force --out .cache/h2-baseline/data --cache .cache/h2-baseline/report
+# Preserve this baseline directory while applying H2.1 in the main worktree.
+# In the H2 checkout (paths below assume baseline assets copied here):
+npm ci
+node dataset/build.mjs --force
+node dataset/audit.mjs .cache/dataset/report.json .cache/h2-baseline/report/report.json > .cache/h2-audit-comparison.json
+node dataset/diff.mjs .cache/h2-baseline/data public/data > .cache/h2-dataset-diff.json
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm run test:e2e
+```
+
+`dataset/diff.mjs` verifies coverage and manifest counts before comparing IDs,
+records and legacy classification tuples. It rejects missing/extra shards,
+duplicate IDs and cross-schema comparisons. v1 name/date changes are additions
+and removals, not automatically inferred corrections; H2.2/G must introduce a
+reviewed cross-schema mapping before reporting v1→v2 identity changes.
+
+Acceptance evidence in this execution: the container could not resolve
+`github.com`; repository cloning and npm dependency installation were unavailable.
+Exact source blobs for the five modified existing files and the unchanged contract
+were reconstructed from the read-only GitHub connector and checked against their
+Git blob SHA-1 values. A local patch was created, not a remote branch or commit.
+The 11 executable new test bodies passed in both Pacific/Kiritimati (UTC+14) and
+Pacific/Niue (UTC−11) via Node 22.16's built-in test runner, substituting only the
+`vitest` import in temporary copies; the actual shared ICS serializer and client
+TypeScript export were run. The additional Worker ICS test requires the full
+repository and Vitest. Syntax checks passed for modified JS/MJS files.
+
+Pending: `npm ci`, lint, typecheck, repository Vitest, complete real-engine build,
+actual 1,211-signal distribution, published comparison results, data diff, and
+Playwright. No H2.1 full-engine acceptance is claimed. Before H2.2, attach both
+real reports and full diff, triage every signal (including unknown), and record
+counts, country/year impact, confirmed causes and proposed evidence-backed fixes.
+
+## Ongoing governance after H2
+
+1. Monitor official authorities for annual notices and legal changes; collect
+   and date source evidence independently of normal builds.
+2. Review scope, effective years, affected identities and legal nature; encode
+   a narrowly scoped correction plus positive and negative regression tests.
+3. Generate all supported country-years offline, compare previous and new data,
+   review every newly introduced P0/P1 discrepancy; document justified nominal
+   dates and other legitimate differences instead of suppressing checks.
+4. Run the complete CI matrix and publish a reviewable source/version/diff
+   record; deploy only with separate authorization. Verify production API/ICS
+   and no-store errors without asserting unverified country-years are official.
+5. Keep annual schedules pending until the official announcement is reviewed;
+   retain historical rules and prior evidence. Re-audit engine version changes.
