@@ -3,11 +3,12 @@ import {resolve,dirname} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createRequire} from 'node:module';
 import {execFileSync} from 'node:child_process';
-import {generateCountryYear,applyCorrections,appendH1Observances,checkOfficial} from '../lib/generator.mjs';
+import {generateCountryYear,appendH1Observances,checkOfficial} from '../lib/generator.mjs';
+import {stageCorrection} from '../lib/correction-evidence.mjs';
 import {MIN_YEAR,MAX_YEAR,SOURCE_VERSION,canonicalJson,sha256,assert,isCountry} from '../lib/contract.mjs';
 const here=dirname(new URL(import.meta.url).pathname),root=resolve(here,'..');
 const readJson=async p=>JSON.parse(await readFile(p,'utf8'));
-const maybe=async p=>{try{return await readJson(p);}catch(e){if(e.code==='ENOENT')return undefined;throw e;}};
+const maybe=async p=>{try{return await readFile(p);}catch(e){if(e.code==='ENOENT')return undefined;throw e;}};
 const [outArg,repoArg,inventoryArg,correctionsArg]=process.argv.slice(2);
 assert(outArg&&repoArg&&inventoryArg,'usage: npm run generate -- NEW_OUTPUT_DIR H1_CHECKOUT OLD_INVENTORY_JSON [CORRECTIONS_DIR]');
 const out=resolve(outArg),repo=resolve(repoArg),inventory=await readJson(inventoryArg);
@@ -44,13 +45,17 @@ for(const country of codes){
   for(let year=MIN_YEAR;year<=MAX_YEAR;year++){
     try {
       let c=generateCountryYear(Engine,country,year,actual[country]||country);
+      let correction;
       if(c.status==='candidate'){
         c=appendH1Observances(c,getCulturalObservances(year,country));
         const patch=correctionsArg?await maybe(resolve(correctionsArg,country,`${year}.json`)):undefined;
-        c=await applyCorrections(c,patch);
+        if(patch!==undefined){
+          const staged=await stageCorrection(out,c,patch);
+          c=staged.candidate;correction=staged.evidence;
+        }
       }
       const text=canonicalJson(c);await writeFile(resolve(out,'candidates',country,`${year}.json`),text,{flag:'wx'});
-      report.results.push({country,year,status:c.status,holidayCount:c.holidays.length,issues:c.issues,sha256:await sha256(text)});
+      report.results.push({country,year,status:c.status,holidayCount:c.holidays.length,issues:c.issues,sha256:await sha256(text),...(correction?{correction}:{})});
       report.officialChecks.push(...checkOfficial(c,checks));
     }catch(e){report.results.push({country,year,status:'unavailable',reason:e.message});report.officialChecks.push(...checks.filter(c=>c.country===country&&c.year===year).map(c=>({...c,passed:false,reason:e.message})));}
   }

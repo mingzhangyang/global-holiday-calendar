@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {mkdtempSync,mkdirSync,writeFileSync,existsSync} from 'node:fs';
+import {mkdtempSync,mkdirSync,writeFileSync,existsSync,readFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {generateCountryYear} from '../lib/generator.mjs';
 import {canonicalType} from '../lib/contract.mjs';
+import {createReleaseFixture} from './release-fixture.mjs';
 // Regression tests for the PR #10 review findings. Engines are synthetic
 // fixtures that reproduce the real date-holidays behaviours that were observed.
 const row=(date,name,rule,extra={})=>({date:`${date} 00:00:00`,name,rule,type:'public',...extra});
@@ -93,21 +94,28 @@ test('check.mjs does not depend on the caller working directory',()=>{
   const r=spawnSync(process.execPath,[fileURLToPath(new URL('../scripts/check.mjs',import.meta.url))],{cwd:tmpdir(),encoding:'utf8'});
   assert.equal(r.status,0,r.stderr);
 });
-test('release.mjs: a blocked run leaves no staging directory and can be re-run',()=>{
+test('release.mjs: a blocked run leaves no staging directory and can be re-run',async t=>{
   const dir=mkdtempSync(join(tmpdir(),'h15-release-'));
-  mkdirSync(join(dir,'cand'));mkdirSync(join(dir,'reviews'));
-  writeFileSync(join(dir,'cand','UPSTREAM-LICENSE.txt'),'x');writeFileSync(join(dir,'cand','dependency-lock.json'),'{}');
-  const popular=['US','GB','JP'];
-  const config=JSON.parse(spawnSync(process.execPath,['-e',"process.stdout.write(require('fs').readFileSync(process.argv[1],'utf8'))",fileURLToPath(new URL('../config/countries.json',import.meta.url))],{encoding:'utf8'}).stdout);
-  writeFileSync(join(dir,'inv.json'),JSON.stringify({reviewed:true,reference:'t',reviewer:'t',countries:config.h1Popular.split(' ').map(code=>({code,name:code,popular:true}))}));
-  writeFileSync(join(dir,'lic.json'),JSON.stringify({approved:true,reference:'t',reviewer:'t',dataLicense:'CC-BY-SA-3.0',codeLicense:'ISC',attributionVerified:true,redistributionVerified:true}));
-  const script=fileURLToPath(new URL('../scripts/release.mjs',import.meta.url));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const fixture=await createReleaseFixture(dir);
   mkdirSync(join(dir,'out.staging')); // stale leftover from an earlier interrupted run
   for(let i=0;i<2;i++){
-    const r=spawnSync(process.execPath,[script,'v1',join(dir,'cand'),join(dir,'inv.json'),join(dir,'reviews'),join(dir,'lic.json'),join(dir,'out')],{encoding:'utf8'});
+    const r=fixture.runRelease();
     assert.equal(r.status,2,r.stderr);
     assert(!existsSync(join(dir,'out.staging')));assert(!existsSync(join(dir,'out')));
-    assert(existsSync(join(dir,'out.BLOCKED.json')));assert(r.stderr.includes('out.BLOCKED.json'));
+    const gaps=JSON.parse(readFileSync(join(dir,'out.BLOCKED.json'),'utf8'));
+    assert.equal(gaps.length,56*21);
+    assert(gaps.every(g=>g.reason.includes('ENOENT')&&g.reason.includes('/reviews/')), 'every gap must be a deliberately missing shard review');
+    assert(r.stderr.includes('out.BLOCKED.json'));
   }
-  assert(popular.length===3);
+});
+test('release.mjs rejects a mismatched candidate-run approval before publishing',async t=>{
+  const dir=mkdtempSync(join(tmpdir(),'h15-release-provenance-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const fixture=await createReleaseFixture(dir);
+  writeFileSync(fixture.licenseReviewFile,JSON.stringify({...fixture.licenseReview,candidateRun:{...fixture.licenseReview.candidateRun,auditSha256:'b'.repeat(64)}}));
+  const r=fixture.runRelease();
+  assert.equal(r.status,1,r.stderr);
+  assert.match(r.stderr,/license review not bound to candidate run/);
+  assert(!existsSync(join(dir,'out.staging')));assert(!existsSync(join(dir,'out')));assert(!existsSync(join(dir,'out.BLOCKED.json')));
 });

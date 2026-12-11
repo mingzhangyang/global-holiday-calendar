@@ -3,6 +3,7 @@ import {resolve} from 'node:path';
 import {assert, canonicalJson, isCountry, isYear, isDigest, nonempty, MIN_YEAR, MAX_YEAR, SOURCE, SOURCE_VERSION, canonicalType, sha256} from './contract.mjs';
 import {candidateIdentity,validateLockedDependency} from './release.mjs';
 import {checkOfficial} from './generator.mjs';
+import {inspectCorrection} from './correction-evidence.mjs';
 
 export const AUDIT_SCHEMA = 'ghc-candidate-audit-v1';
 const STATUSES = ['candidate', 'unsupported', 'unavailable'];
@@ -31,6 +32,25 @@ export function countNominalObservedPairs(rows) {
     for (const rule of h.rules ?? []) nominal.add(rule);
   }
   return rows.filter(h => h.scope === 'public' && h.substitute && (h.rules ?? []).some(r => nominal.has(r))).length;
+}
+
+// Raw engine/H1 data must satisfy the original strict provenance contract.
+// Only an independently replayed correction can add other normalized rows.
+function validateProvenance(c, country, year, k, approvedCorrection = false) {
+  candidateIdentity(c, country, year);
+  assert(Array.isArray(c.jurisdictionInventory) && c.jurisdictionInventory.includes(country) && new Set(c.jurisdictionInventory).size === c.jurisdictionInventory.length && c.jurisdictionInventory.every(j => typeof j === 'string' && new RegExp(`^${country}(?:/[A-Z0-9_-]+){0,2}$`).test(j)), `bad jurisdiction inventory ${k}`);
+  const jurisdictions = new Set(c.jurisdictionInventory);
+  for (const h of c.holidays) {
+    assert(nonempty(h.source) && h.jurisdictions.every(j => jurisdictions.has(j)), `missing source or unknown jurisdiction ${k}`);
+    if (h.source === SOURCE) {
+      const names = h.localNameVariants;
+      assert(h.sourceVersion === SOURCE_VERSION && canonicalType(h.providerType) === h.type && Array.isArray(h.rules) && h.rules.length && h.rules.every(nonempty), `missing engine provenance ${k}`);
+      assert(names && typeof names === 'object' && !Array.isArray(names) && Object.keys(names).length && Object.entries(names).every(([j, name]) => jurisdictions.has(j) && nonempty(name)) && Object.values(names).includes(h.localName), `missing local-name provenance ${k}`);
+      assert(h.global ? Object.hasOwn(names,country) : h.jurisdictions.every(j => Object.hasOwn(names,j)), `inconsistent regional provenance ${k}`);
+    } else {
+      assert(approvedCorrection || (h.scope === 'extended' && h.global === true), `unexpected non-engine row ${k}`);
+    }
+  }
 }
 
 // Independent read-back of the real generator's output. Only the candidate-only
@@ -81,6 +101,7 @@ export async function inspectCandidateRun({directory, config, officialChecks, ex
       const k = key(country, year), row = byKey.get(k), file = `${year}.json`;
       const entry = {country, year, status: row.status, rows: 0, public: 0, substitutes: 0, issueShards: 0, nominalObservedPairs: 0};
       let verifiedChecks;
+      assert(row.status === 'candidate' || row.correction === undefined, `correction on non-candidate row ${k}`);
       if (row.status === 'unavailable') {
         assert(nonempty(row.reason) && !files.has(file), `unavailable row contains a shard or has no error ${k}`);
         entry.reason = row.reason;
@@ -95,19 +116,11 @@ export async function inspectCandidateRun({directory, config, officialChecks, ex
         entry.sha256 = row.sha256;
         entry.issues = c.issues;
         if (row.status === 'candidate') {
-          candidateIdentity(c, country, year);
-          assert(Array.isArray(c.jurisdictionInventory) && c.jurisdictionInventory.includes(country) && new Set(c.jurisdictionInventory).size === c.jurisdictionInventory.length && c.jurisdictionInventory.every(j => typeof j === 'string' && new RegExp(`^${country}(?:/[A-Z0-9_-]+){0,2}$`).test(j)), `bad jurisdiction inventory ${k}`);
-          const jurisdictions = new Set(c.jurisdictionInventory);
-          for (const h of c.holidays) {
-            assert(nonempty(h.source) && h.jurisdictions.every(j => jurisdictions.has(j)), `missing source or unknown jurisdiction ${k}`);
-            if (h.source === SOURCE) {
-              const names = h.localNameVariants;
-              assert(h.sourceVersion === SOURCE_VERSION && canonicalType(h.providerType) === h.type && Array.isArray(h.rules) && h.rules.length && h.rules.every(nonempty), `missing engine provenance ${k}`);
-              assert(names && typeof names === 'object' && !Array.isArray(names) && Object.keys(names).length && Object.entries(names).every(([j, name]) => jurisdictions.has(j) && nonempty(name)) && Object.values(names).includes(h.localName), `missing local-name provenance ${k}`);
-              assert(h.global ? Object.hasOwn(names,country) : h.jurisdictions.every(j => Object.hasOwn(names,j)), `inconsistent regional provenance ${k}`);
-            } else {
-              assert(h.scope === 'extended' && h.global === true, `unexpected non-engine row ${k}`);
-            }
+          const raw = await inspectCorrection(directory, c, row.correction);
+          validateProvenance(raw, country, year, k);
+          if (raw !== c) {
+            validateProvenance(c, country, year, k, true);
+            entry.correction = row.correction;
           }
           entry.rows = c.holidays.length;
           entry.public = c.holidays.filter(h => h.scope === 'public').length;
@@ -115,7 +128,7 @@ export async function inspectCandidateRun({directory, config, officialChecks, ex
           entry.issueShards = Number(c.issues.length > 0);
           entry.nominalObservedPairs = countNominalObservedPairs(c.holidays);
         } else {
-          assert(c.holidays.length === 0 && missing.includes(country), `unsupported shard contradicts engine catalog ${k}`);
+          assert(!Object.hasOwn(c, 'correction') && c.holidays.length === 0 && missing.includes(country), `unsupported shard contradicts engine catalog ${k}`);
         }
         verifiedChecks = checkOfficial(c, officialChecks);
       }
