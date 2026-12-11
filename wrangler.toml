@@ -16,6 +16,18 @@ binding = "ASSETS"
 [vars]
 # Non-secret environment variables can go here
 
+# Released holiday dataset (see worker/dataset.js). Off while the version is
+# unset: the Worker keeps using Nager/Calendarific. To switch, after a reviewed
+# release has been uploaded to R2, uncomment the binding and set both values
+# from that release's PIN.json. Rollback: remove HOLIDAY_DATASET_VERSION.
+# A declared bucket must exist, or deploy fails.
+# HOLIDAY_DATASET_VERSION = "ghc-2027.01"
+# HOLIDAY_DATASET_MANIFEST_SHA256 = "<64 hex chars from PIN.json>"
+#
+# [[r2_buckets]]
+# binding = "HOLIDAY_DATASET"
+# bucket_name = "global-holiday-dataset"
+
 # Per-IP limit for /api/holiday-info. A separate per-location daily ceiling
 # (see DAILY_AI_BUDGET in worker/holiday-info.js) sits on top of this, because
 # this binding only supports a 10s or 60s window.

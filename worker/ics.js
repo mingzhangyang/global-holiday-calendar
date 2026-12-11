@@ -4,6 +4,7 @@
 // keep showing up in someone's calendar long after they last opened the site.
 
 import { getCountryHolidayData, CORS_HEADERS, parseYear } from './holidays.js';
+import { datasetAttributionLine, datasetEnabled } from './dataset.js';
 import { getCountryName, parseCountryParams } from './countries.js';
 import { SCOPE_PUBLIC, normalizeScopeParam } from '../shared/holiday-taxonomy.js';
 import { compactDate, escapeIcsText, foldLine, nextDayCompact } from '../shared/ics-format.js';
@@ -56,7 +57,8 @@ export async function handleIcsFeed(request, env, ctx) {
     .sort((a, b) => a.date.localeCompare(b.date));
 
   const calendarName = `${countryCodes.map(getCountryName).join(', ')} holidays`;
-  const body = buildCalendar(holidays, calendarName);
+  const body = buildCalendar(holidays, calendarName,
+    datasetEnabled(env) ? { description: datasetAttributionLine(url.origin) } : {});
   const filename = `holidays-${countryCodes.join('-').toLowerCase()}.ics`;
 
   return new Response(body, {
@@ -69,7 +71,7 @@ export async function handleIcsFeed(request, env, ctx) {
   });
 }
 
-export function buildCalendar(holidays, calendarName) {
+export function buildCalendar(holidays, calendarName, { description } = {}) {
   const stamp = `${new Date().toISOString().replace(/[-:]/g, '').split('.')[0]}Z`;
 
   const lines = [
@@ -79,6 +81,7 @@ export function buildCalendar(holidays, calendarName) {
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     `X-WR-CALNAME:${escapeIcsText(calendarName)}`,
+    ...(description ? [`X-WR-CALDESC:${escapeIcsText(description)}`] : []),
     'X-PUBLISHED-TTL:PT24H',
     'REFRESH-INTERVAL;VALUE=DURATION:PT24H'
   ];

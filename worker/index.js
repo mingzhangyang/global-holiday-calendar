@@ -1,4 +1,5 @@
-import { handleHolidays } from './holidays.js';
+import { handleHolidays, CORS_HEADERS } from './holidays.js';
+import { datasetEnabled, loadDatasetAttribution } from './dataset.js';
 import { handleHolidayInfo } from './holiday-info.js';
 import { handleCountries } from './country-list.js';
 import { handleHolidaySearch } from './search.js';
@@ -21,6 +22,18 @@ export default {
 
     if (pathname === '/api/holidays.ics') {
       return handleIcsFeed(request, env, ctx);
+    }
+
+    // Exact license/attribution text bound to the pinned dataset release
+    // (CC BY-SA 3.0 requires it to be available to everyone who gets the data).
+    if (pathname === '/api/holiday-dataset/attribution') {
+      if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS_HEADERS });
+      const text = datasetEnabled(env) ? await loadDatasetAttribution(env) : null;
+      return new Response(text ?? 'Attribution unavailable: the holiday dataset is not enabled.', {
+        status: text ? 200 : 503,
+        headers: { ...CORS_HEADERS, 'Content-Type': 'text/plain; charset=utf-8',
+          'Cache-Control': text ? 'public, max-age=86400' : 'no-store' }
+      });
     }
 
     if (pathname === '/api/countries') {

@@ -4,7 +4,8 @@
 // country the holiday API cannot answer for. `popular` marks the curated
 // short list the UI shows first.
 
-import { fetchSupportedCountries } from './countries.js';
+import { COUNTRY_NAMES, POPULAR_COUNTRY_CODES, fetchSupportedCountries } from './countries.js';
+import { datasetEnabled, loadDatasetCountries } from './dataset.js';
 import { CORS_HEADERS } from './holidays.js';
 
 // v2: the list is now a union with the curated whitelist, not an
@@ -22,6 +23,8 @@ export async function handleCountries(request, env, ctx) {
       headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' }
     });
   }
+
+  if (datasetEnabled(env)) return datasetCountries(env);
 
   const cache = caches.default;
   const cacheKey = new Request(`${CACHE_KEY}&secondary=${Boolean(env?.CALENDARIFIC_API_KEY)}`, { method: 'GET' });
@@ -51,4 +54,33 @@ export async function handleCountries(request, env, ctx) {
   }
 
   return response;
+}
+
+// The released inventory is the picker's source of truth once the dataset is
+// enabled. Same order as the legacy list: curated countries first, in their
+// curated order, then the rest by name.
+async function datasetCountries(env) {
+  const data = await loadDatasetCountries(env);
+  if (data.source !== 'dataset') {
+    const { countries } = await fallbackCountries();
+    return new Response(JSON.stringify({ countries, total: countries.length, source: 'fallback' }), {
+      headers: { ...CORS_HEADERS, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
+    });
+  }
+  const rank = code => {
+    const index = POPULAR_COUNTRY_CODES.indexOf(code);
+    return index === -1 ? Number.MAX_SAFE_INTEGER : index;
+  };
+  const countries = data.countries
+    .map(country => ({ ...country, name: COUNTRY_NAMES[country.code] || country.name }))
+    .sort((a, b) => Number(b.popular) - Number(a.popular) || rank(a.code) - rank(b.code) || a.name.localeCompare(b.name));
+  return new Response(JSON.stringify({ countries, total: countries.length, source: 'dataset', datasetVersion: data.datasetVersion }), {
+    headers: { ...CORS_HEADERS, 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=86400' }
+  });
+}
+
+function fallbackCountries() {
+  return {
+    countries: POPULAR_COUNTRY_CODES.map(code => ({ code, name: COUNTRY_NAMES[code] || code, popular: true, coverage: 'unknown' }))
+  };
 }

@@ -20,6 +20,7 @@ import {
 } from '../shared/holiday-taxonomy.js';
 import { MAX_BATCH_COUNTRIES } from '../shared/api-limits.js';
 import { getCulturalObservances } from './observances.js';
+import { datasetEnabled, getDatasetCountryYear } from './dataset.js';
 
 const MIN_YEAR = 2015;
 const MAX_YEAR = 2035;
@@ -165,6 +166,12 @@ function shapeHolidays(holidays, scope, includeDescription) {
 export async function getCountryHolidayData(year, countryCode, env, ctx) {
   const code = getCountryCode(countryCode);
   if (!isValidCountryCode(code)) return { holidays: [], quality: { status: 'unsupported' } };
+  // The released dataset caches its own verified shards; see worker/dataset.js.
+  if (datasetEnabled(env)) {
+    const countryName = getCountryName(code);
+    const data = await getDatasetCountryYear(env, code, year, countryName);
+    return { ...data, holidays: data.holidays.map(holiday => withCulturalInfo(holiday, countryName)) };
+  }
   const cache = caches.default;
   const cacheKey = new Request(
     `https://holiday-cache.internal/holidays?year=${year}&country=${code}&v=${CACHE_VERSION}&secondary=${Boolean(env?.CALENDARIFIC_API_KEY)}`,

@@ -177,7 +177,7 @@ export async function fetchCountries(): Promise<Country[]> {
       }
 
       const countries = data.countries as Country[];
-      if (data.source === 'nager') {
+      if (data.source === 'nager' || data.source === 'dataset') {
         countriesCache = countries;
         persistCountries(countriesCache);
       }
