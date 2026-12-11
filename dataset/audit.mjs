@@ -22,7 +22,9 @@ if (!baselinePath) {
       engineCalendarMissing: delta(baseline.officialEngine.missingDates, summary.officialEngine.missingDates),
       engineCalendarExtraRows: delta(baseline.officialEngine.extraRows, summary.officialEngine.extraRows),
       publishedCalendarMissing: delta(baseline.officialPublished?.missingDates, summary.officialPublished?.missingDates),
-      publishedCalendarExtraRows: delta(baseline.officialPublished?.extraRows, summary.officialPublished?.extraRows)
+      publishedCalendarExtraRows: delta(baseline.officialPublished?.extraRows, summary.officialPublished?.extraRows),
+      publishedCountryDefaultMissing: delta(baseline.officialPublishedCountryDefault?.missingDates, summary.officialPublishedCountryDefault?.missingDates),
+      publishedCountryDefaultExtraRows: delta(baseline.officialPublishedCountryDefault?.extraRows, summary.officialPublishedCountryDefault?.extraRows)
     }
   }, null, 2));
 }

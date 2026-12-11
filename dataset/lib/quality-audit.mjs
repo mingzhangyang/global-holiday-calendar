@@ -1,6 +1,6 @@
 // H2-A: review signals are evidence of a discrepancy, not proof that the
 // engine or the official sample is wrong. Do not fix or suppress rows here.
-import { assert, isCountry, isYear, isDate, nonempty, sortUnique } from './contract.mjs';
+import { assert, isCountry, isYear, isDate, nonempty, sortUnique, canonicalJson } from './contract.mjs';
 
 export const AUDIT_SCHEMA = 'global-holiday-quality-audit-v1';
 const DATE_BASES = new Set(['national-public', 'federal-observed-workdays', 'regional-bank-holidays']);
@@ -142,6 +142,13 @@ export function summarizeQualityReport(report) {
   const published = report.publishedCalendars ?? null;
   assert(regional === null || Array.isArray(regional), 'invalid regional audit');
   assert(published === null || Array.isArray(published), 'invalid published audit');
+  // Country-default visibility is a different question from nationwide legal
+  // coverage. Regional-only profiles never measure this layer.
+  const defaults = (published ?? []).filter(x => x.countryDefault != null).map(x => ({
+    ...x, ...x.countryDefault,
+    matchedDateCount: x.expectedDateCount - x.countryDefault.missing.length,
+    exactDateMatch: x.countryDefault.missing.length === 0 && x.countryDefault.extra.length === 0
+  }));
   const stats = rows => ({
     count: rows.length, affectedShards: new Set(rows.map(row => `${row.country}/${row.year}`)).size,
     byCode: countBy(rows, 'code'), byCategory: countBy(rows, 'category'),
@@ -159,10 +166,56 @@ export function summarizeQualityReport(report) {
     generator: stats(generator), legacyRegional: regional === null ? null : stats(regional),
     officialEngine: officialStats(report.officialCalendars),
     officialPublished: published === null ? null : officialStats(published),
+    officialPublishedCountryDefault: defaults.length ? officialStats(defaults) : null,
     officialSamples: { total: report.officialChecks.length, passed: report.officialChecks.filter(check => check.passed === true).length },
     buildFailures: report.failures.length,
     issues: generator,
     officialReviewIssues: { engine: officialReviewIssues(report.officialCalendars, 'engine'),
-      published: published === null ? null : officialReviewIssues(published, 'published') }
+      published: published === null ? null : officialReviewIssues(published, 'published'),
+      publishedCountryDefault: defaults.length ? officialReviewIssues(defaults, 'published-country-default') : null }
   };
+}
+
+// Validate the successful report against the actual manifest and configured
+// comparison profiles, not just its version or the presence of a few arrays.
+// The cache additionally binds the exact report bytes to the asset hashes.
+export function validateAuditReport(report, manifest, checks, specs) {
+  const same = (a, b) => canonicalJson(a) === canonicalJson(b);
+  const identity = x => [x.country, x.state ?? null, x.year, x.authority, x.reference, x.dateBasis];
+  const validDiff = (entry, expected, year) => Array.isArray(entry?.missing) && Array.isArray(entry.extra) &&
+    new Set(entry.missing).size === entry.missing.length && entry.missing.every(date => expected.includes(date)) &&
+    entry.extra.every(row => isDate(row?.date, year) && !expected.includes(row.date) && nonempty(row.name));
+  const validCalendar = (entry, spec, published) => {
+    const expected = spec.dates.map(date => `${spec.year}-${date}`);
+    if (!validDiff(entry, expected, spec.year)) return false;
+    const exact = entry.missing.length === 0 && entry.extra.length === 0;
+    if (entry.expectedDateCount !== expected.length || entry.matchedDateCount !== expected.length - entry.missing.length ||
+      entry.actualDateCount !== entry.matchedDateCount + new Set(entry.extra.map(row => row.date)).size ||
+      entry.exactDateMatch !== exact || entry.reviewRequired !== !exact) return false;
+    if (!published) return entry.missing.length === 0;
+    return entry.verification === 'date-only-review' && (spec.state
+      ? entry.countryDefault === null : validDiff(entry.countryDefault, expected, spec.year));
+  };
+  const covers = (entries, published) => Array.isArray(entries) && entries.length === specs.length &&
+    specs.every(spec => {
+      const matches = entries.filter(entry => same(identity(entry), identity(spec)));
+      return matches.length === 1 && validCalendar(matches[0], spec, published);
+    });
+  try {
+    if (!report || report.schema !== manifest.schema || report.sourceVersion !== manifest.sourceVersion ||
+      report.inputHash !== manifest.inputHash || !same(report.manifest, manifest) ||
+      !Array.isArray(report.failures) || report.failures.length !== 0 ||
+      !Array.isArray(report.reviewSignals) || !Array.isArray(report.legacyRegionalIssues) ||
+      !Array.isArray(report.officialChecks)) return false;
+    if (!report.reviewSignals.every(entry => isCountry(entry.country) && isYear(entry.year) &&
+      Array.isArray(entry.issues) && entry.issues.length > 0 && entry.issues.every(nonempty))) return false;
+    if (!report.legacyRegionalIssues.every(entry => isCountry(entry.country) && isYear(entry.year) &&
+      nonempty(entry.code) && nonempty(entry.category) && nonempty(entry.priority) && isDate(entry.row?.date, entry.year))) return false;
+    const samples = entries => entries.map(entry => canonicalJson(entry)).sort();
+    if (!same(samples(report.officialChecks), samples(checks.map(check => ({ ...check, passed: true }))))) return false;
+    if (!covers(report.officialCalendars, false) || !covers(report.publishedCalendars, true)) return false;
+    return same(report.qualityAudit, summarizeQualityReport(report));
+  } catch {
+    return false;
+  }
 }
