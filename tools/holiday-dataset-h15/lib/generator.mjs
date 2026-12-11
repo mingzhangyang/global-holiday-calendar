@@ -34,42 +34,76 @@ export function generateCountryYear(Engine,country,year,countryName=country) {
     for(const region of Object.keys(optionsMap(catalog.getRegions(country,state,'en'))).sort()) paths.push({id:pathId(country,state,region),state,region});
   }
   assert(new Set(paths.map(x=>x.id)).size===paths.length,'duplicate jurisdiction path');
-  const issues=[], events=new Map();
+  const issues=[], events=new Map(), occurrences=new Map();
+  // Event identity is the H1 name-based UID; the date/rule occurrence is used
+  // only to recognise a region that renames a holiday instead of omitting it.
+  const occKey=(date,rule)=>`${date}|${rule}`;
   for(const p of paths){
     const en=new Engine(country,p.state,p.region,{languages:['en']});
     const local=new Engine(country,p.state,p.region);
     const english=collect(en,year), localized=collect(local,year);
-    assert(english.size===localized.size,'locale event counts differ');
-    for(const [key,h] of english){
-      assert(localized.has(key),'unmatched local-language event');
-      const localName=localized.get(key).name;
-      // Group by H1 event identity; same name/date with conflicting provider
-      // types or substitute flags is a review issue, not silently discarded.
+    // The English engine drops events that have no English name. That is a
+    // naming gap to review, not a reason to discard the whole country-year.
+    for(const key of english.keys()) assert(localized.has(key),'unmatched local-language event');
+    const occ=new Map();occurrences.set(p.id,occ);
+    for(const [key,localRow] of localized){
+      const h=english.get(key)??localRow, localName=localRow.name;
       const uid=legacyUid({...h,countryCode:country});
-      if(!events.has(uid))events.set(uid,{...h,localNames:new Map(),pathIds:new Set(),rules:new Set()});
+      if(!english.has(key))issues.push(`no English name, local name used: ${uid}`);
+      if(!events.has(uid))events.set(uid,{date:h.date,name:h.name,localNames:new Map(),pathIds:new Set(),rules:new Set(),variants:new Map()});
       const row=events.get(uid);
-      if(row.rawType!==h.rawType||row.substitute!==h.substitute)issues.push(`classification conflict: ${uid}`);
+      const variantKey=`${h.rawType}|${h.substitute}`;
+      if(!row.variants.has(variantKey))row.variants.set(variantKey,{rawType:h.rawType,substitute:h.substitute,pathIds:new Set()});
+      row.variants.get(variantKey).pathIds.add(p.id);
       if(row.localNames.has(p.id)&&row.localNames.get(p.id)!==localName)issues.push(`local name conflict: ${uid} ${p.id}`);
       row.localNames.set(p.id,localName);row.pathIds.add(p.id);row.rules.add(h.rule);
+      const ok=occKey(h.date,h.rule);
+      if(!occ.has(ok))occ.set(ok,[]);
+      occ.get(ok).push({uid,localName});
     }
   }
   const holidays=[];
   for(const [uid,h] of events){
-    const nationwide=h.pathIds.has(country)&&paths.every(p=>h.pathIds.has(p.id));
-    const regional=paths.filter(p=>p.state&&h.pathIds.has(p.id));
-    if(!nationwide&&!regional.length){issues.push(`root holiday absent in all enumerated regions: ${uid}`);continue;}
-    const jurisdictions=[];const subdivisionCodes=[];
-    if(nationwide)jurisdictions.push(country);
-    else for(const state of states){
+    const keys=[...h.rules].map(rule=>occKey(h.date,rule));
+    // A path covers an event when it lists it, or lists the same date/rule
+    // occurrence under another name (a regional rename, e.g. US MLK Day).
+    const renamed=p=>keys.flatMap(k=>occurrences.get(p.id).get(k)??[]).find(o=>o.uid!==uid);
+    const covers=p=>h.pathIds.has(p.id)||renamed(p)!==undefined;
+    const nationwide=h.pathIds.has(country);
+    const jurisdictions=[];const subdivisionCodes=[];const extraNames=new Map();
+    if(nationwide){
+      // Root rules are the country's national calendar. A region that omits one
+      // is an exception to review; it never demotes the holiday to regional.
+      jurisdictions.push(country);
+      const gaps=[], note=p=>{if(!h.pathIds.has(p.id))extraNames.set(p.id,renamed(p).localName);};
+      for(const state of states){
+        const statePath=paths.find(p=>p.id===pathId(country,state)), children=paths.filter(p=>p.state===state&&p.region);
+        if(covers(statePath)){
+          note(statePath);
+          for(const child of children){if(covers(child))note(child);else gaps.push(child.id);}
+        } else if(children.length&&children.every(covers))children.forEach(note);
+        else gaps.push(statePath.id);
+      }
+      if(gaps.length)issues.push(`national holiday absent in ${gaps.length} region(s): ${uid} ${gaps.slice(0,12).join(',')}${gaps.length>12?',...':''}`);
+    } else for(const state of states){
       const stateId=pathId(country,state), children=paths.filter(p=>p.state===state&&p.region);
-      const coversState=h.pathIds.has(stateId)&&children.every(p=>h.pathIds.has(p.id));
-      if(coversState){jurisdictions.push(stateId);const code=String(state).toUpperCase();if(/^[A-Z0-9]{1,3}$/.test(code))subdivisionCodes.push(`${country}-${code}`);}
-      else {for(const child of children)if(h.pathIds.has(child.id))jurisdictions.push(child.id);if(h.pathIds.has(stateId))issues.push(`state/region rule difference: ${uid} ${stateId}`);}
+      if(h.pathIds.has(stateId)){
+        jurisdictions.push(stateId);const code=String(state).toUpperCase();if(/^[A-Z0-9]{1,3}$/.test(code))subdivisionCodes.push(`${country}-${code}`);
+        const lacking=children.filter(p=>!h.pathIds.has(p.id)).map(p=>p.id);
+        if(lacking.length)issues.push(`state holiday absent in region(s): ${uid} ${lacking.join(',')}`);
+      } else for(const child of children)if(h.pathIds.has(child.id))jurisdictions.push(child.id);
     }
-    if(!jurisdictions.length){issues.push(`unresolved regional membership: ${uid}`);continue;}
-    const type=canonicalType(h.rawType), localName=h.localNames.get(country)??[...h.localNames.values()][0];
-    const localNameVariants=Object.fromEntries([...h.localNames].sort(([a],[b])=>a.localeCompare(b)));
-    holidays.push({id:`dataset-${h.date}-${encodeURIComponent(h.name)}-${country}`,name:h.name,localName,date:h.date,countryCode:country,country:countryName,type,scope:type==='public'?'public':'extended',source:SOURCE,sourceVersion:SOURCE_VERSION,global:nationwide,subdivisionCodes:sortUnique(subdivisionCodes),jurisdictions:sortUnique(jurisdictions),substitute:h.substitute,providerType:h.rawType,rules:sortUnique(h.rules),localNameVariants});
+    assert(jurisdictions.length>0,`event without jurisdiction: ${uid}`);
+    // Same name/date with different provider type or substitute flag: keep one
+    // deterministic classification and record the conflict for review. The
+    // national (root) classification wins; otherwise the one covering the most
+    // paths, then the public one.
+    const variants=[...h.variants.values()].sort((a,b)=>Number(b.pathIds.has(country))-Number(a.pathIds.has(country))||b.pathIds.size-a.pathIds.size||Number(canonicalType(b.rawType)==='public')-Number(canonicalType(a.rawType)==='public')||`${a.rawType}|${a.substitute}`.localeCompare(`${b.rawType}|${b.substitute}`));
+    const chosen=variants[0];
+    if(variants.length>1)issues.push(`classification conflict: ${uid} (kept ${chosen.rawType}${chosen.substitute?'/substitute':''})`);
+    const type=canonicalType(chosen.rawType), localName=h.localNames.get(country)??[...h.localNames.values()][0];
+    const localNameVariants=Object.fromEntries([...h.localNames,...extraNames].sort(([a],[b])=>a.localeCompare(b)));
+    holidays.push({id:`dataset-${h.date}-${encodeURIComponent(h.name)}-${country}`,name:h.name,localName,date:h.date,countryCode:country,country:countryName,type,scope:type==='public'?'public':'extended',source:SOURCE,sourceVersion:SOURCE_VERSION,global:nationwide,subdivisionCodes:sortUnique(subdivisionCodes),jurisdictions:sortUnique(jurisdictions),substitute:chosen.substitute,providerType:chosen.rawType,rules:sortUnique(h.rules),localNameVariants});
   }
   holidays.sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name,'en'));
   validateRows(holidays,country,year);

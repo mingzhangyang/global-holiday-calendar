@@ -16,6 +16,9 @@ for(const spec of specs){
 const result={scope:'independent-official-date-set-probe-not-release',sourceVersion:SOURCE_VERSION,results,releaseEligible:0,reviewRequired:results.some(x=>x.reviewRequired)};
 await writeFile(output,canonicalJson(result),{flag:'wx'});
 console.log(JSON.stringify(results.map(({publicRows,...x})=>x),null,2));
-// Extra dates need review even when every official date exists. Continue to
-// full generation in the caller, preserving both sets of evidence.
-if(result.reviewRequired)process.exitCode=2;
+// Extra dates are review signals (nominal anniversaries next to observed
+// workdays, regional bank holidays), reported in the JSON but not a failure.
+// A missing official date or an unusable spec is an engine/coverage failure.
+const hard=results.filter(x=>x.error||x.missing?.length);
+if(hard.length){console.error(`${hard.length} official calendar probe(s) have missing dates or errors`);process.exitCode=2;}
+else if(result.reviewRequired)console.error('Extra engine public dates need review (not a failure); see report.');

@@ -11,7 +11,7 @@ if (mode === 'inspect') {
   const officialChecks = await readJson(new URL('../config/official-checks.json', import.meta.url));
   const result = await inspectCandidateRun({directory: resolve(directory), config, officialChecks, expectedCommit});
   await writeFile(output, canonicalJson(result), {flag: 'wx'});
-  console.log(JSON.stringify({expectedCountryYears: result.expectedCountryYears, totals: result.totals, years: [2015, 2027, 2035].map(year => ({year, ...result.byYear[year]})), officialChecks: result.officialChecks, gates: result.gates, releaseEligible: 0}, null, 2));
+  console.log(JSON.stringify({expectedCountryYears: result.expectedCountryYears, totals: result.totals, years: [2015, 2027, 2035].map(year => ({year, ...result.byYear[year]})), officialChecks: result.officialChecks, gates: result.gates, reviewSignals: result.reviewSignals, releaseEligible: 0}, null, 2));
   if (!Object.values(result.gates).every(Boolean)) process.exitCode = 2;
 } else if (mode === 'compare') {
   const [left, right, output] = args;

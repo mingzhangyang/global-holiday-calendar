@@ -53,7 +53,9 @@ test('candidate-only audit reads every inventory/year row, checks actual bytes, 
   assert.equal(result.totals.issueShards,1);
   assert.equal(result.gates.officialSamplesPass,true);
   assert.equal(result.gates.allCandidateShardsGenerated,false);
-  assert.equal(result.gates.noUnresolvedGeneratorIssues,false);
+  assert.equal(result.reviewSignals.noUnresolvedGeneratorIssues,false);
+  assert.equal(result.reviewSignals.issueShards,1);
+  assert.equal('noUnresolvedGeneratorIssues' in result.gates,false);
   assert.equal(result.releaseEligible,0);
   assert.equal(result.previousInventoryVerified,false);
 });

@@ -22,7 +22,10 @@ export function isDate(date, year) {
 export const legacyUid = h => `${h.date.replace(/-/g,'')}-${encodeURIComponent(h.name.trim())}-${h.countryCode}@global-holiday-calendar`;
 export function canonicalType(type) {
   assert(TYPES.has(type), `unknown date-holidays type: ${type}`);
-  return type === 'public' || type === 'bank' ? 'public' : type === 'school' || type === 'optional' ? 'cultural' : 'observance';
+  // `bank` means banks/offices close; it is not a statutory public holiday
+  // (e.g. JP Jan 2/3 and Dec 31). It stays out of scope=public and keeps its
+  // provider type in `providerType` for review.
+  return type === 'public' ? 'public' : type === 'school' || type === 'optional' ? 'cultural' : 'observance';
 }
 export function sortUnique(values) { return [...new Set(values)].sort(); }
 export function canonicalJson(value) {

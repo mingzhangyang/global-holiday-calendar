@@ -81,7 +81,7 @@ node integration/stage-h1.mjs /path/to/verified-h1-checkout ./integration-overla
 
 ## 4. 测试和真实覆盖
 
-`npm run check`：通过，Node 22.16.0。`npm test`：UTC+14 49/49、UTC-11 49/49。合计 98 次成功。PR 提交前重新运行上述命令，49/49 + 49/49 通过；Node 原生测试文件使用 `.node-test.mjs`，避免被仓库 Vitest 自动发现。原始隔离交付包包含测试日志。合成引擎明确为 fixture，不等于 date-holidays 实际输出。模拟三国各 21 年（63 个组合）用于验证整套发布和 R2 读取流程，未输出为真实数据。固定官方日期来自日本内阁府、GOV.UK 和 OPM，详见 `config/official-checks.json`；这些日期的适配器测试通过，不宣称供应商实测。测试包括跨年、错误日期、未知类型、语言错配、地区字段、旧 UID、缺失授权/覆盖、不可变分片及 manifest、缓存串版、R2 超时和坏数据、署名，以及 H1 overlay 转换。
+`npm run check`：通过，Node 22.16.0。`npm test`：UTC+14 75/75、UTC-11 75/75。合计 150 次成功。PR 提交前重新运行上述命令，75/75 + 75/75 通过；Node 原生测试文件使用 `.node-test.mjs`，避免被仓库 Vitest 自动发现。原始隔离交付包包含测试日志。合成引擎明确为 fixture，不等于 date-holidays 实际输出。模拟三国各 21 年（63 个组合）用于验证整套发布和 R2 读取流程，未输出为真实数据。固定官方日期来自日本内阁府、GOV.UK 和 OPM，详见 `config/official-checks.json`；这些日期的适配器测试通过，不宣称供应商实测。测试包括跨年、错误日期、未知类型、语言错配、地区字段、旧 UID、缺失授权/覆盖、不可变分片及 manifest、缓存串版、R2 超时和坏数据、署名，以及 H1 overlay 转换。
 
 未跑：真实 date-holidays 199 国逐年生成、真实旧订阅 UID、原仓库 npm ci/lint/typecheck/Vitest/build/Playwright、Cloudflare Worker bundling、实际 R2/预览/生产。真实官方全量对照和行政区规则准确性属于后续数据审查与 H2，不应凭样本自动声明完成。
 
