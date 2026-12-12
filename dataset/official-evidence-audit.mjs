@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { validateEvidence, engineScopeRows, publishedScopeRows, compareScope, reconcileScope,
   expandWorkSchedule, digest, AUDIT_SCHEMA } from './lib/official-evidence.mjs';
-import { validateRegionalExpansion, regionalSpecialHints, summarizeRegionalExpansion } from './lib/regional-official-evidence.mjs';
+import { validateRegionalExpansion, regionalScopeComparisons, regionalSpecialHints, summarizeRegionalExpansion } from './lib/regional-official-evidence.mjs';
 
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
 const { values } = parseArgs({ options: {
@@ -76,8 +76,7 @@ for (const scope of expansion.scopes) {
   }
   regionalScopes.push({id:scope.id,country:scope.country,year:scope.year,path:scope.path,basis:scope.basis,
     scopeNote:scope.scopeNote,sourceIds:scope.sourceIds,state:'diagnostic-only',
-    officialEvents:scope.events,engineComparison:compareScope(scope,engineRows),
-    publishedComparison:ledgerRows === null ? null : {layer:'regional-ledger-not-endpoint',comparison:compareScope(scope,ledgerRows)},
+    officialEvents:scope.events,...regionalScopeComparisons(scope,engineRows,ledgerRows),
     specialClaims:regionalSpecialHints(scope,engineRows,ledgerRows)});
 }
 const regionalExpansion = {schema:expansion.schema,version:expansion.version,evidenceSha256:digest(expansion),

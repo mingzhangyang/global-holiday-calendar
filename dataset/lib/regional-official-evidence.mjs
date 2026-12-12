@@ -1,5 +1,7 @@
 // Diagnostic-only extension. Do not feed these claims into the reviewed
 // correction/publication registries or infer a complete legal calendar.
+import { compareScope } from './official-evidence.mjs';
+
 export const REGIONAL_EXPANSION_SCHEMA = 'global-holiday-regional-expansion-v1';
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
 const text = v => typeof v === 'string' && v.trim() === v && v.length > 0;
@@ -61,6 +63,21 @@ export function validateRegionalExpansion(expansion, existingScopes = []) {
   assert(tuples.size === required.size && [...required].every(t => tuples.has(t)), 'incomplete AU regional expansion coverage');
   assert(usedSources.size === Object.keys(expansion.sources).length, 'unused regional evidence source');
   return true;
+}
+
+// Retain complete exact-path rows for ambiguous matches in the diagnostic
+// extension only; the pinned A/B1 comparison contract remains unchanged.
+export function regionalScopeComparisons(scope, engineRows, ledgerRows) {
+  const compare = rows => {
+    const result = compareScope(scope, rows);
+    const byId = new Map(rows.map(row => [row.id,row]));
+    return { ...result, ambiguous: result.ambiguous.map(item => ({
+      ...item, candidateRows: item.candidateIds.map(id => byId.get(id))
+    })) };
+  };
+  return { engineComparison: compare(engineRows), publishedComparison: ledgerRows === null ? null : {
+    layer:'regional-ledger-not-endpoint', comparison:compare(ledgerRows)
+  } };
 }
 
 // A same-date match is a review hint only. Never remove an extra row from
