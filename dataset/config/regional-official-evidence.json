@@ -1,0 +1,2294 @@
+{
+  "schema": "global-holiday-regional-expansion-v1",
+  "version": "h2-3-c1-2026-12-12",
+  "sources": {
+    "fwo-2026": {
+      "authority": "Fair Work Ombudsman",
+      "url": "https://www.fairwork.gov.au/employment-conditions/public-holidays/2026-public-holidays",
+      "document": "2026 state and territory summary; local and part-day entries are distinct",
+      "checkedOn": "2026-12-12"
+    },
+    "vic-2026": {
+      "authority": "Business Victoria",
+      "url": "https://business.vic.gov.au/business-information/public-holidays/victorian-public-holidays-2026",
+      "document": "2026 Victorian public holidays and municipal alternatives",
+      "checkedOn": "2026-12-12"
+    },
+    "fwo-2027": {
+      "authority": "Fair Work Ombudsman",
+      "url": "https://www.fairwork.gov.au/employment-conditions/public-holidays/2027-public-holidays",
+      "document": "2027 state and territory summary; local and part-day entries are distinct",
+      "checkedOn": "2026-12-12"
+    },
+    "vic-2027": {
+      "authority": "Business Victoria",
+      "url": "https://business.vic.gov.au/business-information/public-holidays/victorian-public-holidays-2027",
+      "document": "2027 Victorian public holidays and municipal alternatives",
+      "checkedOn": "2026-12-12"
+    },
+    "nt": {
+      "authority": "Northern Territory Government",
+      "url": "https://nt.gov.au/nt-public-holidays",
+      "document": "NT annual public holidays and regional show days",
+      "checkedOn": "2026-12-12"
+    },
+    "qld": {
+      "authority": "Queensland Government",
+      "url": "https://www.qld.gov.au/recreation/travel/holidays/public",
+      "document": "Holidays Act 1983 annual table and substitution notes",
+      "checkedOn": "2026-12-12"
+    },
+    "sa": {
+      "authority": "SafeWork SA",
+      "url": "https://safework.sa.gov.au/resources/public-holidays",
+      "document": "Annual holidays and Public Holidays Act 2023 substitution provisions",
+      "checkedOn": "2026-12-12"
+    },
+    "tas": {
+      "authority": "WorkSafe Tasmania",
+      "url": "https://worksafe.tas.gov.au/topics/laws-and-compliance/public-holidays",
+      "document": "Statewide and regional holidays, sector exceptions and substitute dates",
+      "checkedOn": "2026-12-12"
+    },
+    "tas-law": {
+      "authority": "Tasmanian Legislation Online",
+      "url": "https://www.legislation.tas.gov.au/view/whole/html/inforce/current/act-2000-096",
+      "document": "Statutory Holidays Act 2000 section 4; Easter Sunday amendment effective 2026-10-09",
+      "checkedOn": "2026-12-12"
+    },
+    "wa": {
+      "authority": "Western Australian Government",
+      "url": "https://www.wa.gov.au/service/employment/workplace-arrangements/public-holidays-western-australia",
+      "document": "2026–2029 public holidays, regional alternatives and 2028 legislative changes",
+      "checkedOn": "2026-12-12"
+    },
+    "wa-local-2026": {
+      "authority": "Western Australian Government",
+      "url": "https://www.wa.gov.au/government/announcements/2026-regional-dates-the-kings-birthday-public-holiday",
+      "document": "2026 alternative regional King’s Birthday date",
+      "checkedOn": "2026-12-12"
+    }
+  },
+  "scopes": [
+    {
+      "id": "au-2026-regional-expansion-nt",
+      "country": "AU",
+      "year": 2026,
+      "path": "AU/NT",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "Diagnostic full-day general-scope comparison only. Special claims are not all-day statewide events; no endpoint completeness or legal publication asserted.",
+      "sourceIds": [
+        "fwo-2026",
+        "nt"
+      ],
+      "events": [
+        {
+          "key": "new-year",
+          "date": "2026-01-01",
+          "name": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "australia",
+          "date": "2026-01-26",
+          "name": "Australia Day",
+          "aliases": [
+            "Australia Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "good-friday",
+          "date": "2026-04-03",
+          "name": "Good Friday",
+          "aliases": [
+            "Good Friday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "easter-saturday",
+          "date": "2026-04-04",
+          "name": "Easter Saturday",
+          "aliases": [
+            "Easter Saturday",
+            "The day after Good Friday",
+            "Saturday before Easter Sunday",
+            "Day following Good Friday",
+            "Easter Eve"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "easter-sunday",
+          "date": "2026-04-05",
+          "name": "Easter Sunday",
+          "aliases": [
+            "Easter Sunday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "easter-monday",
+          "date": "2026-04-06",
+          "name": "Easter Monday",
+          "aliases": [
+            "Easter Monday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "anzac",
+          "date": "2026-04-25",
+          "name": "Anzac Day",
+          "aliases": [
+            "Anzac Day",
+            "ANZAC Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "may-day",
+          "date": "2026-05-04",
+          "name": "May Day",
+          "aliases": [
+            "May Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "king",
+          "date": "2026-06-08",
+          "name": "King's Birthday",
+          "aliases": [
+            "King's Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "picnic",
+          "date": "2026-08-03",
+          "name": "Picnic Day",
+          "aliases": [
+            "Picnic Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "christmas",
+          "date": "2026-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "boxing",
+          "date": "2026-12-26",
+          "name": "Boxing Day",
+          "aliases": [
+            "Boxing Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "boxing-additional",
+          "date": "2026-12-28",
+          "name": "Boxing Day (additional day)",
+          "aliases": [
+            "Additional public holiday for Boxing Day",
+            "Boxing Day (substitute day)",
+            "Boxing Day (observed)",
+            "Boxing Day"
+          ],
+          "role": "additional",
+          "engineRole": "substitute"
+        }
+      ],
+      "exceptions": [
+        {
+          "key": "christmas-eve",
+          "name": "Christmas Eve",
+          "kind": "part-day",
+          "date": "2026-12-24",
+          "applicability": "Only the specified local civil-time interval.",
+          "startLocal": "19:00",
+          "endLocal": "24:00"
+        },
+        {
+          "key": "new-years-eve",
+          "name": "New Year's Eve",
+          "kind": "part-day",
+          "date": "2026-12-31",
+          "applicability": "Only the specified local civil-time interval.",
+          "startLocal": "19:00",
+          "endLocal": "24:00"
+        },
+        {
+          "key": "alice-springs",
+          "name": "Alice Springs Show Day",
+          "kind": "local-only",
+          "date": "2026-07-03",
+          "applicability": "Only the corresponding officially designated show-day region; no provider child-path mapping reviewed."
+        },
+        {
+          "key": "tennant-creek",
+          "name": "Tennant Creek Show Day",
+          "kind": "local-only",
+          "date": "2026-07-10",
+          "applicability": "Only the corresponding officially designated show-day region; no provider child-path mapping reviewed."
+        },
+        {
+          "key": "katherine",
+          "name": "Katherine Show Day",
+          "kind": "local-only",
+          "date": "2026-07-17",
+          "applicability": "Only the corresponding officially designated show-day region; no provider child-path mapping reviewed."
+        },
+        {
+          "key": "darwin",
+          "name": "Darwin Show Day",
+          "kind": "local-only",
+          "date": "2026-07-24",
+          "applicability": "Only the corresponding officially designated show-day region; no provider child-path mapping reviewed."
+        },
+        {
+          "key": "borroloola",
+          "name": "Borroloola Show Day",
+          "kind": "local-only",
+          "date": "2026-08-14",
+          "applicability": "Only the corresponding officially designated show-day region; no provider child-path mapping reviewed."
+        }
+      ]
+    },
+    {
+      "id": "au-2026-regional-expansion-qld",
+      "country": "AU",
+      "year": 2026,
+      "path": "AU/QLD",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "Diagnostic full-day general-scope comparison only. Special claims are not all-day statewide events; no endpoint completeness or legal publication asserted.",
+      "sourceIds": [
+        "fwo-2026",
+        "qld"
+      ],
+      "events": [
+        {
+          "key": "new-year",
+          "date": "2026-01-01",
+          "name": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "australia",
+          "date": "2026-01-26",
+          "name": "Australia Day",
+          "aliases": [
+            "Australia Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "good-friday",
+          "date": "2026-04-03",
+          "name": "Good Friday",
+          "aliases": [
+            "Good Friday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "easter-saturday",
+          "date": "2026-04-04",
+          "name": "Easter Saturday",
+          "aliases": [
+            "Easter Saturday",
+            "The day after Good Friday",
+            "Saturday before Easter Sunday",
+            "Day following Good Friday",
+            "Easter Eve"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "easter-sunday",
+          "date": "2026-04-05",
+          "name": "Easter Sunday",
+          "aliases": [
+            "Easter Sunday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "easter-monday",
+          "date": "2026-04-06",
+          "name": "Easter Monday",
+          "aliases": [
+            "Easter Monday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "anzac",
+          "date": "2026-04-25",
+          "name": "Anzac Day",
+          "aliases": [
+            "Anzac Day",
+            "ANZAC Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "labour",
+          "date": "2026-05-04",
+          "name": "Labour Day",
+          "aliases": [
+            "Labour Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "king",
+          "date": "2026-10-05",
+          "name": "King's Birthday",
+          "aliases": [
+            "King's Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "christmas",
+          "date": "2026-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "boxing",
+          "date": "2026-12-26",
+          "name": "Boxing Day",
+          "aliases": [
+            "Boxing Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "boxing-additional",
+          "date": "2026-12-28",
+          "name": "Boxing Day (additional day)",
+          "aliases": [
+            "Additional public holiday for Boxing Day",
+            "Boxing Day (substitute day)",
+            "Boxing Day (observed)",
+            "Boxing Day"
+          ],
+          "role": "additional",
+          "engineRole": "substitute"
+        }
+      ],
+      "exceptions": [
+        {
+          "key": "christmas-eve",
+          "name": "Christmas Eve",
+          "kind": "part-day",
+          "date": "2026-12-24",
+          "applicability": "Only the specified local civil-time interval.",
+          "startLocal": "18:00",
+          "endLocal": "24:00"
+        },
+        {
+          "key": "brisbane-show",
+          "name": "Royal Queensland Show",
+          "kind": "local-only",
+          "date": "2026-08-12",
+          "applicability": "Brisbane area only; other show holidays require local evidence."
+        }
+      ]
+    },
+    {
+      "id": "au-2026-regional-expansion-sa",
+      "country": "AU",
+      "year": 2026,
+      "path": "AU/SA",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "Diagnostic full-day general-scope comparison only. Special claims are not all-day statewide events; no endpoint completeness or legal publication asserted.",
+      "sourceIds": [
+        "fwo-2026",
+        "sa"
+      ],
+      "events": [
+        {
+          "key": "new-year",
+          "date": "2026-01-01",
+          "name": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "australia",
+          "date": "2026-01-26",
+          "name": "Australia Day",
+          "aliases": [
+            "Australia Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "adelaide-cup",
+          "date": "2026-03-09",
+          "name": "Adelaide Cup Day",
+          "aliases": [
+            "Adelaide Cup Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "good-friday",
+          "date": "2026-04-03",
+          "name": "Good Friday",
+          "aliases": [
+            "Good Friday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "easter-saturday",
+          "date": "2026-04-04",
+          "name": "Easter Saturday",
+          "aliases": [
+            "Easter Saturday",
+            "The day after Good Friday",
+            "Saturday before Easter Sunday",
+            "Day following Good Friday",
+            "Easter Eve"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "easter-sunday",
+          "date": "2026-04-05",
+          "name": "Easter Sunday",
+          "aliases": [
+            "Easter Sunday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "easter-monday",
+          "date": "2026-04-06",
+          "name": "Easter Monday",
+          "aliases": [
+            "Easter Monday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "anzac",
+          "date": "2026-04-25",
+          "name": "Anzac Day",
+          "aliases": [
+            "Anzac Day",
+            "ANZAC Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "king",
+          "date": "2026-06-08",
+          "name": "King's Birthday",
+          "aliases": [
+            "King's Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "labour",
+          "date": "2026-10-05",
+          "name": "Labour Day",
+          "aliases": [
+            "Labour Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "christmas",
+          "date": "2026-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "proclamation",
+          "date": "2026-12-26",
+          "name": "Proclamation Day holiday",
+          "aliases": [
+            "Proclamation Day holiday",
+            "Proclamation Day",
+            "Boxing Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "proclamation-additional",
+          "date": "2026-12-28",
+          "name": "Proclamation Day holiday (additional day)",
+          "aliases": [
+            "Additional public holiday for Proclamation Day holiday",
+            "Proclamation Day holiday (substitute day)",
+            "Proclamation Day holiday (observed)",
+            "Proclamation Day holiday",
+            "Proclamation Day (substitute day)",
+            "Boxing Day (substitute day)"
+          ],
+          "role": "additional",
+          "engineRole": "substitute"
+        }
+      ],
+      "exceptions": [
+        {
+          "key": "christmas-eve",
+          "name": "Christmas Eve",
+          "kind": "part-day",
+          "date": "2026-12-24",
+          "applicability": "Only the specified local civil-time interval.",
+          "startLocal": "19:00",
+          "endLocal": "24:00"
+        },
+        {
+          "key": "new-years-eve",
+          "name": "New Year's Eve",
+          "kind": "part-day",
+          "date": "2026-12-31",
+          "applicability": "Only the specified local civil-time interval.",
+          "startLocal": "19:00",
+          "endLocal": "24:00"
+        }
+      ]
+    },
+    {
+      "id": "au-2026-regional-expansion-tas",
+      "country": "AU",
+      "year": 2026,
+      "path": "AU/TAS",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "Diagnostic full-day general-scope comparison only. Special claims are not all-day statewide events; no endpoint completeness or legal publication asserted. Easter Sunday became statutory on 2026-10-09; included in 2027, not 2026. Current state law and WorkSafe table supersede the older federal summary.",
+      "sourceIds": [
+        "fwo-2026",
+        "tas",
+        "tas-law"
+      ],
+      "events": [
+        {
+          "key": "new-year",
+          "date": "2026-01-01",
+          "name": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "australia",
+          "date": "2026-01-26",
+          "name": "Australia Day",
+          "aliases": [
+            "Australia Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "eight-hours",
+          "date": "2026-03-09",
+          "name": "Eight Hours Day",
+          "aliases": [
+            "Eight Hours Day",
+            "Labour Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "good-friday",
+          "date": "2026-04-03",
+          "name": "Good Friday",
+          "aliases": [
+            "Good Friday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "easter-monday",
+          "date": "2026-04-06",
+          "name": "Easter Monday",
+          "aliases": [
+            "Easter Monday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "anzac",
+          "date": "2026-04-25",
+          "name": "Anzac Day",
+          "aliases": [
+            "Anzac Day",
+            "ANZAC Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "king",
+          "date": "2026-06-08",
+          "name": "King's Birthday",
+          "aliases": [
+            "King's Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "christmas",
+          "date": "2026-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "boxing-substitute",
+          "date": "2026-12-28",
+          "name": "Boxing Day (substitute day)",
+          "aliases": [
+            "Additional public holiday for Boxing Day",
+            "Boxing Day (substitute day)",
+            "Boxing Day (observed)",
+            "Boxing Day"
+          ],
+          "role": "substitute",
+          "engineRole": "substitute"
+        }
+      ],
+      "exceptions": [
+        {
+          "key": "easter-tuesday",
+          "name": "Easter Tuesday",
+          "kind": "sector-only",
+          "date": "2026-04-07",
+          "applicability": "Generally Tasmanian Public Service only; not a general statutory day."
+        },
+        {
+          "key": "hobart-regatta",
+          "name": "Royal Hobart Regatta",
+          "kind": "local-only",
+          "date": "2026-02-09",
+          "applicability": "Designated southern areas, with exclusions. Exact child mapping not reviewed."
+        },
+        {
+          "key": "hobart-show",
+          "name": "Royal Hobart Show",
+          "kind": "local-only",
+          "date": "2026-10-22",
+          "applicability": "Designated southern areas, with inclusions and exclusions. Exact child mapping not reviewed."
+        },
+        {
+          "key": "recreation",
+          "name": "Recreation Day",
+          "kind": "local-only",
+          "date": "2026-11-02",
+          "applicability": "Areas not observing Royal Hobart Regatta. Exact child mapping not reviewed."
+        },
+        {
+          "key": "king-island",
+          "name": "King Island Show",
+          "kind": "local-only",
+          "date": "2026-03-03",
+          "applicability": "King Island municipality only. Exact child mapping not reviewed."
+        },
+        {
+          "key": "agfest",
+          "name": "Agfest",
+          "kind": "local-only",
+          "date": "2026-05-08",
+          "applicability": "Circular Head municipality only. Exact child mapping not reviewed."
+        },
+        {
+          "key": "burnie",
+          "name": "Burnie Show",
+          "kind": "local-only",
+          "date": "2026-10-02",
+          "applicability": "Specified northwestern municipalities. Exact child mapping not reviewed."
+        },
+        {
+          "key": "launceston-show",
+          "name": "Royal Launceston Show",
+          "kind": "local-only",
+          "date": "2026-10-08",
+          "applicability": "Specified northern municipalities. Exact child mapping not reviewed."
+        },
+        {
+          "key": "flinders",
+          "name": "Flinders Island Show",
+          "kind": "local-only",
+          "date": "2026-10-16",
+          "applicability": "Flinders Island municipality only. Exact child mapping not reviewed."
+        },
+        {
+          "key": "devonport-show",
+          "name": "Devonport Show",
+          "kind": "local-only",
+          "date": "2026-11-27",
+          "applicability": "Designated municipalities. Exact child mapping not reviewed."
+        },
+        {
+          "key": "devonport-cup",
+          "name": "Devonport Cup",
+          "kind": "sector-local-part-day",
+          "date": "2026-01-07",
+          "applicability": "Generally State Service only; half day in Devonport; exact hours and provider mapping not reviewed."
+        },
+        {
+          "key": "launceston-cup",
+          "name": "Launceston Cup",
+          "kind": "sector-local-part-day",
+          "date": "2026-02-25",
+          "applicability": "Generally Public Service only; full day or from 11:00 in specified areas; exact child mapping not reviewed."
+        }
+      ]
+    },
+    {
+      "id": "au-2026-regional-expansion-vic",
+      "country": "AU",
+      "year": 2026,
+      "path": "AU/VIC",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "Diagnostic full-day general-scope comparison only. Special claims are not all-day statewide events; no endpoint completeness or legal publication asserted.",
+      "sourceIds": [
+        "fwo-2026",
+        "vic-2026"
+      ],
+      "events": [
+        {
+          "key": "new-year",
+          "date": "2026-01-01",
+          "name": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "australia",
+          "date": "2026-01-26",
+          "name": "Australia Day",
+          "aliases": [
+            "Australia Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "labour",
+          "date": "2026-03-09",
+          "name": "Labour Day",
+          "aliases": [
+            "Labour Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "good-friday",
+          "date": "2026-04-03",
+          "name": "Good Friday",
+          "aliases": [
+            "Good Friday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "easter-saturday",
+          "date": "2026-04-04",
+          "name": "Easter Saturday",
+          "aliases": [
+            "Easter Saturday",
+            "The day after Good Friday",
+            "Saturday before Easter Sunday",
+            "Day following Good Friday",
+            "Easter Eve"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "easter-sunday",
+          "date": "2026-04-05",
+          "name": "Easter Sunday",
+          "aliases": [
+            "Easter Sunday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "easter-monday",
+          "date": "2026-04-06",
+          "name": "Easter Monday",
+          "aliases": [
+            "Easter Monday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "anzac",
+          "date": "2026-04-25",
+          "name": "Anzac Day",
+          "aliases": [
+            "Anzac Day",
+            "ANZAC Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "king",
+          "date": "2026-06-08",
+          "name": "King's Birthday",
+          "aliases": [
+            "King's Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "afl",
+          "date": "2026-09-25",
+          "name": "Friday before the AFL Grand Final",
+          "aliases": [
+            "Friday before the AFL Grand Final"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "christmas",
+          "date": "2026-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "boxing",
+          "date": "2026-12-26",
+          "name": "Boxing Day",
+          "aliases": [
+            "Boxing Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "boxing-additional",
+          "date": "2026-12-28",
+          "name": "Boxing Day (additional day)",
+          "aliases": [
+            "Additional public holiday for Boxing Day",
+            "Boxing Day (substitute day)",
+            "Boxing Day (observed)",
+            "Boxing Day"
+          ],
+          "role": "additional",
+          "engineRole": "substitute"
+        }
+      ],
+      "exceptions": [
+        {
+          "key": "melbourne-cup",
+          "name": "Melbourne Cup",
+          "kind": "local-substitution",
+          "date": "2026-11-03",
+          "applicability": "Default date; non-metro councils may arrange alternate local holidays."
+        }
+      ]
+    },
+    {
+      "id": "au-2026-regional-expansion-wa",
+      "country": "AU",
+      "year": 2026,
+      "path": "AU/WA",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "Diagnostic full-day general-scope comparison only. Special claims are not all-day statewide events; no endpoint completeness or legal publication asserted. The 2028 reform is a separate effective-period follow-up; do not extrapolate the 2026–2027 calendar.",
+      "sourceIds": [
+        "fwo-2026",
+        "wa",
+        "wa-local-2026"
+      ],
+      "events": [
+        {
+          "key": "new-year",
+          "date": "2026-01-01",
+          "name": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "australia",
+          "date": "2026-01-26",
+          "name": "Australia Day",
+          "aliases": [
+            "Australia Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "labour",
+          "date": "2026-03-02",
+          "name": "Labour Day",
+          "aliases": [
+            "Labour Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "good-friday",
+          "date": "2026-04-03",
+          "name": "Good Friday",
+          "aliases": [
+            "Good Friday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "easter-sunday",
+          "date": "2026-04-05",
+          "name": "Easter Sunday",
+          "aliases": [
+            "Easter Sunday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "easter-monday",
+          "date": "2026-04-06",
+          "name": "Easter Monday",
+          "aliases": [
+            "Easter Monday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "anzac",
+          "date": "2026-04-25",
+          "name": "Anzac Day",
+          "aliases": [
+            "Anzac Day",
+            "ANZAC Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "anzac-additional",
+          "date": "2026-04-27",
+          "name": "Anzac Day (additional day)",
+          "aliases": [
+            "Additional public holiday for Anzac Day",
+            "Anzac Day (substitute day)",
+            "Anzac Day (observed)",
+            "Anzac Day",
+            "ANZAC Day (substitute day)"
+          ],
+          "role": "additional",
+          "engineRole": "substitute"
+        },
+        {
+          "key": "wa-day",
+          "date": "2026-06-01",
+          "name": "Western Australia Day",
+          "aliases": [
+            "Western Australia Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "christmas",
+          "date": "2026-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "boxing",
+          "date": "2026-12-26",
+          "name": "Boxing Day",
+          "aliases": [
+            "Boxing Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "boxing-additional",
+          "date": "2026-12-28",
+          "name": "Boxing Day (additional day)",
+          "aliases": [
+            "Additional public holiday for Boxing Day",
+            "Boxing Day (substitute day)",
+            "Boxing Day (observed)",
+            "Boxing Day"
+          ],
+          "role": "additional",
+          "engineRole": "substitute"
+        }
+      ],
+      "exceptions": [
+        {
+          "key": "king",
+          "name": "King's Birthday",
+          "kind": "local-substitution",
+          "date": "2026-09-28",
+          "applicability": "Default state date; some local authorities observe an alternative date."
+        },
+        {
+          "key": "regional-king",
+          "name": "King's Birthday (regional alternative)",
+          "kind": "local-only",
+          "date": "2026-08-03",
+          "applicability": "Alternative dates apply only to designated areas; 2027 local dates pending; exact jurisdiction mapping not reviewed."
+        }
+      ]
+    },
+    {
+      "id": "au-2027-regional-expansion-nt",
+      "country": "AU",
+      "year": 2027,
+      "path": "AU/NT",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "Diagnostic full-day general-scope comparison only. Special claims are not all-day statewide events; no endpoint completeness or legal publication asserted.",
+      "sourceIds": [
+        "fwo-2027",
+        "nt"
+      ],
+      "events": [
+        {
+          "key": "new-year",
+          "date": "2027-01-01",
+          "name": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "australia",
+          "date": "2027-01-26",
+          "name": "Australia Day",
+          "aliases": [
+            "Australia Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "good-friday",
+          "date": "2027-03-26",
+          "name": "Good Friday",
+          "aliases": [
+            "Good Friday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "easter-saturday",
+          "date": "2027-03-27",
+          "name": "Easter Saturday",
+          "aliases": [
+            "Easter Saturday",
+            "The day after Good Friday",
+            "Saturday before Easter Sunday",
+            "Day following Good Friday",
+            "Easter Eve"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "easter-sunday",
+          "date": "2027-03-28",
+          "name": "Easter Sunday",
+          "aliases": [
+            "Easter Sunday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "easter-monday",
+          "date": "2027-03-29",
+          "name": "Easter Monday",
+          "aliases": [
+            "Easter Monday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "anzac-substitute",
+          "date": "2027-04-26",
+          "name": "Anzac Day (substitute day)",
+          "aliases": [
+            "Additional public holiday for Anzac Day",
+            "Anzac Day (substitute day)",
+            "Anzac Day (observed)",
+            "Anzac Day",
+            "ANZAC Day (substitute day)"
+          ],
+          "role": "substitute",
+          "engineRole": "substitute"
+        },
+        {
+          "key": "may-day",
+          "date": "2027-05-03",
+          "name": "May Day",
+          "aliases": [
+            "May Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "king",
+          "date": "2027-06-14",
+          "name": "King's Birthday",
+          "aliases": [
+            "King's Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "picnic",
+          "date": "2027-08-02",
+          "name": "Picnic Day",
+          "aliases": [
+            "Picnic Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "christmas",
+          "date": "2027-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "boxing",
+          "date": "2027-12-26",
+          "name": "Boxing Day",
+          "aliases": [
+            "Boxing Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "christmas-additional",
+          "date": "2027-12-27",
+          "name": "Christmas Day (additional day)",
+          "aliases": [
+            "Additional public holiday for Christmas Day",
+            "Christmas Day (substitute day)",
+            "Christmas Day (observed)",
+            "Christmas Day"
+          ],
+          "role": "additional",
+          "engineRole": "substitute"
+        },
+        {
+          "key": "boxing-additional",
+          "date": "2027-12-28",
+          "name": "Boxing Day (additional day)",
+          "aliases": [
+            "Additional public holiday for Boxing Day",
+            "Boxing Day (substitute day)",
+            "Boxing Day (observed)",
+            "Boxing Day"
+          ],
+          "role": "additional",
+          "engineRole": "substitute"
+        }
+      ],
+      "exceptions": [
+        {
+          "key": "christmas-eve",
+          "name": "Christmas Eve",
+          "kind": "part-day",
+          "date": "2027-12-24",
+          "applicability": "Only the specified local civil-time interval.",
+          "startLocal": "19:00",
+          "endLocal": "24:00"
+        },
+        {
+          "key": "new-years-eve",
+          "name": "New Year's Eve",
+          "kind": "part-day",
+          "date": "2027-12-31",
+          "applicability": "Only the specified local civil-time interval.",
+          "startLocal": "19:00",
+          "endLocal": "24:00"
+        },
+        {
+          "key": "alice-springs",
+          "name": "Alice Springs Show Day",
+          "kind": "local-only",
+          "date": "2027-07-02",
+          "applicability": "Only the corresponding officially designated show-day region; no provider child-path mapping reviewed."
+        },
+        {
+          "key": "tennant-creek",
+          "name": "Tennant Creek Show Day",
+          "kind": "local-only",
+          "date": "2027-07-09",
+          "applicability": "Only the corresponding officially designated show-day region; no provider child-path mapping reviewed."
+        },
+        {
+          "key": "katherine",
+          "name": "Katherine Show Day",
+          "kind": "local-only",
+          "date": "2027-07-16",
+          "applicability": "Only the corresponding officially designated show-day region; no provider child-path mapping reviewed."
+        },
+        {
+          "key": "darwin",
+          "name": "Darwin Show Day",
+          "kind": "local-only",
+          "date": "2027-07-23",
+          "applicability": "Only the corresponding officially designated show-day region; no provider child-path mapping reviewed."
+        },
+        {
+          "key": "borroloola",
+          "name": "Borroloola Show Day",
+          "kind": "local-only",
+          "date": "2027-08-13",
+          "applicability": "Only the corresponding officially designated show-day region; no provider child-path mapping reviewed."
+        }
+      ]
+    },
+    {
+      "id": "au-2027-regional-expansion-qld",
+      "country": "AU",
+      "year": 2027,
+      "path": "AU/QLD",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "Diagnostic full-day general-scope comparison only. Special claims are not all-day statewide events; no endpoint completeness or legal publication asserted.",
+      "sourceIds": [
+        "fwo-2027",
+        "qld"
+      ],
+      "events": [
+        {
+          "key": "new-year",
+          "date": "2027-01-01",
+          "name": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "australia",
+          "date": "2027-01-26",
+          "name": "Australia Day",
+          "aliases": [
+            "Australia Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "good-friday",
+          "date": "2027-03-26",
+          "name": "Good Friday",
+          "aliases": [
+            "Good Friday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "easter-saturday",
+          "date": "2027-03-27",
+          "name": "Easter Saturday",
+          "aliases": [
+            "Easter Saturday",
+            "The day after Good Friday",
+            "Saturday before Easter Sunday",
+            "Day following Good Friday",
+            "Easter Eve"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "easter-sunday",
+          "date": "2027-03-28",
+          "name": "Easter Sunday",
+          "aliases": [
+            "Easter Sunday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "easter-monday",
+          "date": "2027-03-29",
+          "name": "Easter Monday",
+          "aliases": [
+            "Easter Monday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "anzac-substitute",
+          "date": "2027-04-26",
+          "name": "Anzac Day (substitute day)",
+          "aliases": [
+            "Additional public holiday for Anzac Day",
+            "Anzac Day (substitute day)",
+            "Anzac Day (observed)",
+            "Anzac Day",
+            "ANZAC Day (substitute day)"
+          ],
+          "role": "substitute",
+          "engineRole": "substitute"
+        },
+        {
+          "key": "labour",
+          "date": "2027-05-03",
+          "name": "Labour Day",
+          "aliases": [
+            "Labour Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "king",
+          "date": "2027-10-04",
+          "name": "King's Birthday",
+          "aliases": [
+            "King's Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "christmas",
+          "date": "2027-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "boxing",
+          "date": "2027-12-26",
+          "name": "Boxing Day",
+          "aliases": [
+            "Boxing Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "christmas-additional",
+          "date": "2027-12-27",
+          "name": "Christmas Day (additional day)",
+          "aliases": [
+            "Additional public holiday for Christmas Day",
+            "Christmas Day (substitute day)",
+            "Christmas Day (observed)",
+            "Christmas Day"
+          ],
+          "role": "additional",
+          "engineRole": "substitute"
+        },
+        {
+          "key": "boxing-additional",
+          "date": "2027-12-28",
+          "name": "Boxing Day (additional day)",
+          "aliases": [
+            "Additional public holiday for Boxing Day",
+            "Boxing Day (substitute day)",
+            "Boxing Day (observed)",
+            "Boxing Day"
+          ],
+          "role": "additional",
+          "engineRole": "substitute"
+        }
+      ],
+      "exceptions": [
+        {
+          "key": "christmas-eve",
+          "name": "Christmas Eve",
+          "kind": "part-day",
+          "date": "2027-12-24",
+          "applicability": "Only the specified local civil-time interval.",
+          "startLocal": "18:00",
+          "endLocal": "24:00"
+        },
+        {
+          "key": "brisbane-show",
+          "name": "Royal Queensland Show",
+          "kind": "local-only",
+          "date": "2027-08-11",
+          "applicability": "Brisbane area only; other show holidays require local evidence."
+        }
+      ]
+    },
+    {
+      "id": "au-2027-regional-expansion-sa",
+      "country": "AU",
+      "year": 2027,
+      "path": "AU/SA",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "Diagnostic full-day general-scope comparison only. Special claims are not all-day statewide events; no endpoint completeness or legal publication asserted.",
+      "sourceIds": [
+        "fwo-2027",
+        "sa"
+      ],
+      "events": [
+        {
+          "key": "new-year",
+          "date": "2027-01-01",
+          "name": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "australia",
+          "date": "2027-01-26",
+          "name": "Australia Day",
+          "aliases": [
+            "Australia Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "adelaide-cup",
+          "date": "2027-03-08",
+          "name": "Adelaide Cup Day",
+          "aliases": [
+            "Adelaide Cup Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "good-friday",
+          "date": "2027-03-26",
+          "name": "Good Friday",
+          "aliases": [
+            "Good Friday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "easter-saturday",
+          "date": "2027-03-27",
+          "name": "Easter Saturday",
+          "aliases": [
+            "Easter Saturday",
+            "The day after Good Friday",
+            "Saturday before Easter Sunday",
+            "Day following Good Friday",
+            "Easter Eve"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "easter-sunday",
+          "date": "2027-03-28",
+          "name": "Easter Sunday",
+          "aliases": [
+            "Easter Sunday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "easter-monday",
+          "date": "2027-03-29",
+          "name": "Easter Monday",
+          "aliases": [
+            "Easter Monday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "anzac",
+          "date": "2027-04-25",
+          "name": "Anzac Day",
+          "aliases": [
+            "Anzac Day",
+            "ANZAC Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "king",
+          "date": "2027-06-14",
+          "name": "King's Birthday",
+          "aliases": [
+            "King's Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "labour",
+          "date": "2027-10-04",
+          "name": "Labour Day",
+          "aliases": [
+            "Labour Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "christmas",
+          "date": "2027-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "proclamation",
+          "date": "2027-12-26",
+          "name": "Proclamation Day holiday",
+          "aliases": [
+            "Proclamation Day holiday",
+            "Proclamation Day",
+            "Boxing Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "christmas-additional",
+          "date": "2027-12-27",
+          "name": "Christmas Day (additional day)",
+          "aliases": [
+            "Additional public holiday for Christmas Day",
+            "Christmas Day (substitute day)",
+            "Christmas Day (observed)",
+            "Christmas Day"
+          ],
+          "role": "additional",
+          "engineRole": "substitute"
+        },
+        {
+          "key": "proclamation-additional",
+          "date": "2027-12-28",
+          "name": "Proclamation Day holiday (additional day)",
+          "aliases": [
+            "Additional public holiday for Proclamation Day holiday",
+            "Proclamation Day holiday (substitute day)",
+            "Proclamation Day holiday (observed)",
+            "Proclamation Day holiday",
+            "Proclamation Day (substitute day)",
+            "Boxing Day (substitute day)"
+          ],
+          "role": "additional",
+          "engineRole": "substitute"
+        }
+      ],
+      "exceptions": [
+        {
+          "key": "christmas-eve",
+          "name": "Christmas Eve",
+          "kind": "part-day",
+          "date": "2027-12-24",
+          "applicability": "Only the specified local civil-time interval.",
+          "startLocal": "19:00",
+          "endLocal": "24:00"
+        },
+        {
+          "key": "new-years-eve",
+          "name": "New Year's Eve",
+          "kind": "part-day",
+          "date": "2027-12-31",
+          "applicability": "Only the specified local civil-time interval.",
+          "startLocal": "19:00",
+          "endLocal": "24:00"
+        }
+      ]
+    },
+    {
+      "id": "au-2027-regional-expansion-tas",
+      "country": "AU",
+      "year": 2027,
+      "path": "AU/TAS",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "Diagnostic full-day general-scope comparison only. Special claims are not all-day statewide events; no endpoint completeness or legal publication asserted. Easter Sunday became statutory on 2026-10-09; included in 2027, not 2026. Current state law and WorkSafe table supersede the older federal summary.",
+      "sourceIds": [
+        "fwo-2027",
+        "tas",
+        "tas-law"
+      ],
+      "events": [
+        {
+          "key": "new-year",
+          "date": "2027-01-01",
+          "name": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "australia",
+          "date": "2027-01-26",
+          "name": "Australia Day",
+          "aliases": [
+            "Australia Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "eight-hours",
+          "date": "2027-03-08",
+          "name": "Eight Hours Day",
+          "aliases": [
+            "Eight Hours Day",
+            "Labour Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "good-friday",
+          "date": "2027-03-26",
+          "name": "Good Friday",
+          "aliases": [
+            "Good Friday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "easter-sunday",
+          "date": "2027-03-28",
+          "name": "Easter Sunday",
+          "aliases": [
+            "Easter Sunday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "easter-monday",
+          "date": "2027-03-29",
+          "name": "Easter Monday",
+          "aliases": [
+            "Easter Monday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "anzac",
+          "date": "2027-04-25",
+          "name": "Anzac Day",
+          "aliases": [
+            "Anzac Day",
+            "ANZAC Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "king",
+          "date": "2027-06-14",
+          "name": "King's Birthday",
+          "aliases": [
+            "King's Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "christmas",
+          "date": "2027-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "christmas-additional",
+          "date": "2027-12-27",
+          "name": "Christmas Day (additional day)",
+          "aliases": [
+            "Additional public holiday for Christmas Day",
+            "Christmas Day (substitute day)",
+            "Christmas Day (observed)",
+            "Christmas Day"
+          ],
+          "role": "additional",
+          "engineRole": "substitute"
+        },
+        {
+          "key": "boxing-substitute",
+          "date": "2027-12-28",
+          "name": "Boxing Day (substitute day)",
+          "aliases": [
+            "Additional public holiday for Boxing Day",
+            "Boxing Day (substitute day)",
+            "Boxing Day (observed)",
+            "Boxing Day"
+          ],
+          "role": "substitute",
+          "engineRole": "substitute"
+        }
+      ],
+      "exceptions": [
+        {
+          "key": "easter-tuesday",
+          "name": "Easter Tuesday",
+          "kind": "sector-only",
+          "date": "2027-03-30",
+          "applicability": "Generally Tasmanian Public Service only; not a general statutory day."
+        },
+        {
+          "key": "hobart-regatta",
+          "name": "Royal Hobart Regatta",
+          "kind": "local-only",
+          "date": "2027-02-08",
+          "applicability": "Designated southern areas, with exclusions. Exact child mapping not reviewed."
+        },
+        {
+          "key": "hobart-show",
+          "name": "Royal Hobart Show",
+          "kind": "local-only",
+          "date": "2027-10-21",
+          "applicability": "Designated southern areas, with inclusions and exclusions. Exact child mapping not reviewed."
+        },
+        {
+          "key": "recreation",
+          "name": "Recreation Day",
+          "kind": "local-only",
+          "date": "2027-11-01",
+          "applicability": "Areas not observing Royal Hobart Regatta. Exact child mapping not reviewed."
+        },
+        {
+          "key": "king-island",
+          "name": "King Island Show",
+          "kind": "local-only",
+          "date": "2027-03-02",
+          "applicability": "King Island municipality only. Exact child mapping not reviewed."
+        },
+        {
+          "key": "agfest",
+          "name": "Agfest",
+          "kind": "local-only",
+          "date": "2027-05-07",
+          "applicability": "Circular Head municipality only. Exact child mapping not reviewed."
+        },
+        {
+          "key": "burnie",
+          "name": "Burnie Show",
+          "kind": "local-only",
+          "date": "2027-10-01",
+          "applicability": "Specified northwestern municipalities. Exact child mapping not reviewed."
+        },
+        {
+          "key": "launceston-show",
+          "name": "Royal Launceston Show",
+          "kind": "local-only",
+          "date": "2027-10-07",
+          "applicability": "Specified northern municipalities. Exact child mapping not reviewed."
+        },
+        {
+          "key": "flinders",
+          "name": "Flinders Island Show",
+          "kind": "local-only",
+          "date": "2027-10-15",
+          "applicability": "Flinders Island municipality only. Exact child mapping not reviewed."
+        },
+        {
+          "key": "devonport-show",
+          "name": "Devonport Show",
+          "kind": "local-only",
+          "date": "2027-11-26",
+          "applicability": "Designated municipalities. Exact child mapping not reviewed."
+        },
+        {
+          "key": "devonport-cup",
+          "name": "Devonport Cup",
+          "kind": "sector-local-part-day",
+          "date": "2027-01-06",
+          "applicability": "Generally State Service only; half day in Devonport; exact hours and provider mapping not reviewed."
+        },
+        {
+          "key": "launceston-cup",
+          "name": "Launceston Cup",
+          "kind": "sector-local-part-day",
+          "date": "2027-02-24",
+          "applicability": "Generally Public Service only; full day or from 11:00 in specified areas; exact child mapping not reviewed."
+        }
+      ]
+    },
+    {
+      "id": "au-2027-regional-expansion-vic",
+      "country": "AU",
+      "year": 2027,
+      "path": "AU/VIC",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "Diagnostic full-day general-scope comparison only. Special claims are not all-day statewide events; no endpoint completeness or legal publication asserted.",
+      "sourceIds": [
+        "fwo-2027",
+        "vic-2027"
+      ],
+      "events": [
+        {
+          "key": "new-year",
+          "date": "2027-01-01",
+          "name": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "australia",
+          "date": "2027-01-26",
+          "name": "Australia Day",
+          "aliases": [
+            "Australia Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "labour",
+          "date": "2027-03-08",
+          "name": "Labour Day",
+          "aliases": [
+            "Labour Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "good-friday",
+          "date": "2027-03-26",
+          "name": "Good Friday",
+          "aliases": [
+            "Good Friday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "easter-saturday",
+          "date": "2027-03-27",
+          "name": "Easter Saturday",
+          "aliases": [
+            "Easter Saturday",
+            "The day after Good Friday",
+            "Saturday before Easter Sunday",
+            "Day following Good Friday",
+            "Easter Eve"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "easter-sunday",
+          "date": "2027-03-28",
+          "name": "Easter Sunday",
+          "aliases": [
+            "Easter Sunday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "easter-monday",
+          "date": "2027-03-29",
+          "name": "Easter Monday",
+          "aliases": [
+            "Easter Monday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "anzac",
+          "date": "2027-04-25",
+          "name": "Anzac Day",
+          "aliases": [
+            "Anzac Day",
+            "ANZAC Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "king",
+          "date": "2027-06-14",
+          "name": "King's Birthday",
+          "aliases": [
+            "King's Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "christmas",
+          "date": "2027-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "boxing",
+          "date": "2027-12-26",
+          "name": "Boxing Day",
+          "aliases": [
+            "Boxing Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "christmas-additional",
+          "date": "2027-12-27",
+          "name": "Christmas Day (additional day)",
+          "aliases": [
+            "Additional public holiday for Christmas Day",
+            "Christmas Day (substitute day)",
+            "Christmas Day (observed)",
+            "Christmas Day"
+          ],
+          "role": "additional",
+          "engineRole": "substitute"
+        },
+        {
+          "key": "boxing-additional",
+          "date": "2027-12-28",
+          "name": "Boxing Day (additional day)",
+          "aliases": [
+            "Additional public holiday for Boxing Day",
+            "Boxing Day (substitute day)",
+            "Boxing Day (observed)",
+            "Boxing Day"
+          ],
+          "role": "additional",
+          "engineRole": "substitute"
+        }
+      ],
+      "exceptions": [
+        {
+          "key": "melbourne-cup",
+          "name": "Melbourne Cup",
+          "kind": "local-substitution",
+          "date": "2027-11-02",
+          "applicability": "Default date; non-metro councils may arrange alternate local holidays."
+        },
+        {
+          "key": "afl",
+          "name": "Friday before the AFL Grand Final",
+          "kind": "pending-date",
+          "date": null,
+          "applicability": "Official table leaves date subject to the AFL schedule; no date inferred."
+        }
+      ]
+    },
+    {
+      "id": "au-2027-regional-expansion-wa",
+      "country": "AU",
+      "year": 2027,
+      "path": "AU/WA",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "Diagnostic full-day general-scope comparison only. Special claims are not all-day statewide events; no endpoint completeness or legal publication asserted. The 2028 reform is a separate effective-period follow-up; do not extrapolate the 2026–2027 calendar.",
+      "sourceIds": [
+        "fwo-2027",
+        "wa"
+      ],
+      "events": [
+        {
+          "key": "new-year",
+          "date": "2027-01-01",
+          "name": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "australia",
+          "date": "2027-01-26",
+          "name": "Australia Day",
+          "aliases": [
+            "Australia Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "labour",
+          "date": "2027-03-01",
+          "name": "Labour Day",
+          "aliases": [
+            "Labour Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "good-friday",
+          "date": "2027-03-26",
+          "name": "Good Friday",
+          "aliases": [
+            "Good Friday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "easter-sunday",
+          "date": "2027-03-28",
+          "name": "Easter Sunday",
+          "aliases": [
+            "Easter Sunday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "easter-monday",
+          "date": "2027-03-29",
+          "name": "Easter Monday",
+          "aliases": [
+            "Easter Monday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "anzac",
+          "date": "2027-04-25",
+          "name": "Anzac Day",
+          "aliases": [
+            "Anzac Day",
+            "ANZAC Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "anzac-additional",
+          "date": "2027-04-26",
+          "name": "Anzac Day (additional day)",
+          "aliases": [
+            "Additional public holiday for Anzac Day",
+            "Anzac Day (substitute day)",
+            "Anzac Day (observed)",
+            "Anzac Day",
+            "ANZAC Day (substitute day)"
+          ],
+          "role": "additional",
+          "engineRole": "substitute"
+        },
+        {
+          "key": "wa-day",
+          "date": "2027-06-07",
+          "name": "Western Australia Day",
+          "aliases": [
+            "Western Australia Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "christmas",
+          "date": "2027-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "boxing",
+          "date": "2027-12-26",
+          "name": "Boxing Day",
+          "aliases": [
+            "Boxing Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "christmas-additional",
+          "date": "2027-12-27",
+          "name": "Christmas Day (additional day)",
+          "aliases": [
+            "Additional public holiday for Christmas Day",
+            "Christmas Day (substitute day)",
+            "Christmas Day (observed)",
+            "Christmas Day"
+          ],
+          "role": "additional",
+          "engineRole": "substitute"
+        },
+        {
+          "key": "boxing-additional",
+          "date": "2027-12-28",
+          "name": "Boxing Day (additional day)",
+          "aliases": [
+            "Additional public holiday for Boxing Day",
+            "Boxing Day (substitute day)",
+            "Boxing Day (observed)",
+            "Boxing Day"
+          ],
+          "role": "additional",
+          "engineRole": "substitute"
+        }
+      ],
+      "exceptions": [
+        {
+          "key": "king",
+          "name": "King's Birthday",
+          "kind": "local-substitution",
+          "date": "2027-09-27",
+          "applicability": "Default state date; some local authorities observe an alternative date."
+        },
+        {
+          "key": "regional-king",
+          "name": "King's Birthday (regional alternative)",
+          "kind": "pending-date",
+          "date": null,
+          "applicability": "Alternative dates apply only to designated areas; 2027 local dates pending; exact jurisdiction mapping not reviewed."
+        }
+      ]
+    }
+  ]
+}
