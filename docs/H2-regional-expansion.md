@@ -84,3 +84,17 @@ therefore the replay does not verify the published comparison. Nine new test
 bodies passed in each timezone via temporary Node native-runner copies.
 Full repository Vitest/lint/typecheck, fresh build, independent published
 read-back and browser tests remain CI gates.
+
+## C-Final decision (2026-12-12)
+
+The earlier C2–C5 expansion plan is superseded. The final #19 CI
+[49003509641](https://github.com/mingzhangyang/global-holiday-calendar/actions/runs/49003509641)
+[artifact 16629292306](https://github.com/mingzhangyang/global-holiday-calendar/actions/runs/49003509641/artifacts/16629292306)
+includes actual v3 ledger comparisons for all 12 C1 scopes (126 matched, 24
+missing, 26 extra, zero ambiguous). These are review signals, not a legal-defect
+count. Promote only QLD 2026/2027 and TAS 2027 as specified in the reviewed
+registry; keep this C1 archive unchanged for comparison, including its strict
+original role hints and special claims. The validator allows overlap only with
+an identical source-linked reviewed full-day scope (reviewed raw matching role
+may differ). No additional regional evidence collection or comprehensive legal
+certification is required for H2.3 closeout. C2/C3 research is not merged.

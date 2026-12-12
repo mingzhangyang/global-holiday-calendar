@@ -1,11 +1,11 @@
 {
   "schema": "global-holiday-official-publication-v1",
-  "revision": "h2-3-b1-2026-12-12",
-  "baselineCommit": "275c41babed27abecfaf03f5273742ce02e68395",
-  "baselineRun": 48935898668,
-  "baselineArtifact": 16600911307,
-  "officialEvidenceSha256": "8806b0e78569e9e01a5d7047863cc43eeeda25084edc8330f0328456f75af064",
-  "correctionsSha256": "ae71119fefeea6db0225871f8a6b1f4bd8979b313b85e4d1e52d60ca52e62921",
+  "revision": "h2-3-c-final-2026-12-12",
+  "baselineCommit": "e9fcfb6587b9b878526ed0bd8c9c5de77dfe48a3",
+  "baselineRun": 49003509641,
+  "baselineArtifact": 16629292306,
+  "officialEvidenceSha256": "cab98668a106a7b6396ceb602f3ea97faa8e12622941e9e5aa643e9a093c0b7b",
+  "correctionsSha256": "0f4e0a28ca9da8c160f2a1ad0c561bf2b690637f508b9729b23647833d6f3a6b",
   "evidenceSha256": "dd9caf2419a1b5380efea133a379dff5fdc4cad14cf05066103c48dd46753c4e",
   "sources": {
     "jp-cao": {
@@ -107,6 +107,31 @@
       "authority": "ACT Legislative Register",
       "url": "https://www.legislation.act.gov.au/DownloadFile/ni/2026-154/20260326-89419/PDF/2026-154.PDF",
       "document": "NI2026-154, section 3: additional public holiday 27 April 2026; section 4 revokes NI2025-650"
+    },
+    "fwo-2026": {
+      "authority": "Fair Work Ombudsman",
+      "url": "https://www.fairwork.gov.au/employment-conditions/public-holidays/2026-public-holidays",
+      "document": "2026 state and territory summary; local and part-day entries are distinct"
+    },
+    "qld": {
+      "authority": "Queensland Government",
+      "url": "https://www.qld.gov.au/recreation/travel/holidays/public",
+      "document": "Holidays Act 1983 annual table and substitution notes"
+    },
+    "fwo-2027": {
+      "authority": "Fair Work Ombudsman",
+      "url": "https://www.fairwork.gov.au/employment-conditions/public-holidays/2027-public-holidays",
+      "document": "2027 state and territory summary; local and part-day entries are distinct"
+    },
+    "tas": {
+      "authority": "WorkSafe Tasmania",
+      "url": "https://worksafe.tas.gov.au/topics/laws-and-compliance/public-holidays",
+      "document": "Statewide and regional holidays, sector exceptions and substitute dates"
+    },
+    "tas-law": {
+      "authority": "Tasmanian Legislation Online",
+      "url": "https://www.legislation.tas.gov.au/view/whole/html/inforce/current/act-2000-096",
+      "document": "Statutory Holidays Act 2000 section 4; Easter Sunday amendment effective 2026-10-09"
     }
   },
   "scopes": [
@@ -597,6 +622,62 @@
         {"before":{"id":"ev1-4acf8cf50cad57db0c1c7ae2f3222ba23ddf3e4eb05f5478f687a80b9cf32c92","date":"2027-06-19","name":"Juneteenth","role":"nominal","icsUid":"20270619-Juneteenth-US@global-holiday-calendar"},"correctionId":"us-2027-federal-observed-exclude-06-19","reason":"Weekend nominal occasion is not the OPM observed workday; retain the historical nominal occasion in the general calendar."},
         {"before":{"id":"ev1-6074b806acb20506baed31d7863afbddb8565d8894cb1082582da8ab0b42c11a","date":"2027-07-04","name":"Independence Day","role":"nominal","icsUid":"20270704-Independence%20Day-US@global-holiday-calendar"},"correctionId":"us-2027-federal-observed-exclude-07-04","reason":"Weekend nominal occasion is not the OPM observed workday; retain the historical nominal occasion in the general calendar."},
         {"before":{"id":"ev1-9541f26982f4afca7cb34873d67f515e81cee651570fdb06dc24d9f42bc05135","date":"2027-12-25","name":"Christmas Day","role":"nominal","icsUid":"20271225-Christmas%20Day-US@global-holiday-calendar"},"correctionId":"us-2027-federal-observed-exclude-12-25","reason":"Weekend nominal occasion is not the OPM observed workday; retain the historical nominal occasion in the general calendar."}
+      ]
+    },
+    {"id":"au-2026-regional-expansion-qld","country":"AU","year":2026,"path":"AU/QLD","basis":"regional-statutory","verification":"official-confirmed","scopeNote":"Statewide full-day public holidays only; Christmas Eve is a part-day holiday from 18:00, not an all-day holiday. Local show holidays are outside this statewide calendar.","sourceIds":["fwo-2026","qld"],
+      "events": [
+        {"key":"new-year","officialId":"of1-c9793edcb91697e24ceb38834e98571b849aeba130aa3567d12a84396a452689","name":"New Year's Day","date":"2026-01-01","role":"nominal","before":{"id":"ev1-eca446cdc76a355ed63d1b390998d1f70dcb160f66dd9a71c8690c591cdc775e","date":"2026-01-01","name":"New Year's Day","role":"nominal","icsUid":"ev1-eca446cdc76a355ed63d1b390998d1f70dcb160f66dd9a71c8690c591cdc775e@global-holiday-calendar"},"correctionId":null},
+        {"key":"australia","officialId":"of1-9c423d896487c9cd673f4ef6cfbe2462df5440860efc067da129cc1c5fdd5872","name":"Australia Day","date":"2026-01-26","role":"nominal","before":{"id":"ev1-d768589441691af634f28342e4901d3eb185068c4035b83ae3670e3507324a5f","date":"2026-01-26","name":"Australia Day","role":"nominal","icsUid":"20260126-Australia%20Day-AU@global-holiday-calendar"},"correctionId":null},
+        {"key":"good-friday","officialId":"of1-4029a6cb8d3923cd5ba4629a2a0023fb2e439c2e8eb28730a72cca5c1151ffd6","name":"Good Friday","date":"2026-04-03","role":"nominal","before":{"id":"ev1-33ece20f3105b991b3d0c99fd29209786fabdb6e25082141b5e8e16f27df1116","date":"2026-04-03","name":"Good Friday","role":"nominal","icsUid":"20260403-Good%20Friday-AU@global-holiday-calendar"},"correctionId":null},
+        {"key":"easter-saturday","officialId":"of1-788a2e22a9b3608398c10641a5283736e17e887aa6554f93b5f12764a33c5ba1","name":"Easter Saturday","date":"2026-04-04","role":"nominal","before":{"id":"ev1-d350ee8913698ec23a2bb2bbba1b7f8203557e5839335ecf15ef75c7a987e0b7","date":"2026-04-04","name":"Easter Saturday","role":"nominal","icsUid":"ev1-d350ee8913698ec23a2bb2bbba1b7f8203557e5839335ecf15ef75c7a987e0b7@global-holiday-calendar"},"correctionId":null},
+        {"key":"easter-sunday","officialId":"of1-e0ff4c7c887c940dec559280682a8645796e903486f00d330b3685be20a791e1","name":"Easter Sunday","date":"2026-04-05","role":"nominal","before":{"id":"ev1-c6e3286cb3d3512e92660291cf553b305b9821e5ccfb630ee684b59b47006395","date":"2026-04-05","name":"Easter Sunday","role":"nominal","icsUid":"ev1-c6e3286cb3d3512e92660291cf553b305b9821e5ccfb630ee684b59b47006395@global-holiday-calendar"},"correctionId":null},
+        {"key":"easter-monday","officialId":"of1-f7e633eff454f408cf04adbd0005323e10e4c1dd517c6b0a2d6e57bab9e105d7","name":"Easter Monday","date":"2026-04-06","role":"nominal","before":{"id":"ev1-beaffdd0c64e667bf68ea016ca19dfe2ed5263cc25e8b48631dac2cbaa542623","date":"2026-04-06","name":"Easter Monday","role":"nominal","icsUid":"20260406-Easter%20Monday-AU@global-holiday-calendar"},"correctionId":null},
+        {"key":"anzac","officialId":"of1-e97f32e55d9f75ad36b1572413ce4c540080426e84909e384885fa5241e60d6c","name":"Anzac Day","date":"2026-04-25","role":"nominal","before":{"id":"ev1-17cd3c9f835d9d4e0fbb380dca2de1ea230839550001b273ee9d36a3dc741f91","date":"2026-04-25","name":"Anzac Day","role":"nominal","icsUid":"ev1-17cd3c9f835d9d4e0fbb380dca2de1ea230839550001b273ee9d36a3dc741f91@global-holiday-calendar"},"correctionId":null},
+        {"key":"labour","officialId":"of1-340ad6eedd26a9615fbf0c41c9f84a1b41d80063038f8f9ba64e6c9a3808025e","name":"Labour Day","date":"2026-05-04","role":"nominal","before":{"id":"ev1-fe647fa74c7d9c205914c008641b7789f51f35bf377471c0eedf341f01d06bb3","date":"2026-05-04","name":"Labour Day","role":"nominal","icsUid":"ev1-fe647fa74c7d9c205914c008641b7789f51f35bf377471c0eedf341f01d06bb3@global-holiday-calendar"},"correctionId":null},
+        {"key":"king","officialId":"of1-398e5706ac3c72c65c5be166eec31408a569fd0200b0cf8b4f8231e19ae3f2e2","name":"King's Birthday","date":"2026-10-05","role":"nominal","before":{"id":"ev1-ee1255c1df84f51ec0c0d65ed2d2376cfd2ddc5565bc683da2b0ea723536f557","date":"2026-10-05","name":"King's Birthday","role":"nominal","icsUid":"20261005-King's%20Birthday-AU@global-holiday-calendar"},"correctionId":null},
+        {"key":"christmas","officialId":"of1-9ca61a09322d520689bdfc10900ea267749af613904ab1c6c5251ae9142f6414","name":"Christmas Day","date":"2026-12-25","role":"nominal","before":{"id":"ev1-354acb3e7c9fd574871dad3097d158d601d911492c3a0c898d7b3ea3e2fed8a6","date":"2026-12-25","name":"Christmas Day","role":"nominal","icsUid":"ev1-354acb3e7c9fd574871dad3097d158d601d911492c3a0c898d7b3ea3e2fed8a6@global-holiday-calendar"},"correctionId":null},
+        {"key":"boxing","officialId":"of1-e323c9d90481d8e1b82b191d5c1963f46cd67e419d86c5b79d11dcd02e777a14","name":"Boxing Day","date":"2026-12-26","role":"nominal","before":{"id":"ev1-9a5824bebad6bee22a2c606091a390d0659ead8b53e7d2203631e350d37e080e","date":"2026-12-26","name":"Boxing Day","role":"nominal","icsUid":"ev1-9a5824bebad6bee22a2c606091a390d0659ead8b53e7d2203631e350d37e080e@global-holiday-calendar"},"correctionId":null},
+        {"key":"boxing-additional","officialId":"of1-9d3c8fecca2af6c8a210ee4a84b3283fd249783f3a7433f4fbc31c15669cd497","name":"Boxing Day (additional day)","date":"2026-12-28","role":"additional","before":{"id":"ev1-a8e8e73ca6e8358682656c16b8019b740c74b60b0f7dc9cbff061f740c5391fd","date":"2026-12-28","name":"Boxing Day (substitute day)","role":"substitute","icsUid":"ev1-a8e8e73ca6e8358682656c16b8019b740c74b60b0f7dc9cbff061f740c5391fd@global-holiday-calendar"},"correctionId":null}
+      ],
+      "exclusions": [
+        {"before":{"id":"ev1-016de1a425efe6383aa059eac16dcfb1f21592752861890e9e8ff5960b4d3c76","date":"2026-12-24","name":"Christmas Eve","role":"nominal","icsUid":"ev1-016de1a425efe6383aa059eac16dcfb1f21592752861890e9e8ff5960b4d3c76@global-holiday-calendar"},"correctionId":"au-2026-regional-expansion-qld-exclude-christmas-eve","reason":"Queensland Christmas Eve is a part-day holiday from 18:00 to midnight. Exclude only from the full-day statewide calendar; retain its original identity in extended inventory."}
+      ]
+    },
+    {"id":"au-2027-regional-expansion-qld","country":"AU","year":2027,"path":"AU/QLD","basis":"regional-statutory","verification":"official-confirmed","scopeNote":"Statewide full-day public holidays only; Christmas Eve is a part-day holiday from 18:00, not an all-day holiday. Local show holidays are outside this statewide calendar.","sourceIds":["fwo-2027","qld"],
+      "events": [
+        {"key":"new-year","officialId":"of1-1fa6381c93223506f140005d9a3724f0f63a9961fee692500c084bb19ba8bb89","name":"New Year's Day","date":"2027-01-01","role":"nominal","before":{"id":"ev1-5d2f4c93423c169928789559658c0c026a1d6542891189c1f150929669760f2a","date":"2027-01-01","name":"New Year's Day","role":"nominal","icsUid":"ev1-5d2f4c93423c169928789559658c0c026a1d6542891189c1f150929669760f2a@global-holiday-calendar"},"correctionId":null},
+        {"key":"australia","officialId":"of1-eeb2cb0e2eb5e110ceeae0dc933b652b41c3584cc3d92dffc0e5c25a83b96610","name":"Australia Day","date":"2027-01-26","role":"nominal","before":{"id":"ev1-2a5b4ed219523becf51e8e35c0a726cc6807ac60a5b597c95b7fb6c2d5e646cb","date":"2027-01-26","name":"Australia Day","role":"nominal","icsUid":"20270126-Australia%20Day-AU@global-holiday-calendar"},"correctionId":null},
+        {"key":"good-friday","officialId":"of1-ac92e3b234f034dc1ddd9b4b19fbce2bb245198214d46ada811f2c5dc48e2fcb","name":"Good Friday","date":"2027-03-26","role":"nominal","before":{"id":"ev1-4c7718e7e1277bb2839743be7ff72d2a1f8da0d371e81c12b2c56ac365e62223","date":"2027-03-26","name":"Good Friday","role":"nominal","icsUid":"20270326-Good%20Friday-AU@global-holiday-calendar"},"correctionId":null},
+        {"key":"easter-saturday","officialId":"of1-ea416ba5f9dfebe53bfad314a86c8ffe6e1922f803e9fa248512769e29011ddb","name":"Easter Saturday","date":"2027-03-27","role":"nominal","before":{"id":"ev1-88845d5806eed58b67d929ea5ef234cbce8b4442dfcee68def6a8dea9fd23361","date":"2027-03-27","name":"Easter Saturday","role":"nominal","icsUid":"ev1-88845d5806eed58b67d929ea5ef234cbce8b4442dfcee68def6a8dea9fd23361@global-holiday-calendar"},"correctionId":null},
+        {"key":"easter-sunday","officialId":"of1-4b94e1e8f64d58dc5d39181f50723d831125254c0d7b09722b8c684ed618d375","name":"Easter Sunday","date":"2027-03-28","role":"nominal","before":{"id":"ev1-4ba6f0de2c4050bf4ae30644e8f64c951fdf483f44ef794cf63b9c33f9fa7c89","date":"2027-03-28","name":"Easter Sunday","role":"nominal","icsUid":"ev1-4ba6f0de2c4050bf4ae30644e8f64c951fdf483f44ef794cf63b9c33f9fa7c89@global-holiday-calendar"},"correctionId":null},
+        {"key":"easter-monday","officialId":"of1-4f0ae5a8fe299bbf75d446fe3d3fc5667417b04c29db81197d539abce7ea1d59","name":"Easter Monday","date":"2027-03-29","role":"nominal","before":{"id":"ev1-ecdfd5df306722fcc162a5064f863e87fad124535c3916ca018c7bcadfeba63a","date":"2027-03-29","name":"Easter Monday","role":"nominal","icsUid":"20270329-Easter%20Monday-AU@global-holiday-calendar"},"correctionId":null},
+        {"key":"anzac-substitute","officialId":"of1-c87af08602595b2dea5e7b0733bc2d8e9d91586ed1709d3b5339a9b7e6802103","name":"Anzac Day (substitute day)","date":"2027-04-26","role":"substitute","before":{"id":"ev1-548b778ab53bccc5409f3485fc019420e070334f3be1067ce6a67152a23379eb","date":"2027-04-26","name":"Anzac Day","role":"nominal","icsUid":"20270426-Anzac%20Day-AU@global-holiday-calendar"},"correctionId":null},
+        {"key":"labour","officialId":"of1-1e5535197ab6ce7b1e6d74053729b6a5ff748f49bea9ebeb1fd36e1ac6b46d79","name":"Labour Day","date":"2027-05-03","role":"nominal","before":{"id":"ev1-2ca0667f25ba896efdd7d6e1d508d8bd26c77bd9f433385b25af3f862c2e952f","date":"2027-05-03","name":"Labour Day","role":"nominal","icsUid":"ev1-2ca0667f25ba896efdd7d6e1d508d8bd26c77bd9f433385b25af3f862c2e952f@global-holiday-calendar"},"correctionId":null},
+        {"key":"king","officialId":"of1-65ce3012327b5777f958e8203bc574ecce599b1c4d778a3ef685a3e9a62a5932","name":"King's Birthday","date":"2027-10-04","role":"nominal","before":{"id":"ev1-9e9e9f831ab67fe9fd65ace44b5949cc0bd2d7bcdcd9a9f23a1a835d6ff0f173","date":"2027-10-04","name":"King's Birthday","role":"nominal","icsUid":"20271004-King's%20Birthday-AU@global-holiday-calendar"},"correctionId":null},
+        {"key":"christmas","officialId":"of1-3eb7ab37e81cbf43d7833e3b664e38f1606005ed8277018da390ffa3515fb3f9","name":"Christmas Day","date":"2027-12-25","role":"nominal","before":{"id":"ev1-d56f070c14591321de12f9b00843081698660c9ccb5d5c4e6e9b0c752eeb88db","date":"2027-12-25","name":"Christmas Day","role":"nominal","icsUid":"ev1-d56f070c14591321de12f9b00843081698660c9ccb5d5c4e6e9b0c752eeb88db@global-holiday-calendar"},"correctionId":null},
+        {"key":"boxing","officialId":"of1-c2a0195db3b464de6fec51994944ef0ec9f71b51581ec83b295281cc3e41d5c0","name":"Boxing Day","date":"2027-12-26","role":"nominal","before":{"id":"ev1-7e8513602a15c298a9bab342c5bfe8987d95334578cdb48467520bde72f9ca2a","date":"2027-12-26","name":"Boxing Day","role":"nominal","icsUid":"ev1-7e8513602a15c298a9bab342c5bfe8987d95334578cdb48467520bde72f9ca2a@global-holiday-calendar"},"correctionId":null},
+        {"key":"christmas-additional","officialId":"of1-96949bf78981be067549b5ddadc769506741585b30b3f182e58472a0fd671123","name":"Christmas Day (additional day)","date":"2027-12-27","role":"additional","before":{"id":"ev1-2f81caa207f1a4c236d26f3ca17d4e50865deed06dfdccd25dc331e1e1e8f6c3","date":"2027-12-27","name":"Christmas Day (substitute day)","role":"substitute","icsUid":"ev1-2f81caa207f1a4c236d26f3ca17d4e50865deed06dfdccd25dc331e1e1e8f6c3@global-holiday-calendar"},"correctionId":null},
+        {"key":"boxing-additional","officialId":"of1-1d4b53c903398ecceb655fd5da0922d96f68b2911dd2f1f9d0b8ca39032d53b9","name":"Boxing Day (additional day)","date":"2027-12-28","role":"additional","before":{"id":"ev1-578e462b0d9f01fd34a5df548349009574c1fb67e47faf0e5769a6193fb89502","date":"2027-12-28","name":"Boxing Day (substitute day)","role":"substitute","icsUid":"ev1-578e462b0d9f01fd34a5df548349009574c1fb67e47faf0e5769a6193fb89502@global-holiday-calendar"},"correctionId":null}
+      ],
+      "exclusions": [
+        {"before":{"id":"ev1-c7abc70259ddebd1a474a8c78f62f5e1dd75b1ac613cd0e23c9a5f72c1372487","date":"2027-12-24","name":"Christmas Eve","role":"nominal","icsUid":"ev1-c7abc70259ddebd1a474a8c78f62f5e1dd75b1ac613cd0e23c9a5f72c1372487@global-holiday-calendar"},"correctionId":"au-2027-regional-expansion-qld-exclude-christmas-eve","reason":"Queensland Christmas Eve is a part-day holiday from 18:00 to midnight. Exclude only from the full-day statewide calendar; retain its original identity in extended inventory."}
+      ]
+    },
+    {"id":"au-2027-regional-expansion-tas","country":"AU","year":2027,"path":"AU/TAS","basis":"regional-statutory","verification":"official-confirmed","scopeNote":"Tasmania statewide full-day public holidays. Easter Sunday is statutory from 9 October 2026; Easter Tuesday and local holidays are outside this general calendar.","sourceIds":["fwo-2027","tas","tas-law"],
+      "events": [
+        {"key":"new-year","officialId":"of1-17b22b2506d18a93cbe167fe30fcb89cb9eefdaf7be1a5e1267aa1148eb09708","name":"New Year's Day","date":"2027-01-01","role":"nominal","before":{"id":"ev1-c36a862e9e58724b21807615cf0a5811b35fadece56675df674628bbbc1e5f60","date":"2027-01-01","name":"New Year's Day","role":"nominal","icsUid":"ev1-c36a862e9e58724b21807615cf0a5811b35fadece56675df674628bbbc1e5f60@global-holiday-calendar"},"correctionId":null},
+        {"key":"australia","officialId":"of1-6462ba5f9bd6ee5d8851ed5e86612037c700982af78ee56469413d5f5dbf3d48","name":"Australia Day","date":"2027-01-26","role":"nominal","before":{"id":"ev1-2a5b4ed219523becf51e8e35c0a726cc6807ac60a5b597c95b7fb6c2d5e646cb","date":"2027-01-26","name":"Australia Day","role":"nominal","icsUid":"20270126-Australia%20Day-AU@global-holiday-calendar"},"correctionId":null},
+        {"key":"eight-hours","officialId":"of1-5734c1d024520dfed3e094b939f8b190c4a25316f055e043a12a6315fe44c084","name":"Eight Hours Day","date":"2027-03-08","role":"nominal","before":{"id":"ev1-defd0b4527cd4015d06d9a35122e921a7fcf267b9cca20787b9b53e4acfc3601","date":"2027-03-08","name":"Eight Hours Day","role":"nominal","icsUid":"ev1-defd0b4527cd4015d06d9a35122e921a7fcf267b9cca20787b9b53e4acfc3601@global-holiday-calendar"},"correctionId":null},
+        {"key":"good-friday","officialId":"of1-7e2a70cc1642f6e83cba9f60339e74d5ea955f6dd96e15304d74e850eab3341f","name":"Good Friday","date":"2027-03-26","role":"nominal","before":{"id":"ev1-4c7718e7e1277bb2839743be7ff72d2a1f8da0d371e81c12b2c56ac365e62223","date":"2027-03-26","name":"Good Friday","role":"nominal","icsUid":"20270326-Good%20Friday-AU@global-holiday-calendar"},"correctionId":null},
+        {"key":"easter-sunday","officialId":"of1-9245704fa1b87573a89001fa004c6ea00fac720e08b024e4cd865ea55ee54799","name":"Easter Sunday","date":"2027-03-28","role":"nominal","before":null,"correctionId":"au-2027-regional-expansion-tas-add-easter-sunday","newIdentity":{"id":"ev1-9245704fa1b87573a89001fa004c6ea00fac720e08b024e4cd865ea55ee54799","holidayKey":"hk1-3883bfe44350f3fa06ce5bf05c0238c10d1be8449e0392f7c2647f5ddbc52e2a","occurrenceId":"oc1-77464c7d95bc8aee4b154637cfa37e676b7a2ded7c8e4ffd0b1e688deca5244d","role":"nominal","slot":1}},
+        {"key":"easter-monday","officialId":"of1-e5dabab1dc5cc7f4f8a11402235f66b962337a9fbab4213ddfc4e236687c0cae","name":"Easter Monday","date":"2027-03-29","role":"nominal","before":{"id":"ev1-ecdfd5df306722fcc162a5064f863e87fad124535c3916ca018c7bcadfeba63a","date":"2027-03-29","name":"Easter Monday","role":"nominal","icsUid":"20270329-Easter%20Monday-AU@global-holiday-calendar"},"correctionId":null},
+        {"key":"anzac","officialId":"of1-805a58238640e267164c88e583fb6d202a8de2638b14eb165aac8faf90f4b2b8","name":"Anzac Day","date":"2027-04-25","role":"nominal","before":{"id":"ev1-646eaa91c27548127287f7c0ba17dd15b8f3c8e6bf04b97722a4579dae578341","date":"2027-04-25","name":"Anzac Day","role":"nominal","icsUid":"ev1-646eaa91c27548127287f7c0ba17dd15b8f3c8e6bf04b97722a4579dae578341@global-holiday-calendar"},"correctionId":null},
+        {"key":"king","officialId":"of1-bafdcdc4bcb21a05457303a0188320a421aa24937ea43605b5666e3d7b8ef4b0","name":"King's Birthday","date":"2027-06-14","role":"nominal","before":{"id":"ev1-f3865738590b3a1feb796a5647021708f3241af1a4897687e84d8a2809360a1f","date":"2027-06-14","name":"King's Birthday","role":"nominal","icsUid":"20270614-King's%20Birthday-AU@global-holiday-calendar"},"correctionId":null},
+        {"key":"christmas","officialId":"of1-dab48adef519f8e5d1a1892f01bbe2cfda346bc48b9487148861b7e8bfcc10d5","name":"Christmas Day","date":"2027-12-25","role":"nominal","before":{"id":"ev1-4a584e9f3ea83b06633333e2ef41c2af8bca58261fab0345569071d751e7c012","date":"2027-12-25","name":"Christmas Day","role":"nominal","icsUid":"ev1-4a584e9f3ea83b06633333e2ef41c2af8bca58261fab0345569071d751e7c012@global-holiday-calendar"},"correctionId":null},
+        {"key":"christmas-additional","officialId":"of1-19adab8e610389c09ca81f340c2cc3e33c0144691ceedd4e125b78f4672b92c9","name":"Christmas Day (additional day)","date":"2027-12-27","role":"additional","before":{"id":"ev1-9915908ba52cd429f13c3b9b2b1cb89a600f88da520d267c2cb2518d164c26e3","date":"2027-12-27","name":"Christmas Day (substitute day)","role":"substitute","icsUid":"ev1-9915908ba52cd429f13c3b9b2b1cb89a600f88da520d267c2cb2518d164c26e3@global-holiday-calendar"},"correctionId":null},
+        {"key":"boxing-substitute","officialId":"of1-c13e1d4359115b16dcac90724340589a7f1012231917e2c49c9dbccbdb678303","name":"Boxing Day (substitute day)","date":"2027-12-28","role":"substitute","before":{"id":"ev1-16f4fe3cee2b9ad4226308c26f924ee1e9106a4a764aea83c95cb1c029cf9619","date":"2027-12-28","name":"Boxing Day","role":"nominal","icsUid":"ev1-16f4fe3cee2b9ad4226308c26f924ee1e9106a4a764aea83c95cb1c029cf9619@global-holiday-calendar"},"correctionId":null}
+      ],
+      "exclusions": [
       ]
     }
   ]

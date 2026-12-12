@@ -1,6 +1,6 @@
 // Diagnostic-only extension. Do not feed these claims into the reviewed
 // correction/publication registries or infer a complete legal calendar.
-import { compareScope } from './official-evidence.mjs';
+import { compareScope, digest } from './official-evidence.mjs';
 
 export const REGIONAL_EXPANSION_SCHEMA = 'global-holiday-regional-expansion-v1';
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
@@ -29,13 +29,23 @@ export function validateRegionalExpansion(expansion, existingScopes = []) {
     assert(key(id) && source && text(source.authority) && text(source.document) && secureUrl(source.url) &&
       validDate(source.checkedOn, Number(source.checkedOn?.slice(0,4))), `invalid regional source ${id}`);
   }
-  const prior = new Set(existingScopes.map(tuple));
-  const priorIds = new Set(existingScopes.map(s => s.id));
+  // Preserve the C1 diagnostic archive when the same full-day evidence has
+  // been explicitly promoted through the independently validated A/B registry.
+  // Engine-role matching may differ after review; legal facts may not.
+  const facts = events => events.map(({key,date,name,aliases,role}) => ({key,date,name,aliases,role}));
   const tuples = new Set(), scopeIds = new Set();
   for (const scope of expansion.scopes) {
     const t = tuple(scope);
-    assert(key(scope.id) && !scopeIds.has(scope.id) && !priorIds.has(scope.id) &&
-      scope.country === 'AU' && required.has(t) && !tuples.has(t) && !prior.has(t) &&
+    const prior = existingScopes.filter(s => s.id === scope.id || tuple(s) === t);
+    const reviewed = prior[0];
+    const sameReviewedScope = prior.length === 1 && reviewed.id === scope.id &&
+      tuple(reviewed) === t && reviewed.country === scope.country && reviewed.basis === scope.basis &&
+      reviewed.comparisonPolicy === 'reviewed' && reviewed.verification === 'official-confirmed' &&
+      Array.isArray(reviewed.events) && Array.isArray(scope.events) &&
+      digest(reviewed.sourceIds) === digest(scope.sourceIds) &&
+      digest(facts(reviewed.events)) === digest(facts(scope.events));
+    assert(key(scope.id) && !scopeIds.has(scope.id) && (prior.length === 0 || sameReviewedScope) &&
+      scope.country === 'AU' && required.has(t) && !tuples.has(t) &&
       scope.basis === 'regional-statutory' && scope.comparisonPolicy === 'diagnostic' &&
       text(scope.scopeNote) && unique(scope.sourceIds) && scope.sourceIds.length > 0 &&
       scope.sourceIds.every(id => Object.hasOwn(expansion.sources,id)), `invalid or overlapping regional scope ${scope.id}`);

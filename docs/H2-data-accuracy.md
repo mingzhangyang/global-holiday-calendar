@@ -1,10 +1,10 @@
 # H2 — Global holiday accuracy and jurisdiction governance
 
-Status: **H2.1 code prepared; full-engine verification pending** (2026-12-11).
+Status: **H2.3 practical closeout prepared; review and CI pending** (2026-12-12).
 This document distinguishes implemented code, evidence, and proposed designs.
 It is not a statement that the dates are all officially verified.
 
-## Baseline and scope
+## Historical H2.1 baseline and scope (2026-12-11)
 
 Repository `mingzhangyang/global-holiday-calendar`, main
 `53feb64e0d18af6810bfcd84e7b81f4d11eddcac` (PRs #9, #10, #11 merged; no open PRs
@@ -43,7 +43,10 @@ ICS feeds. Keep both UTC+14 and UTC−11 tests. No backward compatibility layer 
 unreleased new data semantics is required. Public repository CI must run normally
 when pushing is separately authorized.
 
-## H2 delivery order and exit gates
+## Original H2 delivery order and exit gates (historical)
+
+The current plan is the H2.3-C-Final decision at the end of this document;
+the following table records the original plan, not current status.
 
 | Phase | Requested work | Implementation and exit gate | State |
 | --- | --- | --- | --- |
@@ -440,3 +443,31 @@ NT, QLD, SA, TAS, VIC and WA in 2026/2027. The existing official evidence
 audit reports exact engine and regional ledger comparisons separately from
 the pinned A/B1 registry. No new legal correction, publication or UID is
 authorized. Complete actual snapshot review before C5 publication.
+
+## H2.3-C-Final — practical closeout (supersedes C2–C5 expansion plans)
+
+Product scope is a useful general holiday calendar, not an exhaustive labour-law
+database. Prioritize common national public holidays, widely used state/province
+calendars, major cultural/traditional dates and reliable subscriptions. Stop the
+planned exhaustive country/year, municipal, sector, institutional and part-day
+legal inventory; do not use evidence-coverage percentages as a product goal.
+Unmerged C2/C3 research remains research, not part of the release or CI inputs.
+
+From #19's actual read-back evidence, publish only Queensland 2026/2027 and
+Tasmania 2027 full-day lists: remove two part-day Christmas Eve entries from the
+reviewed public scopes (retain their UIDs in extended inventory), add Tasmania
+Easter Sunday on 28 March 2027, and keep the existing Anzac/Boxing Day substitute
+civil dates and allocations. Reuse the existing reviewed overlay and audit;
+no new runtime architecture. The prior 26 reviewed scopes are retained. The
+new total is 29 reviewed scopes, 331 events, 11 cumulative additions and 40
+cumulative scope exclusions. Do not extrapolate the new official scope beyond
+its reviewed year; other years remain rule predictions. No wider legal accuracy
+claim. Part-day and local details stay in the diagnostic archive, not a new UI.
+
+H2.3 is implementation-closeout pending normal CI/review. Next H2.4: check major
+traditional holidays, lunar dates, solar terms/equinoxes and timezone correctness;
+mark uncertain dates as predictions. H2.5: validate API, search, calendar, sharing,
+ICS, mobile, i18n and production performance. Defer specialized Chinese makeup-day
+UI, retrospective legal transitions and institutional/municipal scope expansion
+unless actual usage or a material error justifies them. Production deployment
+requires separate approval and fresh evidence. See H2-official-publication.md.
