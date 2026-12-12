@@ -96,3 +96,18 @@ test('summary keeps missing, extra and ambiguous separate; replay cannot claim p
   assert.throws(()=>summarizeRegionalExpansion([s,published]),/partial/);
   assert.deepEqual(summarizeRegionalExpansion([published]).regionalLedger,r.engine);
 });
+
+test('reviewed full-day promotion can coexist with the unchanged diagnostic archive',()=>{
+  const reviewed = JSON.parse(readFileSync(new URL('../config/official-evidence.json',import.meta.url),'utf8')).scopes;
+  assert.equal(validateRegionalExpansion(evidence,reviewed),true);
+  for(const [region,year] of [['QLD',2026],['QLD',2027],['TAS',2027]]) {
+    const original=scope(region,year),match=reviewed.find(s=>s.id===original.id);
+    assert.equal(match.comparisonPolicy,'reviewed');
+    const change=structuredClone(reviewed);
+    change.find(s=>s.id===original.id).events[0].date=year+'-01-02';
+    assert.throws(()=>validateRegionalExpansion(evidence,change),/overlapping/);
+  }
+  const same=reviewed.find(s=>s.path==='AU/QLD'&&s.year===2026);
+  assert.throws(()=>validateRegionalExpansion(evidence,[{...same,sourceIds:['other']}]),/overlapping/);
+  assert.throws(()=>validateRegionalExpansion(evidence,[same,{...same,id:'another-scope'}]),/overlapping/);
+});

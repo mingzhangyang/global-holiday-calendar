@@ -98,3 +98,17 @@ using --scope-migration, and fails on any unexpected coverage or row change.
 The migration JSON, compared commit SHAs and error log are retained with the
 quality-report artifact. Later PRs whose base is not v1 skip this one-time
 migration gate.
+
+
+## Current H2 product boundary (C-Final)
+
+The service is a general-purpose holiday calendar, not a comprehensive legal
+entitlement database. Preserve the reviewed official scopes and exact UID
+allocations. For Queensland 2026/2027 the official full-day list excludes
+part-day Christmas Eve; the raw claim and its UID remain in extended evidence.
+Tasmania 2027 includes the newly legislated Easter Sunday (28 March). Local,
+sector, optional-leave and part-day claims do not establish statewide full-day
+legal applicability. Other regions and years remain predictions unless explicitly
+reviewed. Do not require exhaustive legal-source coverage to release the product.
+Prioritize major traditional/astronomical dates and end-to-end reliability in
+H2.4/H2.5. See H2-data-accuracy.md for the superseding closeout decision.

@@ -78,3 +78,25 @@ layout. B1 introduces no date changes to already matched identities. Expanded
 CA/IN/institutional scope, further jurisdictions and historical legal coverage
 remain H2.3-C; general astronomical/prediction verification remains H2.4.
 No production deployment until full CI and independent read-back validation.
+
+## H2.3-C-Final — limited practical publication
+
+Base: merged #19 `e9fcfb6587b9b878526ed0bd8c9c5de77dfe48a3`;
+actual ledger comparison: final #19 CI run 49003509641, artifact 16629292306.
+Reuse the existing A/B1 registry and overlay (no new publication mechanism).
+The three reviewed scopes have 36 full-day events: 35 exact existing ledger
+allocations, one new Tasmanian Easter Sunday UID, and two QLD exclusions of
+part-day Christmas Eve. Preserve the raw ledgers and original country records.
+Anzac Day 2027-04-26 in QLD and Boxing Day 2027-12-28 in TAS already match the
+civil date and exact authority alias; the original provider role is nominal,
+so bind that existing raw role instead of replacing its UID. Official evidence
+records their substitute role separately. All 26 prior plans and 48 prior
+correction decisions remain unchanged; the registry revision and source hashes
+are updated. Cumulative publication: 29 scopes, 331 events, 11 additions,
+40 exclusions. Bump the national browser cache prefix for the changed overlay.
+
+The C1 archive is retained unchanged and diagnostic-only. No claim that the
+other regions or years are officially verified; no additional C2/C3 research
+in production or new CI requirements. Normal CI must read back all scopes,
+verify raw dataset and global UID isolation and exercise the browser. No
+production deployment in this change. H2.4/H2.5 are the next product priorities.
