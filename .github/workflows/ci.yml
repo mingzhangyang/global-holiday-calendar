@@ -25,6 +25,8 @@ jobs:
         run: node dataset/identity-audit.mjs
       - name: Reconcile official scope evidence
         run: node dataset/official-evidence-audit.mjs
+      - name: Verify official publication and UID allocation
+        run: node dataset/official-publication-audit.mjs
       - name: Verify real scope or public identity migration
         if: github.event_name == 'pull_request'
         shell: bash
@@ -75,6 +77,7 @@ jobs:
           path: |
             .cache/dataset/report.json
             .cache/dataset/official-evidence-audit.json
+            .cache/dataset/official-publication-audit.json
             .cache/dataset/identity-candidates.jsonl
             .cache/dataset/identity-isolation.json
             .cache/dataset/scope-migration.*

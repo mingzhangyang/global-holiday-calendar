@@ -1,5 +1,12 @@
 // 日语
 export default {
+  "official.reviewed": "公式資料で確認済み",
+  "official.excluded": "確認済みの公休日の範囲外",
+  "official.mixed": "地域の祝日は規則による予測です。公式資料で確認したものは個別に表示します。",
+  "official.national-statutory": "全国の法定祝日",
+  "official.federal-observed": "連邦政府の実際の休日（州の休日ではない）",
+  "official.regional-bank": "地域の銀行休業日",
+  "official.regional-statutory": "地域の法定祝日",
   "region.label": "地域",
   "region.countryDefault": "国の既定カレンダー",
   "region.loading": "地域を読み込み中…",

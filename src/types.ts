@@ -24,12 +24,24 @@ export interface CulturalInfo {
   traditions?: string;
 }
 
+export type OfficialVerification = 'official-confirmed' | 'official-rule-derived' | 'official-announced';
+export type OfficialBasis = 'national-statutory' | 'federal-observed' | 'regional-bank' | 'regional-statutory';
+export interface OfficialScope { id: string; path: string; basis: OfficialBasis; revision: string }
+export interface OfficialEvidence {
+  revision: string; scopeId: string; path: string; basis: OfficialBasis;
+  status: OfficialVerification | 'outside-reviewed-scope';
+  scopeNote: string; officialId: string | null; officialRole: string | null; correctionId: string | null;
+  sourceIds: string[]; references: { id: string; authority: string; url: string; document: string }[];
+  reason?: string;
+}
+
 export interface Holiday {
   id?: string;
   legacyId?: string;
   icsUid?: string;
-  verification?: 'rule-predicted';
-  applicability?: 'exact-engine-path';
+  verification?: 'rule-predicted' | OfficialVerification;
+  officialEvidence?: OfficialEvidence;
+  applicability?: 'exact-engine-path' | 'official-scope';
   jurisdiction?: string;
   sourceKey?: string;
   reviewReasons?: string[];
@@ -75,6 +87,7 @@ export type HolidayDataStatus = 'complete' | 'partial' | 'unavailable' | 'unsupp
 
 export interface HolidayDataQuality {
   status: HolidayDataStatus;
+  officialScope?: OfficialScope;
   verification?: 'rule-predicted';
   updatedAt?: string;
   sources?: Record<string, string>;

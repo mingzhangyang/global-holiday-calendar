@@ -1,0 +1,62 @@
+// Independent CI read-back: verify every shard, compare the actual served
+// scope in both directions, and prove new UIDs do not reuse any v3 allocation.
+import { readFile, readdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { parseArgs } from 'node:util';
+import { compareScope, digest } from './lib/official-evidence.mjs';
+import { validatePublicationRegistry } from './lib/official-publication.mjs';
+import { verifyOfficialPublication, officialCountryRows, officialRegionSelection, officialPublicationRegistry as registry, samePublication } from '../shared/official-publication.js';
+const assert=(v,m)=>{if(!v)throw new Error(m);};
+const {values}=parseArgs({options:{'public-data':{type:'string',default:'public/data'},cache:{type:'string',default:'.cache/dataset'}}});
+const read=async path=>JSON.parse(await readFile(path,'utf8'));
+const evidence=await read(new URL('./config/official-evidence.json',import.meta.url));
+const corrections=await read(new URL('./config/official-corrections.json',import.meta.url));
+const prior=await read(join(values.cache,'official-evidence-audit.json'));
+const report=await read(join(values.cache,'report.json'));
+const manifest=await read(join(values['public-data'],'manifest.json'));
+const summary=validatePublicationRegistry(evidence,corrections,report.identityAudit?.sha256);
+assert(samePublication(summary,manifest.officialPublication)&&samePublication(report.manifest,manifest)&&
+  prior.mode==='verified-public-snapshot-comparison'&&prior.summary.publishedComparisons===evidence.scopes.length&&
+  prior.officialEvidenceSha256===digest(evidence)&&prior.correctionsSha256===digest(corrections)&&prior.evidenceSha256===registry.evidenceSha256,'official publication audit baseline mismatch');
+const uids=new Map(), additions=new Map(), results=[], seen=new Set();
+let shards=0,publicRows=0,regionalRecords=0;
+const dir=join(values['public-data'],'holidays');
+for(const country of (await readdir(dir)).sort()) for(const file of (await readdir(join(dir,country))).sort()) {
+  const shard=await read(join(dir,country,file));
+  assert(shard.country===country&&`${shard.year}.json`===file,'shard path mismatch');shards++;
+  for(const row of [...shard.holidays,...shard.regionalLedger.records]) {
+    const id=`${country}/${row.id}`;
+    assert(!uids.has(row.icsUid)||uids.get(row.icsUid)===id,'legacy UID collision');uids.set(row.icsUid,id);
+  }
+  publicRows+=shard.holidays.length;regionalRecords+=shard.regionalLedger.records.length;
+  const publication=verifyOfficialPublication(shard);
+  if(!publication)continue;
+  const all=officialCountryRows(shard,publication);
+  const byId=new Map(all.map(r=>[r.id,r]));
+  for(const row of shard.holidays)assert(byId.get(row.id)?.icsUid===row.icsUid,'historical country allocation lost');
+  for(const scoped of publication.scopes) {
+    const plan=registry.scopes.find(p=>p.id===scoped.id),scope=evidence.scopes.find(s=>s.id===scoped.id);
+    assert(!seen.has(scope.id),'duplicate official publication scope');seen.add(scope.id);
+    const before=prior.scopes.find(s=>s.id===scope.id).publishedComparison.comparison;
+    assert(!before.ambiguous.length&&samePublication(before.matched.map(m=>m.row).sort((a,b)=>a.id.localeCompare(b.id)),
+      plan.events.filter(e=>e.before).map(e=>e.before).sort((a,b)=>a.id.localeCompare(b.id)))&&
+      samePublication(before.extra.sort((a,b)=>a.id.localeCompare(b.id)),plan.exclusions.map(e=>e.before).sort((a,b)=>a.id.localeCompare(b.id)))&&
+      samePublication(before.missing.map(e=>e.key).sort(),plan.events.filter(e=>!e.before).map(e=>e.key).sort()),'publication registry differs from independent baseline comparison');
+    const rows=scope.path===scope.country?all.filter(r=>r.scope==='public'):officialRegionSelection(publication,scope.path,'public',{status:'unavailable',holidays:[],issues:[]}).holidays;
+    const comparison=compareScope(scope,rows.map(r=>({id:r.id,date:r.date,name:r.name,role:r.substitute?'substitute':'nominal',icsUid:r.icsUid})));
+    assert(!comparison.missing.length&&!comparison.extra.length&&!comparison.ambiguous.length,`published official scope mismatch: ${scope.id}`);
+    for(const entry of plan.events) {
+      const row=rows.find(r=>r.officialEvidence?.officialId===entry.officialId);
+      assert(row&&row.icsUid===(entry.before?.icsUid??`${entry.newIdentity.id}@global-holiday-calendar`)&&row.id===(entry.before?.id??entry.newIdentity.id),'official allocation drift');
+      if(!entry.before){assert(!additions.has(row.icsUid),'duplicate new UID');additions.set(row.icsUid,{country,id:row.id,scope:scope.id});}
+    }
+    results.push({id:scope.id,matched:comparison.matched.length,added:scoped.additions.length,excluded:scoped.excludedRows.length,
+      preserved:comparison.matched.length-scoped.additions.length,officialEvidence:scope.verification});
+  }
+}
+assert(shards===manifest.shardCount&&publicRows===manifest.rowCount&&regionalRecords===manifest.regionalVariantCount&&seen.size===summary.scopes&&additions.size===summary.added,'incomplete publication audit');
+for(const uid of additions.keys())assert(!uids.has(uid),'new official UID collides with historical allocation');
+await writeFile(join(values.cache,'official-publication-audit.json'),JSON.stringify({schema:'global-holiday-official-publication-audit-v1',summary,sourceShards:shards,
+  historicalCountryRows:publicRows,historicalRegionalRecords:regionalRecords,historicalUniqueUids:uids.size,
+  newAllocations:[...additions.entries()].map(([uid,row])=>({uid,...row})),results},null,2)+'\n');
+console.log(`Official publication verified: ${summary.scopes} exact scopes, ${summary.events} events, ${summary.added} new UIDs; ${uids.size} historical allocations retained.`);

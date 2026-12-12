@@ -1,6 +1,8 @@
 // Region requests deliberately never use national or stale persistent caches.
 // Only identical in-flight requests are shared; a new request rechecks readiness.
 import type { Holiday, HolidayDataQuality, RequestScope } from '../types';
+import { isOfficialRegionRow, isOfficialVerification } from '../../shared/official-status.js';
+import { validOfficialEvidence, validOfficialRegionScope } from '../../shared/official-evidence-shape.js';
 
 export const REGION_MODE = 'rule-predicted';
 const PATH = /^[A-Z]{2}(?:\/[A-Z0-9_-]+){1,2}$/;
@@ -96,14 +98,25 @@ export async function fetchRegionalYear(year: number, country: string, path: str
           quality?.status !== 'complete' || quality.verification !== REGION_MODE ||
           !validInventory(data.jurisdictionInventory, country) || !data.jurisdictionInventory.includes(path) ||
           !Array.isArray(data.holidays)) return unavailable();
+      const officialScope = quality.officialScope;
+      if (officialScope !== undefined && !validOfficialRegionScope(officialScope, path)) return unavailable();
       const ids = new Set<string>(), uids = new Set<string>();
       for (const row of data.holidays) {
-        if (!row || row.countryCode !== country || row.jurisdiction !== path || row.verification !== REGION_MODE ||
-            row.applicability !== 'exact-engine-path' || row.identity?.status !== 'adopted' || typeof row.id !== 'string' || !EVENT.test(row.id) ||
+        const evidence = row?.officialEvidence;
+        if (evidence !== undefined && (!validOfficialEvidence(evidence) || !officialScope ||
+            evidence.path !== path || evidence.scopeId !== officialScope.id ||
+            evidence.basis !== officialScope.basis || evidence.revision !== officialScope.revision)) return unavailable();
+        const official = row && evidence && isOfficialRegionRow(row) && row.applicability === 'official-scope';
+        const predicted = row?.verification === REGION_MODE && row.applicability === 'exact-engine-path' &&
+          (evidence === undefined || evidence.status === 'outside-reviewed-scope');
+        if (!row || row.countryCode !== country || row.jurisdiction !== path || (!official && !predicted) ||
+            row.identity?.status !== 'adopted' || typeof row.id !== 'string' || !EVENT.test(row.id) ||
             typeof row.icsUid !== 'string' || !UID.test(row.icsUid) || ids.has(row.id) || uids.has(row.icsUid) ||
             !validCalendarDate(row.date, year) ||
             typeof row.name !== 'string' || !row.name.trim() ||
-            (scope === 'public' && row.legalNature !== 'statutory')) return unavailable();
+            (scope === 'public' && (row.officialEvidence?.status === 'outside-reviewed-scope' ||
+              (row.legalNature !== 'statutory' && !(official && row.legalNature === 'bank' && row.officialEvidence?.basis === 'regional-bank')) ||
+              (quality.officialScope && !official)))) return unavailable();
         ids.add(row.id); uids.add(row.icsUid);
       }
       return { holidays: data.holidays, quality };
@@ -143,9 +156,11 @@ function validRegionalFeed(body: string, path: string, startYear: number): boole
       const uid = event.get('UID')!, stamp = event.get('DTSTAMP')!;
       const start = event.get('DTSTART;VALUE=DATE')!, end = event.get('DTEND;VALUE=DATE')!;
       const year = Number(start.slice(0, 4)), date = dateKey(start);
+      const confirmed = event.get('STATUS') === 'CONFIRMED' && event.get('X-HOLIDAY-SCOPE') === path &&
+        isOfficialVerification(event.get('X-HOLIDAY-VERIFICATION')) && ['regional-bank','regional-statutory'].includes(event.get('X-HOLIDAY-BASIS') || '');
       if (!UID.test(uid) || uids.has(uid) || !/^\d{8}T\d{6}Z$/.test(stamp) ||
           !/^\d{8}$/.test(start) || !validCalendarDate(date, year) ||
-          ![startYear, startYear + 1].includes(year) || event.get('STATUS') !== 'TENTATIVE') return false;
+          ![startYear, startYear + 1].includes(year) || (event.get('STATUS') !== 'TENTATIVE' && !confirmed)) return false;
       const next = new Date(date + 'T00:00:00Z');
       next.setUTCDate(next.getUTCDate() + 1);
       if (end !== next.toISOString().slice(0, 10).replace(/-/g, '')) return false;

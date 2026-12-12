@@ -13,6 +13,7 @@ import {
   getHolidayTypeLabel
 } from '../utils/holidayDisplay';
 import { useFocusTrap } from '../hooks/useFocusTrap';
+import { validOfficialEvidence } from '../../shared/official-evidence-shape.js';
 
 const MarkdownContent = lazy(() => import('./MarkdownContent'));
 
@@ -42,7 +43,7 @@ const HolidayModal = ({ date, holidays, onClose }) => {
   // Auto-load detailed information from localStorage when the modal opens
   useEffect(() => {
     holidays.forEach((holiday, index) => {
-      if (holiday.verification === 'rule-predicted') return;
+      if (holiday.verification === 'rule-predicted' || holiday.officialEvidence) return;
       const cached = readCachedHolidayInfo(holiday.name, holiday.countryCode || holiday.country, language);
       if (cached) {
         setDetailedInfo(previous => ({ ...previous, [index]: cached }));
@@ -63,7 +64,7 @@ const HolidayModal = ({ date, holidays, onClose }) => {
   useEffect(() => () => clearTimeout(hintTimeoutRef.current), []);
 
   const fetchDetailedInfo = async (holiday, index) => {
-    if (loadingInfo[index] || holiday.verification === 'rule-predicted') return;
+    if (loadingInfo[index] || holiday.verification === 'rule-predicted' || holiday.officialEvidence) return;
 
     const isRefresh = Boolean(detailedInfo[index]);
     const countryKey = holiday.countryCode || holiday.country;
@@ -173,7 +174,12 @@ const HolidayModal = ({ date, holidays, onClose }) => {
                   </div>
                 </div>
 
-                {holiday.verification === 'rule-predicted' && <p className="mb-3 text-sm text-amber-800 dark:text-amber-200">{t('region.predicted')}</p>}
+                {holiday.verification === 'rule-predicted' && !holiday.officialEvidence && <p className="mb-3 text-sm text-amber-800 dark:text-amber-200">{t('region.predicted')}</p>}
+                {validOfficialEvidence(holiday.officialEvidence) && <div className="mb-3 space-y-1 text-sm text-slate-700 dark:text-slate-300">
+                  <p className="font-semibold">{t(holiday.officialEvidence.status === 'outside-reviewed-scope' ? 'official.excluded' : 'official.reviewed')} · {t(`official.${holiday.officialEvidence.basis}`)}</p>
+                  <p>{holiday.officialEvidence.scopeNote}</p>
+                  {holiday.officialEvidence.references.map(ref => <a key={ref.id} href={ref.url} target="_blank" rel="noopener noreferrer" className="block underline">{ref.authority}: {ref.document}</a>)}
+                </div>}
                 {holiday.description && (
                   <p className="mb-4 leading-relaxed text-slate-700 dark:text-slate-300">
                     {holiday.description}
@@ -219,7 +225,7 @@ const HolidayModal = ({ date, holidays, onClose }) => {
 
                   {/* Action Buttons Toolbar */}
                   <div className="mt-4 flex flex-wrap items-center gap-2">
-                    {holiday.verification !== 'rule-predicted' && <button
+                    {holiday.verification !== 'rule-predicted' && !holiday.officialEvidence && <button
                       type="button"
                       onClick={() => fetchDetailedInfo(holiday, index)}
                       disabled={loadingInfo[index]}
@@ -287,7 +293,7 @@ const HolidayModal = ({ date, holidays, onClose }) => {
                     </div>
                   )}
 
-                  {detailedInfo[index] && (
+                  {!holiday.officialEvidence && detailedInfo[index] && (
                     <div className="surface-card-muted mt-4 rounded-2xl p-4 relative">
                       {showScrollHint === index && (
                         <div className="absolute -top-4 right-4 flex animate-bounce items-center gap-1 rounded-full bg-teal-100 dark:bg-teal-950 px-3 py-1 font-medium text-teal-700 dark:text-teal-300 shadow-md sm:right-auto sm:left-1/2 sm:-translate-x-1/2">

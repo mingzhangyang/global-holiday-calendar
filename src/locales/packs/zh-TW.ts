@@ -1,5 +1,12 @@
 // 繁体中文
 export default {
+  "official.reviewed": "已依官方來源核實",
+  "official.excluded": "不屬於已核實的公共假日範圍",
+  "official.mixed": "地區節日依規則預測，已有官方證據的事件會個別標示。",
+  "official.national-statutory": "全民法定假日",
+  "official.federal-observed": "聯邦實際休假日（非州級假日）",
+  "official.regional-bank": "地區銀行假日",
+  "official.regional-statutory": "地區法定假日",
   "region.label": "地區",
   "region.countryDefault": "國家預設日曆",
   "region.loading": "正在載入地區…",

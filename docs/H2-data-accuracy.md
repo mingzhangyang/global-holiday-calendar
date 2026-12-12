@@ -418,3 +418,16 @@ ledgers, preserving all previous gates. China statutory days, annual rest
 days and makeup workdays are separate. This increment changes no public data
 or subscription UID. H2.3-B must implement and verify published corrections;
 remaining authority coverage and regional decisions are H2.3-C work.
+
+## H2.3-B1 — reviewed official-scope publication
+
+See [H2-official-publication.md](H2-official-publication.md). Based on #17's
+actual published v3 audit, apply the 26 reviewed scopes through an immutable
+raw-data overlay. Preserve 285 matched scope allocations and all raw UID
+allocations, allocate 10 new identities, and exclude 38 claims only from their
+reviewed public scope. Federal observed workdays, UK bank holidays and
+national statutory dates remain explicitly distinct. Official region public
+lists may supersede incomplete engine public claims, never extended coverage.
+The independent read-back audit and existing raw snapshot isolation gates
+are both mandatory. Official work/rest notices and remaining legal coverage
+are separate follow-up work; no unreviewed authority claim is promoted.

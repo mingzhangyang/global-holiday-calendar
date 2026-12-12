@@ -1,5 +1,12 @@
 // 简体中文
 export default {
+  "official.reviewed": "已按官方来源核实",
+  "official.excluded": "不属于已核实的公共假日范围",
+  "official.mixed": "地区节日基于规则预测，已有官方证据的事件会单独标注。",
+  "official.national-statutory": "全民法定假日",
+  "official.federal-observed": "联邦实际休假日（非州级假日）",
+  "official.regional-bank": "地区银行假日",
+  "official.regional-statutory": "地区法定假日",
   "region.label": "地区",
   "region.countryDefault": "国家默认日历",
   "region.loading": "正在加载地区…",

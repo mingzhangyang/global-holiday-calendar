@@ -1,5 +1,12 @@
 // 韩语
 export default {
+  "official.reviewed": "공식 자료로 확인됨",
+  "official.excluded": "검토된 공휴일 범위 밖",
+  "official.mixed": "지역 공휴일은 규칙 기반 예측이며 공식 근거가 있는 항목은 별도로 표시됩니다.",
+  "official.national-statutory": "전국 법정 공휴일",
+  "official.federal-observed": "연방 정부의 실제 휴일(주 공휴일 제외)",
+  "official.regional-bank": "지역 은행 휴일",
+  "official.regional-statutory": "지역 법정 공휴일",
   "region.label": "지역",
   "region.countryDefault": "국가 기본 달력",
   "region.loading": "지역 불러오는 중…",

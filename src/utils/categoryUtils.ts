@@ -33,6 +33,7 @@ export function getScopeForCategory(category: string | undefined): RequestScope 
 
 export function matchesCategory(holiday: HolidayLike, category: string | undefined): boolean {
   if (!category || category === 'all') return true;
+  if (category === 'public' && holiday.officialEvidence?.status === 'outside-reviewed-scope') return false;
 
   const types = CATEGORY_TYPES[category as HolidayCategory];
   if (!types) return true;

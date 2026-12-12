@@ -38,7 +38,7 @@ const HOLIDAYS_WORKER_URL = '/api/holidays';
 const HOLIDAY_INFO_WORKER_URL = '/api/holiday-info';
 
 const CACHE_DURATION = 24 * 60 * 60 * 1000;
-const CACHE_STORAGE_PREFIX = 'holiday-cache-v6';
+const CACHE_STORAGE_PREFIX = 'holiday-cache-v7';
 
 const memoryCache = new Map<string, CacheEntry>();
 const inFlightRequests = new Map<string, Promise<CountryResult>>();
@@ -316,6 +316,7 @@ export function mergeAcrossCountries(holidays: Holiday[]): Holiday[] {
   holidays.forEach(holiday => {
     const key = JSON.stringify([holiday.date, normalizeName(holiday.name), holiday.type, holiday.scope,
       holiday.legalNature, holiday.providerType, holiday.substitute === true,
+      holiday.officialEvidence ? [holiday.countryCode, holiday.officialEvidence.scopeId, holiday.officialEvidence.officialId, holiday.id] : null,
       holiday.global === false ? [holiday.countryCode, holiday.id ?? [...(holiday.jurisdictions ?? [])].sort()] : null]);
     const countryCodes = [...new Set(holiday.countryCodes || [holiday.countryCode])];
     const groups = byKey.get(key) ?? [];
