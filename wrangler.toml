@@ -18,9 +18,10 @@ binding = "ASSETS"
 [vars]
 # Non-secret environment variables can go here
 
-# Per-IP limit for /api/holiday-info. A separate per-location daily ceiling
-# (see DAILY_AI_BUDGET in worker/holiday-info.js) sits on top of this, because
-# this binding only supports a 10s or 60s window.
+# Per-IP and aggregate provider-attempt limit for /api/holiday-info.
+# Cache API also provides a soft per-location daily counter and short
+# provider cooldowns. Neither is a hard global quota; configure account-level
+# provider quotas/billing controls before production acceptance.
 [[ratelimits]]
 name = "HOLIDAY_INFO_RATE_LIMITER"
 namespace_id = "1001"

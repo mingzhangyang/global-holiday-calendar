@@ -467,8 +467,11 @@ export async function searchHolidays(
   };
 }
 
+const infoInFlight = new Map<string, Promise<string | null>>();
+
 /**
- * Fetch AI-written background for a holiday.
+ * Fetch AI-written background for a holiday. Coalesce identical requests
+ * within the browser only; no cross-request Worker I/O is shared.
  */
 export async function fetchHolidayInfo(
   holidayName: string,
@@ -476,8 +479,30 @@ export async function fetchHolidayInfo(
   language = 'en',
   identity: { countryCode?: string; date?: string } = {}
 ): Promise<string | null> {
+  const key = JSON.stringify([holidayName, country, language, identity.countryCode, identity.date]);
+  const pending = infoInFlight.get(key);
+  if (pending) return pending;
+
+  const task = requestHolidayInfo(holidayName, country, language, identity);
+  infoInFlight.set(key, task);
+  try {
+    return await task;
+  } finally {
+    if (infoInFlight.get(key) === task) infoInFlight.delete(key);
+  }
+}
+
+async function requestHolidayInfo(
+  holidayName: string,
+  country: string,
+  language: string,
+  identity: { countryCode?: string; date?: string }
+): Promise<string | null> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 35000);
   try {
     const response = await fetch(HOLIDAY_INFO_WORKER_URL, {
+      signal: controller.signal,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -498,6 +523,8 @@ export async function fetchHolidayInfo(
   } catch (error) {
     console.error('Error fetching holiday info:', error);
     return null;
+  } finally {
+    clearTimeout(timer);
   }
 }
 

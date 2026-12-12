@@ -3,7 +3,8 @@
 // A subscribable calendar feed. Calendar clients poll this URL, so holidays
 // keep showing up in someone's calendar long after they last opened the site.
 
-import { getCountryHolidayData, CORS_HEADERS, parseYear } from './holidays.js';
+import { getCountryHolidayData, CORS_HEADERS, parseYearParam, MAX_YEAR } from './holidays.js';
+import { guardReadRequest } from './http.js';
 import { getCountryName, parseCountryParams } from './countries.js';
 import { normalizeScopeParam } from '../shared/holiday-taxonomy.js';
 import { parsePublicJurisdictionSelection, selectHolidayRows } from '../shared/holiday-jurisdictions.js';
@@ -15,28 +16,27 @@ const MAX_YEARS = 3;
 const DEFAULT_YEARS = 2;
 
 export async function handleIcsFeed(request, env) {
-  if (request.method === 'OPTIONS') {
-    return new Response(null, { status: 204, headers: CORS_HEADERS });
-  }
+  const guarded = guardReadRequest(request);
+  if (guarded) return guarded;
 
   const url = new URL(request.url);
   const countryCodes = parseCountryParams(url.searchParams, { max: 5 });
 
   if (countryCodes.length === 0) {
-    return new Response('Missing or invalid country. Example: /api/holidays.ics?country=CN', {
-      status: 400,
-      headers: { 'Content-Type': 'text/plain; charset=utf-8', ...CORS_HEADERS }
-    });
+    return feedError('Invalid country selection. Example: /api/holidays.ics?country=CN');
   }
 
   const scope = normalizeScopeParam(url.searchParams.get('scope'));
   const { jurisdiction, error: jurisdictionError, status: jurisdictionStatus } = parsePublicJurisdictionSelection(url.searchParams, countryCodes);
-  if (jurisdictionError) return invalidJurisdiction(jurisdictionError, jurisdictionStatus);
-  const startYear = parseYear(url.searchParams.get('year')) ?? new Date().getUTCFullYear();
-  const yearCount = Math.min(
-    Math.max(parseInt(url.searchParams.get('years') ?? DEFAULT_YEARS, 10) || DEFAULT_YEARS, 1),
-    MAX_YEARS
-  );
+  if (jurisdictionError) return feedError(jurisdictionError, jurisdictionStatus);
+  const startYear = parseYearParam(url.searchParams);
+  const counts = url.searchParams.getAll('years');
+  const rawCount = counts[0] ?? String(DEFAULT_YEARS);
+  const yearCount = Number(rawCount);
+  if (startYear === null || counts.length > 1 || rawCount.length !== 1 || !/^\d$/.test(rawCount) ||
+      yearCount < 1 || yearCount > MAX_YEARS || startYear + yearCount - 1 > MAX_YEAR) {
+    return feedError('Invalid subscription year or range.');
+  }
   const years = Array.from({ length: yearCount }, (_, offset) => startYear + offset);
 
   const collected = await Promise.all(years.flatMap(year => countryCodes.map(async code => {
@@ -48,7 +48,7 @@ export async function handleIcsFeed(request, env) {
     }
   })));
   if (jurisdiction && collected.every(result => result.jurisdictionInventory && !result.jurisdictionInventory.includes(jurisdiction))) {
-    return invalidJurisdiction('Unknown jurisdiction for the requested country');
+    return feedError('Unknown jurisdiction for the requested country');
   }
   // Never send a successful but truncated subscription snapshot: a calendar
   // client may remove previously imported events that disappear from the feed.
@@ -66,7 +66,7 @@ export async function handleIcsFeed(request, env) {
         headers: { ...CORS_HEADERS, 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }
       });
     }
-    return invalidJurisdiction('Unknown jurisdiction for the requested country');
+    return feedError('Unknown jurisdiction for the requested country');
   }
   const holidays = collected.flatMap(result => jurisdiction ? result.holidays : selectHolidayRows(result.holidays, scope))
     .sort((a, b) => a.date.localeCompare(b.date));
@@ -85,7 +85,7 @@ export async function handleIcsFeed(request, env) {
   });
 }
 
-function invalidJurisdiction(message, status = 400) {
+function feedError(message, status = 400) {
   return new Response(message, { status, headers: { ...CORS_HEADERS, 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
 }
 

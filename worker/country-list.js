@@ -7,6 +7,7 @@
 // `popular` marks the curated short list the UI shows first.
 
 import { CORS_HEADERS, readDatasetFile } from './holidays.js';
+import { guardReadRequest } from './http.js';
 import { validateCountryList } from './coverage.js';
 
 function jsonResponse(body, status, cacheControl) {
@@ -17,13 +18,8 @@ function jsonResponse(body, status, cacheControl) {
 }
 
 export async function handleCountries(request, env) {
-  if (request.method === 'OPTIONS') {
-    return new Response(null, { status: 204, headers: CORS_HEADERS });
-  }
-
-  if (request.method !== 'GET') {
-    return jsonResponse({ error: 'Method not allowed' }, 405, 'no-store');
-  }
+  const guarded = guardReadRequest(request);
+  if (guarded) return guarded;
 
   try {
     const response = await readDatasetFile(env, 'countries.json');

@@ -57,7 +57,8 @@ export function getCountryCode(country) {
   const raw = String(country || '').trim();
   if (!raw) return '';
   if (/^[A-Za-z]{2}$/.test(raw)) return raw.toUpperCase();
-  return NAME_TO_CODE[raw.toLowerCase()] || raw.toUpperCase();
+  const key = raw.toLowerCase();
+  return Object.hasOwn(NAME_TO_CODE, key) ? NAME_TO_CODE[key] : raw.toUpperCase();
 }
 
 let regionNames;
@@ -79,14 +80,16 @@ export function isValidCountryCode(code) {
 
 /**
  * Parse the `country` / `countries` query parameters into a de-duplicated,
- * length-capped list of ISO codes.
+ * bounded list of ISO codes. An invalid or oversized explicit selection fails
+ * rather than silently publishing a different set of countries.
  */
 export function parseCountryParams(searchParams, { max = 12, fallback = 'US' } = {}) {
-  const raw = searchParams.get('countries') || searchParams.get('country') || fallback;
-  const codes = String(raw)
-    .split(',')
-    .map(value => getCountryCode(value))
-    .filter(isValidCountryCode);
-
-  return [...new Set(codes)].slice(0, max);
+  const batch = searchParams.getAll('countries');
+  const single = searchParams.getAll('country');
+  if (batch.length > 1 || single.length > 1 || (batch.length && single.length)) return [];
+  const raw = batch[0] ?? single[0] ?? fallback;
+  const codes = raw.split(',').map(getCountryCode);
+  if (!codes.every(isValidCountryCode)) return [];
+  const unique = [...new Set(codes)];
+  return unique.length <= max ? unique : [];
 }

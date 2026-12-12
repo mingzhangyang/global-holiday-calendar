@@ -41,3 +41,28 @@ test('AI background ignores legacy cache and renders reference text without exte
   await expect(page.getByRole('dialog').getByRole('heading', { name: 'Cultural background' })).toBeVisible();
   expect(aiCalls).toBe(1);
 });
+
+test('mobile holiday detail recovers from AI unavailability without blocking the calendar', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await stubHolidayApi(page);
+  let aiCalls = 0;
+  await page.route('**/api/holiday-info', route => {
+    aiCalls++;
+    return aiCalls === 1
+      ? route.fulfill({ status: 503, headers: { 'Retry-After': '30' }, json: { error: 'Holiday background is temporarily unavailable.' } })
+      : route.fulfill({ json: { background: '## Recovered background\n\nCultural context.' } });
+  });
+  await page.goto(JANUARY_2026);
+  await page.getByRole('button', { name: /January 1, 2026, 1 holiday/ }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Get Detailed Information' }).click();
+  await expect(dialog.getByRole('alert')).toBeVisible();
+  await expect(dialog.getByRole('heading', { name: "New Year's Day" })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Get Detailed Information' }).click();
+  await expect(dialog.getByRole('heading', { name: 'Recovered background' })).toBeVisible();
+  await expect(dialog.getByRole('alert')).toHaveCount(0);
+  expect(aiCalls).toBe(2);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('button', { name: /January 2026/ })).toBeVisible();
+});

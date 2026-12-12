@@ -12,6 +12,7 @@
 // Worker's own ASSETS binding: no third-party API is called at request time.
 
 import { getCountryCode, getCountryName, isValidCountryCode, parseCountryParams } from './countries.js';
+import { READ_CORS_HEADERS, guardReadRequest } from './http.js';
 import { normalizeScopeParam } from '../shared/holiday-taxonomy.js';
 import { parsePublicJurisdictionSelection, selectHolidayRows } from '../shared/holiday-jurisdictions.js';
 import { MAX_BATCH_COUNTRIES } from '../shared/api-limits.js';
@@ -26,12 +27,7 @@ import { applyTraditionalFestivalAdditions } from '../shared/traditional-festiva
 export const MIN_YEAR = 2015;
 export const MAX_YEAR = 2035;
 
-export const CORS_HEADERS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
-  'Access-Control-Max-Age': '86400'
-};
+export const CORS_HEADERS = READ_CORS_HEADERS;
 
 function jsonResponse(data, { status = 200, cacheControl = 'public, max-age=86400' } = {}) {
   return new Response(JSON.stringify(data), {
@@ -49,25 +45,25 @@ function errorResponse(message, status) {
 }
 
 export function parseYear(value) {
-  const year = parseInt(value ?? '', 10);
-  if (Number.isNaN(year)) return null;
+  if (String(value ?? '').length !== 4 || !/^\d{4}$/.test(String(value))) return null;
+  const year = Number(value);
   if (year < MIN_YEAR || year > MAX_YEAR) return null;
   return year;
+}
+
+export function parseYearParam(params) {
+  const years = params.getAll('year');
+  return years.length > 1 ? null : parseYear(years[0] ?? String(new Date().getUTCFullYear()));
 }
 
 export async function handleHolidays(request, env) {
   const url = new URL(request.url);
 
-  if (request.method === 'OPTIONS') {
-    return new Response(null, { status: 204, headers: CORS_HEADERS });
-  }
-
-  if (request.method !== 'GET') {
-    return errorResponse('Method not allowed', 405);
-  }
+  const guarded = guardReadRequest(request);
+  if (guarded) return guarded;
 
   try {
-    const year = parseYear(url.searchParams.get('year') || new Date().getUTCFullYear().toString());
+    const year = parseYearParam(url.searchParams);
     if (year === null) {
       return errorResponse(`Invalid year. Must be between ${MIN_YEAR}-${MAX_YEAR}`, 400);
     }
