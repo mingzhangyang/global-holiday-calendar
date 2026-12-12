@@ -1,0 +1,108 @@
+import { test, expect } from '@playwright/test';
+import { JANUARY_2026, US_HOLIDAYS, stubHolidayApi } from './fixtures';
+
+const id = 'ev1-' + 'a'.repeat(64);
+const region = 'US/CA';
+const inventory = ['US', 'US/CA', 'US/CA/LA', 'US/NY'];
+const regionRow = (year: string) => ({
+  id: year === '2026' ? id : 'ev1-' + 'b'.repeat(64),
+  icsUid: `${year}-regional-day@global-holiday-calendar`,
+  name: 'California Test Holiday', localName: 'California Test Holiday', date: `${year}-01-02`,
+  type: 'public', legalNature: 'statutory', scope: 'extended', global: false, jurisdictions: [region],
+  countryCode: 'US', country: 'United States', jurisdiction: region, verification: 'rule-predicted',
+  applicability: 'exact-engine-path', identity: { status: 'adopted', holidayKey: 'hk1-' + 'c'.repeat(64), occurrenceId: 'oc1-' + 'd'.repeat(64), role: 'nominal', slot: 1 }
+});
+
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-01-01T12:00:00'));
+  await stubHolidayApi(page);
+  await page.route('**/api/holidays?*', route => {
+    const params = new URL(route.request().url()).searchParams;
+    const year = params.get('year') || '2026', scope = params.get('scope') || 'public';
+    const path = params.get('jurisdiction');
+    const country = params.get('country');
+    if (path) {
+      if (country !== 'US' || params.get('regionMode') !== 'rule-predicted' || path !== region || scope !== 'public') {
+        return route.fulfill({ status: 503, json: { error: 'regional rules require review' } });
+      }
+      return route.fulfill({ json: { countryCode: 'US', year: Number(year), scope, jurisdiction: path,
+        jurisdictionInventory: inventory, holidays: [regionRow(year)], qualityByCountry: { US: { status: 'complete', verification: 'rule-predicted' } } } });
+    }
+    if (country === 'US') return route.fulfill({ json: { countryCode: 'US', year: Number(year), scope,
+      jurisdiction: null, jurisdictionInventory: inventory, holidays: US_HOLIDAYS,
+      qualityByCountry: { US: { status: 'complete' } } } });
+    return route.fallback();
+  });
+  await page.route('**/api/holidays.ics?*', route => {
+    const params = new URL(route.request().url()).searchParams;
+    if (params.get('country') !== 'US' || params.get('jurisdiction') !== region || params.get('regionMode') !== 'rule-predicted' || params.get('scope') !== 'public' || params.get('years') !== '2' || params.has('year')) {
+      return route.fulfill({ status: 503, body: 'Incomplete calendar' });
+    }
+    return route.fulfill({ contentType: 'text/calendar; charset=utf-8', body: 'BEGIN:VCALENDAR\r\nX-WR-CALNAME:United States (US/CA, rule-predicted) holidays\r\nBEGIN:VEVENT\r\nSTATUS:TENTATIVE\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n' });
+  });
+});
+
+test('region selection drives the calendar, upcoming, search, subscription and reload', async ({ page }) => {
+  await page.goto(JANUARY_2026);
+  await expect(page.getByRole('button', { name: /January 19, 2026, 1 holiday/ })).toBeVisible();
+  const selector = page.getByLabel('Region', { exact: true });
+  await expect(selector.locator('option[value="US/CA"]')).toHaveCount(1);
+  await selector.selectOption(region);
+  await expect(page.getByRole('button', { name: /January 2, 2026, 1 holiday/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /January 19, 2026, 1 holiday/ })).toHaveCount(0);
+  await expect(page.getByText('Rule-predicted holidays; not officially confirmed.', { exact: true })).toBeVisible();
+  await expect(page.getByText('California Test Holiday', { exact: true }).first()).toBeVisible();
+  await expect(page).toHaveURL(/jurisdiction=US%2FCA/);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow');
+  await page.keyboard.press('Control+k');
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('textbox').fill('California');
+  await expect(dialog.getByRole('button', { name: /California Test Holiday/ })).toBeVisible();
+  await expect(dialog.getByText('Search within the selected region only.')).toBeVisible();
+  await dialog.getByRole('button', { name: /California Test Holiday/ }).click();
+  await expect(page.getByRole('dialog').getByRole('heading', { name: 'California Test Holiday' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Subscribe to calendar' }).click();
+  const address = page.getByLabel(/Copy this rolling two-year subscription address/);
+  await expect(address).toBeVisible();
+  const feed = new URL(await address.inputValue());
+  expect(feed.searchParams.get('jurisdiction')).toBe(region);
+  expect(feed.searchParams.get('scope')).toBe('public');
+  expect(feed.searchParams.has('year')).toBe(false);
+  await page.reload();
+  await expect(selector).toHaveValue(region);
+  await expect(page.getByRole('button', { name: /January 2, 2026, 1 holiday/ })).toBeVisible();
+});
+
+test('a blocked region or scope cannot display national or previously loaded region rows', async ({ page }) => {
+  await page.goto(JANUARY_2026 + '&jurisdiction=US%2FCA&regionMode=rule-predicted');
+  await expect(page.getByRole('button', { name: /January 2, 2026, 1 holiday/ })).toBeVisible();
+  await page.getByLabel('Region', { exact: true }).selectOption('US/NY');
+  await expect(page.getByText(/This region and scope require further review/)).toBeVisible();
+  await expect(page.getByRole('button', { name: /January 2, 2026, 1 holiday/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /January 19, 2026, 1 holiday/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Subscribe to calendar' }).click();
+  await expect(page.getByText(/The next two years are not fully available/)).toBeVisible();
+  await expect(page.getByLabel(/Copy this rolling two-year subscription address/)).toHaveCount(0);
+  await page.getByLabel('Region', { exact: true }).selectOption('');
+  await expect(page.getByRole('button', { name: /January 19, 2026, 1 holiday/ })).toBeVisible();
+  await expect(page).not.toHaveURL(/jurisdiction=/);
+});
+
+test('canonical regional share resolves the exact path and refuses an inconsistent link', async ({ page }) => {
+  const url = JANUARY_2026 + `&jurisdiction=US%2FCA&regionMode=rule-predicted&country=US&holiday=California+Test+Holiday&date=2026-01-02&holidayId=${id}`;
+  await page.goto(url);
+  await expect(page.getByRole('dialog').getByRole('heading', { name: 'California Test Holiday' })).toBeVisible();
+  await page.goto(url.replace('jurisdiction=US%2FCA', 'jurisdiction=GB%2FSCT'));
+  await expect(page.getByText('Invalid region link. Choose the country default to continue.')).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /January 19, 2026, 1 holiday/ })).toHaveCount(0);
+});
+
+test('month navigation cannot leave the dataset range', async ({ page }) => {
+  await page.goto(JANUARY_2026.replace('2026-01', '2015-01'));
+  await expect(page.getByRole('button', { name: 'Previous month' })).toBeDisabled();
+  await page.goto(JANUARY_2026.replace('2026-01', '2035-12'));
+  await expect(page.getByRole('button', { name: 'Next month' })).toBeDisabled();
+});

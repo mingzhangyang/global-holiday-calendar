@@ -23,7 +23,7 @@ const MAX_LOCAL_RESULTS = 15;
  * Search the countries the visitor selected. The wider search covers the
  * common-country list in shared/search-countries.js, not every country.
  */
-const HolidaySearchModal = ({ isOpen, onClose, onSelectHoliday, currentYear, selectedCountries, scope }) => {
+const HolidaySearchModal = ({ isOpen, onClose, onSelectHoliday, currentYear, selectedCountries, scope, jurisdiction }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedTerm, setDebouncedTerm] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -81,7 +81,7 @@ const HolidaySearchModal = ({ isOpen, onClose, onSelectHoliday, currentYear, sel
     setLocalQuality({});
     setLocalError(false);
 
-    fetchHolidays({ year: currentYear, countries, scope })
+    fetchHolidays({ year: currentYear, countries, scope, jurisdiction })
       .then(({ byCountry, qualityByCountry }) => {
         if (isActive) {
           setLocalHolidays(Object.values(byCountry).flat());
@@ -99,7 +99,7 @@ const HolidaySearchModal = ({ isOpen, onClose, onSelectHoliday, currentYear, sel
     return () => {
       isActive = false;
     };
-  }, [isOpen, currentYear, countries, scope, retryToken]);
+  }, [isOpen, currentYear, countries, scope, jurisdiction, retryToken]);
 
   const filteredHolidays = useMemo(() => {
     if (!debouncedTerm) return localHolidays.slice(0, 8);
@@ -124,10 +124,10 @@ const HolidaySearchModal = ({ isOpen, onClose, onSelectHoliday, currentYear, sel
     setGlobalError(false);
     setIsSearchingGlobally(false);
     return () => globalRequest.current?.abort();
-  }, [searchTerm, debouncedTerm, currentYear, scope, countries, isOpen]);
+  }, [searchTerm, debouncedTerm, currentYear, scope, countries, isOpen, jurisdiction]);
 
   const handleGlobalSearch = useCallback(async () => {
-    if (debouncedTerm.length < 2 || searchTerm.trim().toLowerCase() !== debouncedTerm) return;
+    if (jurisdiction || debouncedTerm.length < 2 || searchTerm.trim().toLowerCase() !== debouncedTerm) return;
     globalRequest.current?.abort();
     const controller = new AbortController();
     globalRequest.current = controller;
@@ -148,7 +148,7 @@ const HolidaySearchModal = ({ isOpen, onClose, onSelectHoliday, currentYear, sel
     } finally {
       if (!controller.signal.aborted) setIsSearchingGlobally(false);
     }
-  }, [currentYear, debouncedTerm, scope, searchTerm]);
+  }, [currentYear, debouncedTerm, scope, searchTerm, jurisdiction]);
 
   const shownQuality = globalResults === null ? localQuality : globalQuality;
   const shownError = globalError || (globalResults === null && localError);
@@ -183,7 +183,7 @@ const HolidaySearchModal = ({ isOpen, onClose, onSelectHoliday, currentYear, sel
 
   if (!isOpen) return null;
 
-  const canSearchGlobally = debouncedTerm.length >= 2 && searchTerm.trim().toLowerCase() === debouncedTerm && !hasGlobalSearch;
+  const canSearchGlobally = !jurisdiction && debouncedTerm.length >= 2 && searchTerm.trim().toLowerCase() === debouncedTerm && !hasGlobalSearch;
 
   return createPortal(
     <div
@@ -257,7 +257,7 @@ const HolidaySearchModal = ({ isOpen, onClose, onSelectHoliday, currentYear, sel
 
               return (
                 <button
-                  key={`${holiday.date}-${holiday.countryCode}-${holiday.name}`}
+                  key={`${holiday.countryCode}-${holiday.id || `${holiday.date}-${holiday.name}`}`}
                   type="button"
                   onClick={() => handleItemClick(holiday)}
                   onMouseEnter={() => setSelectedIndex(index)}
@@ -321,7 +321,7 @@ const HolidaySearchModal = ({ isOpen, onClose, onSelectHoliday, currentYear, sel
               <span>{t('search.searchAllCountries', { count: SEARCH_COUNTRY_CODES.length })}</span>
             </button>
           ) : (
-            <span>{t('search.shortcutHint')}</span>
+            <span>{jurisdiction ? t('region.searchOnly') : t('search.shortcutHint')}</span>
           )}
           <span className="font-semibold text-teal-600 dark:text-teal-400 shrink-0">
             {t('search.resultCount', { count: results.length })}

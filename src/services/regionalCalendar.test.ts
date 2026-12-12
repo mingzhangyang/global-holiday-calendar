@@ -1,0 +1,138 @@
+import { test } from 'vitest';
+import assert from 'node:assert/strict';
+import { buildSubscriptionUrl, checkSubscription, fetchRegionalYear, fetchRegionInventory, readRegionSelection, regionPathLabel, setRegionParams, validInventory } from './regionalCalendar';
+
+const country = 'US', path = 'US/CA', year = 2027;
+const inventory = ['US', 'US/CA', 'US/CA/LA', 'US/NY'];
+const row = {
+  id: 'ev1-' + 'a'.repeat(64), icsUid: 'test@global-holiday-calendar', name: 'Regional Day', date: '2027-01-02',
+  countryCode: country, type: 'public', legalNature: 'statutory', scope: 'extended',
+  jurisdiction: path, verification: 'rule-predicted', applicability: 'exact-engine-path', identity: { status: 'adopted' }
+};
+const quality = { status: 'complete', verification: 'rule-predicted' };
+const data = { countryCode: country, year, scope: 'public', jurisdiction: path, jurisdictionInventory: inventory, holidays: [row], qualityByCountry: { US: quality } };
+const json = (value: unknown, status = 200) => new Response(JSON.stringify(value), { status, headers: { 'Content-Type': 'application/json' } });
+const withFetch = async (mock: typeof fetch, fn: () => Promise<void>) => {
+  const previous = globalThis.fetch;
+  globalThis.fetch = mock;
+  try { await fn(); } finally { globalThis.fetch = previous; }
+};
+
+test('URL selection requires explicit single-country exact path and opt-in', () => {
+  assert.deepEqual(readRegionSelection(new URLSearchParams(), ['US']), { path: null, invalid: false });
+  assert.deepEqual(readRegionSelection(new URLSearchParams('jurisdiction=US/CA&regionMode=rule-predicted'), ['US']), { path, invalid: false });
+  for (const query of ['jurisdiction=US/CA', 'regionMode=rule-predicted', 'jurisdiction=US&regionMode=rule-predicted', 'jurisdiction=GB/SCT&regionMode=rule-predicted', 'jurisdiction=US/CA&jurisdiction=US/NY&regionMode=rule-predicted', 'jurisdiction=US/CA&regionMode=rule-predicted&regionMode=rule-predicted']) {
+    assert.equal(readRegionSelection(new URLSearchParams(query), ['US']).invalid, true, query);
+  }
+  assert.equal(readRegionSelection(new URLSearchParams('jurisdiction=US/CA&regionMode=rule-predicted'), ['US','GB']).invalid, true);
+});
+
+test('URL serialization clears stale selection and preserves unrelated parameters', () => {
+  const params = new URLSearchParams('lang=zh-CN&jurisdiction=GB/SCT&regionMode=old');
+  setRegionParams(params, 'US/CA/LA', 'US');
+  assert.deepEqual(params.getAll('jurisdiction'), ['US/CA/LA']);
+  assert.equal(params.get('regionMode'), 'rule-predicted');
+  setRegionParams(params, null, 'US');
+  assert.equal(params.toString(), 'lang=zh-CN');
+  assert.throws(() => setRegionParams(params, 'GB/SCT', 'US'));
+});
+
+test('inventory checks exact parent paths and uses grounded display labels', () => {
+  assert.ok(validInventory(inventory, country));
+  assert.equal(validInventory(['US', 'US/CA/LA'], country), false);
+  assert.equal(validInventory(['US', 'US', 'US/CA'], country), false);
+  assert.equal(validInventory(['US', 'GB/SCT'], country), false);
+  assert.equal(regionPathLabel('US/CA'), 'California (US/CA)');
+  assert.equal(regionPathLabel('ZZ/A/B'), 'ZZ/A/B');
+});
+
+test('inventory is year-specific and rejects missing or cross-country metadata', async () => {
+  await withFetch(async input => {
+    const url = new URL(String(input));
+    assert.equal(url.searchParams.get('year'), '2027');
+    assert.equal(url.searchParams.get('description'), 'false');
+    assert.equal(url.searchParams.has('jurisdiction'), false);
+    return json({ ...data, jurisdiction: null });
+  }, async () => { assert.deepEqual(await fetchRegionInventory(country, year), inventory.slice(1)); });
+  await withFetch(async () => json({ ...data, jurisdiction: null, year: 2026 }), async () => {
+    await assert.rejects(fetchRegionInventory(country, year), /Invalid region inventory/);
+  });
+});
+
+test('deduplicates concurrent identical requests without caching completed or blocked results', async () => {
+  let calls = 0;
+  await withFetch(async (input, init) => {
+    calls++;
+    const url = new URL(String(input));
+    assert.equal(url.searchParams.get('jurisdiction'), path);
+    assert.equal(url.searchParams.get('regionMode'), 'rule-predicted');
+    assert.equal(init?.cache, 'no-store');
+    return calls === 1 ? json(data) : json({}, 503);
+  }, async () => {
+    const result = await Promise.all([fetchRegionalYear(year, country, path, 'public'), fetchRegionalYear(year, country, path, 'public')]);
+    assert.equal(calls, 1);
+    assert.deepEqual(result[0].holidays, [row]);
+    assert.deepEqual(result[0], result[1]);
+    const blocked = await fetchRegionalYear(year, country, path, 'public');
+    assert.equal(calls, 2);
+    assert.equal(blocked.quality.status, 'unavailable');
+    assert.deepEqual(blocked.holidays, []);
+  });
+});
+
+test('regional requests never accept national, wrong-year, wrong-path, wrong-scope or incomplete data', async () => {
+  for (const payload of [
+    { ...data, jurisdiction: null }, { ...data, year: 2028 }, { ...data, jurisdiction: 'US/NY' }, { ...data, scope: 'all' },
+    { ...data, qualityByCountry: { US: { status: 'partial', verification: 'rule-predicted' } } },
+    { ...data, qualityByCountry: { US: { status: 'complete' } } },
+    { ...data, holidays: [{ ...row, jurisdiction: 'US/NY' }] },
+    { ...data, holidays: [{ ...row, legalNature: 'bank' }] },
+    { ...data, holidays: [{ ...row, verification: undefined }] }, { ...data, holidays: [{ ...row, date: '2027-02-31' }] },
+    { ...data, holidays: [row, { ...row, id: 'ev1-'+'b'.repeat(64) }] }
+  ]) {
+    await withFetch(async () => json(payload), async () => {
+      const result = await fetchRegionalYear(year, country, path, 'public');
+      assert.equal(result.quality.status, 'unavailable');
+      assert.equal(result.holidays.length, 0);
+    });
+  }
+});
+
+test('region and scope are separate in-flight keys; public accepts regional statutory rows', async () => {
+  const calls: string[] = [];
+  await withFetch(async input => {
+    const url = new URL(String(input)), scope = url.searchParams.get('scope'), region = url.searchParams.get('jurisdiction');
+    calls.push(`${region}:${scope}`);
+    return json({ ...data, scope, jurisdiction: region, holidays: [{ ...row, jurisdiction: region }] });
+  }, async () => {
+    const results = await Promise.all([fetchRegionalYear(year, country, path, 'public'), fetchRegionalYear(year, country, path, 'all'), fetchRegionalYear(year, country, 'US/NY', 'public')]);
+    assert.equal(calls.length, 3);
+    assert.ok(results.every(result => result.quality.status === 'complete'));
+    assert.equal(results[0].holidays[0].scope, 'extended');
+    assert.equal(results[2].holidays[0].jurisdiction, 'US/NY');
+  });
+});
+
+test('out-of-range and inconsistent requests never hit the network', async () => {
+  await withFetch(async () => { throw new Error('Unexpected request'); }, async () => {
+    for (const [y, p] of [[2014, path], [2036, path], [year, 'GB/SCT']] as const) {
+      assert.equal((await fetchRegionalYear(y, country, p, 'public')).quality.status, 'unavailable');
+    }
+    await assert.rejects(fetchRegionInventory(country, 2036));
+  });
+});
+
+test('subscription is rolling, exact, and refused on incomplete or non-ICS responses', async () => {
+  const url = buildSubscriptionUrl(country, 'public', path, 'https://example.test');
+  const params = new URL(url).searchParams;
+  assert.equal(params.get('country'), country);
+  assert.equal(params.get('jurisdiction'), path);
+  assert.equal(params.get('regionMode'), 'rule-predicted');
+  assert.equal(params.get('years'), '2');
+  assert.equal(params.has('year'), false);
+  assert.equal(new URL(buildSubscriptionUrl(country, 'all', null, 'https://example.test')).searchParams.has('jurisdiction'), false);
+  await withFetch(async () => new Response('BEGIN:VCALENDAR\r\nX-WR-CALNAME:US (US/CA, rule-predicted) holidays\r\nEND:VCALENDAR\r\n', { headers: { 'Content-Type': 'text/calendar; charset=utf-8' } }), async () => { assert.equal(await checkSubscription(url), true); });
+  await withFetch(async () => new Response('BEGIN:VCALENDAR\r\n', { headers: { 'Content-Type': 'text/calendar' } }), async () => { assert.equal(await checkSubscription(url), false); });
+  await withFetch(async () => new Response('BEGIN:VCALENDAR\r\nX-WR-CALNAME:US holidays\r\nEND:VCALENDAR\r\n', { headers: { 'Content-Type': 'text/calendar' } }), async () => { assert.equal(await checkSubscription(url), false); });
+  await withFetch(async () => new Response('Incomplete', { status: 503 }), async () => { assert.equal(await checkSubscription(url), false); });
+});

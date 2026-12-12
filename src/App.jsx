@@ -1,8 +1,9 @@
-import React, { useCallback, useEffect, useMemo, useState, lazy, Suspense } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react';
 import { Globe, Info, Calendar as CalendarViewIcon, List, Menu, X, Search } from 'lucide-react';
 import Calendar from './components/Calendar';
 import HolidayListView from './components/HolidayListView';
 import CountryFilter from './components/CountryFilter';
+import RegionSelector from './components/RegionSelector';
 import Legend from './components/Legend';
 import LanguageSelector from './components/LanguageSelector';
 import ThemeSelector from './components/ThemeSelector';
@@ -29,6 +30,7 @@ import { getScopeForCategory, matchesCategory } from './utils/categoryUtils';
 import { getHolidayType } from './utils/holidayColors';
 import { parseDateKey } from './utils/dateUtils';
 import { resolveSharedHoliday } from './utils/calendarExport';
+import { readRegionSelection, validRegion, regionPathLabel } from './services/regionalCalendar';
 
 const AboutModal = lazy(() => import('./components/AboutModal'));
 const HolidayModal = lazy(() => import('./components/HolidayModal'));
@@ -51,7 +53,10 @@ const SHARED_HOLIDAY = (() => {
     return null;
   }
 
-  return { name, date, country, id: params.get('holidayId') };
+  const region = readRegionSelection(params, params.has('countries') ? params.get('countries').split(',') : [country]);
+  return { name, date, country, id: params.get('holidayId'), jurisdiction: region.path,
+    invalid: region.invalid || (region.path && !validRegion(region.path, country)),
+    scope: region.path ? getScopeForCategory(params.get('category') || 'public') : 'all' };
 })();
 
 function App() {
@@ -71,6 +76,30 @@ function App() {
   });
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [activeModalHoliday, setActiveModalHoliday] = useState(null);
+  const [region, setRegion] = useState(() => readRegionSelection(new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search), selectedCountries));
+  const [shareFailed, setShareFailed] = useState(false);
+  const sharedCancelled = useRef(false);
+  const invalidRegion = region.invalid || Boolean(region.path && (selectedCountries.length !== 1 || !validRegion(region.path, selectedCountries[0])));
+  const jurisdiction = invalidRegion ? null : region.path;
+  const dataCountries = invalidRegion ? [] : selectedCountries;
+  const changeRegion = useCallback(path => {
+    sharedCancelled.current = true;
+    setShareFailed(false);
+    setActiveModalHoliday(null);
+    setIsSearchOpen(false);
+    setRegion({ path, invalid: false });
+  }, []);
+  const changeCountries = useCallback(codes => {
+    changeRegion(null);
+    updateSelectedCountries(codes);
+  }, [changeRegion, updateSelectedCountries]);
+  const changeCategory = useCallback(category => {
+    sharedCancelled.current = true;
+    setShareFailed(false);
+    setActiveModalHoliday(null);
+    setIsSearchOpen(false);
+    setSelectedCategory(category);
+  }, []);
 
   const { t, language } = useTranslation();
   const countries = useCountries();
@@ -83,12 +112,13 @@ function App() {
   const { holidaysByDate, qualityByCountry, loading, error, retry } = useMonthHolidays({
     year: currentDate.getFullYear(),
     month: currentDate.getMonth(),
-    countries: selectedCountries,
-    scope
+    countries: dataCountries,
+    scope,
+    jurisdiction
   });
 
   const [qualityReloadToken, setQualityReloadToken] = useState(0);
-  const upcoming = useUpcomingHolidays({ countries: selectedCountries, scope, limit: 3, reloadToken: qualityReloadToken });
+  const upcoming = useUpcomingHolidays({ countries: dataCountries, scope, jurisdiction, limit: 3, reloadToken: qualityReloadToken });
   const retryData = useCallback(() => {
     retry();
     setQualityReloadToken(token => token + 1);
@@ -151,21 +181,30 @@ function App() {
     let isActive = true;
 
     const openSharedHoliday = async () => {
+      if (SHARED_HOLIDAY.invalid) {
+        if (isActive && !sharedCancelled.current) setShareFailed(true);
+        return;
+      }
       const holidays = await fetchHolidaysForCountry(
         Number(SHARED_HOLIDAY.date.slice(0, 4)),
         SHARED_HOLIDAY.country,
-        { scope: 'all' }
+        { scope: SHARED_HOLIDAY.scope, jurisdiction: SHARED_HOLIDAY.jurisdiction }
       );
 
       const holiday = resolveSharedHoliday(holidays, SHARED_HOLIDAY);
 
-      if (!isActive || !holiday) return;
+      if (!isActive || sharedCancelled.current) return;
+      if (!holiday) {
+        setShareFailed(true);
+        return;
+      }
 
       openHoliday({ holiday, date: parseDateKey(holiday.date) });
     };
 
     openSharedHoliday().catch(error => {
       console.warn('Error opening shared holiday:', error);
+      if (isActive && !sharedCancelled.current) setShareFailed(true);
     });
 
     return () => {
@@ -211,7 +250,9 @@ function App() {
     currentView,
     currentMonthKey,
     selectedCountries,
-    category: selectedCategory
+    category: selectedCategory,
+    jurisdiction,
+    invalidRegion
   });
 
   const faqItems = useMemo(() => {
@@ -225,8 +266,8 @@ function App() {
   }, [currentDate, t]);
 
   const localizedLocale = getLocaleFromLanguage(language);
-  const seoTitle = `${t('app.title')} | ${currentView === 'calendar' ? t('listView.calendarView') : t('listView.listView')}`;
-  const seoDescription = `${t('app.subtitle')}. ${monthLabel ? `${monthLabel} ${currentDate.getFullYear()}. ` : ''}${selectionSummary}. ${t('legend.note')}`;
+  const seoTitle = `${t('app.title')} | ${jurisdiction ? regionPathLabel(jurisdiction) : currentView === 'calendar' ? t('listView.calendarView') : t('listView.listView')}`;
+  const seoDescription = `${t('app.subtitle')}. ${monthLabel ? `${monthLabel} ${currentDate.getFullYear()}. ` : ''}${selectionSummary}. ${jurisdiction ? t('region.predicted') : t('legend.note')}`;
   const seoImage = `${typeof window !== 'undefined' ? window.location.origin : 'https://holidays.orangely.xyz'}/logo.png`;
 
   const alternateLinks = useMemo(() => ([
@@ -284,7 +325,8 @@ function App() {
     image: seoImage,
     locale: localizedLocale,
     structuredData,
-    alternateLinks
+    alternateLinks,
+    noIndex: Boolean(jurisdiction || invalidRegion)
   });
 
   const renderHeaderControls = (isMobile = false) => (
@@ -440,7 +482,7 @@ function App() {
                 <button
                   key={code}
                   type="button"
-                  onClick={() => updateSelectedCountries(selectedCountries.filter(selected => selected !== code))}
+                  onClick={() => changeCountries(selectedCountries.filter(selected => selected !== code))}
                   className="group flex items-center gap-1.5 rounded-full border border-fuchsia-200/70 dark:border-fuchsia-800/70 bg-fuchsia-50/65 dark:bg-fuchsia-950/40 px-2.5 py-1 text-xs sm:text-sm text-fuchsia-800 dark:text-fuchsia-200 transition-colors hover:bg-fuchsia-100/80 focus:outline-none focus:ring-2 focus:ring-fuchsia-400"
                   aria-label={`Remove ${getCountryDisplayName(code, language)}`}
                 >
@@ -454,7 +496,7 @@ function App() {
 
           <CategoryFilter
             selectedCategory={selectedCategory}
-            onCategoryChange={setSelectedCategory}
+            onCategoryChange={changeCategory}
           />
         </div>
 
@@ -468,7 +510,7 @@ function App() {
             <CountryFilter
               countries={countries}
               selectedCountries={selectedCountries}
-              onCountriesChange={updateSelectedCountries}
+              onCountriesChange={changeCountries}
               isLoadingLocation={isLoadingLocation}
               locationDetected={locationDetected}
             />
@@ -482,6 +524,15 @@ function App() {
             aria-live="polite"
             aria-label="Holiday results"
           >
+            <RegionSelector
+              key={JSON.stringify([selectedCountries, invalidRegion])}
+              country={selectedCountries.length === 1 ? selectedCountries[0] : null}
+              year={currentDate.getFullYear()} scope={scope} jurisdiction={jurisdiction}
+              invalid={invalidRegion} onChange={changeRegion}
+            />
+            {shareFailed && <p role="alert" className="surface-card rounded-xl p-3 text-sm">{t('region.shareUnavailable')}</p>}
+            {!invalidRegion && <>
+            {jurisdiction && !loading && error && <p role="alert" className="surface-card rounded-xl p-3 text-sm text-amber-800 dark:text-amber-200">{t('region.unavailable')}</p>}
             {!loading && <DataQualityNotice qualityByCountry={qualityByCountry} onRetry={retryData} />}
             {currentView === 'calendar' ? (
               <Calendar
@@ -519,15 +570,16 @@ function App() {
               {!loading && Object.values(qualityByCountry).every(quality => quality.status === 'complete') && <HolidayBreakdownWidget
                 monthHolidays={holidaysByDate}
                 selectedCategory={selectedCategory}
-                onSelectCategory={setSelectedCategory}
+                onSelectCategory={changeCategory}
               />}
-              <CulturalTriviaWidget
+              {!jurisdiction && <CulturalTriviaWidget
                 monthHolidays={holidaysByDate}
                 onSelectHoliday={openHoliday}
                 currentDate={currentDate}
-              />
+              />}
             </div>
 
+            </>}
             {faqItems.length > 0 && (
               <section className="surface-card rounded-[28px] p-4 sm:p-6 animate-fade-in-up" aria-labelledby="faq-heading">
                 <h2 id="faq-heading" className="text-lg sm:text-xl font-semibold text-slate-900 dark:text-white mb-4">
@@ -553,15 +605,17 @@ function App() {
       </main>
 
       <HolidaySearchModal
-        isOpen={isSearchOpen}
+        key={JSON.stringify([dataCountries, jurisdiction, scope, currentDate.getFullYear()])}
+        isOpen={isSearchOpen && !invalidRegion}
         onClose={() => setIsSearchOpen(false)}
         onSelectHoliday={openHoliday}
         currentYear={currentDate.getFullYear()}
-        selectedCountries={selectedCountries}
+        selectedCountries={dataCountries}
         scope={scope}
+        jurisdiction={jurisdiction}
       />
 
-      {activeModalHoliday && (
+      {activeModalHoliday && !invalidRegion && (
         <Suspense fallback={null}>
           <HolidayModal
             date={activeModalHoliday.date}

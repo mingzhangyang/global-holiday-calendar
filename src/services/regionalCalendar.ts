@@ -1,0 +1,157 @@
+// Region requests deliberately never use national or stale persistent caches.
+// Only identical in-flight requests are shared; a new request rechecks readiness.
+import type { Holiday, HolidayDataQuality, RequestScope } from '../types';
+
+export const REGION_MODE = 'rule-predicted';
+const PATH = /^[A-Z]{2}(?:\/[A-Z0-9_-]+){1,2}$/;
+const COUNTRY = /^[A-Z]{2}$/;
+const EVENT = /^ev1-[a-f0-9]{64}$/;
+const UID = /^[A-Za-z0-9%_.!'()~*-]+@global-holiday-calendar$/;
+export const MIN_DATA_YEAR = 2015;
+export const MAX_DATA_YEAR = 2035;
+
+export function validRegion(path: unknown, country: string): path is string {
+  return typeof path === 'string' && PATH.test(path) && path.split('/')[0] === country;
+}
+
+export function readRegionSelection(params: URLSearchParams, countries: string[]) {
+  const paths = params.getAll('jurisdiction'), modes = params.getAll('regionMode');
+  if (!paths.length && !modes.length) return { path: null, invalid: false };
+  if (paths.length !== 1 || modes.length !== 1 || modes[0] !== REGION_MODE || countries.length !== 1 || !validRegion(paths[0], countries[0])) {
+    return { path: null, invalid: true };
+  }
+  return { path: paths[0], invalid: false };
+}
+
+export function setRegionParams(params: URLSearchParams, path: string | null | undefined, country: string) {
+  params.delete('jurisdiction');
+  params.delete('regionMode');
+  if (path != null) {
+    if (!validRegion(path, country)) throw new Error('Invalid region selection');
+    params.set('jurisdiction', path);
+    params.set('regionMode', REGION_MODE);
+  }
+}
+
+function apiUrl(endpoint: string, country: string, scope: RequestScope, path?: string | null, origin = typeof window === 'undefined' ? 'http://localhost' : window.location.origin) {
+  if (!COUNTRY.test(country) || !['public', 'all'].includes(scope)) throw new Error('Invalid calendar selection');
+  const url = new URL(endpoint, origin);
+  url.searchParams.set('country', country);
+  url.searchParams.set('scope', scope);
+  setRegionParams(url.searchParams, path, country);
+  return url;
+}
+
+function validYear(year: number) {
+  return Number.isInteger(year) && year >= MIN_DATA_YEAR && year <= MAX_DATA_YEAR;
+}
+
+export function validInventory(value: unknown, country: string): value is string[] {
+  if (!COUNTRY.test(country) || !Array.isArray(value) || !value.includes(country)) return false;
+  const paths = new Set(value);
+  return paths.size === value.length && value.every(path => path === country ||
+    (validRegion(path, country) && paths.has(path.slice(0, path.lastIndexOf('/')))));
+}
+
+export async function fetchRegionInventory(country: string, year: number, signal?: AbortSignal): Promise<string[]> {
+  if (!validYear(year)) throw new Error('Invalid year');
+  const url = apiUrl('/api/holidays', country, 'public');
+  url.searchParams.set('year', String(year));
+  url.searchParams.set('description', 'false');
+  const response = await fetch(url, { cache: 'no-store', signal });
+  if (!response.ok) throw new Error('Region inventory unavailable');
+  const data = await response.json();
+  if (data.countryCode !== country || data.year !== year || data.scope !== 'public' || data.jurisdiction != null ||
+      data.qualityByCountry?.[country]?.status !== 'complete' || !validInventory(data.jurisdictionInventory, country)) {
+    throw new Error('Invalid region inventory');
+  }
+  return data.jurisdictionInventory.filter((path: string) => path !== country).sort();
+}
+
+function validCalendarDate(date: unknown, year: number): date is string {
+  if (typeof date !== 'string' || !new RegExp(`^${year}-\\d{2}-\\d{2}$`).test(date)) return false;
+  const parsed = new Date(`${date}T00:00:00Z`);
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date;
+}
+
+type RegionResult = { holidays: Holiday[]; quality: HolidayDataQuality };
+const pending = new Map<string, Promise<RegionResult>>();
+const unavailable = (): RegionResult => ({ holidays: [], quality: { status: 'unavailable', verification: REGION_MODE } });
+
+export async function fetchRegionalYear(year: number, country: string, path: string, scope: RequestScope, includeDescription = true): Promise<RegionResult> {
+  if (!validYear(year) || !validRegion(path, country)) return unavailable();
+  const url = apiUrl('/api/holidays', country, scope, path);
+  url.searchParams.set('year', String(year));
+  if (!includeDescription) url.searchParams.set('description', 'false');
+  const key = url.toString();
+  const existing = pending.get(key);
+  if (existing) return existing;
+  const request = (async () => {
+    try {
+      const response = await fetch(url, { cache: 'no-store' });
+      if (!response.ok) return unavailable();
+      const data = await response.json();
+      const quality = data.qualityByCountry?.[country];
+      if (data.countryCode !== country || data.year !== year || data.scope !== scope || data.jurisdiction !== path ||
+          quality?.status !== 'complete' || quality.verification !== REGION_MODE ||
+          !validInventory(data.jurisdictionInventory, country) || !data.jurisdictionInventory.includes(path) ||
+          !Array.isArray(data.holidays)) return unavailable();
+      const ids = new Set<string>(), uids = new Set<string>();
+      for (const row of data.holidays) {
+        if (!row || row.countryCode !== country || row.jurisdiction !== path || row.verification !== REGION_MODE ||
+            row.applicability !== 'exact-engine-path' || row.identity?.status !== 'adopted' || typeof row.id !== 'string' || !EVENT.test(row.id) ||
+            typeof row.icsUid !== 'string' || !UID.test(row.icsUid) || ids.has(row.id) || uids.has(row.icsUid) ||
+            !validCalendarDate(row.date, year) ||
+            typeof row.name !== 'string' || !row.name.trim() ||
+            (scope === 'public' && row.legalNature !== 'statutory')) return unavailable();
+        ids.add(row.id); uids.add(row.icsUid);
+      }
+      return { holidays: data.holidays, quality };
+    } catch {
+      return unavailable();
+    }
+  })().finally(() => pending.delete(key));
+  pending.set(key, request);
+  return request;
+}
+
+// Keep the link rolling, independent of the month being browsed. Check the
+// exact subscription before offering it, since any year can be blocked.
+export function buildSubscriptionUrl(country: string, scope: RequestScope, path?: string | null, origin?: string) {
+  const url = apiUrl('/api/holidays.ics', country, scope, path, origin);
+  url.searchParams.set('years', '2');
+  return url.toString();
+}
+
+export async function checkSubscription(url: string, signal?: AbortSignal): Promise<boolean> {
+  try {
+    const response = await fetch(url, { cache: 'no-store', signal });
+    if (!response.ok || !/^text\/calendar\b/i.test(response.headers.get('Content-Type') ?? '')) return false;
+    const body = await response.text();
+    if (!body.startsWith('BEGIN:VCALENDAR\r\n') || !body.endsWith('END:VCALENDAR\r\n')) return false;
+    const path = new URL(url).searchParams.get('jurisdiction');
+    if (path) {
+      const lines = body.replace(/\r\n[ \t]/g, '').split('\r\n');
+      const title = lines.find(line => line.startsWith('X-WR-CALNAME:'));
+      if (!title?.includes(path) || !title.includes(REGION_MODE)) return false;
+      if (lines.filter(line => line === 'BEGIN:VEVENT').length !== lines.filter(line => line === 'STATUS:TENTATIVE').length ||
+          lines.some(line => line === 'STATUS:CONFIRMED')) return false;
+    }
+    return true;
+  } catch { return false; }
+}
+
+// Friendly labels for common, exact provider paths. Unknown paths retain
+// their actual codes rather than guessing names or inferring ISO equivalence.
+const labels: Record<string, string> = {
+  'GB/ENG': 'England', 'GB/SCT': 'Scotland', 'GB/WLS': 'Wales', 'GB/NIR': 'Northern Ireland', 'GB/ALD': 'Alderney',
+  'AU/ACT': 'Australian Capital Territory', 'AU/NSW': 'New South Wales', 'AU/NT': 'Northern Territory', 'AU/QLD': 'Queensland', 'AU/SA': 'South Australia', 'AU/TAS': 'Tasmania', 'AU/VIC': 'Victoria', 'AU/WA': 'Western Australia',
+  'CA/AB': 'Alberta', 'CA/BC': 'British Columbia', 'CA/MB': 'Manitoba', 'CA/NB': 'New Brunswick', 'CA/NL': 'Newfoundland and Labrador', 'CA/NS': 'Nova Scotia', 'CA/NT': 'Northwest Territories', 'CA/NU': 'Nunavut', 'CA/ON': 'Ontario', 'CA/PE': 'Prince Edward Island', 'CA/QC': 'Québec', 'CA/SK': 'Saskatchewan', 'CA/YT': 'Yukon',
+  'DE/BB': 'Brandenburg', 'DE/BE': 'Berlin', 'DE/BW': 'Baden-Württemberg', 'DE/BY': 'Bayern', 'DE/HB': 'Bremen', 'DE/HE': 'Hessen', 'DE/HH': 'Hamburg', 'DE/MV': 'Mecklenburg-Vorpommern', 'DE/NI': 'Niedersachsen', 'DE/NW': 'Nordrhein-Westfalen', 'DE/RP': 'Rheinland-Pfalz', 'DE/SH': 'Schleswig-Holstein', 'DE/SL': 'Saarland', 'DE/SN': 'Sachsen', 'DE/ST': 'Sachsen-Anhalt', 'DE/TH': 'Thüringen',
+  'US/AK':'Alaska','US/AL':'Alabama','US/AR':'Arkansas','US/AZ':'Arizona','US/CA':'California','US/CO':'Colorado','US/CT':'Connecticut','US/DC':'District of Columbia','US/DE':'Delaware','US/FL':'Florida','US/GA':'Georgia','US/HI':'Hawaii','US/IA':'Iowa','US/ID':'Idaho','US/IL':'Illinois','US/IN':'Indiana','US/KS':'Kansas','US/KY':'Kentucky','US/LA':'Louisiana','US/MA':'Massachusetts','US/MD':'Maryland','US/ME':'Maine','US/MI':'Michigan','US/MN':'Minnesota','US/MO':'Missouri','US/MS':'Mississippi','US/MT':'Montana','US/NC':'North Carolina','US/ND':'North Dakota','US/NE':'Nebraska','US/NH':'New Hampshire','US/NJ':'New Jersey','US/NM':'New Mexico','US/NV':'Nevada','US/NY':'New York','US/OH':'Ohio','US/OK':'Oklahoma','US/OR':'Oregon','US/PA':'Pennsylvania','US/RI':'Rhode Island','US/SC':'South Carolina','US/SD':'South Dakota','US/TN':'Tennessee','US/TX':'Texas','US/UT':'Utah','US/VA':'Virginia','US/VT':'Vermont','US/WA':'Washington','US/WI':'Wisconsin','US/WV':'West Virginia','US/WY':'Wyoming',
+  'US/CA/LA': 'Los Angeles', 'US/LA/NO': 'New Orleans'
+};
+export function regionPathLabel(path: string): string {
+  const name = labels[path];
+  return name ? `${name} (${path})` : path;
+}

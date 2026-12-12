@@ -14,6 +14,7 @@ export interface SeoOptions {
   locale: string;
   structuredData: unknown;
   alternateLinks?: AlternateLink[];
+  noIndex?: boolean;
 }
 
 function upsertMeta(selector: string, attributes: Record<string, string>, content: string): void {
@@ -37,7 +38,8 @@ export function useSeo({
   image,
   locale,
   structuredData,
-  alternateLinks = []
+  alternateLinks = [],
+  noIndex = false
 }: SeoOptions) {
   useEffect(() => {
     if (typeof document === 'undefined') {
@@ -46,6 +48,7 @@ export function useSeo({
 
     document.title = title;
     document.documentElement.lang = language || 'en';
+    upsertMeta('meta[name="robots"]', { name: 'robots' }, noIndex ? 'noindex, follow' : 'index, follow');
 
     upsertMeta('meta[name="description"]', { name: 'description' }, description);
     upsertMeta('meta[property="og:title"]', { property: 'og:title' }, title);
@@ -86,5 +89,5 @@ export function useSeo({
       document.head.appendChild(structuredDataScript);
     }
     structuredDataScript.textContent = JSON.stringify(structuredData);
-  }, [title, description, language, canonical, image, locale, structuredData, alternateLinks]);
+  }, [title, description, language, canonical, image, locale, structuredData, alternateLinks, noIndex]);
 }

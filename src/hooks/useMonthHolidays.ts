@@ -22,12 +22,14 @@ export function useMonthHolidays({
   year,
   month,
   countries,
-  scope = 'public'
+  scope = 'public',
+  jurisdiction = null
 }: {
   year: number;
   month: number;
   countries: string[];
   scope?: RequestScope;
+  jurisdiction?: string | null;
 }) {
   const [state, setState] = useState<MonthHolidaysState>({
     holidaysByDate: {},
@@ -40,8 +42,11 @@ export function useMonthHolidays({
   const requestIdRef = useRef(0);
 
   const selected = useStableCountries(countries);
+  const key = JSON.stringify([year, month, selected, scope, jurisdiction, reloadToken]);
+  const [stateKey, setStateKey] = useState('');
 
   useEffect(() => {
+    setStateKey(key);
     if (selected.length === 0) {
       setState({ holidaysByDate: {}, failedCountries: [], qualityByCountry: {}, loading: false, error: null });
       return undefined;
@@ -52,7 +57,7 @@ export function useMonthHolidays({
 
     setState({ holidaysByDate: {}, failedCountries: [], qualityByCountry: {}, loading: true, error: null });
 
-    getHolidaysForMonth(year, month, selected, { scope })
+    getHolidaysForMonth(year, month, selected, { scope, jurisdiction })
       .then(({ holidaysByDate, failedCountries, qualityByCountry }) => {
         if (!isActive || requestId !== requestIdRef.current) return;
 
@@ -82,11 +87,12 @@ export function useMonthHolidays({
     return () => {
       isActive = false;
     };
-  }, [year, month, selected, scope, reloadToken]);
+  }, [year, month, selected, scope, jurisdiction, reloadToken, key]);
 
   const retry = useCallback(() => {
     setReloadToken(token => token + 1);
   }, []);
 
+  if (stateKey !== key) return { holidaysByDate: {}, failedCountries: [], qualityByCountry: {}, loading: selected.length > 0, error: null, retry };
   return { ...state, retry };
 }
