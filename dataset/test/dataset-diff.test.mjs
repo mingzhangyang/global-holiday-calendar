@@ -7,11 +7,11 @@ import { readSnapshot, compareSnapshots } from '../lib/dataset-diff.mjs';
 
 const row = (id, date, extra = {}) => ({ id, date, name: id, type: 'public', scope: 'public', global: true, providerType: 'public', ...extra });
 const write = (path, value) => writeFile(path, JSON.stringify(value));
-async function fixture(root, rows, schema = 'global-holiday-dataset-v1') {
+async function fixture(root, rows, schema = 'global-holiday-dataset-v1', inventory = ['XX'], inputHash = 'baseline') {
   await mkdir(join(root, 'holidays', 'XX'), { recursive: true });
   await write(join(root, 'countries.json'), { countries: [{ code: 'XX' }] });
-  await write(join(root, 'manifest.json'), { schema, countryCount: 1, shardCount: 1, rowCount: rows.length, years: [2027, 2027] });
-  await write(join(root, 'holidays/XX/2027.json'), { schema, country: 'XX', year: 2027, holidays: rows });
+  await write(join(root, 'manifest.json'), { schema, countryCount: 1, shardCount: 1, rowCount: rows.length, years: [2027, 2027], inputHash });
+  await write(join(root, 'holidays/XX/2027.json'), { schema, country: 'XX', year: 2027, holidays: rows, ...(schema === 'global-holiday-dataset-v2' ? { jurisdictionInventory: inventory } : {}) });
 }
 
 test('reports exact additions, removals, legal classification changes and coverage', async () => {
@@ -67,5 +67,28 @@ test('explicit v1 to v2 scope migration requires the exact same identities and n
     await fixture(after, [current, row('new', '2027-03-01')], 'global-holiday-dataset-v2');
     const added = await readSnapshot(after);
     assert.throws(() => compareSnapshots(original, added, { scopeMigration: true }), /added or removed identities/);
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+
+
+test('v2 isolation reports inventory-only changes, but ignores path ordering and inputHash', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'holiday-inventory-diff-'));
+  try {
+    const before = join(root, 'before'), after = join(root, 'after');
+    const data = [row('same', '2027-01-01')], schema = 'global-holiday-dataset-v2';
+    await fixture(before, data, schema, ['XX', 'XX/A', 'XX/A/X']);
+    const old = await readSnapshot(before);
+    await fixture(after, data, schema, ['XX/A/X', 'XX', 'XX/A'], 'new-input');
+    const reordered = compareSnapshots(old, await readSnapshot(after));
+    assert.ok(Object.values(reordered.coverage).every(entries => entries.length === 0));
+    await fixture(after, data, schema, ['XX', 'XX/A', 'XX/B'], 'new-input');
+    const diff = compareSnapshots(old, await readSnapshot(after));
+    assert.deepEqual(diff.counts, { rowsBefore: 1, rowsAfter: 1, added: 0, removed: 0, changed: 0 });
+    assert.deepEqual(diff.coverage.changedJurisdictionInventories, [{ shard: 'XX/2027', added: ['XX/B'], removed: ['XX/A/X'] }]);
+    assert.ok(Object.values(diff.coverage).some(entries => entries.length));
+    for (const invalid of [null, ['XX', 'XX/A/X'], ['XX', 'XX']]) {
+      await fixture(after, data, schema, invalid);
+      await assert.rejects(readSnapshot(after), /invalid snapshot jurisdiction inventory/);
+    }
   } finally { await rm(root, { recursive: true, force: true }); }
 });
