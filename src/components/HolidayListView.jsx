@@ -27,6 +27,9 @@ const HolidayListView = ({
   const [expandedDates, setExpandedDates] = useState(() => new Set());
   const { t, language } = useTranslation();
   const locale = getLocaleFromLanguage(language);
+  const dateFormatter = useMemo(() => new Intl.DateTimeFormat(locale, {
+    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+  }), [locale]);
   const showLoadingState = useDelayedLoading(loading);
   const { navigateMonth, swipeHandlers } = useMonthNavigation(onCurrentDateChange);
 
@@ -55,12 +58,9 @@ const HolidayListView = ({
 
   const formatDate = (date) => {
     const isToday = date.toDateString() === new Date().toDateString();
-    const formatted = date.toLocaleDateString(locale, {
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    });
+    const formatted = Number.isNaN(date.getTime())
+      ? date.toLocaleDateString(locale)
+      : dateFormatter.format(date);
 
     return isToday ? t('listView.todayDate', { date: formatted }) : formatted;
   };

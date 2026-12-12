@@ -5,6 +5,7 @@ import { useTranslation } from '../hooks/useI18n';
 import { fetchHolidays, searchHolidays } from '../services/holidayApi';
 import DataQualityNotice from './DataQualityNotice';
 import { parseDateKey } from '../utils/dateUtils';
+import { filterLocalHolidays } from '../utils/holidaySearch';
 import { getLocaleFromLanguage } from '../services/i18nService';
 import { getHolidayColor } from '../utils/holidayColors';
 import { getHolidayCountryLabel, getHolidayDisplayName } from '../utils/holidayDisplay';
@@ -15,7 +16,6 @@ import { SEARCH_COUNTRY_CODES } from '../../shared/search-countries.js';
 // A stable empty array: `selectedCountries || []` would hand a new value to
 // the memo below on every render.
 const EMPTY_COUNTRIES = [];
-const MAX_LOCAL_RESULTS = 15;
 
 /**
  * Search the countries the visitor selected. The wider search covers the
@@ -35,11 +35,13 @@ const HolidaySearchModal = ({ isOpen, onClose, onSelectHoliday, currentYear, sel
   const [globalError, setGlobalError] = useState(false);
   const [retryToken, setRetryToken] = useState(0);
   const globalRequest = useRef(null);
-  const inputRef = useRef(null);
   const resultsRef = useRef(null);
   const containerRef = useFocusTrap(isOpen, onClose);
   const { t, language } = useTranslation();
   const locale = getLocaleFromLanguage(language);
+  const resultDateFormatter = useMemo(() => isOpen ? new Intl.DateTimeFormat(locale, {
+    month: 'short', day: 'numeric'
+  }) : null, [isOpen, locale]);
 
   const countries = useStableCountries(selectedCountries || EMPTY_COUNTRIES);
 
@@ -49,8 +51,16 @@ const HolidaySearchModal = ({ isOpen, onClose, onSelectHoliday, currentYear, sel
     setSearchTerm('');
     setSelectedIndex(0);
     setGlobalResults(null);
-    const timeoutId = window.setTimeout(() => inputRef.current?.focus(), 50);
-    return () => window.clearTimeout(timeoutId);
+    return undefined;
+  }, [isOpen]);
+
+  // The focus trap focuses the input on open. Lock background scrolling
+  // for this dialog just as for the holiday detail and About dialogs.
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = previousOverflow; };
   }, [isOpen]);
 
   // The selected countries' year is already cached by the month views, so
@@ -94,17 +104,10 @@ const HolidaySearchModal = ({ isOpen, onClose, onSelectHoliday, currentYear, sel
 
   // Filtering a cached index is local; only the explicit global action
   // requests the server. Match the current query immediately.
-  const filteredHolidays = useMemo(() => {
-    if (!normalizedTerm) return localHolidays.slice(0, 8);
-
-    return localHolidays
-      .filter(holiday =>
-        holiday.name?.toLowerCase().includes(normalizedTerm) ||
-        holiday.localName?.toLowerCase().includes(normalizedTerm) ||
-        holiday.description?.toLowerCase().includes(normalizedTerm)
-      )
-      .slice(0, MAX_LOCAL_RESULTS);
-  }, [normalizedTerm, localHolidays]);
+  const filteredHolidays = useMemo(
+    () => filterLocalHolidays(localHolidays, normalizedTerm),
+    [normalizedTerm, localHolidays]
+  );
 
   const results = globalResults ?? filteredHolidays;
 
@@ -207,7 +210,6 @@ const HolidaySearchModal = ({ isOpen, onClose, onSelectHoliday, currentYear, sel
         <div className="flex shrink-0 items-center gap-2 border-b border-slate-200/80 dark:border-slate-800 p-3 sm:gap-3 sm:p-4">
           <Search size={20} className="text-teal-600 dark:text-teal-400 shrink-0" aria-hidden="true" />
           <input
-            ref={inputRef}
             type="text"
             value={searchTerm}
             onChange={handleSearchChange}
@@ -250,10 +252,10 @@ const HolidaySearchModal = ({ isOpen, onClose, onSelectHoliday, currentYear, sel
           ) : (
             results.map((holiday, index) => {
               const isSelected = index === selectedIndex;
-              const formatted = parseDateKey(holiday.date).toLocaleDateString(locale, {
-                month: 'short',
-                day: 'numeric'
-              });
+              const date = parseDateKey(holiday.date);
+              const formatted = Number.isNaN(date.getTime())
+                ? date.toLocaleDateString(locale)
+                : resultDateFormatter.format(date);
 
               return (
                 <button
@@ -261,7 +263,7 @@ const HolidaySearchModal = ({ isOpen, onClose, onSelectHoliday, currentYear, sel
                   type="button"
                   onClick={() => handleItemClick(holiday)}
                   onMouseEnter={() => setSelectedIndex(index)}
-                  className={`w-full flex items-center justify-between gap-3 p-3 rounded-2xl text-left transition-all ${
+                  className={`focus-ring w-full flex items-center justify-between gap-3 p-3 rounded-2xl text-left transition-all ${
                     isSelected
                       ? 'bg-teal-50/90 dark:bg-teal-950/60 text-teal-950 dark:text-teal-100 ring-1 ring-teal-200 dark:ring-teal-800'
                       : 'hover:bg-slate-50 dark:hover:bg-slate-800/60 text-slate-800 dark:text-slate-200'

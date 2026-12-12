@@ -180,6 +180,12 @@ export default {
   'search.resultCount': '{count} Ergebnisse',
 
   // 类别筛选
+  'categoryFilter.title': 'Feiertagskategorie',
+  'navigation.menuOpen': 'Navigationsmenü öffnen',
+  'navigation.menuClose': 'Navigationsmenü schließen',
+  'navigation.removeCountry': '{country} entfernen',
+  'navigation.filters': 'Länderfilter und Legende',
+  'navigation.results': 'Feiertagsergebnisse',
   'categoryFilter.all': 'Alle Anlässe',
   'categoryFilter.public': 'Gesetzliche Feiertage',
   'categoryFilter.cultural': 'Kulturfeste',

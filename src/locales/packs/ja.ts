@@ -180,6 +180,12 @@ export default {
   'search.resultCount': '{count} 件',
 
   // 类别筛选
+  'categoryFilter.title': '祝祭日のカテゴリ',
+  'navigation.menuOpen': 'ナビゲーションメニューを開く',
+  'navigation.menuClose': 'ナビゲーションメニューを閉じる',
+  'navigation.removeCountry': '{country}を削除',
+  'navigation.filters': '国の絞り込みと凡例',
+  'navigation.results': '祝祭日の検索結果',
   'categoryFilter.all': 'すべての行事',
   'categoryFilter.public': '国民の祝日',
   'categoryFilter.cultural': '伝統行事・祭',

@@ -180,6 +180,12 @@ export default {
   'search.resultCount': '{count} 筆結果',
 
   // 类别筛选
+  'categoryFilter.title': '節日類別',
+  'navigation.menuOpen': '開啟導覽選單',
+  'navigation.menuClose': '關閉導覽選單',
+  'navigation.removeCountry': '移除{country}',
+  'navigation.filters': '國家篩選與圖例',
+  'navigation.results': '節日結果',
   'categoryFilter.all': '全部節慶',
   'categoryFilter.public': '法定公休',
   'categoryFilter.cultural': '民俗節慶',
