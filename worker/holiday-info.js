@@ -104,6 +104,8 @@ async function callGemini(apiKey, prompt, model = DEFAULT_GEMINI_MODEL) {
   if ((data?.promptFeedback?.blockReason && data.promptFeedback.blockReason !== 'BLOCK_REASON_UNSPECIFIED') || ['SAFETY', 'RECITATION', 'BLOCKLIST', 'PROHIBITED_CONTENT', 'SPII'].includes(data?.candidates?.[0]?.finishReason)) {
     throw new ProviderFailure('blocked');
   }
+  // A non-empty prefix cut off by the token cap is not a complete background.
+  if (data?.candidates?.[0]?.finishReason === 'MAX_TOKENS') throw new ProviderFailure('incomplete');
   const parts = data?.candidates?.[0]?.content?.parts;
   const content = Array.isArray(parts) ? parts.filter(part => !part?.thought && typeof part?.text === 'string').map(part => part.text).join('') : '';
   if (!validBackground(content)) throw new ProviderFailure('invalid-content');
@@ -180,6 +182,7 @@ async function callZhipu(apiKey, prompt, model = DEFAULT_ZHIPU_MODEL) {
   });
 
   if (data?.choices?.[0]?.finish_reason === 'content_filter') throw new ProviderFailure('blocked');
+  if (data?.choices?.[0]?.finish_reason === 'length') throw new ProviderFailure('incomplete');
   const content = data?.choices?.[0]?.message?.content;
   if (!validBackground(content)) throw new ProviderFailure('invalid-content');
   return content;
