@@ -2,6 +2,7 @@ import React from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslation } from '../hooks/useI18n';
 import MonthYearPicker from './MonthYearPicker';
+import { MIN_DATA_YEAR, MAX_DATA_YEAR } from '../services/regionalCalendar';
 
 /**
  * The teal bar both month views wear: month picker, Today, previous/next, and
@@ -26,6 +27,7 @@ const MonthNavigationHeader = ({
         <button
           type="button"
           onClick={() => onNavigate(-1)}
+          disabled={currentDate.getFullYear() === MIN_DATA_YEAR && currentDate.getMonth() === 0}
           className="focus-ring rounded-full border border-teal-500 bg-teal-700/50 p-2.5 hover:bg-orange-500 hover:border-orange-500 transition-colors"
           aria-label={t('calendar.previousMonth')}
         >
@@ -52,6 +54,7 @@ const MonthNavigationHeader = ({
         <button
           type="button"
           onClick={() => onNavigate(1)}
+          disabled={currentDate.getFullYear() === MAX_DATA_YEAR && currentDate.getMonth() === 11}
           className="focus-ring rounded-full border border-teal-500 bg-teal-700/50 p-2.5 hover:bg-orange-500 hover:border-orange-500 transition-colors"
           aria-label={t('calendar.nextMonth')}
         >

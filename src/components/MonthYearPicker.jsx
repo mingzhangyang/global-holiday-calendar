@@ -2,8 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { ChevronDown, ChevronLeft, ChevronRight, Calendar as CalendarIcon } from 'lucide-react';
 import { useTranslation } from '../hooks/useI18n';
 
-const MIN_YEAR = 2020;
-const MAX_YEAR = 2030;
+import { MIN_DATA_YEAR as MIN_YEAR, MAX_DATA_YEAR as MAX_YEAR } from '../services/regionalCalendar';
 
 const MonthYearPicker = ({ currentDate, onDateChange, align = 'center' }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -71,7 +70,7 @@ const MonthYearPicker = ({ currentDate, onDateChange, align = 'center' }) => {
   const handleJumpToToday = (e) => {
     e.stopPropagation();
     const today = new Date();
-    setPickerYear(today.getFullYear());
+    setPickerYear(Math.min(MAX_YEAR, Math.max(MIN_YEAR, today.getFullYear())));
     onDateChange(today);
     setIsOpen(false);
   };

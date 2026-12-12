@@ -3,6 +3,7 @@
 import type { HolidayLike } from '../types';
 import { compactDate, escapeIcsText, nextDayCompact, serializeIcsLines } from '../../shared/ics-format.js';
 import { isSafeCalendarUid } from '../../shared/public-identity.js';
+import { setRegionParams, validRegion } from '../services/regionalCalendar';
 
 export { escapeIcsText };
 
@@ -125,6 +126,8 @@ export function buildHolidayShareUrl(holiday: ExportableHoliday, shareUrl?: stri
     url.searchParams.delete('holidayId');
     url.searchParams.delete('date');
     url.searchParams.delete('country');
+    url.searchParams.delete('jurisdiction');
+    url.searchParams.delete('regionMode');
 
     const date = String(holiday.date || '').split('T')[0];
     url.searchParams.set('holiday', holiday.name || holiday.localName || '');
@@ -137,6 +140,11 @@ export function buildHolidayShareUrl(holiday: ExportableHoliday, shareUrl?: stri
     const countryCode = holiday.countryCode || holiday.countryCodes?.[0];
     if (countryCode) {
       url.searchParams.set('country', countryCode);
+      url.searchParams.set('countries', countryCode);
+      if (holiday.verification === 'rule-predicted' && validRegion(holiday.jurisdiction, countryCode)) {
+        setRegionParams(url.searchParams, holiday.jurisdiction, countryCode);
+        url.searchParams.set('category', holiday.legalNature === 'statutory' ? 'public' : 'all');
+      }
     }
 
     // Land the reader on the month the holiday is in, not the month the
@@ -155,14 +163,15 @@ export function buildHolidayShareUrl(holiday: ExportableHoliday, shareUrl?: stri
 /** Canonical links resolve only the specified ID. Never open a different
  * same-name event. Legacy links still match name/date. */
 export function resolveSharedHoliday<T extends HolidayLike>(
-  holidays: T[], target: { id?: string | null; name: string; date: string }
+  holidays: T[], target: { id?: string | null; name: string; date: string; jurisdiction?: string | null }
 ): T | undefined {
+  const candidates = holidays.filter(row => target.jurisdiction ? row.jurisdiction === target.jurisdiction && row.verification === 'rule-predicted' : !row.jurisdiction);
   if (target.id !== undefined && target.id !== null) {
     if (!/^ev1-[a-f0-9]{64}$/.test(target.id)) return undefined;
-    return holidays.find(row => row.identity?.status === 'adopted' && row.id === target.id);
+    return candidates.find(row => row.identity?.status === 'adopted' && row.id === target.id);
   }
   const name = target.name.trim().toLowerCase();
-  return holidays.find(row => row.date === target.date &&
+  return candidates.find(row => row.date === target.date &&
     [row.name, row.localName].some(label => label?.trim().toLowerCase() === name));
 }
 

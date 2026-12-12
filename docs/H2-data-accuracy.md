@@ -393,3 +393,16 @@ backed data corrections are H2.3, not inferred from engine omissions.
 H2.2-C integrates regional selection, search and subscriptions in the UI.
 Full real-engine build, independent v2/v3 diff, Worker integration tests,
 asset-size/performance assessment and CI are release gates.
+
+## H2.2-C — region-aware product integration
+
+One country may select one exact provider path using the year-specific validated
+inventory. National comparison is unchanged. The client uses an isolated,
+nonpersistent regional request path and never falls back to national or stale
+rows after a regional error. Calendar, list, upcoming, search, event sharing
+and ICS use the same jurisdiction and explicit rule-predicted mode. The UI
+labels prediction, excludes national-only calculations from region calendars,
+and exposes no region-scoped AI legal explanation. A rolling two-year
+subscription is checked before exposing its exact URL. Region URLs are
+noindex; month controls respect 2015–2035. See [H2-region-ui.md](H2-region-ui.md)
+for acceptance and remaining official evidence requirements.

@@ -11,18 +11,23 @@ import type { Holiday, RequestScope } from '../types';
 export function useUpcomingHolidays({
   countries,
   scope = 'public',
+  jurisdiction = null,
   limit = 3,
   reloadToken = 0
 }: {
   countries: string[];
   scope?: RequestScope;
+  jurisdiction?: string | null;
   limit?: number;
   reloadToken?: number;
 }): { holidays: Holiday[]; incomplete: boolean; loading: boolean } {
   const [state, setState] = useState<{ holidays: Holiday[]; incomplete: boolean; loading: boolean }>({ holidays: [], incomplete: false, loading: true });
   const selected = useStableCountries(countries);
+  const key = JSON.stringify([selected, scope, jurisdiction, limit, reloadToken]);
+  const [stateKey, setStateKey] = useState('');
 
   useEffect(() => {
+    setStateKey(key);
     if (selected.length === 0) {
       setState({ holidays: [], incomplete: false, loading: false });
       return undefined;
@@ -31,7 +36,7 @@ export function useUpcomingHolidays({
     let isActive = true;
 
     setState({ holidays: [], incomplete: false, loading: true });
-    getUpcomingHolidayData({ fromDate: new Date(), countries: selected, scope, limit })
+    getUpcomingHolidayData({ fromDate: new Date(), countries: selected, scope, jurisdiction, limit })
       .then(result => {
         if (isActive) setState({ ...result, loading: false });
       })
@@ -43,7 +48,7 @@ export function useUpcomingHolidays({
     return () => {
       isActive = false;
     };
-  }, [selected, scope, limit, reloadToken]);
+  }, [selected, scope, jurisdiction, limit, reloadToken, key]);
 
-  return state;
+  return stateKey === key ? state : { holidays: [], incomplete: false, loading: selected.length > 0 };
 }

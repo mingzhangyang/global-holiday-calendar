@@ -13,7 +13,11 @@ function readQueryParam(name: string): string | null {
 
 function getInitialCountriesFromUrl(): string[] | null {
   const countriesParam = readQueryParam('countries');
-  if (!countriesParam) return null;
+  if (!countriesParam) {
+    const sharedCountry = readQueryParam('holiday') && readQueryParam('date') ? readQueryParam('country') : null;
+    const codes = sharedCountry ? toCountryCodes([sharedCountry]) : [];
+    return codes.length ? codes : null;
+  }
 
   const codes = toCountryCodes(countriesParam.split(','));
   return codes.length > 0 ? codes : null;

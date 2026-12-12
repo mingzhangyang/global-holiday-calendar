@@ -42,6 +42,7 @@ const HolidayModal = ({ date, holidays, onClose }) => {
   // Auto-load detailed information from localStorage when the modal opens
   useEffect(() => {
     holidays.forEach((holiday, index) => {
+      if (holiday.verification === 'rule-predicted') return;
       const cached = readCachedHolidayInfo(holiday.name, holiday.countryCode || holiday.country, language);
       if (cached) {
         setDetailedInfo(previous => ({ ...previous, [index]: cached }));
@@ -62,7 +63,7 @@ const HolidayModal = ({ date, holidays, onClose }) => {
   useEffect(() => () => clearTimeout(hintTimeoutRef.current), []);
 
   const fetchDetailedInfo = async (holiday, index) => {
-    if (loadingInfo[index]) return;
+    if (loadingInfo[index] || holiday.verification === 'rule-predicted') return;
 
     const isRefresh = Boolean(detailedInfo[index]);
     const countryKey = holiday.countryCode || holiday.country;
@@ -172,6 +173,7 @@ const HolidayModal = ({ date, holidays, onClose }) => {
                   </div>
                 </div>
 
+                {holiday.verification === 'rule-predicted' && <p className="mb-3 text-sm text-amber-800 dark:text-amber-200">{t('region.predicted')}</p>}
                 {holiday.description && (
                   <p className="mb-4 leading-relaxed text-slate-700 dark:text-slate-300">
                     {holiday.description}
@@ -217,7 +219,7 @@ const HolidayModal = ({ date, holidays, onClose }) => {
 
                   {/* Action Buttons Toolbar */}
                   <div className="mt-4 flex flex-wrap items-center gap-2">
-                    <button
+                    {holiday.verification !== 'rule-predicted' && <button
                       type="button"
                       onClick={() => fetchDetailedInfo(holiday, index)}
                       disabled={loadingInfo[index]}
@@ -235,7 +237,7 @@ const HolidayModal = ({ date, holidays, onClose }) => {
                           ? t('holidayModal.refresh')
                           : t('holidayModal.getDetailed')}
                       </span>
-                    </button>
+                    </button>}
 
                     <a
                       href={generateGoogleCalendarUrl({ ...holiday, name: displayName, country: getHolidayCountryLabel(holiday, language) })}

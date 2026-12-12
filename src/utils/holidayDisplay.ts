@@ -1,6 +1,7 @@
 // How a holiday is named and attributed on screen.
 
 import { getCountryDisplayName } from '../services/countryService';
+import { regionPathLabel } from '../services/regionalCalendar';
 import type { HolidayLike } from '../types';
 
 type NamedHoliday = HolidayLike | null | undefined;
@@ -67,6 +68,7 @@ export function getHolidayCountryLabel(holiday: NamedHoliday, language = 'en'): 
     .filter((code): code is string => Boolean(code))
     .map(code => getCountryDisplayName(code, language));
 
+  if (holiday.jurisdiction) return regionPathLabel(holiday.jurisdiction);
   if (names.length === 0) return holiday.country || '';
   if (names.length <= 2) return names.join(', ');
 

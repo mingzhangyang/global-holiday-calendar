@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo } from 'react';
+import { setRegionParams } from '../services/regionalCalendar';
 
 interface UrlState {
   language: string;
@@ -6,9 +7,11 @@ interface UrlState {
   currentMonthKey: string;
   selectedCountries: string[];
   category?: string;
+  jurisdiction?: string | null;
+  invalidRegion?: boolean;
 }
 
-function createStateSearchParams({ language, currentView, currentMonthKey, selectedCountries, category }: UrlState): URLSearchParams {
+function createStateSearchParams({ language, currentView, currentMonthKey, selectedCountries, category, jurisdiction }: UrlState): URLSearchParams {
   const params = new URLSearchParams();
   params.set('lang', language);
   params.set('view', currentView);
@@ -22,6 +25,7 @@ function createStateSearchParams({ language, currentView, currentMonthKey, selec
     params.set('category', category);
   }
 
+  setRegionParams(params, jurisdiction, selectedCountries[0] ?? '');
   return params;
 }
 
@@ -29,20 +33,21 @@ function createStateSearchParams({ language, currentView, currentMonthKey, selec
  * Keep the address bar in step with what is on screen, and hand out the same
  * URL for canonical/hreflang links and for sharing.
  */
-export function useUrlStateSync({ language, currentView, currentMonthKey, selectedCountries, category }: UrlState) {
+export function useUrlStateSync({ language, currentView, currentMonthKey, selectedCountries, category, jurisdiction, invalidRegion }: UrlState) {
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || invalidRegion) return;
 
     const params = createStateSearchParams({
       language,
       currentView,
       currentMonthKey,
       selectedCountries,
-      category
+      category,
+      jurisdiction
     });
 
     window.history.replaceState({}, '', `${window.location.pathname}?${params.toString()}`);
-  }, [category, currentMonthKey, currentView, language, selectedCountries]);
+  }, [category, currentMonthKey, currentView, language, selectedCountries, jurisdiction, invalidRegion]);
 
   const origin = typeof window !== 'undefined' ? window.location.origin : 'https://holidays.orangely.xyz';
 
@@ -57,11 +62,12 @@ export function useUrlStateSync({ language, currentView, currentMonthKey, select
       currentView,
       currentMonthKey,
       selectedCountries,
-      category
+      category,
+      jurisdiction
     });
 
     return `${origin}/?${params.toString()}`;
-  }, [category, currentMonthKey, currentView, origin, selectedCountries]);
+  }, [category, currentMonthKey, currentView, origin, selectedCountries, jurisdiction]);
 
   return {
     canonicalUrl,
