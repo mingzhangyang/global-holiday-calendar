@@ -57,6 +57,9 @@ export default {
   'calendar.today': '今天',
   'calendar.previousMonth': '上個月',
   'calendar.nextMonth': '下個月',
+  'calendar.previousYear': '上一年',
+  'calendar.nextYear': '下一年',
+  'calendar.changeMonthYear': '選擇月份和年份',
   'calendar.weekdays': ['日', '一', '二', '三', '四', '五', '六'],
   'calendar.months': [
     '一月', '二月', '三月', '四月', '五月', '六月',
@@ -193,6 +196,8 @@ export default {
   'calendar.downloadIcs': '下載日曆檔案 (.ics)',
   'calendar.share': '分享節日',
   'calendar.copied': '連結已複製！',
+  'calendar.shared': '已分享',
+  'calendar.shareFailed': '分享或複製失敗，請複製下方連結。',
 
   // 下一个节日倒计时 & 洞察卡片
   'stats.nextHoliday': '下一個即將到來的節日',

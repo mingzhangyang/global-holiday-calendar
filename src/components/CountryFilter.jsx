@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Filter, X, Globe, MapPin, Search } from 'lucide-react';
 import { useTranslation } from '../hooks/useI18n';
 import { getCountryFlag } from '../services/countryService';
@@ -13,7 +13,8 @@ const CountryFilter = ({
   selectedCountries,
   onCountriesChange,
   isLoadingLocation,
-  locationDetected
+  locationDetected,
+  focusRequest = 0
 }) => {
   const [isExpanded, setIsExpanded] = useState(() => {
     if (typeof window === 'undefined') return false;
@@ -22,6 +23,20 @@ const CountryFilter = ({
   const [query, setQuery] = useState('');
   const [showAll, setShowAll] = useState(false);
   const { t } = useTranslation();
+  const searchRef = useRef(null);
+  const handledFocusRequest = useRef(0);
+
+  // Reuse the existing picker instead of adding a second mobile filter.
+  useEffect(() => {
+    if (focusRequest === handledFocusRequest.current) return;
+    if (!isExpanded) {
+      setIsExpanded(true);
+      return;
+    }
+    handledFocusRequest.current = focusRequest;
+    searchRef.current?.focus({ preventScroll: true });
+    searchRef.current?.scrollIntoView({ block: 'center', behavior: 'instant' });
+  }, [focusRequest, isExpanded]);
 
   const selectedSet = useMemo(() => new Set(selectedCountries), [selectedCountries]);
   const hasMoreThanPopular = useMemo(
@@ -61,7 +76,7 @@ const CountryFilter = ({
   };
 
   return (
-    <div className="surface-card overflow-hidden rounded-[24px]">
+    <div id="country-filter" className="surface-card overflow-hidden rounded-[24px]">
       {/* Filter Header */}
       <div className="bg-cyan-600 p-4 text-white">
         <div className="flex items-center justify-between">
@@ -105,6 +120,7 @@ const CountryFilter = ({
           <label className="mb-3 flex items-center gap-2 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2">
             <Search size={16} className="text-slate-400 shrink-0" aria-hidden="true" />
             <input
+              ref={searchRef}
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}

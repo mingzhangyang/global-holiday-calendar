@@ -57,6 +57,9 @@ export default {
   'calendar.today': '오늘',
   'calendar.previousMonth': '이전 달',
   'calendar.nextMonth': '다음 달',
+  'calendar.previousYear': '이전 연도',
+  'calendar.nextYear': '다음 연도',
+  'calendar.changeMonthYear': '월 및 연도 선택',
   'calendar.weekdays': ['일', '월', '화', '수', '목', '금', '토'],
   'calendar.months': [
     '1월', '2월', '3월', '4월', '5월', '6월',
@@ -193,6 +196,8 @@ export default {
   'calendar.downloadIcs': 'iCal (.ics) 다운로드',
   'calendar.share': '공유하기',
   'calendar.copied': '링크가 복사되었습니다!',
+  'calendar.shared': '공유됨',
+  'calendar.shareFailed': '공유 또는 복사에 실패했습니다. 아래 링크를 복사하세요.',
 
   // 下一个节日倒计时 & 洞察卡片
   'stats.nextHoliday': '다가오는 다음 공휴일',

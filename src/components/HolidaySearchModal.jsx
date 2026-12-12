@@ -12,8 +12,6 @@ import { useFocusTrap } from '../hooks/useFocusTrap';
 import { useStableCountries } from '../hooks/useStableCountries';
 import { SEARCH_COUNTRY_CODES } from '../../shared/search-countries.js';
 
-const DEBOUNCE_MS = 250;
-
 // A stable empty array: `selectedCountries || []` would hand a new value to
 // the memo below on every render.
 const EMPTY_COUNTRIES = [];
@@ -25,7 +23,7 @@ const MAX_LOCAL_RESULTS = 15;
  */
 const HolidaySearchModal = ({ isOpen, onClose, onSelectHoliday, currentYear, selectedCountries, scope, jurisdiction }) => {
   const [searchTerm, setSearchTerm] = useState('');
-  const [debouncedTerm, setDebouncedTerm] = useState('');
+  const normalizedTerm = searchTerm.trim().toLowerCase();
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [localHolidays, setLocalHolidays] = useState([]);
   const [globalResults, setGlobalResults] = useState(null);
@@ -49,18 +47,11 @@ const HolidaySearchModal = ({ isOpen, onClose, onSelectHoliday, currentYear, sel
     if (!isOpen) return;
 
     setSearchTerm('');
-    setDebouncedTerm('');
     setSelectedIndex(0);
     setGlobalResults(null);
     const timeoutId = window.setTimeout(() => inputRef.current?.focus(), 50);
     return () => window.clearTimeout(timeoutId);
   }, [isOpen]);
-
-  // Debounce so typing does not re-filter (or re-request) on every keystroke.
-  useEffect(() => {
-    const timeoutId = window.setTimeout(() => setDebouncedTerm(searchTerm.trim().toLowerCase()), DEBOUNCE_MS);
-    return () => window.clearTimeout(timeoutId);
-  }, [searchTerm]);
 
   // The selected countries' year is already cached by the month views, so
   // opening search normally costs no requests at all.
@@ -101,21 +92,23 @@ const HolidaySearchModal = ({ isOpen, onClose, onSelectHoliday, currentYear, sel
     };
   }, [isOpen, currentYear, countries, scope, jurisdiction, retryToken]);
 
+  // Filtering a cached index is local; only the explicit global action
+  // requests the server. Match the current query immediately.
   const filteredHolidays = useMemo(() => {
-    if (!debouncedTerm) return localHolidays.slice(0, 8);
+    if (!normalizedTerm) return localHolidays.slice(0, 8);
 
     return localHolidays
       .filter(holiday =>
-        holiday.name?.toLowerCase().includes(debouncedTerm) ||
-        holiday.localName?.toLowerCase().includes(debouncedTerm) ||
-        holiday.description?.toLowerCase().includes(debouncedTerm)
+        holiday.name?.toLowerCase().includes(normalizedTerm) ||
+        holiday.localName?.toLowerCase().includes(normalizedTerm) ||
+        holiday.description?.toLowerCase().includes(normalizedTerm)
       )
       .slice(0, MAX_LOCAL_RESULTS);
-  }, [debouncedTerm, localHolidays]);
+  }, [normalizedTerm, localHolidays]);
 
   const results = globalResults ?? filteredHolidays;
 
-  useEffect(() => {
+  const resetGlobalSearch = useCallback(() => {
     globalRequest.current?.abort();
     globalRequest.current = null;
     setSelectedIndex(0);
@@ -123,17 +116,29 @@ const HolidaySearchModal = ({ isOpen, onClose, onSelectHoliday, currentYear, sel
     setGlobalQuality({});
     setGlobalError(false);
     setIsSearchingGlobally(false);
+  }, []);
+
+  useEffect(() => {
+    resetGlobalSearch();
     return () => globalRequest.current?.abort();
-  }, [searchTerm, debouncedTerm, currentYear, scope, countries, isOpen, jurisdiction]);
+  }, [currentYear, scope, countries, isOpen, jurisdiction, resetGlobalSearch]);
+
+  const handleSearchChange = (event) => {
+    const value = event.target.value;
+    // Clear old results/provenance and abort in the input event itself, not
+    // a later effect: Enter or a pointer action must use the new query.
+    if (value.trim().toLowerCase() !== normalizedTerm) resetGlobalSearch();
+    setSearchTerm(value);
+  };
 
   const handleGlobalSearch = useCallback(async () => {
-    if (jurisdiction || debouncedTerm.length < 2 || searchTerm.trim().toLowerCase() !== debouncedTerm) return;
+    if (jurisdiction || normalizedTerm.length < 2) return;
     globalRequest.current?.abort();
     const controller = new AbortController();
     globalRequest.current = controller;
     setIsSearchingGlobally(true);
     try {
-      const found = await searchHolidays(debouncedTerm, { year: currentYear, scope, signal: controller.signal });
+      const found = await searchHolidays(normalizedTerm, { year: currentYear, scope, signal: controller.signal });
       if (controller.signal.aborted) return;
       setGlobalResults(found.results);
       setGlobalQuality(found.qualityByCountry);
@@ -148,7 +153,7 @@ const HolidaySearchModal = ({ isOpen, onClose, onSelectHoliday, currentYear, sel
     } finally {
       if (!controller.signal.aborted) setIsSearchingGlobally(false);
     }
-  }, [currentYear, debouncedTerm, scope, searchTerm, jurisdiction]);
+  }, [currentYear, normalizedTerm, scope, jurisdiction]);
 
   const shownQuality = globalResults === null ? localQuality : globalQuality;
   const shownError = globalError || (globalResults === null && localError);
@@ -183,7 +188,7 @@ const HolidaySearchModal = ({ isOpen, onClose, onSelectHoliday, currentYear, sel
 
   if (!isOpen) return null;
 
-  const canSearchGlobally = !jurisdiction && debouncedTerm.length >= 2 && searchTerm.trim().toLowerCase() === debouncedTerm && !hasGlobalSearch;
+  const canSearchGlobally = !jurisdiction && normalizedTerm.length >= 2 && !hasGlobalSearch;
 
   return createPortal(
     <div
@@ -205,7 +210,7 @@ const HolidaySearchModal = ({ isOpen, onClose, onSelectHoliday, currentYear, sel
             ref={inputRef}
             type="text"
             value={searchTerm}
-            onChange={(event) => setSearchTerm(event.target.value)}
+            onChange={handleSearchChange}
             onKeyDown={handleSearchKeyDown}
             placeholder={t('search.placeholder')}
             className="min-w-0 flex-1 bg-transparent text-base sm:text-lg text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none"

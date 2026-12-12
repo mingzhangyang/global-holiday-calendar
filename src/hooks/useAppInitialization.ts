@@ -32,18 +32,21 @@ function getInitialLanguageFromUrl(): string | null {
  * Read stored country preferences, converting the display names written by
  * releases before the ISO-code migration.
  */
-function getStoredCountries(): string[] {
-  if (typeof window === 'undefined') return [];
+function getStoredCountries(): string[] | null {
+  if (typeof window === 'undefined') return null;
 
   try {
     const saved = window.localStorage.getItem(SELECTED_COUNTRIES_STORAGE_KEY);
-    const parsed = saved ? JSON.parse(saved) : [];
-    if (!Array.isArray(parsed)) return [];
+    if (saved === null) return null;
+    const parsed = JSON.parse(saved);
+    if (!Array.isArray(parsed)) return null;
 
-    return toCountryCodes(parsed);
+    // An explicit empty selection is a preference, not a first visit.
+    const codes = toCountryCodes(parsed);
+    return parsed.length === 0 || codes.length > 0 ? codes : null;
   } catch (error) {
     console.error('Error loading saved countries:', error);
-    return [];
+    return null;
   }
 }
 
@@ -61,16 +64,22 @@ export function useAppInitialization() {
   const initialCountriesFromUrl = useMemo(() => getInitialCountriesFromUrl(), []);
   const initialLanguageFromUrl = useMemo(() => getInitialLanguageFromUrl(), []);
   const hasInitializedDefaults = useRef(false);
+  const userSelectedCountries = useRef(false);
+  const [initialStoredCountries] = useState(getStoredCountries);
+  const hasCountryPreference = initialCountriesFromUrl !== null || initialStoredCountries !== null;
   const { detectLanguage, changeLanguage } = useI18n();
 
   const [selectedCountries, setSelectedCountries] = useState(
-    () => initialCountriesFromUrl || getStoredCountries()
+    () => initialCountriesFromUrl ?? initialStoredCountries ?? []
   );
-  const [isLoadingLocation, setIsLoadingLocation] = useState(true);
+  const [isLoadingLocation, setIsLoadingLocation] = useState(!hasCountryPreference);
   const [locationDetected, setLocationDetected] = useState(false);
 
   const updateSelectedCountries = useCallback((countries: string[]) => {
     const codes = toCountryCodes(countries);
+    userSelectedCountries.current = true;
+    setIsLoadingLocation(false);
+    setLocationDetected(false);
     setSelectedCountries(codes);
     persistCountries(codes);
   }, []);
@@ -80,28 +89,29 @@ export function useAppInitialization() {
     hasInitializedDefaults.current = true;
 
     const applyDetectedCountry = (code: string | null) => {
-      if (!code || initialCountriesFromUrl) return;
-      if (getStoredCountries().length > 0) return;
-
-      updateSelectedCountries([code]);
+      // A late geo result must never undo a manual selection, even when
+      // storage is blocked or the visitor has deliberately selected nothing.
+      if (!code || hasCountryPreference || userSelectedCountries.current) return;
+      const codes = toCountryCodes([code]);
+      if (!codes.length) return;
+      setSelectedCountries(codes);
+      persistCountries(codes);
+      setLocationDetected(true);
     };
 
     const initializeDefaults = async () => {
       let defaultCountry: string | null = null;
 
       try {
-        setIsLoadingLocation(true);
-
         if (initialLanguageFromUrl) {
           await changeLanguage(initialLanguageFromUrl);
+          // Explicit language and country preferences need no geolocation.
+          if (hasCountryPreference || userSelectedCountries.current) return;
         }
 
         defaultCountry = await getUserDefaultCountry();
 
-        if (defaultCountry) {
-          applyDetectedCountry(defaultCountry);
-          setLocationDetected(true);
-        }
+        applyDetectedCountry(defaultCountry);
       } catch (error) {
         console.error('Error initializing defaults:', error);
       } finally {
@@ -114,7 +124,7 @@ export function useAppInitialization() {
     };
 
     initializeDefaults();
-  }, [changeLanguage, detectLanguage, initialCountriesFromUrl, initialLanguageFromUrl, updateSelectedCountries]);
+  }, [changeLanguage, detectLanguage, hasCountryPreference, initialLanguageFromUrl]);
 
   return {
     selectedCountries,

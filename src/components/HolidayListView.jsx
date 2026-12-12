@@ -14,6 +14,7 @@ import MonthNavigationHeader from './MonthNavigationHeader';
 const HolidayListView = ({
   currentDate,
   onCurrentDateChange,
+  onBeforeMonthPickerOpen,
   monthHolidays = {},
   loading = false,
   error = null,
@@ -85,6 +86,7 @@ const HolidayListView = ({
       <MonthNavigationHeader
         currentDate={currentDate}
         onCurrentDateChange={onCurrentDateChange}
+        onBeforeMonthPickerOpen={onBeforeMonthPickerOpen}
         onNavigate={navigateMonth}
         showLoadingBadge={loading && showLoadingState && hasListData}
       />

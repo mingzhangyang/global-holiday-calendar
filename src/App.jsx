@@ -70,6 +70,7 @@ function App() {
   const [showAboutModal, setShowAboutModal] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const mobileMenuToggleRef = useRef(null);
+  const [countryFilterFocusRequest, setCountryFilterFocusRequest] = useState(0);
   const [selectedCategory, setSelectedCategory] = useState(() => {
     if (typeof window === 'undefined') return 'public';
     const category = new URLSearchParams(window.location.search).get('category');
@@ -173,6 +174,12 @@ function App() {
     sharedCancelled.current = true;
     setShareFailed(false);
   }, []);
+  // Opening the picker is explicit navigation intent, even if no month is selected.
+  const prepareMonthPicker = useCallback(() => {
+    if (activeModalHoliday || showAboutModal || isSearchOpen || isMobileMenuOpen) return false;
+    cancelSharedHoliday();
+    return true;
+  }, [activeModalHoliday, showAboutModal, isSearchOpen, isMobileMenuOpen, cancelSharedHoliday]);
   const navigateDate = useCallback(value => {
     cancelSharedHoliday();
     setCurrentDate(value);
@@ -492,10 +499,15 @@ function App() {
       <main className="relative z-10 mx-auto max-w-7xl px-3 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-4 sm:px-6 sm:pb-8 sm:pt-8 lg:px-8">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3 sm:mb-8">
           <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
-            <div className="pill-chip max-w-full border-teal-200/70 dark:border-teal-800/70 bg-teal-50/65 dark:bg-teal-950/40 text-teal-800 dark:text-teal-200 text-xs sm:text-sm">
-              {currentView === 'calendar' ? <CalendarViewIcon size={15} aria-hidden="true" /> : <List size={15} aria-hidden="true" />}
-              <span>{currentView === 'calendar' ? t('listView.calendarView') : t('listView.listView')}</span>
-            </div>
+            <button
+              type="button"
+              className="pill-chip focus-ring min-h-11 sm:min-h-0 max-w-full cursor-pointer border-teal-200/70 dark:border-teal-800/70 bg-teal-50/65 dark:bg-teal-950/40 text-teal-800 dark:text-teal-200 text-xs sm:text-sm hover:bg-teal-100/80 dark:hover:bg-teal-900/60"
+              aria-controls="country-filter"
+              onClick={() => setCountryFilterFocusRequest(value => value + 1)}
+            >
+              <Globe size={15} aria-hidden="true" />
+              <span>{t('countryFilter.title')}</span>
+            </button>
 
             {selectedCountries.length === 0 ? (
               <div className="pill-chip max-w-full border-amber-200/70 dark:border-amber-800/70 bg-amber-50/65 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 text-xs sm:text-sm">
@@ -536,6 +548,7 @@ function App() {
               countries={countries}
               selectedCountries={selectedCountries}
               onCountriesChange={changeCountries}
+              focusRequest={countryFilterFocusRequest}
               isLoadingLocation={isLoadingLocation}
               locationDetected={locationDetected}
             />
@@ -563,6 +576,7 @@ function App() {
               <Calendar
                 currentDate={currentDate}
                 onCurrentDateChange={navigateDate}
+                onBeforeMonthPickerOpen={prepareMonthPicker}
                 monthHolidays={holidaysByDate}
                 loading={loading}
                 error={error}
@@ -574,6 +588,7 @@ function App() {
               <HolidayListView
                 currentDate={currentDate}
                 onCurrentDateChange={navigateDate}
+                onBeforeMonthPickerOpen={prepareMonthPicker}
                 monthHolidays={holidaysByDate}
                 loading={loading}
                 error={error}

@@ -57,6 +57,9 @@ export default {
   'calendar.today': 'Hoy',
   'calendar.previousMonth': 'Mes anterior',
   'calendar.nextMonth': 'Mes siguiente',
+  'calendar.previousYear': 'Año anterior',
+  'calendar.nextYear': 'Año siguiente',
+  'calendar.changeMonthYear': 'Cambiar mes y año',
   'calendar.weekdays': ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'],
   'calendar.months': [
     'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
@@ -193,6 +196,8 @@ export default {
   'calendar.downloadIcs': 'Descargar .ics',
   'calendar.share': 'Compartir',
   'calendar.copied': '¡Enlace copiado!',
+  'calendar.shared': 'Compartido',
+  'calendar.shareFailed': 'No se pudo compartir o copiar. Copia el enlace de abajo.',
 
   // 下一个节日倒计时 & 洞察卡片
   'stats.nextHoliday': 'Próxima festividad',
