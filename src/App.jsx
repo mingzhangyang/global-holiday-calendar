@@ -138,7 +138,10 @@ function App() {
   useEffect(() => {
     const handleKeyDown = (event) => {
       if ((event.metaKey || event.ctrlKey) && event.key === 'k') {
+        // Do not stack search above a detail or About dialog.
         event.preventDefault();
+        if (activeModalHoliday || showAboutModal) return;
+        setIsMobileMenuOpen(false);
         setIsSearchOpen(previous => !previous);
       } else if (event.key === 'Escape') {
         setIsMobileMenuOpen(false);
@@ -147,7 +150,7 @@ function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [activeModalHoliday, showAboutModal]);
 
   useEffect(() => {
     if (!isMobileMenuOpen) {
