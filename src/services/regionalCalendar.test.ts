@@ -161,18 +161,52 @@ test('subscription is rolling, exact, and refused on incomplete or non-ICS respo
 
 test('official exact-region claims require matching scope metadata', async () => {
   const officialScope = { id: 'scope-test', path, basis: 'regional-bank', revision: 'test-revision' };
+  const evidence = { scopeId: officialScope.id, path, basis: officialScope.basis, revision: officialScope.revision,
+    status: 'official-confirmed', scopeNote: 'Reviewed bank calendar', officialId: 'official-test', officialRole: 'nominal',
+    correctionId: null, sourceIds: ['source-test'], references: [{ id: 'source-test', authority: 'Test authority',
+      document: 'Bank calendar', url: 'https://example.test/calendar' }] };
   const official = { ...row, legalNature: 'bank', verification: 'official-confirmed', applicability: 'official-scope',
-    officialEvidence: { scopeId: officialScope.id, path, basis: officialScope.basis, revision: officialScope.revision,
-      status: 'official-confirmed' } };
+    officialEvidence: evidence };
   const verified = { ...data, qualityByCountry: { US: { ...quality, officialScope } }, holidays: [official] };
   await withFetch(async () => json(verified), async () => {
     assert.equal((await fetchRegionalYear(year, country, path, 'public')).quality.status, 'complete');
   });
-  for (const bad of [{ ...official, officialEvidence: { ...official.officialEvidence, path: 'US/NY' } }, row]) {
+  const malformed = [
+    { ...evidence, path: 'US/NY' }, { ...evidence, scopeNote: undefined },
+    { ...evidence, references: undefined }, { ...evidence, references: [] },
+    { ...evidence, references: [null] }, { ...evidence, references: [{ ...evidence.references[0], authority: {} }] },
+    { ...evidence, references: [{ ...evidence.references[0], document: '' }] },
+    { ...evidence, references: [{ ...evidence.references[0], id: 'other' }] },
+    { ...evidence, references: [{ ...evidence.references[0], url: 'javascript:alert(1)' }] },
+    { ...evidence, officialId: null }, { ...evidence, sourceIds: ['source-test', 'source-test'] },
+    { ...evidence, revision: '' }, null
+  ];
+  for (const bad of [...malformed.map(officialEvidence => ({ ...official, officialEvidence })), row]) {
     await withFetch(async () => json({ ...verified, holidays: [bad] }), async () => {
       assert.equal((await fetchRegionalYear(year, country, path, 'public')).quality.status, 'unavailable');
     });
   }
+  for (const badScope of [{ ...officialScope, path: 'US/NY' }, { ...officialScope, id: '' }, null]) {
+    await withFetch(async () => json({ ...verified, qualityByCountry: { US: { ...quality, officialScope: badScope } } }), async () => {
+      assert.equal((await fetchRegionalYear(year, country, path, 'public')).quality.status, 'unavailable');
+    });
+  }
+  const excludedEvidence = { ...evidence, status: 'outside-reviewed-scope', officialId: null, officialRole: null,
+    correctionId: 'excluded-test', reason: 'Outside the reviewed bank scope' };
+  const outside = { ...row, officialEvidence: excludedEvidence };
+  const extended = { ...verified, scope: 'all', holidays: [outside] };
+  await withFetch(async () => json(extended), async () => {
+    assert.equal((await fetchRegionalYear(year, country, path, 'all')).quality.status, 'complete');
+  });
+  for (const bad of [{ ...outside, officialEvidence: { ...excludedEvidence, references: undefined } },
+    { ...outside, officialEvidence: { ...excludedEvidence, reason: undefined } }, { ...row, officialEvidence: evidence }]) {
+    await withFetch(async () => json({ ...extended, holidays: [bad] }), async () => {
+      assert.equal((await fetchRegionalYear(year, country, path, 'all')).quality.status, 'unavailable');
+    });
+  }
+  await withFetch(async () => json({ ...verified, holidays: [outside] }), async () => {
+    assert.equal((await fetchRegionalYear(year, country, path, 'public')).quality.status, 'unavailable');
+  });
 });
 
 test('confirmed region subscription events carry exact official scope markers', async () => {

@@ -13,6 +13,7 @@ import {
   getHolidayTypeLabel
 } from '../utils/holidayDisplay';
 import { useFocusTrap } from '../hooks/useFocusTrap';
+import { validOfficialEvidence } from '../../shared/official-evidence-shape.js';
 
 const MarkdownContent = lazy(() => import('./MarkdownContent'));
 
@@ -174,7 +175,7 @@ const HolidayModal = ({ date, holidays, onClose }) => {
                 </div>
 
                 {holiday.verification === 'rule-predicted' && !holiday.officialEvidence && <p className="mb-3 text-sm text-amber-800 dark:text-amber-200">{t('region.predicted')}</p>}
-                {holiday.officialEvidence && <div className="mb-3 space-y-1 text-sm text-slate-700 dark:text-slate-300">
+                {validOfficialEvidence(holiday.officialEvidence) && <div className="mb-3 space-y-1 text-sm text-slate-700 dark:text-slate-300">
                   <p className="font-semibold">{t(holiday.officialEvidence.status === 'outside-reviewed-scope' ? 'official.excluded' : 'official.reviewed')} · {t(`official.${holiday.officialEvidence.basis}`)}</p>
                   <p>{holiday.officialEvidence.scopeNote}</p>
                   {holiday.officialEvidence.references.map(ref => <a key={ref.id} href={ref.url} target="_blank" rel="noopener noreferrer" className="block underline">{ref.authority}: {ref.document}</a>)}

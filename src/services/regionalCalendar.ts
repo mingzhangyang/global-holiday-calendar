@@ -2,6 +2,7 @@
 // Only identical in-flight requests are shared; a new request rechecks readiness.
 import type { Holiday, HolidayDataQuality, RequestScope } from '../types';
 import { isOfficialRegionRow, isOfficialVerification } from '../../shared/official-status.js';
+import { validOfficialEvidence, validOfficialRegionScope } from '../../shared/official-evidence-shape.js';
 
 export const REGION_MODE = 'rule-predicted';
 const PATH = /^[A-Z]{2}(?:\/[A-Z0-9_-]+){1,2}$/;
@@ -97,12 +98,17 @@ export async function fetchRegionalYear(year: number, country: string, path: str
           quality?.status !== 'complete' || quality.verification !== REGION_MODE ||
           !validInventory(data.jurisdictionInventory, country) || !data.jurisdictionInventory.includes(path) ||
           !Array.isArray(data.holidays)) return unavailable();
+      const officialScope = quality.officialScope;
+      if (officialScope !== undefined && !validOfficialRegionScope(officialScope, path)) return unavailable();
       const ids = new Set<string>(), uids = new Set<string>();
       for (const row of data.holidays) {
-        const official = row && isOfficialRegionRow(row) && row.applicability === 'official-scope' &&
-          quality.officialScope?.path === path && row.officialEvidence?.scopeId === quality.officialScope.id &&
-          row.officialEvidence?.basis === quality.officialScope.basis && row.officialEvidence?.revision === quality.officialScope.revision;
-        const predicted = row?.verification === REGION_MODE && row.applicability === 'exact-engine-path';
+        const evidence = row?.officialEvidence;
+        if (evidence !== undefined && (!validOfficialEvidence(evidence) || !officialScope ||
+            evidence.path !== path || evidence.scopeId !== officialScope.id ||
+            evidence.basis !== officialScope.basis || evidence.revision !== officialScope.revision)) return unavailable();
+        const official = row && evidence && isOfficialRegionRow(row) && row.applicability === 'official-scope';
+        const predicted = row?.verification === REGION_MODE && row.applicability === 'exact-engine-path' &&
+          (evidence === undefined || evidence.status === 'outside-reviewed-scope');
         if (!row || row.countryCode !== country || row.jurisdiction !== path || (!official && !predicted) ||
             row.identity?.status !== 'adopted' || typeof row.id !== 'string' || !EVENT.test(row.id) ||
             typeof row.icsUid !== 'string' || !UID.test(row.icsUid) || ids.has(row.id) || uids.has(row.icsUid) ||
