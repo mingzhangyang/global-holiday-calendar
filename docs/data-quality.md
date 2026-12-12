@@ -110,5 +110,5 @@ Tasmania 2027 includes the newly legislated Easter Sunday (28 March). Local,
 sector, optional-leave and part-day claims do not establish statewide full-day
 legal applicability. Other regions and years remain predictions unless explicitly
 reviewed. Do not require exhaustive legal-source coverage to release the product.
-Prioritize major traditional/astronomical dates and end-to-end reliability in
-H2.4/H2.5. See H2-data-accuracy.md for the superseding closeout decision.
+H2.4 and H2.5 passed production acceptance on 2026-12-12 and H2 is closed.
+See H2-4-H2-5-acceptance.md.
