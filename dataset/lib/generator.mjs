@@ -1,4 +1,5 @@
 import {SOURCE,SOURCE_VERSION,SCHEMA,LICENSE,isCountry,isYear,isDate,nonempty,assert,canonicalType,sortUnique,validateRows,eventUid,canonicalJson} from './contract.mjs';
+import { countryDefaultScope, legalNatureFor, appliesToJurisdiction } from '../../shared/holiday-jurisdictions.js';
 // Rule strings are internal matching keys, not cross-provider IDs. Preserve
 // local calendar date instead of UTC-converting Date.start.
 function collect(instance,year) {
@@ -21,23 +22,6 @@ function collect(instance,year) {
   return rows;
 }
 function pathId(country,state,region) { return [country,state,region].filter(Boolean).map(s=>String(s).toUpperCase()).join('/'); }
-// A regional public holiday stays in scope=public only when it covers more
-// than this share of the country's top-level regions (US states, DE Länder,
-// GB nations). Otherwise it is a local holiday: `cultural`, scope=extended,
-// with providerType 'public' recording that it is statutory where it applies.
-export const MAJORITY_SHARE=0.5;
-// Share of top-level regions a holiday covers in full: the state itself, or
-// every one of its listed sub-regions.
-export function regionalShare(country,states,paths,jurisdictions){
-  if(!states.length)return 0;
-  const listed=new Set(jurisdictions);
-  const covered=states.filter(state=>{
-    if(listed.has(pathId(country,state)))return true;
-    const children=paths.filter(p=>p.state===state&&p.region);
-    return children.length>0&&children.every(p=>listed.has(p.id));
-  });
-  return covered.length/states.length;
-}
 function optionsMap(x) { if(x==null)return {}; assert(typeof x==='object'&&!Array.isArray(x),'invalid jurisdiction map');return x; }
 export function generateCountryYear(Engine,country,year,countryName=country) {
   assert(isCountry(country)&&isYear(year),'invalid country-year');
@@ -118,18 +102,18 @@ export function generateCountryYear(Engine,country,year,countryName=country) {
     const variants=[...h.variants.values()].sort((a,b)=>Number(b.pathIds.has(country))-Number(a.pathIds.has(country))||b.pathIds.size-a.pathIds.size||Number(canonicalType(b.rawType)==='public')-Number(canonicalType(a.rawType)==='public')||`${a.rawType}|${a.substitute}`.localeCompare(`${b.rawType}|${b.substitute}`));
     const chosen=variants[0];
     if(variants.length>1)issues.push(`classification conflict: ${uid} (kept ${chosen.rawType}${chosen.substitute?'/substitute':''})`);
-    let type=canonicalType(chosen.rawType);
-    if(type==='public'&&!nationwide&&regionalShare(country,states,paths,jurisdictions)<=MAJORITY_SHARE)type='cultural';
+    const type=canonicalType(chosen.rawType);
     const localName=h.localNames.get(country)??[...h.localNames.values()][0];
     const localNameVariants=Object.fromEntries([...h.localNames,...extraNames].sort(([a],[b])=>a.localeCompare(b)));
-    holidays.push({id:`dataset-${h.date}-${encodeURIComponent(h.name)}-${country}`,name:h.name,localName,date:h.date,countryCode:country,country:countryName,type,scope:type==='public'?'public':'extended',source:SOURCE,sourceVersion:SOURCE_VERSION,global:nationwide,subdivisionCodes:sortUnique(subdivisionCodes),jurisdictions:sortUnique(jurisdictions),substitute:chosen.substitute,providerType:chosen.rawType,rules:sortUnique(h.rules),localNameVariants});
+    holidays.push({id:`dataset-${h.date}-${encodeURIComponent(h.name)}-${country}`,name:h.name,localName,date:h.date,countryCode:country,country:countryName,type,legalNature:legalNatureFor(type,chosen.rawType),scope:countryDefaultScope(type,nationwide),source:SOURCE,sourceVersion:SOURCE_VERSION,global:nationwide,subdivisionCodes:sortUnique(subdivisionCodes),jurisdictions:sortUnique(jurisdictions),substitute:chosen.substitute,providerType:chosen.rawType,rules:sortUnique(h.rules),localNameVariants});
   }
   holidays.sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name,'en'));
-  validateRows(holidays,country,year);
-  return {schema:SCHEMA,country,year,status:'candidate',source:SOURCE,sourceVersion:SOURCE_VERSION,license:LICENSE,issues:sortUnique(issues),jurisdictionInventory:paths.map(p=>p.id),holidays};
+  const jurisdictionInventory=paths.map(p=>p.id);
+  validateRows(holidays,country,year,jurisdictionInventory);
+  return {schema:SCHEMA,country,year,status:'candidate',source:SOURCE,sourceVersion:SOURCE_VERSION,license:LICENSE,issues:sortUnique(issues),jurisdictionInventory,holidays};
 }
 export function checkOfficial(candidate,checks){
-  return checks.filter(c=>c.country===candidate.country&&c.year===candidate.year).map(c=>({...c,passed:candidate.holidays.some(h=>h.date===c.date&&(h.scope==='public'||(Boolean(c.state)&&h.providerType==='public'))&&(c.substitute===undefined||h.substitute===c.substitute)&&(!c.state||(!h.global&&h.jurisdictions.includes(`${c.country}/${c.state}`)))&&(!c.namePattern||new RegExp(c.namePattern,'i').test(h.name+' '+h.localName))&&(!c.excludedState||!h.jurisdictions.includes(`${c.country}/${c.excludedState}`)))}));
+  return checks.filter(c=>c.country===candidate.country&&c.year===candidate.year).map(c=>({...c,passed:candidate.holidays.some(h=>h.date===c.date&&h.legalNature==='statutory'&&(c.substitute===undefined||h.substitute===c.substitute)&&(c.state ? appliesToJurisdiction(h,`${c.country}/${c.state}`,candidate.jurisdictionInventory) : h.global)&&(!c.namePattern||new RegExp(c.namePattern,'i').test(h.name+' '+h.localName))&&(!c.excludedState||!appliesToJurisdiction(h,`${c.country}/${c.excludedState}`,candidate.jurisdictionInventory)))}));
 }
 
 // The app's own calculated observances (worker/observances.js: solar terms,
@@ -143,9 +127,9 @@ export function appendObservances(candidate,observances){
     assert(row?.countryCode===candidate.country&&isDate(row.date,candidate.year)&&nonempty(row.name)&&row.scope==='extended','invalid calculated observance');
     const key=`${row.date}/${row.name.toLowerCase().trim().replace(/\s+/g,' ')}`;
     if(byKey.has(key)){const h=byKey.get(key);if(h.name!==row.name)issues.push(`observance UID spelling collision: ${key}`);continue;}
-    byKey.set(key,{...row,localName:row.localName||row.name,global:true,jurisdictions:[candidate.country],subdivisionCodes:[],substitute:false,source:row.source||'calculated'});
+    byKey.set(key,{...row,legalNature:legalNatureFor(row.type),localName:row.localName||row.name,global:true,jurisdictions:[candidate.country],subdivisionCodes:[],substitute:false,source:row.source||'calculated'});
   }
   const holidays=[...byKey.values()].sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name,'en'));
-  validateRows(holidays,candidate.country,candidate.year);
+  validateRows(holidays,candidate.country,candidate.year,candidate.jurisdictionInventory);
   return {...candidate,holidays,issues:sortUnique(issues),observancesIncluded:true};
 }

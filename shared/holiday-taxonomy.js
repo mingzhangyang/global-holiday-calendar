@@ -11,7 +11,8 @@
 /** @type {HolidayType[]} */
 export const HOLIDAY_TYPES = ['public', 'religious', 'cultural', 'seasonal', 'observance'];
 
-// Scope decides what the API returns by default: only statutory days.
+// Scope is a country-default visibility projection, not a legal category.
+// See holiday-jurisdictions.js for the jurisdiction-aware predicate.
 export const SCOPE_PUBLIC = 'public';
 export const SCOPE_EXTENDED = 'extended';
 
@@ -75,6 +76,7 @@ export function normalizeHolidayType(rawType) {
 }
 
 /**
+ * Display-type helper only, not the country-default dataset scope.
  * @param {string} type
  * @returns {'public' | 'extended'}
  */
@@ -83,8 +85,9 @@ export function getScopeForType(type) {
 }
 
 /**
- * The `scope` query parameter, normalized. Anything that is not an explicit
- * request for everything means statutory days only.
+ * The `scope` query parameter, normalized. Without a selected region it
+ * selects the country-default calendar; the jurisdiction-aware filter
+ * determines applicable statutory rows when a region is supplied.
  *
  * @param {unknown} value
  * @returns {'public' | 'all'}

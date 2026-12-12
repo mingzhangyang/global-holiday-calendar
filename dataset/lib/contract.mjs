@@ -1,6 +1,8 @@
 // The normalized holiday record contract shared by the generator, the build
 // step and the tests. No Node-only or provider dependencies.
-export const SCHEMA = 'global-holiday-dataset-v1';
+import { countryDefaultScope, legalNatureFor, validJurisdictionInventory } from '../../shared/holiday-jurisdictions.js';
+
+export const SCHEMA = 'global-holiday-dataset-v2';
 export const MIN_YEAR = 2015;
 export const MAX_YEAR = 2035;
 export const SOURCE = 'date-holidays';
@@ -54,15 +56,16 @@ export async function sha256(text) {
   return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), b => b.toString(16).padStart(2, '0')).join('');
 }
 
-export function validateRows(rows, country, year) {
+export function validateRows(rows, country, year, inventory) {
   assert(isCountry(country) && isYear(year) && Array.isArray(rows) && rows.length > 0, 'empty or invalid dataset');
+  assert(validJurisdictionInventory(country, inventory), 'invalid jurisdiction inventory');
   const jurisdiction = new RegExp(`^${country}(?:/[A-Z0-9_-]+){0,2}$`);
   const subdivision = new RegExp(`^${country}-[A-Z0-9]{1,3}$`);
   const seen = new Set();
   for (const h of rows) {
     assert(
       h?.countryCode === country && isDate(h.date, year) && nonempty(h.name) && nonempty(h.localName) &&
-      CANONICAL.has(h.type) && h.scope === (h.type === 'public' ? 'public' : 'extended') &&
+      CANONICAL.has(h.type) && h.scope === countryDefaultScope(h.type, h.global) &&
       typeof h.global === 'boolean' && typeof h.substitute === 'boolean' &&
       Array.isArray(h.jurisdictions) && h.jurisdictions.length && h.jurisdictions.every(j => typeof j === 'string' && jurisdiction.test(j)) &&
       Array.isArray(h.subdivisionCodes) && h.subdivisionCodes.every(s => typeof s === 'string' && subdivision.test(s)),
@@ -70,10 +73,16 @@ export function validateRows(rows, country, year) {
     );
     assert(!h.global || (h.jurisdictions.length === 1 && h.jurisdictions[0] === country && h.subdivisionCodes.length === 0), 'invalid nationwide metadata');
     assert(h.global || !h.jurisdictions.includes(country), 'ambiguous regional metadata');
+    assert(new Set(h.jurisdictions).size === h.jurisdictions.length && h.jurisdictions.every(path => inventory.includes(path)), 'unknown or duplicate holiday jurisdiction');
+    assert(h.providerType === undefined || TYPES.has(h.providerType), 'invalid provider type');
+    assert(h.legalNature === legalNatureFor(h.type, h.providerType) && (h.type === 'public') === (h.legalNature === 'statutory'), 'invalid legal nature');
     const uid = eventUid(h);
     assert(!seen.has(uid), `duplicate UID: ${uid}`);
     seen.add(uid);
   }
-  assert(rows.some(h => h.scope === 'public'), 'no public holidays');
+  // Preserve the existing fail-closed gate: a missing root calendar must
+  // not silently become an empty default calendar. Any genuine root-less
+  // country needs an explicit reviewed country policy, not a majority guess.
+  assert(rows.some(h => h.scope === 'public'), 'no public holidays in country default');
   return rows;
 }

@@ -2,6 +2,8 @@
 // engine or the official sample is wrong. Do not fix or suppress rows here.
 import { assert, isCountry, isYear, isDate, nonempty, sortUnique, canonicalJson } from './contract.mjs';
 
+import { appliesToJurisdiction } from '../../shared/holiday-jurisdictions.js';
+
 export const AUDIT_SCHEMA = 'global-holiday-quality-audit-v1';
 const DATE_BASES = new Set(['national-public', 'federal-observed-workdays', 'regional-bank-holidays']);
 const ISSUE_RULES = [
@@ -28,9 +30,9 @@ function rowEvidence(row) {
   };
 }
 
-// This is diagnostic for the v1 contract only. The provider's label is not
-// itself legal certification. Quantify the two different classification
-// effects of the legacy majority rule without changing public assets yet.
+// Quantify the two classification effects of the legacy majority rule.
+// Retain this audit for baseline comparison and to detect regressions in v2.
+// The provider's label is not itself legal certification.
 export function auditLegacyRegionalRows(shard) {
   assert(isCountry(shard.country) && isYear(shard.year) && Array.isArray(shard.holidays), 'invalid audit shard');
   const issues = [];
@@ -50,14 +52,6 @@ export function auditLegacyRegionalRows(shard) {
     });
   }
   return issues;
-}
-
-function coversState(row, country, state, inventory) {
-  if (row.global && row.jurisdictions.includes(country)) return true;
-  const path = `${country}/${state}`;
-  if (row.jurisdictions.includes(path)) return true;
-  const children = inventory.filter(id => id.startsWith(`${path}/`));
-  return children.length > 0 && children.every(id => row.jurisdictions.includes(id));
 }
 
 // Compare the actual serialized shard, not a second engine call. The date
@@ -80,7 +74,7 @@ export function auditPublishedCalendar(shard, spec, inventory) {
   // do not turn this into a nationwide-public assertion.
   const eligible = regional ? shard.holidays.filter(row => legal.includes(row) || row.providerType === 'bank') : legal;
   const rows = eligible.filter(row => regional
-    ? coversState(row, shard.country, spec.state, inventory)
+    ? appliesToJurisdiction(row, `${shard.country}/${spec.state}`, inventory)
     : row.global && row.jurisdictions.includes(shard.country));
   const actual = sortUnique(rows.map(row => row.date));
   const missing = expected.filter(date => !actual.includes(date));

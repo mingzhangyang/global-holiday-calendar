@@ -135,13 +135,13 @@ export async function handleCountryMonthPage(match, request, env) {
 function renderCountryMonthPage({ code, year, month, holidays }) {
   const countryName = getCountryName(code);
   const monthLabel = formatMonth(year, month);
-  const title = `Public holidays in ${countryName} — ${monthLabel}`;
+  const title = `Country-level public holidays in ${countryName} — ${monthLabel}`;
   const publicHolidays = holidays.filter(holiday => holiday.scope === 'public');
   const otherObservances = holidays.filter(holiday => holiday.scope !== 'public');
 
   const description = publicHolidays.length > 0
-    ? `${publicHolidays.length} public holiday${publicHolidays.length === 1 ? '' : 's'} in ${countryName} during ${monthLabel}: ${publicHolidays.slice(0, 4).map(holiday => holiday.name).join(', ')}.`
-    : `No public holidays fall in ${countryName} during ${monthLabel}.`;
+    ? `${publicHolidays.length} country-level public holiday${publicHolidays.length === 1 ? '' : 's'} in ${countryName} during ${monthLabel}: ${publicHolidays.slice(0, 4).map(holiday => holiday.name).join(', ')}.`
+    : `No country-level public holidays fall in ${countryName} during ${monthLabel}.`;
 
   const previous = shiftMonth(year, month, -1);
   const next = shiftMonth(year, month, 1);
@@ -176,7 +176,7 @@ function renderCountryMonthPage({ code, year, month, holidays }) {
           <div>
             <strong>${escapeHtml(holiday.name)}</strong>
             ${holiday.localName && holiday.localName !== holiday.name ? `<span class="local">${escapeHtml(holiday.localName)}</span>` : ''}
-            <span class="type type-${escapeHtml(holiday.type)}">${escapeHtml(TYPE_LABELS[holiday.type] || 'Holiday')}</span>
+            <span class="type type-${escapeHtml(holiday.type)}">${escapeHtml(holiday.type === 'public' && !holiday.global ? 'Regional public holiday' : TYPE_LABELS[holiday.type] || 'Holiday')}</span>
           </div>
         </li>`;
 
@@ -229,13 +229,13 @@ function renderCountryMonthPage({ code, year, month, holidays }) {
     <a class="cta" href="${escapeHtml(appUrl)}">Open the interactive calendar</a>
   </nav>
 
-  <h2>Public holidays</h2>
+  <h2>Country-level public holidays</h2>
   ${publicHolidays.length > 0
     ? `<ul>${publicHolidays.map(renderRow).join('')}</ul>`
-    : `<p>No public holidays in ${escapeHtml(countryName)} this month.</p>`}
+    : `<p>No country-level public holidays in ${escapeHtml(countryName)} this month.</p>`}
 
   ${otherObservances.length > 0
-    ? `<h2>Other observances</h2><ul>${otherObservances.map(renderRow).join('')}</ul>`
+    ? `<h2>Regional public holidays and other observances</h2><ul>${otherObservances.map(renderRow).join('')}</ul>`
     : ''}
 
   <footer>

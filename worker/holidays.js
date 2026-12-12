@@ -4,17 +4,18 @@
 //   GET /api/holidays?year=2026&country=US               → statutory days only
 //   GET /api/holidays?year=2026&countries=US,GB&scope=all → batch, everything
 //
-// `scope` defaults to `public`: only days that actually close offices. Every
-// other observance (bank days, optional days, solar terms, equinoxes,
-// regional seasonal markers) is `extended` and is returned only on request.
+// `scope=public` without a jurisdiction is the country-default root calendar.
+// `scope=all` includes the complete country-wide inventory.
+// Public region queries are gated until H2.2-B preserves exceptions/variants.
 //
 // The data is the build-time dataset (dataset/build.mjs), served by this
 // Worker's own ASSETS binding: no third-party API is called at request time.
 
 import { getCountryCode, getCountryName, isValidCountryCode, parseCountryParams } from './countries.js';
-import { SCOPE_PUBLIC, normalizeScopeParam } from '../shared/holiday-taxonomy.js';
+import { normalizeScopeParam } from '../shared/holiday-taxonomy.js';
+import { parsePublicJurisdictionSelection, selectHolidayRows } from '../shared/holiday-jurisdictions.js';
 import { MAX_BATCH_COUNTRIES } from '../shared/api-limits.js';
-import { validateRows } from '../dataset/lib/contract.mjs';
+import { SCHEMA, validateRows } from '../dataset/lib/contract.mjs';
 import { isCoveredCountry } from './coverage.js';
 
 export const MIN_YEAR = 2015;
@@ -73,6 +74,8 @@ export async function handleHolidays(request, env) {
     }
 
     const scope = normalizeScopeParam(url.searchParams.get('scope'));
+    const { jurisdiction, error: jurisdictionError, status: jurisdictionStatus } = parsePublicJurisdictionSelection(url.searchParams, countryCodes);
+    if (jurisdictionError) return errorResponse(jurisdictionError, jurisdictionStatus);
     // `description=false` trims prose from the payload; the search index uses it.
     const includeDescription = url.searchParams.get('description') !== 'false';
 
@@ -89,16 +92,21 @@ export async function handleHolidays(request, env) {
     }));
 
     const byCountry = {};
+    const jurisdictionInventoryByCountry = {};
     const qualityByCountry = {};
     const failed = [];
     let total = 0;
-    for (const { code, holidays, quality } of results) {
+    for (const { code, holidays, quality, jurisdictionInventory } of results) {
       qualityByCountry[code] = quality;
       if (quality.status === 'unavailable') {
         failed.push(code);
         continue;
       }
-      const shaped = shapeHolidays(holidays, scope, includeDescription);
+      if (jurisdiction && (quality.status === 'unsupported' || !jurisdictionInventory?.includes(jurisdiction))) {
+        return errorResponse('Unknown jurisdiction for the requested country', 400);
+      }
+      if (quality.status === 'complete') jurisdictionInventoryByCountry[code] = jurisdictionInventory;
+      const shaped = shapeHolidays(holidays, scope, includeDescription, jurisdiction, jurisdictionInventory);
       byCountry[code] = shaped;
       total += shaped.length;
     }
@@ -109,12 +117,12 @@ export async function handleHolidays(request, env) {
         { status: 502, cacheControl: 'no-store' });
     }
     if (isBatch || countryCodes.length > 1) {
-      return jsonResponse({ year, scope, countries: byCountry, qualityByCountry, total,
+      return jsonResponse({ year, scope, jurisdiction, countries: byCountry, jurisdictionInventoryByCountry, qualityByCountry, total,
         ...(failed.length ? { failed } : {}) }, responseOptions);
     }
     const code = countryCodes[0];
-    return jsonResponse({ year, scope, country: getCountryName(code), countryCode: code,
-      holidays: byCountry[code], qualityByCountry, total }, responseOptions);
+    return jsonResponse({ year, scope, jurisdiction, country: getCountryName(code), countryCode: code,
+      holidays: byCountry[code], jurisdictionInventory: jurisdictionInventoryByCountry[code], qualityByCountry, total }, responseOptions);
   } catch (error) {
     console.error('Worker error:', error.stack || error);
     return jsonResponse(
@@ -135,10 +143,8 @@ export function omitProse(holiday) {
   return trimmed;
 }
 
-function shapeHolidays(holidays, scope, includeDescription) {
-  const scoped = scope === 'all'
-    ? holidays
-    : holidays.filter(holiday => holiday.scope === SCOPE_PUBLIC);
+function shapeHolidays(holidays, scope, includeDescription, jurisdiction, inventory) {
+  const scoped = selectHolidayRows(holidays, scope, jurisdiction, inventory);
 
   if (includeDescription) {
     return scoped;
@@ -162,13 +168,14 @@ function unavailable(reason) {
 /**
  * True only for a shard that satisfies the same record contract the build
  * enforced (dataset/lib/contract.mjs): the right country and year, at least one
- * public holiday, dates inside the year, scope matching type, unique UIDs. An
+ * country-default public holiday, dates inside the year, consistent legal
+ * and visibility fields, valid jurisdiction inventory, unique UIDs. An
  * empty or damaged asset is unavailable, never a valid empty calendar.
  */
 export function isValidShard(shard, code, year) {
-  if (shard?.country !== code || shard.year !== year || !Array.isArray(shard.holidays)) return false;
+  if (shard?.schema !== SCHEMA || shard.country !== code || shard.year !== year || !Array.isArray(shard.holidays)) return false;
   try {
-    validateRows(shard.holidays.map(row => ({ ...row, countryCode: code })), code, year);
+    validateRows(shard.holidays.map(row => ({ ...row, countryCode: code })), code, year, shard.jurisdictionInventory);
     return true;
   } catch {
     return false;
@@ -213,16 +220,16 @@ export async function getCountryHolidayData(year, countryCode, env) {
   }));
   return {
     holidays,
+    jurisdictionInventory: shard.jurisdictionInventory,
     quality: { status: 'complete', sources: { dataset: 'ok' }, dataset: `${shard.source}@${shard.sourceVersion}` }
   };
 }
 
 function describe(holiday, countryName) {
   const where = holiday.global ? countryName : `parts of ${countryName}`;
-  // providerType 'public' outside scope=public: a local holiday, statutory
-  // only in a minority of the country's regions.
-  if (holiday.scope === SCOPE_PUBLIC || holiday.providerType === 'public') return `${holiday.name} is a public holiday in ${where}.`;
-  if (holiday.providerType === 'bank') return `${holiday.name} is a bank holiday in ${where}; many offices close, but it is not a statutory public holiday.`;
+  // Legal nature is independent of the country-default scope.
+  if (holiday.legalNature === 'statutory') return `${holiday.name} is a public holiday in ${where}.`;
+  if (holiday.legalNature === 'bank') return `${holiday.name} is listed as a bank holiday in ${where}; it is not included in the default public calendar.`;
   return `${holiday.name} is observed in ${where}.`;
 }
 

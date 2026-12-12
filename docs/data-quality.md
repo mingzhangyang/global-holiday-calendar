@@ -36,7 +36,8 @@ The holiday and search APIs return `qualityByCountry`, indexed by ISO code.
 
 - `complete`: the country-year shard was read and satisfies the record contract the
   build enforced (`dataset/lib/contract.mjs`: at least one public holiday, dates inside
-  the year, scope matching type, unique event UIDs).
+  the year, scope matching legal nature and root coverage, valid jurisdiction
+  inventory, unique event UIDs).
 - `unsupported`: the country is not in the pinned coverage (`dataset/config/countries.json`,
   which the build forces the dataset to match exactly), or the year is out of range.
   Coverage never depends on whether an asset is readable.
@@ -53,20 +54,47 @@ Anything other than `complete` is served with `no-store`. SEO pages and subscrip
 feeds return 503 rather than publish an incomplete snapshot; an uncovered country's
 page is a 404.
 
-## Classification
+## Classification and region queries (H2.2-A)
 
-`scope=public` is the engine's `public` type. `bank` days (offices close, not
-statutory: e.g. JP 2 Jan, 3 Jan, 31 Dec) are `observance` in the `extended` scope and
-keep `providerType: "bank"`. `school` and `optional` days are `cultural`.
+The v2 dataset separates the rule engine's legal claim (`legalNature`) from
+country-default visibility (`scope`) and display category (`type`).
+`legalNature` is `statutory`, `bank`, `sector`, `none`, or `unknown`;
+optional/restricted days remain unknown until evidence is reviewed. This is
+not official legal certification. A regional statutory row remains
+`type=public` and `legalNature=statutory`, even for a single subdivision.
+Its country-default scope is extended. Only root statutory rows have
+`scope=public`; neither a majority nor all listed subdivisions proves a
+national root rule.
 
-A regional public holiday (`global: false`, with `subdivisionCodes`/`jurisdictions`)
-stays `public` only when it covers more than half of the country's top-level
-regions (US states, DE Länder, GB nations; a region counts when it or all of its
-listed sub-regions observe the day). Otherwise it is a local holiday: `cultural`,
-`scope=extended`, `providerType: "public"`. This keeps state-only days out of the
-default view (US 2027: 15 public, 62 local) while every row still says where it is
-statutory. State-specific official samples accept such a local holiday.
+Each v2 shard carries the complete engine jurisdiction inventory for that
+country-year; the Worker rejects malformed inventories and unknown row paths.
+The internal selector provisionally applies root/state rules to descendants
+and child-only coverage to a state only when every listed child is covered.
+Known omissions, legal conflicts and aliases make that selector unsuitable
+for public region calendars until H2.2-B.
+A country with no root public records fails the existing build gate until a
+reviewed country policy is supplied; it never silently yields an empty default.
 
-The split counts regions, not population, so it can misjudge a few countries whose
-top-level regions are uneven (for example FR, where Good Friday covers most listed
-regions but not metropolitan France); those are data-review items.
+The three Worker endpoints retain the same internal selection foundation, but
+public region queries are **disabled in H2.2-A**:
+
+- `/api/holidays?country=GB&year=2027&jurisdiction=GB/SCT`
+- `/api/holidays/search?countries=GB&year=2027&q=summer&jurisdiction=GB/SCT`
+- `/api/holidays.ics?country=GB&year=2027&years=1&jurisdiction=GB/SCT`
+
+Without jurisdiction, scope=public means the country default and scope=all
+means the country-wide inventory. Malformed selections return 400 with
+no-store; all syntactically valid region selections (including unknown paths)
+return 503 with no-store, before reading any shard. They never fall back to
+country-level data or emit an empty successful ICS feed. H2.2-B must represent
+child exclusions, variant-specific legal nature and aliases before enabling
+regional queries. The holiday API still exposes the validated inventory as
+jurisdictionInventory (single country) or jurisdictionInventoryByCountry
+(batch); that inventory does not certify legal applicability.
+
+For the v1-to-v2 scope migration, PR CI independently builds the exact event
+base SHA with its lockfile, compares its real data against the checked build
+using --scope-migration, and fails on any unexpected coverage or row change.
+The migration JSON, compared commit SHAs and error log are retained with the
+quality-report artifact. Later PRs whose base is not v1 skip this one-time
+migration gate.

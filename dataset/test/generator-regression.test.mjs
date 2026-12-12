@@ -84,18 +84,18 @@ test('bank days are provider-typed but not scope=public (JP Jan 2/3, Dec 31)',()
   const h=find(generateCountryYear(E,'XX',2027),'January 2nd');
   assert.equal(h.providerType,'bank');assert.equal(h.scope,'extended');assert.equal(h.type,'observance');
 });
-test('regional public holiday in a minority of regions becomes a local (cultural, extended) holiday',()=>{
+test('regional statutory holidays remain public regardless of coverage and stay out of the country default',()=>{
   const E=engine({A:'A',B:'B',C:'C'},{},({state,y})=>[row(`${y}-01-01`,"New Year's Day",'01-01'),...(state==='A'?[row(`${y}-03-01`,'A Day','03-01')]:[]),...(state==='A'||state==='B'?[row(`${y}-04-01`,'AB Day','04-01')]:[])]);
   const c=generateCountryYear(E,'XX',2027);
-  assert.deepEqual({type:find(c,'A Day').type,scope:find(c,'A Day').scope,providerType:find(c,'A Day').providerType,global:find(c,'A Day').global},{type:'cultural',scope:'extended',providerType:'public',global:false});
-  assert.deepEqual({type:find(c,'AB Day').type,scope:find(c,'AB Day').scope},{type:'public',scope:'public'});
+  assert.deepEqual({type:find(c,'A Day').type,scope:find(c,'A Day').scope,providerType:find(c,'A Day').providerType,global:find(c,'A Day').global},{type:'public',scope:'extended',providerType:'public',global:false});
+  assert.deepEqual({type:find(c,'AB Day').type,scope:find(c,'AB Day').scope},{type:'public',scope:'extended'});
   assert.equal(find(c,"New Year's Day").scope,'public');
 });
-test('exactly half of the regions is not a majority; a state covered through all its sub-regions counts',()=>{
+test('even full coverage of all listed states and their children does not establish a national root',()=>{
   const E=engine({A:'A',B:'B'},{B:{R1:'R1',R2:'R2'}},({state,region,y})=>[row(`${y}-01-01`,"New Year's Day",'01-01'),...(state==='A'?[row(`${y}-03-01`,'Half Day','03-01')]:[]),...(state==='A'||(state==='B'&&region)?[row(`${y}-05-01`,'Spread Day','05-01')]:[])]);
   const c=generateCountryYear(E,'XX',2027);
   assert.equal(find(c,'Half Day').scope,'extended');
-  assert.equal(find(c,'Spread Day').scope,'public');
+  assert.equal(find(c,'Spread Day').scope,'extended');
   assert.deepEqual(find(c,'Spread Day').jurisdictions,['XX/A','XX/B/R1','XX/B/R2']);
 });
 test('a state-specific official sample accepts a local holiday that is statutory there',()=>{

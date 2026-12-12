@@ -1,4 +1,6 @@
 import { vi } from 'vitest';
+import { SCHEMA } from '../dataset/lib/contract.mjs';
+import { countryDefaultScope, legalNatureFor } from '../shared/holiday-jurisdictions.js';
 
 /** An execution context whose waitUntil does nothing, for handler tests. */
 export const TEST_CONTEXT = { waitUntil: () => {} };
@@ -12,7 +14,8 @@ export function holiday(date, name, overrides = {}) {
     localName: name,
     date,
     type,
-    scope: type === 'public' ? 'public' : 'extended',
+    legalNature: legalNatureFor(type, overrides.providerType),
+    scope: countryDefaultScope(type, overrides.global ?? true),
     source: 'date-holidays',
     global: true,
     substitute: false,
@@ -24,10 +27,16 @@ export function holiday(date, name, overrides = {}) {
 
 /** One country-year shard as dataset/build.mjs writes it. A nationwide row
  * without jurisdictions gets the country's own, as the generator writes it. */
-export function shard(country, year, holidays, countryName = country) {
+export function shard(country, year, holidays, countryName = country, inventory) {
   holidays = holidays.map(row => row.global && !row.jurisdictions?.length ? { ...row, jurisdictions: [country] } : row);
+  const paths = new Set([country]);
+  for (const row of holidays) for (const path of row.jurisdictions ?? []) {
+    const parts = path.split('/');
+    for (let i = 1; i <= parts.length; i++) paths.add(parts.slice(0, i).join('/'));
+  }
   return {
-    schema: 'global-holiday-dataset-v1',
+    schema: SCHEMA,
+    jurisdictionInventory: inventory ?? [...paths].sort(),
     country,
     countryName,
     year,

@@ -44,10 +44,14 @@ export async function readSnapshot(root) {
   return { manifest, shards, classes, codes, years, rowCount };
 }
 
-export function compareSnapshots(before, after) {
-  // A schema change may change ID semantics. Fail explicitly rather than
-  // silently report every row as a genuine new holiday.
-  assert(before.manifest.schema === after.manifest.schema, 'snapshot schemas differ; use a reviewed schema-aware identity mapping');
+export function compareSnapshots(before, after, { scopeMigration = false } = {}) {
+  // This explicit H2.2-A migration keeps the old IDs, names and dates. Do not
+  // silently match across any other schema transition or changed identity.
+  const v1ToV2 = before.manifest.schema === 'global-holiday-dataset-v1' && after.manifest.schema === 'global-holiday-dataset-v2';
+  assert(scopeMigration ? v1ToV2 : before.manifest.schema === after.manifest.schema, 'snapshot schemas differ; use a reviewed schema-aware identity mapping');
+  if (scopeMigration) {
+    assert(canonicalJson(before.codes) === canonicalJson(after.codes) && canonicalJson(before.years) === canonicalJson(after.years), 'scope migration changed coverage');
+  }
   const added = [], removed = [], changed = [];
   const allKeys = sortUnique([...before.shards.keys(), ...after.shards.keys()]);
   for (const key of allKeys) {
@@ -59,17 +63,21 @@ export function compareSnapshots(before, after) {
       else if (!current) removed.push({ shard: key, row: old });
       else if (canonicalJson(old) !== canonicalJson(current)) {
         const fields = sortUnique([...Object.keys(old), ...Object.keys(current)]).filter(field => canonicalJson(old[field]) !== canonicalJson(current[field]));
+        if (scopeMigration) assert(fields.every(field => ['type', 'scope', 'legalNature'].includes(field)), `scope migration changed identity or other data: ${key}/${id}`);
         changed.push({ shard: key, id, fields, before: old, after: current });
       }
     }
   }
+  if (scopeMigration) assert(added.length === 0 && removed.length === 0, 'scope migration added or removed identities');
   const classifications = sortUnique([...before.classes.keys(), ...after.classes.keys()]).map(key => {
     const [type, scope, global, providerType] = JSON.parse(key);
     const old = before.classes.get(key) ?? 0, current = after.classes.get(key) ?? 0;
     return { type, scope, global, providerType, before: old, after: current, delta: current - old };
   });
   return {
-    schema: 'global-holiday-snapshot-diff-v1', identity: 'exact row id within country/year; date/name changes may be remove+add',
+    schema: 'global-holiday-snapshot-diff-v1', identity: scopeMigration
+      ? 'explicit v1-to-v2 scope migration; exact unchanged row ids, dates and names'
+      : 'exact row id within country/year; date/name changes may be remove+add',
     before: before.manifest, after: after.manifest,
     coverage: {
       addedCountries: after.codes.filter(code => !before.codes.includes(code)),

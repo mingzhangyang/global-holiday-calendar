@@ -47,3 +47,25 @@ test('rejects partial snapshots, duplicate IDs and schema-incompatible compariso
     await assert.rejects(readSnapshot(after), /manifest counts mismatch/);
   } finally { await rm(root, { recursive: true, force: true }); }
 });
+
+test('explicit v1 to v2 scope migration requires the exact same identities and non-scope data', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'holiday-scope-migration-'));
+  try {
+    const before = join(root, 'before'), after = join(root, 'after');
+    const old = row('local', '2027-02-01', { global: false, type: 'cultural', scope: 'extended' });
+    const current = { ...old, type: 'public', legalNature: 'statutory' };
+    await fixture(before, [old]);
+    await fixture(after, [current], 'global-holiday-dataset-v2');
+    const original = await readSnapshot(before), updated = await readSnapshot(after);
+    assert.throws(() => compareSnapshots(original, updated), /schemas differ/);
+    const result = compareSnapshots(original, updated, { scopeMigration: true });
+    assert.deepEqual(result.changed[0].fields, ['legalNature', 'type']);
+    assert.equal(result.counts.added, 0);
+    await fixture(after, [{ ...current, date: '2027-02-02' }], 'global-holiday-dataset-v2');
+    const moved = await readSnapshot(after);
+    assert.throws(() => compareSnapshots(original, moved, { scopeMigration: true }), /scope migration changed identity/);
+    await fixture(after, [current, row('new', '2027-03-01')], 'global-holiday-dataset-v2');
+    const added = await readSnapshot(after);
+    assert.throws(() => compareSnapshots(original, added, { scopeMigration: true }), /added or removed identities/);
+  } finally { await rm(root, { recursive: true, force: true }); }
+});

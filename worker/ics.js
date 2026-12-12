@@ -5,7 +5,8 @@
 
 import { getCountryHolidayData, CORS_HEADERS, parseYear } from './holidays.js';
 import { getCountryName, parseCountryParams } from './countries.js';
-import { SCOPE_PUBLIC, normalizeScopeParam } from '../shared/holiday-taxonomy.js';
+import { normalizeScopeParam } from '../shared/holiday-taxonomy.js';
+import { parsePublicJurisdictionSelection, selectHolidayRows } from '../shared/holiday-jurisdictions.js';
 import { compactDate, escapeIcsText, nextDayCompact, serializeIcsLines } from '../shared/ics-format.js';
 
 const MAX_YEARS = 3;
@@ -27,6 +28,8 @@ export async function handleIcsFeed(request, env) {
   }
 
   const scope = normalizeScopeParam(url.searchParams.get('scope'));
+  const { jurisdiction, error: jurisdictionError, status: jurisdictionStatus } = parsePublicJurisdictionSelection(url.searchParams, countryCodes);
+  if (jurisdictionError) return invalidJurisdiction(jurisdictionError, jurisdictionStatus);
   const startYear = parseYear(url.searchParams.get('year')) ?? new Date().getUTCFullYear();
   const yearCount = Math.min(
     Math.max(parseInt(url.searchParams.get('years') ?? DEFAULT_YEARS, 10) || DEFAULT_YEARS, 1),
@@ -51,13 +54,21 @@ export async function handleIcsFeed(request, env) {
         'Cache-Control': 'no-store', 'Retry-After': '3600' }
     });
   }
-  const holidays = collected.flatMap(result => result.holidays)
-    .filter(holiday => (scope === 'all' ? true : holiday.scope === SCOPE_PUBLIC))
+  if (jurisdiction && collected.some(result => !result.jurisdictionInventory.includes(jurisdiction))) {
+    if (collected.some(result => result.jurisdictionInventory.includes(jurisdiction))) {
+      return new Response('Jurisdiction inventory is inconsistent across years.', {
+        status: 503,
+        headers: { ...CORS_HEADERS, 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }
+      });
+    }
+    return invalidJurisdiction('Unknown jurisdiction for the requested country');
+  }
+  const holidays = collected.flatMap(result => selectHolidayRows(result.holidays, scope, jurisdiction, result.jurisdictionInventory))
     .sort((a, b) => a.date.localeCompare(b.date));
 
-  const calendarName = `${countryCodes.map(getCountryName).join(', ')} holidays`;
+  const calendarName = `${countryCodes.map(getCountryName).join(', ')}${jurisdiction ? ` (${jurisdiction})` : ''} holidays`;
   const body = buildCalendar(holidays, calendarName);
-  const filename = `holidays-${countryCodes.join('-').toLowerCase()}.ics`;
+  const filename = `holidays-${(jurisdiction || countryCodes.join('-')).replaceAll('/', '-').toLowerCase()}.ics`;
 
   return new Response(body, {
     headers: {
@@ -67,6 +78,10 @@ export async function handleIcsFeed(request, env) {
       'Cache-Control': 'public, max-age=86400'
     }
   });
+}
+
+function invalidJurisdiction(message, status = 400) {
+  return new Response(message, { status, headers: { ...CORS_HEADERS, 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
 }
 
 export function buildCalendar(holidays, calendarName) {

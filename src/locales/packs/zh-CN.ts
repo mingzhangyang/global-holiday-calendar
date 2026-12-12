@@ -43,7 +43,7 @@ export default {
   'calendar.swipeHint': '左右滑动日历以切换月份',
 
   'legend.title': '图例',
-  'legend.nationalHoliday': '国家节日',
+  'legend.nationalHoliday': '公共假日',
   'legend.culturalFestival': '文化节庆',
   'legend.religiousObservance': '宗教节日',
   'legend.traditionalCelebration': '传统庆典',

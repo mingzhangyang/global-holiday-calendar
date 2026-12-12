@@ -53,13 +53,14 @@ describe('getCountryHolidayData', () => {
       holiday('2027-01-01', "New Year's Day"),
       holiday('2027-12-31', "New Year's Eve", { type: 'observance', providerType: 'bank' })
     ], 'Japan'), shard('GB', 2027, [
+      holiday('2027-01-01', "New Year's Day"),
       holiday('2027-03-17', "St Patrick's Day", { global: false, subdivisionCodes: ['GB-NIR'], jurisdictions: ['GB/NIR'] })
     ], 'United Kingdom')]);
 
     const jp = await getCountryHolidayData(2027, 'JP', env);
-    expect(jp.holidays[1].description).toMatch(/bank holiday in Japan; .*not a statutory/);
+    expect(jp.holidays[1].description).toMatch(/bank holiday in Japan; .*not included in the default public calendar/);
     const gb = await getCountryHolidayData(2027, 'GB', env);
-    expect(gb.holidays[0].description).toBe("St Patrick's Day is a public holiday in parts of United Kingdom.");
+    expect(gb.holidays[1].description).toBe("St Patrick's Day is a public holiday in parts of United Kingdom.");
   });
 
   it('keeps a description the dataset already carries', async () => {

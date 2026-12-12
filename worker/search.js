@@ -6,6 +6,7 @@
 import { getCountryHolidayData, omitProse, CORS_HEADERS, parseYear } from './holidays.js';
 import { parseCountryParams } from './countries.js';
 import { normalizeScopeParam } from '../shared/holiday-taxonomy.js';
+import { parsePublicJurisdictionSelection, selectHolidayRows } from '../shared/holiday-jurisdictions.js';
 
 import { SEARCH_COUNTRY_CODES } from '../shared/search-countries.js';
 
@@ -20,7 +21,7 @@ export async function handleHolidaySearch(request, env) {
   }
 
   const query = (url.searchParams.get('q') || '').trim().toLowerCase();
-  if (query.length < MIN_QUERY_LENGTH) {
+  if (query.length < MIN_QUERY_LENGTH && !url.searchParams.has('jurisdiction')) {
     return jsonResponse({ query, results: [], total: 0, qualityByCountry: {} }, 'no-store');
   }
 
@@ -30,9 +31,11 @@ export async function handleHolidaySearch(request, env) {
   }
 
   const scope = normalizeScopeParam(url.searchParams.get('scope'));
-  const requested = url.searchParams.has('countries')
+  const requested = url.searchParams.has('countries') || url.searchParams.has('country')
     ? parseCountryParams(url.searchParams, { max: 20 })
     : SEARCH_COUNTRY_CODES;
+  const { jurisdiction, error: jurisdictionError, status: jurisdictionStatus } = parsePublicJurisdictionSelection(url.searchParams, requested);
+  if (jurisdictionError) return jsonResponse({ error: jurisdictionError }, 'no-store', jurisdictionStatus);
 
   const perCountry = await Promise.all(requested.map(async code => {
     try {
@@ -48,13 +51,17 @@ export async function handleHolidaySearch(request, env) {
     return jsonResponse({ error: 'Holiday search unavailable', qualityByCountry }, 'no-store', 503);
   }
 
+  if (jurisdiction && perCountry.some(entry => entry.quality.status === 'unsupported' ||
+    (entry.quality.status === 'complete' && !entry.jurisdictionInventory.includes(jurisdiction)))) {
+    return jsonResponse({ error: 'Unknown jurisdiction for the requested country' }, 'no-store', 400);
+  }
   const results = perCountry
-    .flatMap(entry => entry.holidays)
-    .filter(holiday => (scope === 'all' ? true : holiday.scope === 'public'))
-    .filter(holiday =>
+    .flatMap(entry => entry.quality.status === 'complete' || !jurisdiction
+      ? selectHolidayRows(entry.holidays, scope, jurisdiction, entry.jurisdictionInventory) : [])
+    .filter(holiday => query.length >= MIN_QUERY_LENGTH && (
       holiday.name?.toLowerCase().includes(query) ||
       holiday.localName?.toLowerCase().includes(query)
-    )
+    ))
     .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
     .slice(0, MAX_RESULTS)
     .map(omitProse);
@@ -63,6 +70,7 @@ export async function handleHolidaySearch(request, env) {
     query,
     year,
     scope,
+    jurisdiction,
     // This is the common-country list (or the caller's own selection), not
     // every country the calendar can show.
     searchedCountries: requested,

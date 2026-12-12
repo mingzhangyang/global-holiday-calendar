@@ -60,7 +60,8 @@ const INPUT_FILES = [
   'dataset/config/official-calendars-2027.json',
   'worker/observances.js',
   'worker/countries.js',
-  'shared/holiday-taxonomy.js'
+  'shared/holiday-taxonomy.js',
+  'shared/holiday-jurisdictions.js'
 ];
 
 const require = createRequire(import.meta.url);
@@ -113,6 +114,7 @@ function toShardRow(h) {
     localName: h.localName,
     date: h.date,
     type: h.type,
+    legalNature: h.legalNature,
     scope: h.scope,
     source: h.source,
     global: h.global,
@@ -156,6 +158,7 @@ for (const code of codes) {
       source: SOURCE,
       sourceVersion: SOURCE_VERSION,
       license: LICENSE,
+      jurisdictionInventory: candidate.jurisdictionInventory,
       holidays: candidate.holidays.map(toShardRow)
     };
     report.legacyRegionalIssues.push(...auditLegacyRegionalRows(shard));

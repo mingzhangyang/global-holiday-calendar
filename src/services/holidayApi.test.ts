@@ -154,6 +154,22 @@ describe('mergeAcrossCountries', () => {
     expect(merged[0].countryCodes).toEqual(['US', 'GB']);
   });
 
+  it('does not collapse legal differences or regional holidays with the same name and date', () => {
+    const common = { name: 'Common Day', date: '2027-02-01' };
+    const merged = mergeAcrossCountries(asHolidays([
+      { ...common, countryCode: 'US', legalNature: 'statutory', global: true, jurisdictions: ['US'] },
+      { ...common, countryCode: 'GB', legalNature: 'statutory', global: true, jurisdictions: ['GB'] },
+      { ...common, countryCode: 'JP', type: 'observance', scope: 'extended', legalNature: 'bank' },
+      { ...common, countryCode: 'US', legalNature: 'statutory', global: false, scope: 'extended', jurisdictions: ['US/CA'] },
+      { ...common, countryCode: 'US', legalNature: 'statutory', global: true, substitute: true },
+      { ...common, countryCode: 'GB', legalNature: 'statutory', global: false, scope: 'extended', jurisdictions: ['GB/SCT'] }
+    ]));
+    expect(merged).toHaveLength(5);
+    expect(merged[0].countryCodes).toEqual(['US', 'GB']);
+    expect(merged[0].jurisdictions).toEqual(['GB', 'US']);
+    expect(merged.filter(row => row.global === false).map(row => row.jurisdictions)).toEqual([['US/CA'], ['GB/SCT']]);
+  });
+
   it('keeps different holidays that fall on the same date apart', () => {
     const merged = mergeAcrossCountries(asHolidays([
       { name: 'Constitution Day', date: '2026-05-03', countryCode: 'PL', countryCodes: ['PL'] },

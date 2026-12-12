@@ -43,7 +43,7 @@ export default {
   'calendar.swipeHint': 'Desliza el calendario para cambiar de mes',
 
   'legend.title': 'Leyenda',
-  'legend.nationalHoliday': 'Fiesta Nacional',
+  'legend.nationalHoliday': 'Festividad pública',
   'legend.culturalFestival': 'Festival Cultural',
   'legend.religiousObservance': 'Observancia Religiosa',
   'legend.traditionalCelebration': 'Celebración Tradicional',

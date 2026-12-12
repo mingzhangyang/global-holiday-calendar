@@ -7,6 +7,7 @@ import { toDateKey, toMonthPrefix } from '../utils/dateUtils';
 import { getHolidayType } from '../utils/holidayColors';
 import { toCountryCode, toCountryCodes } from './countryService';
 import { MAX_BATCH_COUNTRIES } from '../../shared/api-limits.js';
+import { countryDefaultScope } from '../../shared/holiday-jurisdictions.js';
 import type { Holiday, HolidayLike, HolidaysByDate, RequestScope, HolidayDataQuality, HolidayQualityByCountry } from '../types';
 
 interface CacheEntry {
@@ -35,7 +36,7 @@ const HOLIDAYS_WORKER_URL = '/api/holidays';
 const HOLIDAY_INFO_WORKER_URL = '/api/holiday-info';
 
 const CACHE_DURATION = 24 * 60 * 60 * 1000;
-const CACHE_STORAGE_PREFIX = 'holiday-cache-v4';
+const CACHE_STORAGE_PREFIX = 'holiday-cache-v5';
 
 const memoryCache = new Map<string, CacheEntry>();
 const inFlightRequests = new Map<string, Promise<CountryResult>>();
@@ -149,7 +150,7 @@ function normalizeHoliday(holiday: HolidayLike, countryCode: string): Holiday {
     name: holiday.name ?? holiday.localName ?? '',
     date: String(holiday.date || '').split('T')[0],
     type,
-    scope: holiday.scope || (type === 'public' ? 'public' : 'extended'),
+    scope: holiday.scope || countryDefaultScope(type, holiday.global !== false),
     countryCode: code,
     countryCodes: holiday.countryCodes || [code],
     localName: holiday.localName || holiday.name
@@ -291,14 +292,17 @@ function normalizeName(name: unknown): string {
 }
 
 /**
- * Collapse the same holiday reported for several selected countries into one
- * entry that remembers every country it belongs to.
+ * Collapse compatible country-level display records while retaining legal
+ * differences and never merging regional applicability across countries.
+ * This is presentation grouping, not canonical event identity.
  */
 export function mergeAcrossCountries(holidays: Holiday[]): Holiday[] {
   const byKey = new Map<string, Holiday>();
 
   holidays.forEach(holiday => {
-    const key = `${holiday.date}:${normalizeName(holiday.name)}`;
+    const key = JSON.stringify([holiday.date, normalizeName(holiday.name), holiday.type, holiday.scope,
+      holiday.legalNature, holiday.providerType, holiday.substitute === true,
+      holiday.global === false ? [holiday.countryCode, holiday.id ?? [...(holiday.jurisdictions ?? [])].sort()] : null]);
     const existing = byKey.get(key);
 
     if (!existing) {
@@ -307,6 +311,9 @@ export function mergeAcrossCountries(holidays: Holiday[]): Holiday[] {
     }
 
     existing.countryCodes = [...new Set([...existing.countryCodes, ...(holiday.countryCodes || [holiday.countryCode])])];
+    if (existing.jurisdictions || holiday.jurisdictions) {
+      existing.jurisdictions = [...new Set([...(existing.jurisdictions ?? []), ...(holiday.jurisdictions ?? [])])].sort();
+    }
     existing.description = existing.description || holiday.description;
     existing.culturalInfo = existing.culturalInfo || holiday.culturalInfo;
   });
