@@ -68,25 +68,33 @@ national root rule.
 
 Each v2 shard carries the complete engine jurisdiction inventory for that
 country-year; the Worker rejects malformed inventories and unknown row paths.
-Root/state rules apply to descendants; child-only coverage counts for a state
-only when all listed children are covered. Known conflicts in the engine's
-root/state inheritance are still reported, not asserted as verified law.
+The internal selector provisionally applies root/state rules to descendants
+and child-only coverage to a state only when every listed child is covered.
+Known omissions, legal conflicts and aliases make that selector unsuitable
+for public region calendars until H2.2-B.
 A country with no root public records fails the existing build gate until a
 reviewed country policy is supplied; it never silently yields an empty default.
 
-The three Worker endpoints share one selector:
+The three Worker endpoints retain the same internal selection foundation, but
+public region queries are **disabled in H2.2-A**:
 
 - `/api/holidays?country=GB&year=2027&jurisdiction=GB/SCT`
 - `/api/holidays/search?countries=GB&year=2027&q=summer&jurisdiction=GB/SCT`
 - `/api/holidays.ics?country=GB&year=2027&years=1&jurisdiction=GB/SCT`
 
-The optional jurisdiction parameter accepts one exact engine path of one
-requested country. Without it, scope=public means the country default and
-scope=all means all records. With it, scope=public means applicable statutory
-records, while scope=all means all applicable records; the returned row scope
-still describes the country default. Unknown/malformed selections are 400
-with no-store; unavailable shards remain unavailable, and incomplete
-multi-year feeds remain 503. The holiday API exposes the validated inventory
-as jurisdictionInventory (single country) or jurisdictionInventoryByCountry
-(batch). Region labels, selectors, share-link state, legal conflicts, stable
-identities and official correction/verification remain later H2 work.
+Without jurisdiction, scope=public means the country default and scope=all
+means the country-wide inventory. Malformed selections return 400 with
+no-store; all syntactically valid region selections (including unknown paths)
+return 503 with no-store, before reading any shard. They never fall back to
+country-level data or emit an empty successful ICS feed. H2.2-B must represent
+child exclusions, variant-specific legal nature and aliases before enabling
+regional queries. The holiday API still exposes the validated inventory as
+jurisdictionInventory (single country) or jurisdictionInventoryByCountry
+(batch); that inventory does not certify legal applicability.
+
+For the v1-to-v2 scope migration, PR CI independently builds the exact event
+base SHA with its lockfile, compares its real data against the checked build
+using --scope-migration, and fails on any unexpected coverage or row change.
+The migration JSON, compared commit SHAs and error log are retained with the
+quality-report artifact. Later PRs whose base is not v1 skip this one-time
+migration gate.

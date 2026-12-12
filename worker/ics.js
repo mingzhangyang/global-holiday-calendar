@@ -6,7 +6,7 @@
 import { getCountryHolidayData, CORS_HEADERS, parseYear } from './holidays.js';
 import { getCountryName, parseCountryParams } from './countries.js';
 import { normalizeScopeParam } from '../shared/holiday-taxonomy.js';
-import { parseJurisdictionSelection, selectHolidayRows } from '../shared/holiday-jurisdictions.js';
+import { parsePublicJurisdictionSelection, selectHolidayRows } from '../shared/holiday-jurisdictions.js';
 import { compactDate, escapeIcsText, nextDayCompact, serializeIcsLines } from '../shared/ics-format.js';
 
 const MAX_YEARS = 3;
@@ -28,8 +28,8 @@ export async function handleIcsFeed(request, env) {
   }
 
   const scope = normalizeScopeParam(url.searchParams.get('scope'));
-  const { jurisdiction, error: jurisdictionError } = parseJurisdictionSelection(url.searchParams, countryCodes);
-  if (jurisdictionError) return invalidJurisdiction(jurisdictionError);
+  const { jurisdiction, error: jurisdictionError, status: jurisdictionStatus } = parsePublicJurisdictionSelection(url.searchParams, countryCodes);
+  if (jurisdictionError) return invalidJurisdiction(jurisdictionError, jurisdictionStatus);
   const startYear = parseYear(url.searchParams.get('year')) ?? new Date().getUTCFullYear();
   const yearCount = Math.min(
     Math.max(parseInt(url.searchParams.get('years') ?? DEFAULT_YEARS, 10) || DEFAULT_YEARS, 1),
@@ -80,8 +80,8 @@ export async function handleIcsFeed(request, env) {
   });
 }
 
-function invalidJurisdiction(message) {
-  return new Response(message, { status: 400, headers: { ...CORS_HEADERS, 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
+function invalidJurisdiction(message, status = 400) {
+  return new Response(message, { status, headers: { ...CORS_HEADERS, 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
 }
 
 export function buildCalendar(holidays, calendarName) {

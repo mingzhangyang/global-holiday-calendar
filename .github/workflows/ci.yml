@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -19,12 +21,35 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Verify real v1-to-v2 scope migration
+        if: github.event_name == 'pull_request'
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          base_dir="$(mktemp -d "$RUNNER_TEMP/scope-migration.XXXXXX")"
+          git worktree add --detach "$base_dir" "$BASE_SHA"
+          trap 'git worktree remove --force "$base_dir"' EXIT
+          base_schema="$(cd "$base_dir" && node --input-type=module -e "import { SCHEMA } from './dataset/lib/contract.mjs'; console.log(SCHEMA)")"
+          if [[ "$base_schema" != global-holiday-dataset-v1 ]]; then
+            echo "No v1 scope migration required for base schema $base_schema"
+            exit 0
+          fi
+          mkdir -p .cache/dataset
+          printf "base=%s\nchecked=%s\n" "$BASE_SHA" "$(git rev-parse HEAD)" > .cache/dataset/scope-migration-commits.txt
+          (cd "$base_dir" && npm ci && npm run build:data)
+          node dataset/diff.mjs "$base_dir/public/data" public/data --scope-migration \
+            > .cache/dataset/scope-migration.json \
+            2> >(tee .cache/dataset/scope-migration.stderr.log >&2)
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: holiday-data-quality-report
           path: |
             .cache/dataset/report.json
+            .cache/dataset/scope-migration.*
+            .cache/dataset/scope-migration-commits.txt
             public/data/manifest.json
           include-hidden-files: true
           if-no-files-found: warn

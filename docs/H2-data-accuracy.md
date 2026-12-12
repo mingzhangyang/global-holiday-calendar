@@ -296,7 +296,8 @@ identity migration. The v2 shard adds `legalNature` and a validated
 The default calendar is national-root statutory holidays only; a regional
 statutory holiday remains public in type but is extended in country-default
 scope. Neither a majority nor all enumerated regions implies national status.
-The holiday, search and ICS endpoints share one applicability predicate.
+The holiday, search and ICS endpoints share one applicability foundation;
+public jurisdiction queries are gated until H2.2-B.
 The client cache is versioned, and cross-country display grouping does not
 combine different legal classes, substitutes or regional events. The legend
 and SEO copy distinguish public holidays from national-only holidays.
@@ -312,13 +313,21 @@ real engine exposes one, the full build must fail pending reviewed policy.
 The country list/region selector, URL state, recent holidays and browser
 subscription/export integration remain to be completed. Official evidence,
 workday arrangements and confirmation levels follow in later H2 work.
-Do not release the provisional region interface as legally verified data.
+All three public endpoints reject valid region queries with 503/no-store
+before reading assets; malformed selections receive 400/no-store. The gate
+prevents publication of incorrect region calendars from missing children,
+legal conflicts and aliases, while preserving country-level queries.
 
 The explicit scope-only diff mode checks exact v1/v2 coverage and IDs, allows
 only type/scope/legalNature changes, and rejects unexpected date/name/other
 changes. This is an isolated-migration regression check, not a requirement to
 retain an incorrect historical total across H2. Unexpected additions/removals
 must be investigated and documented, not concealed.
+PR CI now builds the exact pull-request event base separately using its own
+lockfile when that base is v1, runs the real scope migration comparison, and
+fails on mismatches. The checked/base SHAs, comparison JSON and diagnostic
+log are retained with the quality report. A non-v1 base skips this one-time
+migration gate.
 
 Local tests: 10 core regression tests in each of Pacific/Kiritimati and
 Pacific/Niue via Node 22 test runner (only the Vitest import in temporary

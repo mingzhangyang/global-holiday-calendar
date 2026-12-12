@@ -5,16 +5,15 @@
 //   GET /api/holidays?year=2026&countries=US,GB&scope=all → batch, everything
 //
 // `scope=public` without a jurisdiction is the country-default root calendar.
-// `jurisdiction=GB/SCT` selects statutory days applicable to Scotland.
-// `scope=all` includes extended records; with a jurisdiction it filters all
-// records by applicability, not just those classified as statutory.
+// `scope=all` includes the complete country-wide inventory.
+// Public region queries are gated until H2.2-B preserves exceptions/variants.
 //
 // The data is the build-time dataset (dataset/build.mjs), served by this
 // Worker's own ASSETS binding: no third-party API is called at request time.
 
 import { getCountryCode, getCountryName, isValidCountryCode, parseCountryParams } from './countries.js';
 import { normalizeScopeParam } from '../shared/holiday-taxonomy.js';
-import { parseJurisdictionSelection, selectHolidayRows } from '../shared/holiday-jurisdictions.js';
+import { parsePublicJurisdictionSelection, selectHolidayRows } from '../shared/holiday-jurisdictions.js';
 import { MAX_BATCH_COUNTRIES } from '../shared/api-limits.js';
 import { SCHEMA, validateRows } from '../dataset/lib/contract.mjs';
 import { isCoveredCountry } from './coverage.js';
@@ -75,8 +74,8 @@ export async function handleHolidays(request, env) {
     }
 
     const scope = normalizeScopeParam(url.searchParams.get('scope'));
-    const { jurisdiction, error: jurisdictionError } = parseJurisdictionSelection(url.searchParams, countryCodes);
-    if (jurisdictionError) return errorResponse(jurisdictionError, 400);
+    const { jurisdiction, error: jurisdictionError, status: jurisdictionStatus } = parsePublicJurisdictionSelection(url.searchParams, countryCodes);
+    if (jurisdictionError) return errorResponse(jurisdictionError, jurisdictionStatus);
     // `description=false` trims prose from the payload; the search index uses it.
     const includeDescription = url.searchParams.get('description') !== 'false';
 

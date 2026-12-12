@@ -6,7 +6,7 @@
 import { getCountryHolidayData, omitProse, CORS_HEADERS, parseYear } from './holidays.js';
 import { parseCountryParams } from './countries.js';
 import { normalizeScopeParam } from '../shared/holiday-taxonomy.js';
-import { parseJurisdictionSelection, selectHolidayRows } from '../shared/holiday-jurisdictions.js';
+import { parsePublicJurisdictionSelection, selectHolidayRows } from '../shared/holiday-jurisdictions.js';
 
 import { SEARCH_COUNTRY_CODES } from '../shared/search-countries.js';
 
@@ -34,8 +34,8 @@ export async function handleHolidaySearch(request, env) {
   const requested = url.searchParams.has('countries') || url.searchParams.has('country')
     ? parseCountryParams(url.searchParams, { max: 20 })
     : SEARCH_COUNTRY_CODES;
-  const { jurisdiction, error: jurisdictionError } = parseJurisdictionSelection(url.searchParams, requested);
-  if (jurisdictionError) return jsonResponse({ error: jurisdictionError }, 'no-store', 400);
+  const { jurisdiction, error: jurisdictionError, status: jurisdictionStatus } = parsePublicJurisdictionSelection(url.searchParams, requested);
+  if (jurisdictionError) return jsonResponse({ error: jurisdictionError }, 'no-store', jurisdictionStatus);
 
   const perCountry = await Promise.all(requested.map(async code => {
     try {

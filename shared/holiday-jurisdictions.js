@@ -60,6 +60,25 @@ export function parseJurisdictionSelection(params, countries) {
 }
 
 /**
+ * Public release gate: v2 cannot encode child exclusions, conflicting legal
+ * variants or regional aliases. Keep the internal parser and selector for
+ * H2.2-B, but never publish a selected-region calendar from this schema.
+ * @param {URLSearchParams} params
+ * @param {string[]} countries
+ * @returns {{jurisdiction: string | null, error: string | null, status: number}}
+ */
+export function parsePublicJurisdictionSelection(params, countries) {
+  const selection = parseJurisdictionSelection(params, countries);
+  if (selection.error) return { ...selection, status: 400 };
+  if (selection.jurisdiction) return {
+    jurisdiction: null,
+    error: 'Regional calendars are not yet available; jurisdiction exceptions and legal variants are pending.',
+    status: 503
+  };
+  return { ...selection, status: 200 };
+}
+
+/**
  * A national or state-wide rule covers its descendants. Conversely a state
  * is covered by child-only rules only if every listed child has that event.
  * Partial child coverage does not imply statewide coverage. This follows
