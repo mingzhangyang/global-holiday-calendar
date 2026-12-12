@@ -123,21 +123,64 @@ export function buildSubscriptionUrl(country: string, scope: RequestScope, path?
   return url.toString();
 }
 
+// The Worker emits a flat, all-day calendar with a single exact path in its
+// escaped title. Fail closed on malformed components or incomplete year coverage.
+function validRegionalFeed(body: string, path: string, startYear: number): boolean {
+  const lines = body.replace(/\r\n[ \t]/g, '').split('\r\n');
+  const years = new Set<number>(), uids = new Set<string>();
+  const calendar = new Map<string, string>();
+  let event: Map<string, string> | null = null;
+  const required = ['UID', 'DTSTAMP', 'DTSTART;VALUE=DATE', 'DTEND;VALUE=DATE', 'SUMMARY', 'STATUS'];
+  const dateKey = (compact: string) => compact.replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3');
+  for (const line of lines.slice(1, -2)) {
+    if (line === 'BEGIN:VEVENT') {
+      if (event) return false;
+      event = new Map();
+      continue;
+    }
+    if (line === 'END:VEVENT') {
+      if (!event || required.some(key => !event?.get(key)?.trim())) return false;
+      const uid = event.get('UID')!, stamp = event.get('DTSTAMP')!;
+      const start = event.get('DTSTART;VALUE=DATE')!, end = event.get('DTEND;VALUE=DATE')!;
+      const year = Number(start.slice(0, 4)), date = dateKey(start);
+      if (!UID.test(uid) || uids.has(uid) || !/^\d{8}T\d{6}Z$/.test(stamp) ||
+          !/^\d{8}$/.test(start) || !validCalendarDate(date, year) ||
+          ![startYear, startYear + 1].includes(year) || event.get('STATUS') !== 'TENTATIVE') return false;
+      const next = new Date(date + 'T00:00:00Z');
+      next.setUTCDate(next.getUTCDate() + 1);
+      if (end !== next.toISOString().slice(0, 10).replace(/-/g, '')) return false;
+      years.add(year); uids.add(uid); event = null;
+      continue;
+    }
+    const colon = line.indexOf(':');
+    if (colon <= 0) return false;
+    const key = line.slice(0, colon), name = key.split(';')[0];
+    if (name === 'BEGIN' || name === 'END' || !/^[A-Z][A-Z0-9-]*$/.test(name)) return false;
+    const target = event ?? calendar;
+    // Reject duplicate or alternate parameterizations of singleton fields.
+    if ([...target.keys()].some(existing => existing.split(';')[0] === name)) return false;
+    if (!event && required.some(field => field.split(';')[0] === name)) return false;
+    target.set(key, line.slice(colon + 1));
+  }
+  const title = calendar.get('X-WR-CALNAME')?.replace(/\\([\\;,nN])/g, (_, c: string) => c.toLowerCase() === 'n' ? '\n' : c);
+  return !event && calendar.get('VERSION') === '2.0' && Boolean(calendar.get('PRODID')?.trim()) &&
+    Boolean(title?.endsWith(' (' + path + ', ' + REGION_MODE + ') holidays')) && years.size === 2;
+}
+
 export async function checkSubscription(url: string, signal?: AbortSignal): Promise<boolean> {
   try {
+    const params = new URL(url).searchParams;
+    const path = params.get('jurisdiction');
+    // The Worker uses UTC, not the user's local calendar year.
+    const startYear = new Date().getUTCFullYear();
+    if (path && (!validRegion(path, params.get('country') ?? '') ||
+        params.get('regionMode') !== REGION_MODE || params.get('years') !== '2' || params.has('year') ||
+        !validYear(startYear) || !validYear(startYear + 1))) return false;
     const response = await fetch(url, { cache: 'no-store', signal });
     if (!response.ok || !/^text\/calendar\b/i.test(response.headers.get('Content-Type') ?? '')) return false;
     const body = await response.text();
     if (!body.startsWith('BEGIN:VCALENDAR\r\n') || !body.endsWith('END:VCALENDAR\r\n')) return false;
-    const path = new URL(url).searchParams.get('jurisdiction');
-    if (path) {
-      const lines = body.replace(/\r\n[ \t]/g, '').split('\r\n');
-      const title = lines.find(line => line.startsWith('X-WR-CALNAME:'));
-      if (!title?.includes(path) || !title.includes(REGION_MODE)) return false;
-      if (lines.filter(line => line === 'BEGIN:VEVENT').length !== lines.filter(line => line === 'STATUS:TENTATIVE').length ||
-          lines.some(line => line === 'STATUS:CONFIRMED')) return false;
-    }
-    return true;
+    return path ? validRegionalFeed(body, path, startYear) : true;
   } catch { return false; }
 }
 

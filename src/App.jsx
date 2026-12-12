@@ -161,14 +161,29 @@ function App() {
     };
   }, [isMobileMenuOpen]);
 
-  const openHoliday = useCallback(({ holiday, date }) => {
+  // Explicit navigation/selection supersedes the one-shot shared-link lookup.
+  // The automatic shared open uses the underlying setter, not these handlers.
+  const cancelSharedHoliday = useCallback(() => {
+    sharedCancelled.current = true;
+    setShareFailed(false);
+  }, []);
+  const navigateDate = useCallback(value => {
+    cancelSharedHoliday();
+    setCurrentDate(value);
+  }, [cancelSharedHoliday, setCurrentDate]);
+  const openResolvedHoliday = useCallback(({ holiday, date }) => {
     setCurrentDate(date);
     setActiveModalHoliday({ date, holidays: [holiday] });
   }, [setCurrentDate]);
+  const openHoliday = useCallback(selection => {
+    cancelSharedHoliday();
+    openResolvedHoliday(selection);
+  }, [cancelSharedHoliday, openResolvedHoliday]);
 
   const handleSelectDay = useCallback(({ date, holidays }) => {
+    cancelSharedHoliday();
     setActiveModalHoliday({ date, holidays });
-  }, []);
+  }, [cancelSharedHoliday]);
 
   const handleSelectUpcomingHoliday = useCallback((holiday) => {
     openHoliday({ holiday, date: parseDateKey(holiday.date) });
@@ -199,7 +214,7 @@ function App() {
         return;
       }
 
-      openHoliday({ holiday, date: parseDateKey(holiday.date) });
+      openResolvedHoliday({ holiday, date: parseDateKey(holiday.date) });
     };
 
     openSharedHoliday().catch(error => {
@@ -210,7 +225,7 @@ function App() {
     return () => {
       isActive = false;
     };
-  }, [openHoliday]);
+  }, [openResolvedHoliday]);
 
   const handleViewChange = (view) => {
     changeView(view);
@@ -537,7 +552,7 @@ function App() {
             {currentView === 'calendar' ? (
               <Calendar
                 currentDate={currentDate}
-                onCurrentDateChange={setCurrentDate}
+                onCurrentDateChange={navigateDate}
                 monthHolidays={holidaysByDate}
                 loading={loading}
                 error={error}
@@ -548,7 +563,7 @@ function App() {
             ) : (
               <HolidayListView
                 currentDate={currentDate}
-                onCurrentDateChange={setCurrentDate}
+                onCurrentDateChange={navigateDate}
                 monthHolidays={holidaysByDate}
                 loading={loading}
                 error={error}
@@ -629,7 +644,7 @@ function App() {
         viewMode={currentView}
         onViewModeChange={handleViewChange}
         onOpenSearch={() => setIsSearchOpen(true)}
-        onJumpToday={() => setCurrentDate(new Date())}
+        onJumpToday={() => navigateDate(new Date())}
       />
 
       {/* Footer */}

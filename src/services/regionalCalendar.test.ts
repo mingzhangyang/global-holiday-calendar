@@ -131,8 +131,30 @@ test('subscription is rolling, exact, and refused on incomplete or non-ICS respo
   assert.equal(params.get('years'), '2');
   assert.equal(params.has('year'), false);
   assert.equal(new URL(buildSubscriptionUrl(country, 'all', null, 'https://example.test')).searchParams.has('jurisdiction'), false);
-  await withFetch(async () => new Response('BEGIN:VCALENDAR\r\nX-WR-CALNAME:US (US/CA, rule-predicted) holidays\r\nEND:VCALENDAR\r\n', { headers: { 'Content-Type': 'text/calendar; charset=utf-8' } }), async () => { assert.equal(await checkSubscription(url), true); });
-  await withFetch(async () => new Response('BEGIN:VCALENDAR\r\n', { headers: { 'Content-Type': 'text/calendar' } }), async () => { assert.equal(await checkSubscription(url), false); });
-  await withFetch(async () => new Response('BEGIN:VCALENDAR\r\nX-WR-CALNAME:US holidays\r\nEND:VCALENDAR\r\n', { headers: { 'Content-Type': 'text/calendar' } }), async () => { assert.equal(await checkSubscription(url), false); });
+  const firstYear = new Date().getUTCFullYear();
+  const header = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Global Holiday Calendar//EN', 'X-WR-CALNAME:US (US/CA\\, rule-predicted) holidays'];
+  const event = (y: number) => ['BEGIN:VEVENT', 'UID:' + y + '@global-holiday-calendar', 'DTSTAMP:20260101T120000Z', 'DTSTART;VALUE=DATE:' + y + '0102', 'DTEND;VALUE=DATE:' + y + '0103', 'SUMMARY:Regional Day', 'STATUS:TENTATIVE', 'END:VEVENT'];
+  const first = event(firstYear), second = event(firstYear + 1);
+  const calendar = (lines: string[]) => [...lines, 'END:VCALENDAR', ''].join('\r\n');
+  const good = calendar([...header, ...first, ...second]);
+  const response = (body: string) => new Response(body, { headers: { 'Content-Type': 'text/calendar; charset=utf-8' } });
+  for (const body of [good, good.replace('US/CA\\, rule-', 'US/CA\\, rule-\r\n ')]) {
+    await withFetch(async () => response(body), async () => { assert.equal(await checkSubscription(url), true); });
+  }
+  for (const body of [
+    calendar(header), calendar([...header, ...first]), calendar([...header, ...first, ...second.slice(0, -1)]),
+    good.replace('US/CA\\,', 'US/CA/LA\\,'), good.replace('rule-predicted', 'official'),
+    good.replace('US (US/CA\\, rule-predicted) holidays', 'US holidays'),
+    good.replace('STATUS:TENTATIVE', 'STATUS:CONFIRMED'), good.replace('SUMMARY:Regional Day\r\n', ''),
+    good.replace('DTSTAMP:20260101T120000Z\r\n', ''), good.replace('UID:' + firstYear + '@global-holiday-calendar\r\n', ''),
+    good.replace('DTSTART;VALUE=DATE:' + firstYear + '0102', 'DTSTART;VALUE=DATE:' + firstYear + '0231'),
+    good.replace('DTEND;VALUE=DATE:' + firstYear + '0103', 'DTEND;VALUE=DATE:' + firstYear + '0102'),
+    calendar([...header, ...first, ...event(firstYear + 2)]), calendar([...header, ...first, ...second, ...first]),
+    good.replace('STATUS:TENTATIVE', 'STATUS:TENTATIVE\r\nSTATUS:CONFIRMED'),
+    good.replace('BEGIN:VEVENT', 'BEGIN:VEVENT\r\nBEGIN:VEVENT'),
+    'BEGIN:VCALENDAR\r\n'
+  ]) {
+    await withFetch(async () => response(body), async () => { assert.equal(await checkSubscription(url), false, body); });
+  }
   await withFetch(async () => new Response('Incomplete', { status: 503 }), async () => { assert.equal(await checkSubscription(url), false); });
 });

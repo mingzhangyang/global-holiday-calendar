@@ -38,7 +38,9 @@ test.beforeEach(async ({ page }) => {
     if (params.get('country') !== 'US' || params.get('jurisdiction') !== region || params.get('regionMode') !== 'rule-predicted' || params.get('scope') !== 'public' || params.get('years') !== '2' || params.has('year')) {
       return route.fulfill({ status: 503, body: 'Incomplete calendar' });
     }
-    return route.fulfill({ contentType: 'text/calendar; charset=utf-8', body: 'BEGIN:VCALENDAR\r\nX-WR-CALNAME:United States (US/CA, rule-predicted) holidays\r\nBEGIN:VEVENT\r\nSTATUS:TENTATIVE\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n' });
+    const event = (year: number) => ['BEGIN:VEVENT', 'UID:' + year + '@global-holiday-calendar', 'DTSTAMP:20260101T120000Z', 'DTSTART;VALUE=DATE:' + year + '0102', 'DTEND;VALUE=DATE:' + year + '0103', 'SUMMARY:California Test Holiday', 'STATUS:TENTATIVE', 'END:VEVENT'];
+    const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Global Holiday Calendar//EN', 'X-WR-CALNAME:United States (US/CA\\, rule-predicted) holidays', ...event(2026), ...event(2027), 'END:VCALENDAR', ''].join('\r\n');
+    return route.fulfill({ contentType: 'text/calendar; charset=utf-8', body });
   });
 });
 
@@ -105,4 +107,30 @@ test('month navigation cannot leave the dataset range', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Previous month' })).toBeDisabled();
   await page.goto(JANUARY_2026.replace('2026-01', '2035-12'));
   await expect(page.getByRole('button', { name: 'Next month' })).toBeDisabled();
+});
+
+test('a delayed shared holiday cannot override newer month navigation', async ({ page }) => {
+  let release!: () => void;
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  await page.route('**/api/holidays?*', async route => {
+    const params = new URL(route.request().url()).searchParams;
+    if (params.get('jurisdiction') !== region || params.get('year') !== '2026') return route.fallback();
+    await gate;
+    const february = { ...regionRow('2026'), id: 'ev1-' + 'e'.repeat(64), icsUid: 'february@global-holiday-calendar', date: '2026-02-02', name: 'February Regional Holiday' };
+    return route.fulfill({ json: { countryCode: 'US', year: 2026, scope: 'public', jurisdiction: region,
+      jurisdictionInventory: inventory, holidays: [regionRow('2026'), february], qualityByCountry: { US: { status: 'complete', verification: 'rule-predicted' } } } });
+  });
+  const requested = page.waitForRequest(request => {
+    const params = new URL(request.url()).searchParams;
+    return params.get('jurisdiction') === region && params.get('year') === '2026';
+  });
+  try {
+    await page.goto(JANUARY_2026 + '&jurisdiction=US%2FCA&regionMode=rule-predicted&country=US&holiday=California+Test+Holiday&date=2026-01-02&holidayId=' + id);
+    await requested;
+    await page.getByRole('button', { name: 'Next month' }).click();
+    await expect(page).toHaveURL(/month=2026-02/);
+  } finally { release(); }
+  await expect(page.getByRole('button', { name: /February 2, 2026, 1 holiday/ })).toBeVisible();
+  await expect(page).toHaveURL(/month=2026-02/);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
 });
