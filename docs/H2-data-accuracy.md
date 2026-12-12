@@ -406,3 +406,15 @@ and exposes no region-scoped AI legal explanation. A rolling two-year
 subscription is checked before exposing its exact URL. Region URLs are
 noindex; month controls respect 2015–2035. See [H2-region-ui.md](H2-region-ui.md)
 for acceptance and remaining official evidence requirements.
+
+## H2.3-A — official evidence and deterministic offline correction
+
+See [H2-official-evidence.md](H2-official-evidence.md). The first revision
+records 30 scoped annual calendars across nine countries, 349 official events
+and 48 reviewed scope decisions. Frozen real-engine replay reconciles 26
+scopes; four non-equivalent employment/office scopes remain diagnostic-only.
+CI verifies the same evidence against actual v3 rows and exact regional
+ledgers, preserving all previous gates. China statutory days, annual rest
+days and makeup workdays are separate. This increment changes no public data
+or subscription UID. H2.3-B must implement and verify published corrections;
+remaining authority coverage and regional decisions are H2.3-C work.
