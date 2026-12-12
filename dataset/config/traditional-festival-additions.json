@@ -1,0 +1,179 @@
+{
+  "schema": "traditional-festival-additions-v1",
+  "shards": {
+    "IN/2025": [
+      {
+        "id": "ev1-9564642f54a2bdc6e9289706278386c4fed4b5ac302152a743884db98fdc7441",
+        "icsUid": "ev1-9564642f54a2bdc6e9289706278386c4fed4b5ac302152a743884db98fdc7441@global-holiday-calendar",
+        "name": "Holi",
+        "localName": "होली",
+        "date": "2025-03-14",
+        "source": "traditional-festival-reference",
+        "sourceKey": "holi",
+        "sourceUrl": "https://www.igcar.gov.in/holiday_list.html",
+        "type": "cultural",
+        "scope": "extended",
+        "legalNature": "none",
+        "substitute": false,
+        "jurisdictions": [
+          "IN"
+        ],
+        "subdivisionCodes": [],
+        "verification": "rule-predicted",
+        "identity": {
+          "status": "adopted",
+          "holidayKey": "hk1-0117e61eb2e2ed91b5823b11139a896f7459615dfc799d97ae5dacb3317bcffe",
+          "occurrenceId": "oc1-9564642f54a2bdc6e9289706278386c4fed4b5ac302152a743884db98fdc7441",
+          "role": "observance",
+          "slot": 1
+        },
+        "description": "Holi is a traditional festival. This representative civil date is from a published Indian government office calendar; dates and public-holiday entitlement can differ by region. Reference: https://www.igcar.gov.in/holiday_list.html",
+        "global": true
+      },
+      {
+        "id": "ev1-71256e86e78f48df29bd5fc922d9920581e493ed1e6512ce3c79bf44a3607c14",
+        "icsUid": "ev1-71256e86e78f48df29bd5fc922d9920581e493ed1e6512ce3c79bf44a3607c14@global-holiday-calendar",
+        "name": "Diwali (Deepavali)",
+        "localName": "दीपावली",
+        "date": "2025-10-20",
+        "source": "traditional-festival-reference",
+        "sourceKey": "diwali",
+        "sourceUrl": "https://www.igcar.gov.in/holiday_list.html",
+        "type": "cultural",
+        "scope": "extended",
+        "legalNature": "none",
+        "substitute": false,
+        "jurisdictions": [
+          "IN"
+        ],
+        "subdivisionCodes": [],
+        "verification": "rule-predicted",
+        "identity": {
+          "status": "adopted",
+          "holidayKey": "hk1-d3db51d66ea36938d2ea15ee166781ff65244e07717a2abe6a651b83ddd3eaef",
+          "occurrenceId": "oc1-71256e86e78f48df29bd5fc922d9920581e493ed1e6512ce3c79bf44a3607c14",
+          "role": "observance",
+          "slot": 1
+        },
+        "description": "Diwali (Deepavali) is a traditional festival. This representative civil date is from a published Indian government office calendar; dates and public-holiday entitlement can differ by region. Reference: https://www.igcar.gov.in/holiday_list.html",
+        "global": true
+      }
+    ],
+    "IN/2026": [
+      {
+        "id": "ev1-a045e1bce0439705f77ef6c47763d3cb927c103460181d3c5f17977c5cbbe3ee",
+        "icsUid": "ev1-a045e1bce0439705f77ef6c47763d3cb927c103460181d3c5f17977c5cbbe3ee@global-holiday-calendar",
+        "name": "Holi",
+        "localName": "होली",
+        "date": "2026-03-04",
+        "source": "traditional-festival-reference",
+        "sourceKey": "holi",
+        "sourceUrl": "https://www.iirs.gov.in/holidaycalender",
+        "type": "cultural",
+        "scope": "extended",
+        "legalNature": "none",
+        "substitute": false,
+        "jurisdictions": [
+          "IN"
+        ],
+        "subdivisionCodes": [],
+        "verification": "rule-predicted",
+        "identity": {
+          "status": "adopted",
+          "holidayKey": "hk1-0117e61eb2e2ed91b5823b11139a896f7459615dfc799d97ae5dacb3317bcffe",
+          "occurrenceId": "oc1-a045e1bce0439705f77ef6c47763d3cb927c103460181d3c5f17977c5cbbe3ee",
+          "role": "observance",
+          "slot": 1
+        },
+        "description": "Holi is a traditional festival. This representative civil date is from a published Indian government office calendar; dates and public-holiday entitlement can differ by region. Reference: https://www.iirs.gov.in/holidaycalender",
+        "global": true
+      },
+      {
+        "id": "ev1-3ce7d9b8cc5403f60fcacce89e5822ce97ad10fa874944de76c52249bc7873e2",
+        "icsUid": "ev1-3ce7d9b8cc5403f60fcacce89e5822ce97ad10fa874944de76c52249bc7873e2@global-holiday-calendar",
+        "name": "Diwali (Deepavali)",
+        "localName": "दीपावली",
+        "date": "2026-11-08",
+        "source": "traditional-festival-reference",
+        "sourceKey": "diwali",
+        "sourceUrl": "https://www.iirs.gov.in/holidaycalender",
+        "type": "cultural",
+        "scope": "extended",
+        "legalNature": "none",
+        "substitute": false,
+        "jurisdictions": [
+          "IN"
+        ],
+        "subdivisionCodes": [],
+        "verification": "rule-predicted",
+        "identity": {
+          "status": "adopted",
+          "holidayKey": "hk1-d3db51d66ea36938d2ea15ee166781ff65244e07717a2abe6a651b83ddd3eaef",
+          "occurrenceId": "oc1-3ce7d9b8cc5403f60fcacce89e5822ce97ad10fa874944de76c52249bc7873e2",
+          "role": "observance",
+          "slot": 1
+        },
+        "description": "Diwali (Deepavali) is a traditional festival. This representative civil date is from a published Indian government office calendar; dates and public-holiday entitlement can differ by region. Reference: https://www.iirs.gov.in/holidaycalender",
+        "global": true
+      }
+    ],
+    "IN/2027": [
+      {
+        "id": "ev1-2a745e91e1c0f804d0cb3193b6cb4d20a90cae957537f3dfe049a7d8e863b922",
+        "icsUid": "ev1-2a745e91e1c0f804d0cb3193b6cb4d20a90cae957537f3dfe049a7d8e863b922@global-holiday-calendar",
+        "name": "Holi",
+        "localName": "होली",
+        "date": "2027-03-23",
+        "source": "traditional-festival-reference",
+        "sourceKey": "holi",
+        "sourceUrl": "https://www.iirs.gov.in/holidaycalender",
+        "type": "cultural",
+        "scope": "extended",
+        "legalNature": "none",
+        "substitute": false,
+        "jurisdictions": [
+          "IN"
+        ],
+        "subdivisionCodes": [],
+        "verification": "rule-predicted",
+        "identity": {
+          "status": "adopted",
+          "holidayKey": "hk1-0117e61eb2e2ed91b5823b11139a896f7459615dfc799d97ae5dacb3317bcffe",
+          "occurrenceId": "oc1-2a745e91e1c0f804d0cb3193b6cb4d20a90cae957537f3dfe049a7d8e863b922",
+          "role": "observance",
+          "slot": 1
+        },
+        "description": "Holi is a traditional festival. This representative civil date is from a published Indian government office calendar; dates and public-holiday entitlement can differ by region. Reference: https://www.iirs.gov.in/holidaycalender",
+        "global": true
+      },
+      {
+        "id": "ev1-f908619ac6284b8be7c808b686fcdb68ba2352892edcacd43f4c8556ca1120ee",
+        "icsUid": "ev1-f908619ac6284b8be7c808b686fcdb68ba2352892edcacd43f4c8556ca1120ee@global-holiday-calendar",
+        "name": "Diwali (Deepavali)",
+        "localName": "दीपावली",
+        "date": "2027-10-29",
+        "source": "traditional-festival-reference",
+        "sourceKey": "diwali",
+        "sourceUrl": "https://www.iirs.gov.in/holidaycalender",
+        "type": "cultural",
+        "scope": "extended",
+        "legalNature": "none",
+        "substitute": false,
+        "jurisdictions": [
+          "IN"
+        ],
+        "subdivisionCodes": [],
+        "verification": "rule-predicted",
+        "identity": {
+          "status": "adopted",
+          "holidayKey": "hk1-d3db51d66ea36938d2ea15ee166781ff65244e07717a2abe6a651b83ddd3eaef",
+          "occurrenceId": "oc1-f908619ac6284b8be7c808b686fcdb68ba2352892edcacd43f4c8556ca1120ee",
+          "role": "observance",
+          "slot": 1
+        },
+        "description": "Diwali (Deepavali) is a traditional festival. This representative civil date is from a published Indian government office calendar; dates and public-holiday entitlement can differ by region. Reference: https://www.iirs.gov.in/holidaycalender",
+        "global": true
+      }
+    ]
+  }
+}

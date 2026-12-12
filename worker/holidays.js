@@ -20,6 +20,8 @@ import { PUBLIC_SCHEMA, IDENTITY_REGISTRY, validPublicIdentityRows } from '../sh
 import { REGION_MODE, selectRegionalClaims, validRegionalLedger } from '../shared/regional-ledger.js';
 import { isCoveredCountry } from './coverage.js';
 import { officialPlans, verifyOfficialPublication, officialCountryRows, officialRegionSelection } from '../shared/official-publication.js';
+import { applyCalculatedDateCorrections } from '../shared/calculated-date-corrections.js';
+import { applyTraditionalFestivalAdditions } from '../shared/traditional-festival-additions.js';
 
 export const MIN_YEAR = 2015;
 export const MAX_YEAR = 2035;
@@ -244,7 +246,9 @@ export async function getCountryHolidayData(year, countryCode, env, { jurisdicti
       country: countryName, description: row.description || `Rule-predicted calendar entry for ${jurisdiction}; not officially confirmed.` }, countryName));
     return { holidays, jurisdictionInventory: shard.jurisdictionInventory, quality };
   }
-  const holidays = officialCountryRows(shard, officialPublication).map(row => withCulturalInfo({
+  const corrected = applyCalculatedDateCorrections(officialCountryRows(shard, officialPublication), code, year);
+  const published = applyTraditionalFestivalAdditions(corrected, code, year);
+  const holidays = published.map(row => withCulturalInfo({
     ...row,
     countryCode: code,
     country: countryName,

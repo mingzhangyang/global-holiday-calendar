@@ -43,7 +43,7 @@ const HolidayModal = ({ date, holidays, onClose }) => {
   // Auto-load detailed information from localStorage when the modal opens
   useEffect(() => {
     holidays.forEach((holiday, index) => {
-      if (holiday.verification === 'rule-predicted' || holiday.officialEvidence) return;
+      if ((holiday.jurisdiction && holiday.verification === 'rule-predicted') || holiday.officialEvidence) return;
       const cached = readCachedHolidayInfo(holiday.name, holiday.countryCode || holiday.country, language);
       if (cached) {
         setDetailedInfo(previous => ({ ...previous, [index]: cached }));
@@ -64,7 +64,7 @@ const HolidayModal = ({ date, holidays, onClose }) => {
   useEffect(() => () => clearTimeout(hintTimeoutRef.current), []);
 
   const fetchDetailedInfo = async (holiday, index) => {
-    if (loadingInfo[index] || holiday.verification === 'rule-predicted' || holiday.officialEvidence) return;
+    if (loadingInfo[index] || (holiday.jurisdiction && holiday.verification === 'rule-predicted') || holiday.officialEvidence) return;
 
     const isRefresh = Boolean(detailedInfo[index]);
     const countryKey = holiday.countryCode || holiday.country;
@@ -225,7 +225,7 @@ const HolidayModal = ({ date, holidays, onClose }) => {
 
                   {/* Action Buttons Toolbar */}
                   <div className="mt-4 flex flex-wrap items-center gap-2">
-                    {holiday.verification !== 'rule-predicted' && !holiday.officialEvidence && <button
+                    {!(holiday.jurisdiction && holiday.verification === 'rule-predicted') && !holiday.officialEvidence && <button
                       type="button"
                       onClick={() => fetchDetailedInfo(holiday, index)}
                       disabled={loadingInfo[index]}

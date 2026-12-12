@@ -27,6 +27,8 @@ jobs:
         run: node dataset/official-evidence-audit.mjs
       - name: Verify official publication and UID allocation
         run: node dataset/official-publication-audit.mjs
+      - name: Verify calculated date corrections and UID preservation
+        run: node dataset/calculated-date-audit.mjs
       - name: Verify real scope or public identity migration
         if: github.event_name == 'pull_request'
         shell: bash
