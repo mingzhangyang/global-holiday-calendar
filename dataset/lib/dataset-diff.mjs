@@ -4,7 +4,8 @@
 // them. Never pair different events merely because their names look similar.
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { assert, canonicalJson, isCountry, isYear, isDate, nonempty, sortUnique } from './contract.mjs';
+import { assert, canonicalJson, isCountry, isYear, isDate, nonempty, sortUnique, SCHEMA } from './contract.mjs';
+import { validJurisdictionInventory } from '../../shared/holiday-jurisdictions.js';
 
 const readJson = async path => JSON.parse(await readFile(path, 'utf8'));
 const classification = row => JSON.stringify([row.type, row.scope, row.global, row.providerType ?? null]);
@@ -20,6 +21,7 @@ export async function readSnapshot(root) {
   const dir = join(root, 'holidays');
   assert(canonicalJson((await readdir(dir)).sort()) === canonicalJson(codes), 'unexpected snapshot country directories');
   const shards = new Map();
+  const inventories = new Map();
   const classes = new Map();
   let rowCount = 0;
   for (const code of codes) {
@@ -28,6 +30,10 @@ export async function readSnapshot(root) {
     for (const year of years) {
       const shard = await readJson(join(dir, code, `${year}.json`));
       assert(shard.country === code && shard.year === year && shard.schema === manifest.schema && Array.isArray(shard.holidays) && shard.holidays.length > 0, `invalid snapshot shard: ${code}/${year}`);
+      if (manifest.schema === SCHEMA) {
+        assert(validJurisdictionInventory(code, shard.jurisdictionInventory), `invalid snapshot jurisdiction inventory: ${code}/${year}`);
+        inventories.set(`${code}/${year}`, sortUnique(shard.jurisdictionInventory));
+      }
       const rows = new Map();
       for (const row of shard.holidays) {
         assert(nonempty(row.id) && isDate(row.date, year) && nonempty(row.name), `invalid snapshot row: ${code}/${year}`);
@@ -41,7 +47,7 @@ export async function readSnapshot(root) {
     }
   }
   assert(shards.size === manifest.shardCount && rowCount === manifest.rowCount, 'snapshot manifest counts mismatch');
-  return { manifest, shards, classes, codes, years, rowCount };
+  return { manifest, shards, inventories, classes, codes, years, rowCount };
 }
 
 export function compareSnapshots(before, after, { scopeMigration = false } = {}) {
@@ -52,9 +58,21 @@ export function compareSnapshots(before, after, { scopeMigration = false } = {})
   if (scopeMigration) {
     assert(canonicalJson(before.codes) === canonicalJson(after.codes) && canonicalJson(before.years) === canonicalJson(after.years), 'scope migration changed coverage');
   }
-  const added = [], removed = [], changed = [];
+  const added = [], removed = [], changed = [], changedJurisdictionInventories = [];
   const allKeys = sortUnique([...before.shards.keys(), ...after.shards.keys()]);
   for (const key of allKeys) {
+    // v1 comparison and the reviewed v1-to-v2 scope migration retain their
+    // historical behavior. Same-schema v2 isolation must include every path.
+    if (before.manifest.schema === SCHEMA && after.manifest.schema === SCHEMA &&
+        before.shards.has(key) && after.shards.has(key)) {
+      const oldInventory = before.inventories.get(key), newInventory = after.inventories.get(key);
+      assert(oldInventory && newInventory, `missing snapshot jurisdiction inventory: ${key}`);
+      if (canonicalJson(oldInventory) !== canonicalJson(newInventory)) {
+        changedJurisdictionInventories.push({ shard: key,
+          added: newInventory.filter(path => !oldInventory.includes(path)),
+          removed: oldInventory.filter(path => !newInventory.includes(path)) });
+      }
+    }
     const oldRows = before.shards.get(key) ?? new Map();
     const newRows = after.shards.get(key) ?? new Map();
     for (const id of sortUnique([...oldRows.keys(), ...newRows.keys()])) {
@@ -85,7 +103,8 @@ export function compareSnapshots(before, after, { scopeMigration = false } = {})
       addedYears: after.years.filter(year => !before.years.includes(year)),
       removedYears: before.years.filter(year => !after.years.includes(year)),
       addedShards: allKeys.filter(key => !before.shards.has(key)),
-      removedShards: allKeys.filter(key => !after.shards.has(key))
+      removedShards: allKeys.filter(key => !after.shards.has(key)),
+      changedJurisdictionInventories
     },
     counts: { rowsBefore: before.rowCount, rowsAfter: after.rowCount, added: added.length, removed: removed.length, changed: changed.length },
     classifications, added, removed, changed

@@ -15,15 +15,20 @@ function collect(instance,year) {
       canonicalType(h.type);
       const key=JSON.stringify([date,h.rule,h.type,h.substitute===true]);
       const row={date,name:h.name.trim(),rawType:h.type,rule:h.rule,substitute:h.substitute===true};
-      if(rows.has(key)) assert(canonicalJson(rows.get(key))===canonicalJson(row),'ambiguous rule/date identity');
-      rows.set(key,row);
+      if(rows.has(key)) {
+        const {evaluationYears,...previous}=rows.get(key);
+        assert(canonicalJson(previous)===canonicalJson(row),'ambiguous rule/date identity');
+        if(!evaluationYears.includes(y))evaluationYears.push(y);
+      } else rows.set(key,{...row,evaluationYears:[y]});
     }
   }
   return rows;
 }
 function pathId(country,state,region) { return [country,state,region].filter(Boolean).map(s=>String(s).toUpperCase()).join('/'); }
 function optionsMap(x) { if(x==null)return {}; assert(typeof x==='object'&&!Array.isArray(x),'invalid jurisdiction map');return x; }
-export function generateCountryYear(Engine,country,year,countryName=country) {
+// Optional offline observer receives the original path-specific claims before
+// the legacy public projection merges names, rules or legal variants.
+export function generateCountryYear(Engine,country,year,countryName=country,{onClaim}={}) {
   assert(isCountry(country)&&isYear(year),'invalid country-year');
   const catalog=new Engine();
   const countries=optionsMap(catalog.getCountries('en'));
@@ -49,6 +54,9 @@ export function generateCountryYear(Engine,country,year,countryName=country) {
     const occ=new Map();occurrences.set(p.id,occ);
     for(const [key,localRow] of localized){
       const h=english.get(key)??localRow, localName=localRow.name;
+      onClaim?.({path:p.id,date:h.date,rule:h.rule,providerType:h.rawType,
+        substitute:h.substitute,name:h.name,localName,englishAvailable:english.has(key),
+        evaluationYears:[...localRow.evaluationYears],englishEvaluationYears:[...(english.get(key)?.evaluationYears??[])]});
       const uid=eventUid({...h,countryCode:country});
       if(!english.has(key))issues.push(`no English name, local name used: ${uid}`);
       if(!events.has(uid))events.set(uid,{date:h.date,name:h.name,localNames:new Map(),pathIds:new Set(),rules:new Set(),variants:new Map()});
