@@ -20,30 +20,30 @@ export function formatDateParts(year, month, day) {
 // which is the timezone the solar terms are defined in. See getSolarTermDay
 // for what L is — it is not the same for every term.
 const SOLAR_TERMS = [
-  { name: '小寒', englishName: 'Minor Cold', month: 1, c: 5.4055 },
-  { name: '大寒', englishName: 'Major Cold', month: 1, c: 20.12 },
-  { name: '立春', englishName: 'Beginning of Spring', month: 2, c: 3.87 },
-  { name: '雨水', englishName: 'Rain Water', month: 2, c: 18.73 },
-  { name: '惊蛰', englishName: 'Awakening of Insects', month: 3, c: 5.63 },
-  { name: '春分', englishName: 'Spring Equinox', month: 3, c: 20.646 },
-  { name: '清明', englishName: 'Clear and Bright', month: 4, c: 4.81 },
-  { name: '谷雨', englishName: 'Grain Rain', month: 4, c: 20.1 },
-  { name: '立夏', englishName: 'Beginning of Summer', month: 5, c: 5.52 },
-  { name: '小满', englishName: 'Grain Buds', month: 5, c: 21.04 },
-  { name: '芒种', englishName: 'Grain in Ear', month: 6, c: 5.678 },
-  { name: '夏至', englishName: 'Summer Solstice', month: 6, c: 21.37 },
-  { name: '小暑', englishName: 'Minor Heat', month: 7, c: 7.108 },
-  { name: '大暑', englishName: 'Major Heat', month: 7, c: 22.83 },
-  { name: '立秋', englishName: 'Beginning of Autumn', month: 8, c: 7.5 },
-  { name: '处暑', englishName: 'End of Heat', month: 8, c: 23.13 },
-  { name: '白露', englishName: 'White Dew', month: 9, c: 7.646 },
-  { name: '秋分', englishName: 'Autumn Equinox', month: 9, c: 23.042 },
-  { name: '寒露', englishName: 'Cold Dew', month: 10, c: 8.318 },
-  { name: '霜降', englishName: 'Frost Descent', month: 10, c: 23.438 },
-  { name: '立冬', englishName: 'Beginning of Winter', month: 11, c: 7.438 },
-  { name: '小雪', englishName: 'Minor Snow', month: 11, c: 22.36 },
-  { name: '大雪', englishName: 'Major Snow', month: 12, c: 7.18 },
-  { name: '冬至', englishName: 'Winter Solstice', month: 12, c: 21.94 }
+  { key: 'minor-cold', name: '小寒', englishName: 'Minor Cold', month: 1, c: 5.4055 },
+  { key: 'major-cold', name: '大寒', englishName: 'Major Cold', month: 1, c: 20.12 },
+  { key: 'beginning-of-spring', name: '立春', englishName: 'Beginning of Spring', month: 2, c: 3.87 },
+  { key: 'rain-water', name: '雨水', englishName: 'Rain Water', month: 2, c: 18.73 },
+  { key: 'awakening-of-insects', name: '惊蛰', englishName: 'Awakening of Insects', month: 3, c: 5.63 },
+  { key: 'spring-equinox', name: '春分', englishName: 'Spring Equinox', month: 3, c: 20.646 },
+  { key: 'clear-and-bright', name: '清明', englishName: 'Clear and Bright', month: 4, c: 4.81 },
+  { key: 'grain-rain', name: '谷雨', englishName: 'Grain Rain', month: 4, c: 20.1 },
+  { key: 'beginning-of-summer', name: '立夏', englishName: 'Beginning of Summer', month: 5, c: 5.52 },
+  { key: 'lesser-fullness', name: '小满', englishName: 'Grain Buds', month: 5, c: 21.04 },
+  { key: 'grain-in-ear', name: '芒种', englishName: 'Grain in Ear', month: 6, c: 5.678 },
+  { key: 'summer-solstice', name: '夏至', englishName: 'Summer Solstice', month: 6, c: 21.37 },
+  { key: 'minor-heat', name: '小暑', englishName: 'Minor Heat', month: 7, c: 7.108 },
+  { key: 'major-heat', name: '大暑', englishName: 'Major Heat', month: 7, c: 22.83 },
+  { key: 'beginning-of-autumn', name: '立秋', englishName: 'Beginning of Autumn', month: 8, c: 7.5 },
+  { key: 'end-of-heat', name: '处暑', englishName: 'End of Heat', month: 8, c: 23.13 },
+  { key: 'white-dew', name: '白露', englishName: 'White Dew', month: 9, c: 7.646 },
+  { key: 'autumn-equinox', name: '秋分', englishName: 'Autumn Equinox', month: 9, c: 23.042 },
+  { key: 'cold-dew', name: '寒露', englishName: 'Cold Dew', month: 10, c: 8.318 },
+  { key: 'frost-descent', name: '霜降', englishName: 'Frost Descent', month: 10, c: 23.438 },
+  { key: 'beginning-of-winter', name: '立冬', englishName: 'Beginning of Winter', month: 11, c: 7.438 },
+  { key: 'minor-snow', name: '小雪', englishName: 'Minor Snow', month: 11, c: 22.36 },
+  { key: 'major-snow', name: '大雪', englishName: 'Major Snow', month: 12, c: 7.18 },
+  { key: 'winter-solstice', name: '冬至', englishName: 'Winter Solstice', month: 12, c: 21.94 }
 ];
 
 // The formula is a linear fit, so a handful of terms that fall within a few
@@ -76,6 +76,7 @@ export function getChineseSolarTerms(year) {
 
     return {
       id: `solar-term-${year}-${term.name}`,
+      sourceKey: term.key,
       name: `${term.name} (${term.englishName})`,
       localName: term.name,
       englishName: term.englishName,
@@ -198,6 +199,7 @@ export function getAstronomicalEvents(year, countryCode) {
 
     return {
       id: `astronomical-${year}-${event.key}-${code}`,
+      sourceKey: event.key,
       name,
       localName: name,
       englishName: name,
@@ -218,6 +220,7 @@ export function getAstronomicalEvents(year, countryCode) {
 function buildObservances(entries, { year, countryCode, subtype, source, describe }) {
   return entries.map(entry => ({
     id: `${subtype}-${year}-${entry.englishName.replace(/\s+/g, '-').toLowerCase()}`,
+    sourceKey: entry.key,
     name: entry.name === entry.englishName ? entry.name : `${entry.name} (${entry.englishName})`,
     localName: entry.name,
     englishName: entry.englishName,
@@ -234,13 +237,13 @@ function buildObservances(entries, { year, countryCode, subtype, source, describ
 
 export function getJapaneseSeasons(year) {
   const entries = [
-    { name: '節分', englishName: 'Setsubun', month: 2, day: 3, subtype: 'seasonal-transition' },
-    { name: '彼岸の入り', englishName: 'Higan (Spring)', month: 3, day: 18, subtype: 'buddhist-observance' },
-    { name: '八十八夜', englishName: 'Hachijuhachiya', month: 5, day: 2, subtype: 'agricultural' },
-    { name: '入梅', englishName: 'Tsuyu (Rainy Season)', month: 6, day: 11, subtype: 'seasonal' },
-    { name: '半夏生', englishName: 'Hangesho', month: 7, day: 2, subtype: 'agricultural' },
-    { name: '土用の丑の日', englishName: 'Doyo no Ushi no Hi', month: 7, day: 25, subtype: 'seasonal' },
-    { name: '彼岸の入り', englishName: 'Higan (Autumn)', month: 9, day: 20, subtype: 'buddhist-observance' }
+    { key: 'setsubun', name: '節分', englishName: 'Setsubun', month: 2, day: 3, subtype: 'seasonal-transition' },
+    { key: 'higan-spring', name: '彼岸の入り', englishName: 'Higan (Spring)', month: 3, day: 18, subtype: 'buddhist-observance' },
+    { key: 'hachijuhachiya', name: '八十八夜', englishName: 'Hachijuhachiya', month: 5, day: 2, subtype: 'agricultural' },
+    { key: 'tsuyu', name: '入梅', englishName: 'Tsuyu (Rainy Season)', month: 6, day: 11, subtype: 'seasonal' },
+    { key: 'hangesho', name: '半夏生', englishName: 'Hangesho', month: 7, day: 2, subtype: 'agricultural' },
+    { key: 'doyo-ushi', name: '土用の丑の日', englishName: 'Doyo no Ushi no Hi', month: 7, day: 25, subtype: 'seasonal' },
+    { key: 'higan-autumn', name: '彼岸の入り', englishName: 'Higan (Autumn)', month: 9, day: 20, subtype: 'buddhist-observance' }
   ];
 
   return buildObservances(entries, {
@@ -254,12 +257,12 @@ export function getJapaneseSeasons(year) {
 
 export function getIndianSeasons(year) {
   const entries = [
-    { name: 'वसंत ऋतु', englishName: 'Vasant Ritu (Spring)', month: 3, day: 21 },
-    { name: 'ग्रीष्म ऋतु', englishName: 'Grishma Ritu (Summer)', month: 6, day: 21 },
-    { name: 'वर्षा ऋतु', englishName: 'Varsha Ritu (Monsoon)', month: 7, day: 15 },
-    { name: 'शरद ऋतु', englishName: 'Sharad Ritu (Autumn)', month: 9, day: 23 },
-    { name: 'शिशिर ऋतु', englishName: 'Shishir Ritu (Pre-winter)', month: 11, day: 15 },
-    { name: 'शीत ऋतु', englishName: 'Sheet Ritu (Winter)', month: 12, day: 21 }
+    { key: 'vasant', name: 'वसंत ऋतु', englishName: 'Vasant Ritu (Spring)', month: 3, day: 21 },
+    { key: 'grishma', name: 'ग्रीष्म ऋतु', englishName: 'Grishma Ritu (Summer)', month: 6, day: 21 },
+    { key: 'varsha', name: 'वर्षा ऋतु', englishName: 'Varsha Ritu (Monsoon)', month: 7, day: 15 },
+    { key: 'sharad', name: 'शरद ऋतु', englishName: 'Sharad Ritu (Autumn)', month: 9, day: 23 },
+    { key: 'shishir', name: 'शिशिर ऋतु', englishName: 'Shishir Ritu (Pre-winter)', month: 11, day: 15 },
+    { key: 'sheet', name: 'शीत ऋतु', englishName: 'Sheet Ritu (Winter)', month: 12, day: 21 }
   ];
 
   return buildObservances(entries, {
@@ -273,10 +276,10 @@ export function getIndianSeasons(year) {
 
 export function getCelticSeasons(year, countryCode = 'GB') {
   const entries = [
-    { name: 'Imbolc', englishName: 'Imbolc', month: 2, day: 1 },
-    { name: 'Beltane', englishName: 'Beltane', month: 5, day: 1 },
-    { name: 'Lughnasadh', englishName: 'Lughnasadh', month: 8, day: 1 },
-    { name: 'Samhain', englishName: 'Samhain', month: 11, day: 1 }
+    { key: 'imbolc', name: 'Imbolc', englishName: 'Imbolc', month: 2, day: 1 },
+    { key: 'beltane', name: 'Beltane', englishName: 'Beltane', month: 5, day: 1 },
+    { key: 'lughnasadh', name: 'Lughnasadh', englishName: 'Lughnasadh', month: 8, day: 1 },
+    { key: 'samhain', name: 'Samhain', englishName: 'Samhain', month: 11, day: 1 }
   ];
 
   return buildObservances(entries, {
@@ -290,10 +293,10 @@ export function getCelticSeasons(year, countryCode = 'GB') {
 
 export function getNordicSeasons(year, countryCode = 'NO') {
   const entries = [
-    { name: 'Dísablót', englishName: 'Disablot', month: 2, day: 14 },
-    { name: 'Sigrblót', englishName: 'Sigrblot', month: 4, day: 9 },
-    { name: 'Vetrnáttablót', englishName: 'Winter Nights', month: 10, day: 14 },
-    { name: 'Jólablót', englishName: 'Yule Blot', month: 12, day: 21 }
+    { key: 'disablot', name: 'Dísablót', englishName: 'Disablot', month: 2, day: 14 },
+    { key: 'sigrblot', name: 'Sigrblót', englishName: 'Sigrblot', month: 4, day: 9 },
+    { key: 'winter-nights', name: 'Vetrnáttablót', englishName: 'Winter Nights', month: 10, day: 14 },
+    { key: 'yule-blot', name: 'Jólablót', englishName: 'Yule Blot', month: 12, day: 21 }
   ];
 
   return buildObservances(entries, {

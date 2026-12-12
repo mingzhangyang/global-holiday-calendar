@@ -349,3 +349,16 @@ node dataset/audit.mjs .cache/dataset/report.json <H2.1-report.json>
 
 Review all 4,179 country-year results and save the audit, manifest and diff.
 No deployment, push or PR was authorized for this checkpoint.
+
+## H2.2-B1: lossless source claims and identity candidate migration evidence
+
+See [H2-identity-candidates.md](H2-identity-candidates.md). The merged #13
+baseline explicitly blocks region requests until legal variants and exceptions
+are resolved. B1 creates a separate, versioned offline identity evidence
+artifact for every country-year, preserving source rules, exact observed
+paths, labels, legal/role variants and links to existing public row IDs/UIDs.
+The public v2 projection, subscriptions and region release gate remain
+unchanged. CI must compare the actual v2 base assets row-for-row and upload
+both the evidence and the isolation diff. B2 adoption requires reviewing
+ambiguous mappings, actual country-year coverage and subscription continuity;
+B1 is not the completion or release of H2.2-B.

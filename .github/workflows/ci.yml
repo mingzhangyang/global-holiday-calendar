@@ -21,7 +21,9 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
-      - name: Verify real v1-to-v2 scope migration
+      - name: Verify identity evidence artifact
+        run: node dataset/identity-audit.mjs
+      - name: Verify real scope migration or v2 identity-candidate isolation
         if: github.event_name == 'pull_request'
         shell: bash
         env:
@@ -32,22 +34,40 @@ jobs:
           git worktree add --detach "$base_dir" "$BASE_SHA"
           trap 'git worktree remove --force "$base_dir"' EXIT
           base_schema="$(cd "$base_dir" && node --input-type=module -e "import { SCHEMA } from './dataset/lib/contract.mjs'; console.log(SCHEMA)")"
-          if [[ "$base_schema" != global-holiday-dataset-v1 ]]; then
-            echo "No v1 scope migration required for base schema $base_schema"
-            exit 0
-          fi
           mkdir -p .cache/dataset
           printf "base=%s\nchecked=%s\n" "$BASE_SHA" "$(git rev-parse HEAD)" > .cache/dataset/scope-migration-commits.txt
           (cd "$base_dir" && npm ci && npm run build:data)
-          node dataset/diff.mjs "$base_dir/public/data" public/data --scope-migration \
-            > .cache/dataset/scope-migration.json \
-            2> >(tee .cache/dataset/scope-migration.stderr.log >&2)
+          if [[ "$base_schema" == global-holiday-dataset-v1 ]]; then
+            node dataset/diff.mjs "$base_dir/public/data" public/data --scope-migration \
+              > .cache/dataset/scope-migration.json \
+              2> >(tee .cache/dataset/scope-migration.stderr.log >&2)
+          elif [[ "$base_schema" == global-holiday-dataset-v2 ]]; then
+            # B1 is evidence-only: no public record (including an old UID)
+            # may change. B2 must replace this gate with a reviewed migration.
+            node dataset/diff.mjs "$base_dir/public/data" public/data \
+              > .cache/dataset/identity-isolation.json
+            node --input-type=module -e '
+              import { readFileSync } from "node:fs";
+              const diff = JSON.parse(readFileSync(process.argv[1], "utf8"));
+              const c = diff.counts;
+              if (c.rowsBefore !== c.rowsAfter || c.added || c.removed || c.changed ||
+                  Object.values(diff.coverage).some(entries => entries.length)) {
+                throw new Error("Identity candidate isolation failed: public dataset changed");
+              }
+              console.log("Identity candidate isolation verified: " + c.rowsAfter + " public rows unchanged");
+            ' .cache/dataset/identity-isolation.json
+          else
+            echo "Unsupported base schema: $base_schema" >&2
+            exit 1
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: holiday-data-quality-report
           path: |
             .cache/dataset/report.json
+            .cache/dataset/identity-candidates.jsonl
+            .cache/dataset/identity-isolation.json
             .cache/dataset/scope-migration.*
             .cache/dataset/scope-migration-commits.txt
             public/data/manifest.json
