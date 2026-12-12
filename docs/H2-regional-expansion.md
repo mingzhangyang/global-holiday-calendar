@@ -84,3 +84,84 @@ therefore the replay does not verify the published comparison. Nine new test
 bodies passed in each timezone via temporary Node native-runner copies.
 Full repository Vitest/lint/typecheck, fresh build, independent published
 read-back and browser tests remain CI gates.
+
+# H2.3-C2 — German Länder and French local law (diagnostic increment)
+
+Prepared on top of the exact C1 files submitted in PR #19
+(`cae4c09973844e09d1e5ffd48627184dd3642763`); C1 must be merged and the
+patch rebased/checked before a separate C2 PR. No new branch or deployment.
+
+## Evidence and scope
+
+`dataset/config/european-regional-evidence.json` contains 52 path-year scopes
+(2026/2027), 588 general full-day claims, 14 municipality-specific claims and
+13 official sources. The Australian evidence file and existing A/B1 source,
+correction and publication registries are unchanged.
+
+| Country | Paths | Years | General full-day claims | Special claims |
+| --- | ---: | --- | ---: | ---: |
+| DE | 16 states | 2026, 2027 | 348 | 8 |
+| FR | 10 provider paths | 2026, 2027 | 240 | 6 |
+
+- Germany: use the nationwide and state holiday sections of the Bundesbank
+  annual tables, NOT the TARGET or Bundesbank business-closure lists. The
+  Brandenburg FTG explicitly includes Easter and Pentecost Sundays; neither
+  may be inferred for the other states. Bavarian Assumption depends on the
+  municipal determination from the 2022 census (effective August 2025),
+  and Augsburg's Peace Festival applies to the city. Corpus Christi is not
+  statewide in Saxony or Thuringia; Saxony's ordinance can apply only to
+  surviving municipal parts after reorganization. The statewide list is a
+  diagnostic authority comparison, not a separately reviewed statute for
+  every state or a complete municipal mapping. Berlin's one-off 2025 and
+  2028 dates belong to the historical/effective-period review in C4.
+- France: Labour Code L3133-1 and L3134-13 distinguish the general statutory
+  dates, the second day of Christmas in Alsace-Moselle and the conditional
+  Good Friday holiday in eligible communes. L3134-14 commercial-opening
+  decisions in Moselle are a separate scope. L3422-2 gives the distinct
+  abolition commemoration dates for Guadeloupe, Guyane, Martinique, Mayotte,
+  Reunion, Saint-Barthelemy and Saint-Martin. Compare only FR's exact provider
+  paths; do not silently apply the result to separate country/territory
+  roots or infer extra local, employer or sector-specific holidays. The
+  French statutory holiday designation does not imply that every employee
+  is entitled to every such day off.
+
+## Audit and safeguards
+
+The validator has explicit AU and Europe profiles, both requiring all
+specified exact path-years, rejecting country/path mismatches, root or
+unreviewed child scopes, overlaps and promotion to reviewed status. C2 uses
+its own evidence file, version, digest and `europeanRegionalExpansion` report
+section. The shared audit implementation compares raw engine and published
+regional-ledger claims independently. No changes to reviewed publication,
+regional completeness or historical UID allocation; a same-date special
+claim is a review hint, never an automatic correction or exclusion.
+
+## Validation (frozen-engine replay; not full build)
+
+Reused the successful merged #18 CI evidence artifact 16625534138. Verified
+SHA-256 `dd9caf2419a1b5380efea133a379dff5fdc4cad14cf05066103c48dd46753c4e`,
+all 4,179 unique source shards, and exact path inventories for all C1/C2
+scopes. The replay used copies of the unchanged base engine selection and
+reciprocal match helpers plus the actual modified extension library. The
+C1 scope results and summary are identical to the earlier replay. Both
+Pacific/Kiritimati and Pacific/Niue produced byte-identical new results:
+
+| Country | Matched | Missing | Extra | Ambiguous |
+| --- | ---: | ---: | ---: | ---: |
+| DE | 348 | 0 | 2 | 0 |
+| FR | 240 | 0 | 14 | 0 |
+| Total | 588 | 0 | 16 | 0 |
+
+The extra candidates are Bavaria Assumption (2), Good Friday in the three
+Alsace-Moselle departments (6), and Good Friday and Victor Schoelcher Day
+in Guadeloupe and Martinique (8). The first two groups have municipality-
+specific legal conditions, while the overseas extras require separate
+local/sector legal review before deciding their publication eligibility.
+Do not treat the 16 review signals as 16 confirmed legal defects.
+
+Nine new C2 test bodies and nine unchanged C1 test bodies passed per timezone
+(36 executions) via temporary native Node test copies. Syntax and diff
+checks passed. The artifact does not contain actual regional ledger shards
+for these added scopes. Full npm install, Vitest/lint/typecheck, fresh real-
+engine build, independent actual published comparison and browser tests
+remain mandatory CI gates. The local environment could not resolve github.com.

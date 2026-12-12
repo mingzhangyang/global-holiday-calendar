@@ -16,9 +16,17 @@ const secureUrl = v => {
 const kinds = new Set(['part-day','local-only','sector-only','local-substitution','pending-date','sector-local-part-day']);
 const time = v => typeof v === 'string' && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(v);
 const tuple = scope => `${scope.path}/${scope.year}`;
-const required = new Set([2026,2027].flatMap(year => ['NT','QLD','SA','TAS','VIC','WA'].map(region => `AU/${region}/${year}`)));
+const profiles = Object.freeze({
+  au: ['NT','QLD','SA','TAS','VIC','WA'].map(region => `AU/${region}`),
+  europe: [
+    ...['BB','BE','BW','BY','HB','HE','HH','MV','NI','NW','RP','SH','SL','SN','ST','TH'].map(region => `DE/${region}`),
+    ...['57','67','68','BL','GF','GP','MF','MQ','RE','YT'].map(region => `FR/${region}`)
+  ]
+});
 
-export function validateRegionalExpansion(expansion, existingScopes = []) {
+export function validateRegionalExpansion(expansion, existingScopes = [], profile = 'au') {
+  assert(Object.hasOwn(profiles,profile), 'unknown regional evidence profile');
+  const required = new Set([2026,2027].flatMap(year => profiles[profile].map(path => `${path}/${year}`)));
   assert(expansion?.schema === REGIONAL_EXPANSION_SCHEMA && key(expansion.version) &&
     expansion.sources && typeof expansion.sources === 'object' && !Array.isArray(expansion.sources) &&
     Array.isArray(expansion.scopes), 'invalid regional evidence envelope');
@@ -33,7 +41,7 @@ export function validateRegionalExpansion(expansion, existingScopes = []) {
   for (const scope of expansion.scopes) {
     const t = tuple(scope);
     assert(key(scope.id) && !scopeIds.has(scope.id) && !priorIds.has(scope.id) &&
-      scope.country === 'AU' && required.has(t) && !tuples.has(t) && !prior.has(t) &&
+      typeof scope.path === 'string' && scope.country === scope.path.split('/')[0] && required.has(t) && !tuples.has(t) && !prior.has(t) &&
       scope.basis === 'regional-statutory' && scope.comparisonPolicy === 'diagnostic' &&
       text(scope.scopeNote) && unique(scope.sourceIds) && scope.sourceIds.length > 0 &&
       scope.sourceIds.every(id => Object.hasOwn(expansion.sources,id)), `invalid or overlapping regional scope ${scope.id}`);
@@ -58,7 +66,7 @@ export function validateRegionalExpansion(expansion, existingScopes = []) {
       keys.add(item.key);
     }
   }
-  assert(tuples.size === required.size && [...required].every(t => tuples.has(t)), 'incomplete AU regional expansion coverage');
+  assert(tuples.size === required.size && [...required].every(t => tuples.has(t)), `incomplete ${profile} regional expansion coverage`);
   assert(usedSources.size === Object.keys(expansion.sources).length, 'unused regional evidence source');
   return true;
 }

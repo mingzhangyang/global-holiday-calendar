@@ -1,0 +1,1351 @@
+{
+  "schema": "global-holiday-regional-expansion-v1",
+  "version": "h2-3-c2-2026-12-12",
+  "sources": {
+    "de-bbk-2026": {"authority": "Deutsche Bundesbank", "url": "https://www.bundesbank.de/resource/blob/749314/edbf269e7e236ff9dcf3e95dab122a0b/472B63F073F071307366337C94F8C870/feiertage-in-deutschland-1-data.pdf", "document": "2026 nationwide and regional holiday tables; excludes TARGET-only and Bundesbank business-closure sections", "checkedOn": "2026-12-12"},
+    "de-bbk-2027": {"authority": "Deutsche Bundesbank", "url": "https://www.bundesbank.de/resource/blob/749314/d727f4a4d67d280c9d80b52c0f275e9c/472B63F073F071307366337C94F8C870/feiertage-in-deutschland-1-data.pdf", "document": "2027 nationwide and regional holiday tables; excludes TARGET-only and Bundesbank business-closure sections", "checkedOn": "2026-12-12"},
+    "de-bb-law": {"authority": "Brandenburg state law portal", "url": "https://bravors.brandenburg.de/gesetze/ftg_2015", "document": "FTG section 2(1): statutory holidays including Easter Sunday and Pentecost Sunday", "checkedOn": "2026-12-12"},
+    "de-by-law": {"authority": "Bavarian state law portal", "url": "https://www.gesetze-bayern.de/Content/Document/BayFTG-1", "document": "FTG article 1: statewide list, municipality-specific Assumption and Augsburg Peace Festival", "checkedOn": "2026-12-12"},
+    "de-by-census": {"authority": "Bavarian State Office for Statistics", "url": "https://www.statistik.bayern.de/statistik/gebiet_bevoelkerung/zensus/himmelfahrt/index.php", "document": "Municipality-level Assumption applicability based on 2022 census from 15 August 2025", "checkedOn": "2026-12-12"},
+    "de-sn-law": {"authority": "Saxony state law portal", "url": "https://revosax.sachsen.de/vorschrift/3997.6", "document": "SachsSFG section 1: statutory holidays and regional Corpus Christi", "checkedOn": "2026-12-12"},
+    "de-sn-corpus": {"authority": "Saxony state law portal", "url": "https://www.revosax.sachsen.de/vorschrift/4142-FronleichnamsVO", "document": "Corpus Christi ordinance section 1 and annex: designated municipalities or surviving municipal parts", "checkedOn": "2026-12-12"},
+    "de-be-law": {"authority": "Berlin state law portal", "url": "https://gesetze.berlin.de/bsbe/document/jlr-FeiertGBEV9P1", "document": "FeiertG section 1, effective 9 May 2025 to 17 June 2028; special 2028 date is not recurring", "checkedOn": "2026-12-12"},
+    "fr-national-law": {"authority": "Legifrance", "url": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006902611/", "document": "Labour Code L3133-1: general statutory holidays", "checkedOn": "2026-12-12"},
+    "fr-am-law": {"authority": "Legifrance", "url": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006902635/2026-07-08", "document": "Labour Code L3134-13: Alsace-Moselle second Christmas day and conditional Good Friday", "checkedOn": "2026-12-12"},
+    "fr-am-commerce": {"authority": "Legifrance", "url": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006902636/2026-08-26", "document": "Labour Code L3134-14: Moselle commercial opening decisions are a distinct legal scope", "checkedOn": "2026-12-12"},
+    "fr-overseas-law": {"authority": "Legifrance", "url": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000035902463", "document": "Labour Code L3422-2: territory-specific statutory abolition commemorations", "checkedOn": "2026-12-12"},
+    "fr-annual": {"authority": "Service Public / DILA", "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2405", "document": "2026 and 2027 private-sector annual tables; statutory dates and separate local/professional practices", "checkedOn": "2026-12-12"}
+  },
+  "scopes": [
+    {
+      "id": "de-2026-regional-expansion-bb",
+      "country": "DE",
+      "year": 2026,
+      "path": "DE/BB",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statewide full-day statutory list; exclude bank-system closures and municipality-specific holidays. Diagnostic comparison only, not legal certification of every locality.",
+      "sourceIds": ["de-bbk-2026", "de-bb-law"],
+      "events": [
+        {"key": "new-year", "date": "2026-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Neujahr"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "good-friday", "date": "2026-04-03", "name": "Good Friday", "aliases": ["Good Friday", "Karfreitag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-sunday", "date": "2026-04-05", "name": "Easter Sunday", "aliases": ["Easter Sunday", "Ostersonntag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2026-04-06", "name": "Easter Monday", "aliases": ["Easter Monday", "Ostermontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2026-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Tag der Arbeit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2026-05-14", "name": "Ascension Day", "aliases": ["Ascension Day", "Christi Himmelfahrt"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "pentecost", "date": "2026-05-24", "name": "Pentecost", "aliases": ["Pentecost", "Pfingstsonntag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2026-05-25", "name": "Whit Monday", "aliases": ["Whit Monday", "Pfingstmontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "unity", "date": "2026-10-03", "name": "German Unity Day", "aliases": ["German Unity Day", "National Holiday", "Tag der Deutschen Einheit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "reformation", "date": "2026-10-31", "name": "Reformation Day", "aliases": ["Reformation Day", "Reformationstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2026-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Erster Weihnachtstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "boxing", "date": "2026-12-26", "name": "Second Christmas Day", "aliases": ["Second Christmas Day", "Boxing Day", "Zweiter Weihnachtstag"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+      ]
+    },
+    {
+      "id": "de-2026-regional-expansion-be",
+      "country": "DE",
+      "year": 2026,
+      "path": "DE/BE",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statewide full-day statutory list; exclude bank-system closures and municipality-specific holidays. Diagnostic comparison only, not legal certification of every locality.",
+      "sourceIds": ["de-bbk-2026", "de-be-law"],
+      "events": [
+        {"key": "new-year", "date": "2026-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Neujahr"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "women", "date": "2026-03-08", "name": "International Women's Day", "aliases": ["International Women's Day", "Internationaler Frauentag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "good-friday", "date": "2026-04-03", "name": "Good Friday", "aliases": ["Good Friday", "Karfreitag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2026-04-06", "name": "Easter Monday", "aliases": ["Easter Monday", "Ostermontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2026-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Tag der Arbeit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2026-05-14", "name": "Ascension Day", "aliases": ["Ascension Day", "Christi Himmelfahrt"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2026-05-25", "name": "Whit Monday", "aliases": ["Whit Monday", "Pfingstmontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "unity", "date": "2026-10-03", "name": "German Unity Day", "aliases": ["German Unity Day", "National Holiday", "Tag der Deutschen Einheit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2026-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Erster Weihnachtstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "boxing", "date": "2026-12-26", "name": "Second Christmas Day", "aliases": ["Second Christmas Day", "Boxing Day", "Zweiter Weihnachtstag"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+      ]
+    },
+    {
+      "id": "de-2026-regional-expansion-bw",
+      "country": "DE",
+      "year": 2026,
+      "path": "DE/BW",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statewide full-day statutory list; exclude bank-system closures and municipality-specific holidays. Diagnostic comparison only, not legal certification of every locality.",
+      "sourceIds": ["de-bbk-2026"],
+      "events": [
+        {"key": "new-year", "date": "2026-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Neujahr"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "epiphany", "date": "2026-01-06", "name": "Epiphany", "aliases": ["Epiphany", "Heilige Drei Koenige"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "good-friday", "date": "2026-04-03", "name": "Good Friday", "aliases": ["Good Friday", "Karfreitag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2026-04-06", "name": "Easter Monday", "aliases": ["Easter Monday", "Ostermontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2026-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Tag der Arbeit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2026-05-14", "name": "Ascension Day", "aliases": ["Ascension Day", "Christi Himmelfahrt"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2026-05-25", "name": "Whit Monday", "aliases": ["Whit Monday", "Pfingstmontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "corpus-christi", "date": "2026-06-04", "name": "Corpus Christi", "aliases": ["Corpus Christi", "Fronleichnam"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "unity", "date": "2026-10-03", "name": "German Unity Day", "aliases": ["German Unity Day", "National Holiday", "Tag der Deutschen Einheit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "all-saints", "date": "2026-11-01", "name": "All Saints' Day", "aliases": ["All Saints' Day", "Allerheiligen"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2026-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Erster Weihnachtstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "boxing", "date": "2026-12-26", "name": "Second Christmas Day", "aliases": ["Second Christmas Day", "Boxing Day", "Zweiter Weihnachtstag"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+      ]
+    },
+    {
+      "id": "de-2026-regional-expansion-by",
+      "country": "DE",
+      "year": 2026,
+      "path": "DE/BY",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statewide full-day statutory list; exclude bank-system closures and municipality-specific holidays. Diagnostic comparison only, not legal certification of every locality.",
+      "sourceIds": ["de-bbk-2026", "de-by-law", "de-by-census"],
+      "events": [
+        {"key": "new-year", "date": "2026-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Neujahr"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "epiphany", "date": "2026-01-06", "name": "Epiphany", "aliases": ["Epiphany", "Heilige Drei Koenige"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "good-friday", "date": "2026-04-03", "name": "Good Friday", "aliases": ["Good Friday", "Karfreitag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2026-04-06", "name": "Easter Monday", "aliases": ["Easter Monday", "Ostermontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2026-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Tag der Arbeit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2026-05-14", "name": "Ascension Day", "aliases": ["Ascension Day", "Christi Himmelfahrt"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2026-05-25", "name": "Whit Monday", "aliases": ["Whit Monday", "Pfingstmontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "corpus-christi", "date": "2026-06-04", "name": "Corpus Christi", "aliases": ["Corpus Christi", "Fronleichnam"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "unity", "date": "2026-10-03", "name": "German Unity Day", "aliases": ["German Unity Day", "National Holiday", "Tag der Deutschen Einheit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "all-saints", "date": "2026-11-01", "name": "All Saints' Day", "aliases": ["All Saints' Day", "Allerheiligen"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2026-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Erster Weihnachtstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "boxing", "date": "2026-12-26", "name": "Second Christmas Day", "aliases": ["Second Christmas Day", "Boxing Day", "Zweiter Weihnachtstag"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+        {"key": "augsburg-peace", "date": "2026-08-08", "name": "Augsburg Peace Festival", "kind": "local-only", "applicability": "City of Augsburg only under FTG article 1(2); do not infer the whole district or state."},
+        {"key": "assumption", "date": "2026-08-15", "name": "Assumption", "kind": "local-only", "applicability": "Only municipalities designated by the state statistical office using the 2022 census, effective 15 August 2025; not statewide."}
+      ]
+    },
+    {
+      "id": "de-2026-regional-expansion-hb",
+      "country": "DE",
+      "year": 2026,
+      "path": "DE/HB",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statewide full-day statutory list; exclude bank-system closures and municipality-specific holidays. Diagnostic comparison only, not legal certification of every locality.",
+      "sourceIds": ["de-bbk-2026"],
+      "events": [
+        {"key": "new-year", "date": "2026-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Neujahr"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "good-friday", "date": "2026-04-03", "name": "Good Friday", "aliases": ["Good Friday", "Karfreitag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2026-04-06", "name": "Easter Monday", "aliases": ["Easter Monday", "Ostermontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2026-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Tag der Arbeit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2026-05-14", "name": "Ascension Day", "aliases": ["Ascension Day", "Christi Himmelfahrt"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2026-05-25", "name": "Whit Monday", "aliases": ["Whit Monday", "Pfingstmontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "unity", "date": "2026-10-03", "name": "German Unity Day", "aliases": ["German Unity Day", "National Holiday", "Tag der Deutschen Einheit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "reformation", "date": "2026-10-31", "name": "Reformation Day", "aliases": ["Reformation Day", "Reformationstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2026-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Erster Weihnachtstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "boxing", "date": "2026-12-26", "name": "Second Christmas Day", "aliases": ["Second Christmas Day", "Boxing Day", "Zweiter Weihnachtstag"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+      ]
+    },
+    {
+      "id": "de-2026-regional-expansion-he",
+      "country": "DE",
+      "year": 2026,
+      "path": "DE/HE",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statewide full-day statutory list; exclude bank-system closures and municipality-specific holidays. Diagnostic comparison only, not legal certification of every locality.",
+      "sourceIds": ["de-bbk-2026"],
+      "events": [
+        {"key": "new-year", "date": "2026-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Neujahr"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "good-friday", "date": "2026-04-03", "name": "Good Friday", "aliases": ["Good Friday", "Karfreitag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2026-04-06", "name": "Easter Monday", "aliases": ["Easter Monday", "Ostermontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2026-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Tag der Arbeit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2026-05-14", "name": "Ascension Day", "aliases": ["Ascension Day", "Christi Himmelfahrt"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2026-05-25", "name": "Whit Monday", "aliases": ["Whit Monday", "Pfingstmontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "corpus-christi", "date": "2026-06-04", "name": "Corpus Christi", "aliases": ["Corpus Christi", "Fronleichnam"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "unity", "date": "2026-10-03", "name": "German Unity Day", "aliases": ["German Unity Day", "National Holiday", "Tag der Deutschen Einheit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2026-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Erster Weihnachtstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "boxing", "date": "2026-12-26", "name": "Second Christmas Day", "aliases": ["Second Christmas Day", "Boxing Day", "Zweiter Weihnachtstag"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+      ]
+    },
+    {
+      "id": "de-2026-regional-expansion-hh",
+      "country": "DE",
+      "year": 2026,
+      "path": "DE/HH",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statewide full-day statutory list; exclude bank-system closures and municipality-specific holidays. Diagnostic comparison only, not legal certification of every locality.",
+      "sourceIds": ["de-bbk-2026"],
+      "events": [
+        {"key": "new-year", "date": "2026-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Neujahr"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "good-friday", "date": "2026-04-03", "name": "Good Friday", "aliases": ["Good Friday", "Karfreitag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2026-04-06", "name": "Easter Monday", "aliases": ["Easter Monday", "Ostermontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2026-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Tag der Arbeit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2026-05-14", "name": "Ascension Day", "aliases": ["Ascension Day", "Christi Himmelfahrt"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2026-05-25", "name": "Whit Monday", "aliases": ["Whit Monday", "Pfingstmontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "unity", "date": "2026-10-03", "name": "German Unity Day", "aliases": ["German Unity Day", "National Holiday", "Tag der Deutschen Einheit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "reformation", "date": "2026-10-31", "name": "Reformation Day", "aliases": ["Reformation Day", "Reformationstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2026-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Erster Weihnachtstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "boxing", "date": "2026-12-26", "name": "Second Christmas Day", "aliases": ["Second Christmas Day", "Boxing Day", "Zweiter Weihnachtstag"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+      ]
+    },
+    {
+      "id": "de-2026-regional-expansion-mv",
+      "country": "DE",
+      "year": 2026,
+      "path": "DE/MV",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statewide full-day statutory list; exclude bank-system closures and municipality-specific holidays. Diagnostic comparison only, not legal certification of every locality.",
+      "sourceIds": ["de-bbk-2026"],
+      "events": [
+        {"key": "new-year", "date": "2026-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Neujahr"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "women", "date": "2026-03-08", "name": "International Women's Day", "aliases": ["International Women's Day", "Internationaler Frauentag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "good-friday", "date": "2026-04-03", "name": "Good Friday", "aliases": ["Good Friday", "Karfreitag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2026-04-06", "name": "Easter Monday", "aliases": ["Easter Monday", "Ostermontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2026-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Tag der Arbeit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2026-05-14", "name": "Ascension Day", "aliases": ["Ascension Day", "Christi Himmelfahrt"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2026-05-25", "name": "Whit Monday", "aliases": ["Whit Monday", "Pfingstmontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "unity", "date": "2026-10-03", "name": "German Unity Day", "aliases": ["German Unity Day", "National Holiday", "Tag der Deutschen Einheit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "reformation", "date": "2026-10-31", "name": "Reformation Day", "aliases": ["Reformation Day", "Reformationstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2026-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Erster Weihnachtstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "boxing", "date": "2026-12-26", "name": "Second Christmas Day", "aliases": ["Second Christmas Day", "Boxing Day", "Zweiter Weihnachtstag"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+      ]
+    },
+    {
+      "id": "de-2026-regional-expansion-ni",
+      "country": "DE",
+      "year": 2026,
+      "path": "DE/NI",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statewide full-day statutory list; exclude bank-system closures and municipality-specific holidays. Diagnostic comparison only, not legal certification of every locality.",
+      "sourceIds": ["de-bbk-2026"],
+      "events": [
+        {"key": "new-year", "date": "2026-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Neujahr"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "good-friday", "date": "2026-04-03", "name": "Good Friday", "aliases": ["Good Friday", "Karfreitag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2026-04-06", "name": "Easter Monday", "aliases": ["Easter Monday", "Ostermontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2026-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Tag der Arbeit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2026-05-14", "name": "Ascension Day", "aliases": ["Ascension Day", "Christi Himmelfahrt"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2026-05-25", "name": "Whit Monday", "aliases": ["Whit Monday", "Pfingstmontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "unity", "date": "2026-10-03", "name": "German Unity Day", "aliases": ["German Unity Day", "National Holiday", "Tag der Deutschen Einheit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "reformation", "date": "2026-10-31", "name": "Reformation Day", "aliases": ["Reformation Day", "Reformationstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2026-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Erster Weihnachtstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "boxing", "date": "2026-12-26", "name": "Second Christmas Day", "aliases": ["Second Christmas Day", "Boxing Day", "Zweiter Weihnachtstag"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+      ]
+    },
+    {
+      "id": "de-2026-regional-expansion-nw",
+      "country": "DE",
+      "year": 2026,
+      "path": "DE/NW",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statewide full-day statutory list; exclude bank-system closures and municipality-specific holidays. Diagnostic comparison only, not legal certification of every locality.",
+      "sourceIds": ["de-bbk-2026"],
+      "events": [
+        {"key": "new-year", "date": "2026-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Neujahr"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "good-friday", "date": "2026-04-03", "name": "Good Friday", "aliases": ["Good Friday", "Karfreitag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2026-04-06", "name": "Easter Monday", "aliases": ["Easter Monday", "Ostermontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2026-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Tag der Arbeit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2026-05-14", "name": "Ascension Day", "aliases": ["Ascension Day", "Christi Himmelfahrt"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2026-05-25", "name": "Whit Monday", "aliases": ["Whit Monday", "Pfingstmontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "corpus-christi", "date": "2026-06-04", "name": "Corpus Christi", "aliases": ["Corpus Christi", "Fronleichnam"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "unity", "date": "2026-10-03", "name": "German Unity Day", "aliases": ["German Unity Day", "National Holiday", "Tag der Deutschen Einheit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "all-saints", "date": "2026-11-01", "name": "All Saints' Day", "aliases": ["All Saints' Day", "Allerheiligen"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2026-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Erster Weihnachtstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "boxing", "date": "2026-12-26", "name": "Second Christmas Day", "aliases": ["Second Christmas Day", "Boxing Day", "Zweiter Weihnachtstag"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+      ]
+    },
+    {
+      "id": "de-2026-regional-expansion-rp",
+      "country": "DE",
+      "year": 2026,
+      "path": "DE/RP",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statewide full-day statutory list; exclude bank-system closures and municipality-specific holidays. Diagnostic comparison only, not legal certification of every locality.",
+      "sourceIds": ["de-bbk-2026"],
+      "events": [
+        {"key": "new-year", "date": "2026-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Neujahr"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "good-friday", "date": "2026-04-03", "name": "Good Friday", "aliases": ["Good Friday", "Karfreitag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2026-04-06", "name": "Easter Monday", "aliases": ["Easter Monday", "Ostermontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2026-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Tag der Arbeit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2026-05-14", "name": "Ascension Day", "aliases": ["Ascension Day", "Christi Himmelfahrt"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2026-05-25", "name": "Whit Monday", "aliases": ["Whit Monday", "Pfingstmontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "corpus-christi", "date": "2026-06-04", "name": "Corpus Christi", "aliases": ["Corpus Christi", "Fronleichnam"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "unity", "date": "2026-10-03", "name": "German Unity Day", "aliases": ["German Unity Day", "National Holiday", "Tag der Deutschen Einheit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "all-saints", "date": "2026-11-01", "name": "All Saints' Day", "aliases": ["All Saints' Day", "Allerheiligen"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2026-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Erster Weihnachtstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "boxing", "date": "2026-12-26", "name": "Second Christmas Day", "aliases": ["Second Christmas Day", "Boxing Day", "Zweiter Weihnachtstag"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+      ]
+    },
+    {
+      "id": "de-2026-regional-expansion-sh",
+      "country": "DE",
+      "year": 2026,
+      "path": "DE/SH",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statewide full-day statutory list; exclude bank-system closures and municipality-specific holidays. Diagnostic comparison only, not legal certification of every locality.",
+      "sourceIds": ["de-bbk-2026"],
+      "events": [
+        {"key": "new-year", "date": "2026-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Neujahr"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "good-friday", "date": "2026-04-03", "name": "Good Friday", "aliases": ["Good Friday", "Karfreitag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2026-04-06", "name": "Easter Monday", "aliases": ["Easter Monday", "Ostermontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2026-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Tag der Arbeit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2026-05-14", "name": "Ascension Day", "aliases": ["Ascension Day", "Christi Himmelfahrt"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2026-05-25", "name": "Whit Monday", "aliases": ["Whit Monday", "Pfingstmontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "unity", "date": "2026-10-03", "name": "German Unity Day", "aliases": ["German Unity Day", "National Holiday", "Tag der Deutschen Einheit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "reformation", "date": "2026-10-31", "name": "Reformation Day", "aliases": ["Reformation Day", "Reformationstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2026-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Erster Weihnachtstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "boxing", "date": "2026-12-26", "name": "Second Christmas Day", "aliases": ["Second Christmas Day", "Boxing Day", "Zweiter Weihnachtstag"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+      ]
+    },
+    {
+      "id": "de-2026-regional-expansion-sl",
+      "country": "DE",
+      "year": 2026,
+      "path": "DE/SL",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statewide full-day statutory list; exclude bank-system closures and municipality-specific holidays. Diagnostic comparison only, not legal certification of every locality.",
+      "sourceIds": ["de-bbk-2026"],
+      "events": [
+        {"key": "new-year", "date": "2026-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Neujahr"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "good-friday", "date": "2026-04-03", "name": "Good Friday", "aliases": ["Good Friday", "Karfreitag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2026-04-06", "name": "Easter Monday", "aliases": ["Easter Monday", "Ostermontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2026-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Tag der Arbeit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2026-05-14", "name": "Ascension Day", "aliases": ["Ascension Day", "Christi Himmelfahrt"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2026-05-25", "name": "Whit Monday", "aliases": ["Whit Monday", "Pfingstmontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "corpus-christi", "date": "2026-06-04", "name": "Corpus Christi", "aliases": ["Corpus Christi", "Fronleichnam"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "assumption", "date": "2026-08-15", "name": "Assumption", "aliases": ["Assumption", "Mariae Himmelfahrt"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "unity", "date": "2026-10-03", "name": "German Unity Day", "aliases": ["German Unity Day", "National Holiday", "Tag der Deutschen Einheit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "all-saints", "date": "2026-11-01", "name": "All Saints' Day", "aliases": ["All Saints' Day", "Allerheiligen"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2026-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Erster Weihnachtstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "boxing", "date": "2026-12-26", "name": "Second Christmas Day", "aliases": ["Second Christmas Day", "Boxing Day", "Zweiter Weihnachtstag"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+      ]
+    },
+    {
+      "id": "de-2026-regional-expansion-sn",
+      "country": "DE",
+      "year": 2026,
+      "path": "DE/SN",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statewide full-day statutory list; exclude bank-system closures and municipality-specific holidays. Diagnostic comparison only, not legal certification of every locality.",
+      "sourceIds": ["de-bbk-2026", "de-sn-law", "de-sn-corpus"],
+      "events": [
+        {"key": "new-year", "date": "2026-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Neujahr"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "good-friday", "date": "2026-04-03", "name": "Good Friday", "aliases": ["Good Friday", "Karfreitag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2026-04-06", "name": "Easter Monday", "aliases": ["Easter Monday", "Ostermontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2026-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Tag der Arbeit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2026-05-14", "name": "Ascension Day", "aliases": ["Ascension Day", "Christi Himmelfahrt"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2026-05-25", "name": "Whit Monday", "aliases": ["Whit Monday", "Pfingstmontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "unity", "date": "2026-10-03", "name": "German Unity Day", "aliases": ["German Unity Day", "National Holiday", "Tag der Deutschen Einheit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "reformation", "date": "2026-10-31", "name": "Reformation Day", "aliases": ["Reformation Day", "Reformationstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "prayer", "date": "2026-11-18", "name": "Day of Prayer and Repentance", "aliases": ["Day of Prayer and Repentance", "Buss- und Bettag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2026-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Erster Weihnachtstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "boxing", "date": "2026-12-26", "name": "Second Christmas Day", "aliases": ["Second Christmas Day", "Boxing Day", "Zweiter Weihnachtstag"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+        {"key": "corpus-christi", "date": "2026-06-04", "name": "Corpus Christi", "kind": "local-only", "applicability": "Designated municipalities or municipal parts only; provider child paths are not official boundaries."}
+      ]
+    },
+    {
+      "id": "de-2026-regional-expansion-st",
+      "country": "DE",
+      "year": 2026,
+      "path": "DE/ST",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statewide full-day statutory list; exclude bank-system closures and municipality-specific holidays. Diagnostic comparison only, not legal certification of every locality.",
+      "sourceIds": ["de-bbk-2026"],
+      "events": [
+        {"key": "new-year", "date": "2026-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Neujahr"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "epiphany", "date": "2026-01-06", "name": "Epiphany", "aliases": ["Epiphany", "Heilige Drei Koenige"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "good-friday", "date": "2026-04-03", "name": "Good Friday", "aliases": ["Good Friday", "Karfreitag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2026-04-06", "name": "Easter Monday", "aliases": ["Easter Monday", "Ostermontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2026-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Tag der Arbeit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2026-05-14", "name": "Ascension Day", "aliases": ["Ascension Day", "Christi Himmelfahrt"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2026-05-25", "name": "Whit Monday", "aliases": ["Whit Monday", "Pfingstmontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "unity", "date": "2026-10-03", "name": "German Unity Day", "aliases": ["German Unity Day", "National Holiday", "Tag der Deutschen Einheit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "reformation", "date": "2026-10-31", "name": "Reformation Day", "aliases": ["Reformation Day", "Reformationstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2026-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Erster Weihnachtstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "boxing", "date": "2026-12-26", "name": "Second Christmas Day", "aliases": ["Second Christmas Day", "Boxing Day", "Zweiter Weihnachtstag"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+      ]
+    },
+    {
+      "id": "de-2026-regional-expansion-th",
+      "country": "DE",
+      "year": 2026,
+      "path": "DE/TH",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statewide full-day statutory list; exclude bank-system closures and municipality-specific holidays. Diagnostic comparison only, not legal certification of every locality.",
+      "sourceIds": ["de-bbk-2026"],
+      "events": [
+        {"key": "new-year", "date": "2026-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Neujahr"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "good-friday", "date": "2026-04-03", "name": "Good Friday", "aliases": ["Good Friday", "Karfreitag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2026-04-06", "name": "Easter Monday", "aliases": ["Easter Monday", "Ostermontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2026-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Tag der Arbeit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2026-05-14", "name": "Ascension Day", "aliases": ["Ascension Day", "Christi Himmelfahrt"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2026-05-25", "name": "Whit Monday", "aliases": ["Whit Monday", "Pfingstmontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "children", "date": "2026-09-20", "name": "World Children's Day", "aliases": ["World Children's Day", "International Children's Day"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "unity", "date": "2026-10-03", "name": "German Unity Day", "aliases": ["German Unity Day", "National Holiday", "Tag der Deutschen Einheit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "reformation", "date": "2026-10-31", "name": "Reformation Day", "aliases": ["Reformation Day", "Reformationstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2026-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Erster Weihnachtstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "boxing", "date": "2026-12-26", "name": "Second Christmas Day", "aliases": ["Second Christmas Day", "Boxing Day", "Zweiter Weihnachtstag"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+        {"key": "corpus-christi", "date": "2026-06-04", "name": "Corpus Christi", "kind": "local-only", "applicability": "Designated municipalities or municipal parts only; provider child paths are not official boundaries."}
+      ]
+    },
+    {
+      "id": "fr-2026-regional-expansion-57",
+      "country": "FR",
+      "year": 2026,
+      "path": "FR/57",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "Department-wide statutory days under L3134-13; Good Friday requires municipality-level qualification. Commercial opening regulations in Moselle are separate.",
+      "sourceIds": ["fr-national-law", "fr-annual", "fr-am-law", "fr-am-commerce"],
+      "events": [
+        {"key": "new-year", "date": "2026-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Jour de l'An"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2026-04-06", "name": "Easter Monday", "aliases": ["Easter Monday", "Lundi de Paques"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2026-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Fete du Travail"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "victory", "date": "2026-05-08", "name": "Victory Day", "aliases": ["Victory Day", "Victoire 1945"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2026-05-14", "name": "Ascension Day", "aliases": ["Ascension Day", "Ascension"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2026-05-25", "name": "Whit Monday", "aliases": ["Whit Monday", "Lundi de Pentecote"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "national", "date": "2026-07-14", "name": "National Day", "aliases": ["National Day", "Bastille Day", "Fete nationale"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "assumption", "date": "2026-08-15", "name": "Assumption", "aliases": ["Assumption", "Assomption"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "all-saints", "date": "2026-11-01", "name": "All Saints' Day", "aliases": ["All Saints' Day", "Toussaint"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "armistice", "date": "2026-11-11", "name": "Armistice Day", "aliases": ["Armistice Day", "Armistice 1918"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2026-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Noel"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "boxing", "date": "2026-12-26", "name": "Second Christmas Day", "aliases": ["Second Christmas Day", "Boxing Day", "Deuxieme jour de Noel"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+        {"key": "good-friday", "date": "2026-04-03", "name": "Good Friday", "kind": "local-only", "applicability": "Only communes with a Protestant church or a shared church under L3134-13. Do not promote to all communes."}
+      ]
+    },
+    {
+      "id": "fr-2026-regional-expansion-67",
+      "country": "FR",
+      "year": 2026,
+      "path": "FR/67",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "Department-wide statutory days under L3134-13; Good Friday requires municipality-level qualification.",
+      "sourceIds": ["fr-national-law", "fr-annual", "fr-am-law"],
+      "events": [
+        {"key": "new-year", "date": "2026-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Jour de l'An"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2026-04-06", "name": "Easter Monday", "aliases": ["Easter Monday", "Lundi de Paques"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2026-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Fete du Travail"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "victory", "date": "2026-05-08", "name": "Victory Day", "aliases": ["Victory Day", "Victoire 1945"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2026-05-14", "name": "Ascension Day", "aliases": ["Ascension Day", "Ascension"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2026-05-25", "name": "Whit Monday", "aliases": ["Whit Monday", "Lundi de Pentecote"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "national", "date": "2026-07-14", "name": "National Day", "aliases": ["National Day", "Bastille Day", "Fete nationale"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "assumption", "date": "2026-08-15", "name": "Assumption", "aliases": ["Assumption", "Assomption"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "all-saints", "date": "2026-11-01", "name": "All Saints' Day", "aliases": ["All Saints' Day", "Toussaint"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "armistice", "date": "2026-11-11", "name": "Armistice Day", "aliases": ["Armistice Day", "Armistice 1918"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2026-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Noel"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "boxing", "date": "2026-12-26", "name": "Second Christmas Day", "aliases": ["Second Christmas Day", "Boxing Day", "Deuxieme jour de Noel"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+        {"key": "good-friday", "date": "2026-04-03", "name": "Good Friday", "kind": "local-only", "applicability": "Only communes with a Protestant church or a shared church under L3134-13. Do not promote to all communes."}
+      ]
+    },
+    {
+      "id": "fr-2026-regional-expansion-68",
+      "country": "FR",
+      "year": 2026,
+      "path": "FR/68",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "Department-wide statutory days under L3134-13; Good Friday requires municipality-level qualification.",
+      "sourceIds": ["fr-national-law", "fr-annual", "fr-am-law"],
+      "events": [
+        {"key": "new-year", "date": "2026-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Jour de l'An"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2026-04-06", "name": "Easter Monday", "aliases": ["Easter Monday", "Lundi de Paques"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2026-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Fete du Travail"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "victory", "date": "2026-05-08", "name": "Victory Day", "aliases": ["Victory Day", "Victoire 1945"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2026-05-14", "name": "Ascension Day", "aliases": ["Ascension Day", "Ascension"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2026-05-25", "name": "Whit Monday", "aliases": ["Whit Monday", "Lundi de Pentecote"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "national", "date": "2026-07-14", "name": "National Day", "aliases": ["National Day", "Bastille Day", "Fete nationale"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "assumption", "date": "2026-08-15", "name": "Assumption", "aliases": ["Assumption", "Assomption"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "all-saints", "date": "2026-11-01", "name": "All Saints' Day", "aliases": ["All Saints' Day", "Toussaint"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "armistice", "date": "2026-11-11", "name": "Armistice Day", "aliases": ["Armistice Day", "Armistice 1918"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2026-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Noel"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "boxing", "date": "2026-12-26", "name": "Second Christmas Day", "aliases": ["Second Christmas Day", "Boxing Day", "Deuxieme jour de Noel"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+        {"key": "good-friday", "date": "2026-04-03", "name": "Good Friday", "kind": "local-only", "applicability": "Only communes with a Protestant church or a shared church under L3134-13. Do not promote to all communes."}
+      ]
+    },
+    {
+      "id": "fr-2026-regional-expansion-bl",
+      "country": "FR",
+      "year": 2026,
+      "path": "FR/BL",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statutory list under L3133-1 and territorial abolition commemoration under L3422-2. Other local and collective-agreement holidays not adjudicated; extra claims remain review signals, not exclusions.",
+      "sourceIds": ["fr-national-law", "fr-annual", "fr-overseas-law"],
+      "events": [
+        {"key": "new-year", "date": "2026-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Jour de l'An"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2026-04-06", "name": "Easter Monday", "aliases": ["Easter Monday", "Lundi de Paques"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2026-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Fete du Travail"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "victory", "date": "2026-05-08", "name": "Victory Day", "aliases": ["Victory Day", "Victoire 1945"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2026-05-14", "name": "Ascension Day", "aliases": ["Ascension Day", "Ascension"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2026-05-25", "name": "Whit Monday", "aliases": ["Whit Monday", "Lundi de Pentecote"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "national", "date": "2026-07-14", "name": "National Day", "aliases": ["National Day", "Bastille Day", "Fete nationale"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "assumption", "date": "2026-08-15", "name": "Assumption", "aliases": ["Assumption", "Assomption"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "abolition", "date": "2026-10-09", "name": "Abolition of Slavery", "aliases": ["Abolition of Slavery", "abolition of slavery"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "all-saints", "date": "2026-11-01", "name": "All Saints' Day", "aliases": ["All Saints' Day", "Toussaint"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "armistice", "date": "2026-11-11", "name": "Armistice Day", "aliases": ["Armistice Day", "Armistice 1918"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2026-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Noel"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+      ]
+    },
+    {
+      "id": "fr-2026-regional-expansion-gf",
+      "country": "FR",
+      "year": 2026,
+      "path": "FR/GF",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statutory list under L3133-1 and territorial abolition commemoration under L3422-2. Other local and collective-agreement holidays not adjudicated; extra claims remain review signals, not exclusions.",
+      "sourceIds": ["fr-national-law", "fr-annual", "fr-overseas-law"],
+      "events": [
+        {"key": "new-year", "date": "2026-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Jour de l'An"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2026-04-06", "name": "Easter Monday", "aliases": ["Easter Monday", "Lundi de Paques"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2026-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Fete du Travail"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "victory", "date": "2026-05-08", "name": "Victory Day", "aliases": ["Victory Day", "Victoire 1945"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2026-05-14", "name": "Ascension Day", "aliases": ["Ascension Day", "Ascension"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2026-05-25", "name": "Whit Monday", "aliases": ["Whit Monday", "Lundi de Pentecote"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "abolition", "date": "2026-06-10", "name": "Abolition of Slavery", "aliases": ["Abolition of Slavery", "abolition of slavery"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "national", "date": "2026-07-14", "name": "National Day", "aliases": ["National Day", "Bastille Day", "Fete nationale"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "assumption", "date": "2026-08-15", "name": "Assumption", "aliases": ["Assumption", "Assomption"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "all-saints", "date": "2026-11-01", "name": "All Saints' Day", "aliases": ["All Saints' Day", "Toussaint"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "armistice", "date": "2026-11-11", "name": "Armistice Day", "aliases": ["Armistice Day", "Armistice 1918"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2026-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Noel"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+      ]
+    },
+    {
+      "id": "fr-2026-regional-expansion-gp",
+      "country": "FR",
+      "year": 2026,
+      "path": "FR/GP",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statutory list under L3133-1 and territorial abolition commemoration under L3422-2. Other local and collective-agreement holidays not adjudicated; extra claims remain review signals, not exclusions.",
+      "sourceIds": ["fr-national-law", "fr-annual", "fr-overseas-law"],
+      "events": [
+        {"key": "new-year", "date": "2026-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Jour de l'An"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2026-04-06", "name": "Easter Monday", "aliases": ["Easter Monday", "Lundi de Paques"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2026-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Fete du Travail"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "victory", "date": "2026-05-08", "name": "Victory Day", "aliases": ["Victory Day", "Victoire 1945"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2026-05-14", "name": "Ascension Day", "aliases": ["Ascension Day", "Ascension"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2026-05-25", "name": "Whit Monday", "aliases": ["Whit Monday", "Lundi de Pentecote"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "abolition", "date": "2026-05-27", "name": "Abolition of Slavery", "aliases": ["Abolition of Slavery", "abolition of slavery"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "national", "date": "2026-07-14", "name": "National Day", "aliases": ["National Day", "Bastille Day", "Fete nationale"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "assumption", "date": "2026-08-15", "name": "Assumption", "aliases": ["Assumption", "Assomption"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "all-saints", "date": "2026-11-01", "name": "All Saints' Day", "aliases": ["All Saints' Day", "Toussaint"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "armistice", "date": "2026-11-11", "name": "Armistice Day", "aliases": ["Armistice Day", "Armistice 1918"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2026-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Noel"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+      ]
+    },
+    {
+      "id": "fr-2026-regional-expansion-mf",
+      "country": "FR",
+      "year": 2026,
+      "path": "FR/MF",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statutory list under L3133-1 and territorial abolition commemoration under L3422-2. Other local and collective-agreement holidays not adjudicated; extra claims remain review signals, not exclusions.",
+      "sourceIds": ["fr-national-law", "fr-annual", "fr-overseas-law"],
+      "events": [
+        {"key": "new-year", "date": "2026-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Jour de l'An"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2026-04-06", "name": "Easter Monday", "aliases": ["Easter Monday", "Lundi de Paques"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2026-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Fete du Travail"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "victory", "date": "2026-05-08", "name": "Victory Day", "aliases": ["Victory Day", "Victoire 1945"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2026-05-14", "name": "Ascension Day", "aliases": ["Ascension Day", "Ascension"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2026-05-25", "name": "Whit Monday", "aliases": ["Whit Monday", "Lundi de Pentecote"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "abolition", "date": "2026-05-27", "name": "Abolition of Slavery", "aliases": ["Abolition of Slavery", "abolition of slavery"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "national", "date": "2026-07-14", "name": "National Day", "aliases": ["National Day", "Bastille Day", "Fete nationale"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "assumption", "date": "2026-08-15", "name": "Assumption", "aliases": ["Assumption", "Assomption"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "all-saints", "date": "2026-11-01", "name": "All Saints' Day", "aliases": ["All Saints' Day", "Toussaint"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "armistice", "date": "2026-11-11", "name": "Armistice Day", "aliases": ["Armistice Day", "Armistice 1918"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2026-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Noel"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+      ]
+    },
+    {
+      "id": "fr-2026-regional-expansion-mq",
+      "country": "FR",
+      "year": 2026,
+      "path": "FR/MQ",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statutory list under L3133-1 and territorial abolition commemoration under L3422-2. Other local and collective-agreement holidays not adjudicated; extra claims remain review signals, not exclusions.",
+      "sourceIds": ["fr-national-law", "fr-annual", "fr-overseas-law"],
+      "events": [
+        {"key": "new-year", "date": "2026-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Jour de l'An"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2026-04-06", "name": "Easter Monday", "aliases": ["Easter Monday", "Lundi de Paques"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2026-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Fete du Travail"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "victory", "date": "2026-05-08", "name": "Victory Day", "aliases": ["Victory Day", "Victoire 1945"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2026-05-14", "name": "Ascension Day", "aliases": ["Ascension Day", "Ascension"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "abolition", "date": "2026-05-22", "name": "Abolition of Slavery", "aliases": ["Abolition of Slavery", "abolition of slavery"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2026-05-25", "name": "Whit Monday", "aliases": ["Whit Monday", "Lundi de Pentecote"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "national", "date": "2026-07-14", "name": "National Day", "aliases": ["National Day", "Bastille Day", "Fete nationale"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "assumption", "date": "2026-08-15", "name": "Assumption", "aliases": ["Assumption", "Assomption"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "all-saints", "date": "2026-11-01", "name": "All Saints' Day", "aliases": ["All Saints' Day", "Toussaint"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "armistice", "date": "2026-11-11", "name": "Armistice Day", "aliases": ["Armistice Day", "Armistice 1918"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2026-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Noel"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+      ]
+    },
+    {
+      "id": "fr-2026-regional-expansion-re",
+      "country": "FR",
+      "year": 2026,
+      "path": "FR/RE",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statutory list under L3133-1 and territorial abolition commemoration under L3422-2. Other local and collective-agreement holidays not adjudicated; extra claims remain review signals, not exclusions.",
+      "sourceIds": ["fr-national-law", "fr-annual", "fr-overseas-law"],
+      "events": [
+        {"key": "new-year", "date": "2026-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Jour de l'An"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2026-04-06", "name": "Easter Monday", "aliases": ["Easter Monday", "Lundi de Paques"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2026-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Fete du Travail"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "victory", "date": "2026-05-08", "name": "Victory Day", "aliases": ["Victory Day", "Victoire 1945"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2026-05-14", "name": "Ascension Day", "aliases": ["Ascension Day", "Ascension"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2026-05-25", "name": "Whit Monday", "aliases": ["Whit Monday", "Lundi de Pentecote"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "national", "date": "2026-07-14", "name": "National Day", "aliases": ["National Day", "Bastille Day", "Fete nationale"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "assumption", "date": "2026-08-15", "name": "Assumption", "aliases": ["Assumption", "Assomption"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "all-saints", "date": "2026-11-01", "name": "All Saints' Day", "aliases": ["All Saints' Day", "Toussaint"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "armistice", "date": "2026-11-11", "name": "Armistice Day", "aliases": ["Armistice Day", "Armistice 1918"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "abolition", "date": "2026-12-20", "name": "Abolition of Slavery", "aliases": ["Abolition of Slavery", "abolition of slavery"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2026-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Noel"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+      ]
+    },
+    {
+      "id": "fr-2026-regional-expansion-yt",
+      "country": "FR",
+      "year": 2026,
+      "path": "FR/YT",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statutory list under L3133-1 and territorial abolition commemoration under L3422-2. Other local and collective-agreement holidays not adjudicated; extra claims remain review signals, not exclusions.",
+      "sourceIds": ["fr-national-law", "fr-annual", "fr-overseas-law"],
+      "events": [
+        {"key": "new-year", "date": "2026-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Jour de l'An"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2026-04-06", "name": "Easter Monday", "aliases": ["Easter Monday", "Lundi de Paques"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "abolition", "date": "2026-04-27", "name": "Abolition of Slavery", "aliases": ["Abolition of Slavery", "abolition of slavery"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2026-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Fete du Travail"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "victory", "date": "2026-05-08", "name": "Victory Day", "aliases": ["Victory Day", "Victoire 1945"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2026-05-14", "name": "Ascension Day", "aliases": ["Ascension Day", "Ascension"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2026-05-25", "name": "Whit Monday", "aliases": ["Whit Monday", "Lundi de Pentecote"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "national", "date": "2026-07-14", "name": "National Day", "aliases": ["National Day", "Bastille Day", "Fete nationale"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "assumption", "date": "2026-08-15", "name": "Assumption", "aliases": ["Assumption", "Assomption"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "all-saints", "date": "2026-11-01", "name": "All Saints' Day", "aliases": ["All Saints' Day", "Toussaint"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "armistice", "date": "2026-11-11", "name": "Armistice Day", "aliases": ["Armistice Day", "Armistice 1918"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2026-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Noel"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+      ]
+    },
+    {
+      "id": "de-2027-regional-expansion-bb",
+      "country": "DE",
+      "year": 2027,
+      "path": "DE/BB",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statewide full-day statutory list; exclude bank-system closures and municipality-specific holidays. Diagnostic comparison only, not legal certification of every locality.",
+      "sourceIds": ["de-bbk-2027", "de-bb-law"],
+      "events": [
+        {"key": "new-year", "date": "2027-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Neujahr"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "good-friday", "date": "2027-03-26", "name": "Good Friday", "aliases": ["Good Friday", "Karfreitag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-sunday", "date": "2027-03-28", "name": "Easter Sunday", "aliases": ["Easter Sunday", "Ostersonntag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2027-03-29", "name": "Easter Monday", "aliases": ["Easter Monday", "Ostermontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2027-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Tag der Arbeit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2027-05-06", "name": "Ascension Day", "aliases": ["Ascension Day", "Christi Himmelfahrt"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "pentecost", "date": "2027-05-16", "name": "Pentecost", "aliases": ["Pentecost", "Pfingstsonntag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2027-05-17", "name": "Whit Monday", "aliases": ["Whit Monday", "Pfingstmontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "unity", "date": "2027-10-03", "name": "German Unity Day", "aliases": ["German Unity Day", "National Holiday", "Tag der Deutschen Einheit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "reformation", "date": "2027-10-31", "name": "Reformation Day", "aliases": ["Reformation Day", "Reformationstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2027-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Erster Weihnachtstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "boxing", "date": "2027-12-26", "name": "Second Christmas Day", "aliases": ["Second Christmas Day", "Boxing Day", "Zweiter Weihnachtstag"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+      ]
+    },
+    {
+      "id": "de-2027-regional-expansion-be",
+      "country": "DE",
+      "year": 2027,
+      "path": "DE/BE",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statewide full-day statutory list; exclude bank-system closures and municipality-specific holidays. Diagnostic comparison only, not legal certification of every locality.",
+      "sourceIds": ["de-bbk-2027", "de-be-law"],
+      "events": [
+        {"key": "new-year", "date": "2027-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Neujahr"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "women", "date": "2027-03-08", "name": "International Women's Day", "aliases": ["International Women's Day", "Internationaler Frauentag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "good-friday", "date": "2027-03-26", "name": "Good Friday", "aliases": ["Good Friday", "Karfreitag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2027-03-29", "name": "Easter Monday", "aliases": ["Easter Monday", "Ostermontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2027-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Tag der Arbeit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2027-05-06", "name": "Ascension Day", "aliases": ["Ascension Day", "Christi Himmelfahrt"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2027-05-17", "name": "Whit Monday", "aliases": ["Whit Monday", "Pfingstmontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "unity", "date": "2027-10-03", "name": "German Unity Day", "aliases": ["German Unity Day", "National Holiday", "Tag der Deutschen Einheit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2027-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Erster Weihnachtstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "boxing", "date": "2027-12-26", "name": "Second Christmas Day", "aliases": ["Second Christmas Day", "Boxing Day", "Zweiter Weihnachtstag"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+      ]
+    },
+    {
+      "id": "de-2027-regional-expansion-bw",
+      "country": "DE",
+      "year": 2027,
+      "path": "DE/BW",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statewide full-day statutory list; exclude bank-system closures and municipality-specific holidays. Diagnostic comparison only, not legal certification of every locality.",
+      "sourceIds": ["de-bbk-2027"],
+      "events": [
+        {"key": "new-year", "date": "2027-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Neujahr"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "epiphany", "date": "2027-01-06", "name": "Epiphany", "aliases": ["Epiphany", "Heilige Drei Koenige"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "good-friday", "date": "2027-03-26", "name": "Good Friday", "aliases": ["Good Friday", "Karfreitag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2027-03-29", "name": "Easter Monday", "aliases": ["Easter Monday", "Ostermontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2027-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Tag der Arbeit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2027-05-06", "name": "Ascension Day", "aliases": ["Ascension Day", "Christi Himmelfahrt"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2027-05-17", "name": "Whit Monday", "aliases": ["Whit Monday", "Pfingstmontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "corpus-christi", "date": "2027-05-27", "name": "Corpus Christi", "aliases": ["Corpus Christi", "Fronleichnam"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "unity", "date": "2027-10-03", "name": "German Unity Day", "aliases": ["German Unity Day", "National Holiday", "Tag der Deutschen Einheit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "all-saints", "date": "2027-11-01", "name": "All Saints' Day", "aliases": ["All Saints' Day", "Allerheiligen"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2027-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Erster Weihnachtstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "boxing", "date": "2027-12-26", "name": "Second Christmas Day", "aliases": ["Second Christmas Day", "Boxing Day", "Zweiter Weihnachtstag"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+      ]
+    },
+    {
+      "id": "de-2027-regional-expansion-by",
+      "country": "DE",
+      "year": 2027,
+      "path": "DE/BY",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statewide full-day statutory list; exclude bank-system closures and municipality-specific holidays. Diagnostic comparison only, not legal certification of every locality.",
+      "sourceIds": ["de-bbk-2027", "de-by-law", "de-by-census"],
+      "events": [
+        {"key": "new-year", "date": "2027-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Neujahr"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "epiphany", "date": "2027-01-06", "name": "Epiphany", "aliases": ["Epiphany", "Heilige Drei Koenige"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "good-friday", "date": "2027-03-26", "name": "Good Friday", "aliases": ["Good Friday", "Karfreitag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2027-03-29", "name": "Easter Monday", "aliases": ["Easter Monday", "Ostermontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2027-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Tag der Arbeit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2027-05-06", "name": "Ascension Day", "aliases": ["Ascension Day", "Christi Himmelfahrt"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2027-05-17", "name": "Whit Monday", "aliases": ["Whit Monday", "Pfingstmontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "corpus-christi", "date": "2027-05-27", "name": "Corpus Christi", "aliases": ["Corpus Christi", "Fronleichnam"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "unity", "date": "2027-10-03", "name": "German Unity Day", "aliases": ["German Unity Day", "National Holiday", "Tag der Deutschen Einheit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "all-saints", "date": "2027-11-01", "name": "All Saints' Day", "aliases": ["All Saints' Day", "Allerheiligen"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2027-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Erster Weihnachtstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "boxing", "date": "2027-12-26", "name": "Second Christmas Day", "aliases": ["Second Christmas Day", "Boxing Day", "Zweiter Weihnachtstag"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+        {"key": "augsburg-peace", "date": "2027-08-08", "name": "Augsburg Peace Festival", "kind": "local-only", "applicability": "City of Augsburg only under FTG article 1(2); do not infer the whole district or state."},
+        {"key": "assumption", "date": "2027-08-15", "name": "Assumption", "kind": "local-only", "applicability": "Only municipalities designated by the state statistical office using the 2022 census, effective 15 August 2025; not statewide."}
+      ]
+    },
+    {
+      "id": "de-2027-regional-expansion-hb",
+      "country": "DE",
+      "year": 2027,
+      "path": "DE/HB",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statewide full-day statutory list; exclude bank-system closures and municipality-specific holidays. Diagnostic comparison only, not legal certification of every locality.",
+      "sourceIds": ["de-bbk-2027"],
+      "events": [
+        {"key": "new-year", "date": "2027-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Neujahr"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "good-friday", "date": "2027-03-26", "name": "Good Friday", "aliases": ["Good Friday", "Karfreitag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2027-03-29", "name": "Easter Monday", "aliases": ["Easter Monday", "Ostermontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2027-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Tag der Arbeit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2027-05-06", "name": "Ascension Day", "aliases": ["Ascension Day", "Christi Himmelfahrt"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2027-05-17", "name": "Whit Monday", "aliases": ["Whit Monday", "Pfingstmontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "unity", "date": "2027-10-03", "name": "German Unity Day", "aliases": ["German Unity Day", "National Holiday", "Tag der Deutschen Einheit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "reformation", "date": "2027-10-31", "name": "Reformation Day", "aliases": ["Reformation Day", "Reformationstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2027-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Erster Weihnachtstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "boxing", "date": "2027-12-26", "name": "Second Christmas Day", "aliases": ["Second Christmas Day", "Boxing Day", "Zweiter Weihnachtstag"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+      ]
+    },
+    {
+      "id": "de-2027-regional-expansion-he",
+      "country": "DE",
+      "year": 2027,
+      "path": "DE/HE",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statewide full-day statutory list; exclude bank-system closures and municipality-specific holidays. Diagnostic comparison only, not legal certification of every locality.",
+      "sourceIds": ["de-bbk-2027"],
+      "events": [
+        {"key": "new-year", "date": "2027-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Neujahr"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "good-friday", "date": "2027-03-26", "name": "Good Friday", "aliases": ["Good Friday", "Karfreitag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2027-03-29", "name": "Easter Monday", "aliases": ["Easter Monday", "Ostermontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2027-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Tag der Arbeit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2027-05-06", "name": "Ascension Day", "aliases": ["Ascension Day", "Christi Himmelfahrt"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2027-05-17", "name": "Whit Monday", "aliases": ["Whit Monday", "Pfingstmontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "corpus-christi", "date": "2027-05-27", "name": "Corpus Christi", "aliases": ["Corpus Christi", "Fronleichnam"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "unity", "date": "2027-10-03", "name": "German Unity Day", "aliases": ["German Unity Day", "National Holiday", "Tag der Deutschen Einheit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2027-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Erster Weihnachtstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "boxing", "date": "2027-12-26", "name": "Second Christmas Day", "aliases": ["Second Christmas Day", "Boxing Day", "Zweiter Weihnachtstag"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+      ]
+    },
+    {
+      "id": "de-2027-regional-expansion-hh",
+      "country": "DE",
+      "year": 2027,
+      "path": "DE/HH",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statewide full-day statutory list; exclude bank-system closures and municipality-specific holidays. Diagnostic comparison only, not legal certification of every locality.",
+      "sourceIds": ["de-bbk-2027"],
+      "events": [
+        {"key": "new-year", "date": "2027-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Neujahr"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "good-friday", "date": "2027-03-26", "name": "Good Friday", "aliases": ["Good Friday", "Karfreitag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2027-03-29", "name": "Easter Monday", "aliases": ["Easter Monday", "Ostermontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2027-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Tag der Arbeit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2027-05-06", "name": "Ascension Day", "aliases": ["Ascension Day", "Christi Himmelfahrt"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2027-05-17", "name": "Whit Monday", "aliases": ["Whit Monday", "Pfingstmontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "unity", "date": "2027-10-03", "name": "German Unity Day", "aliases": ["German Unity Day", "National Holiday", "Tag der Deutschen Einheit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "reformation", "date": "2027-10-31", "name": "Reformation Day", "aliases": ["Reformation Day", "Reformationstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2027-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Erster Weihnachtstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "boxing", "date": "2027-12-26", "name": "Second Christmas Day", "aliases": ["Second Christmas Day", "Boxing Day", "Zweiter Weihnachtstag"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+      ]
+    },
+    {
+      "id": "de-2027-regional-expansion-mv",
+      "country": "DE",
+      "year": 2027,
+      "path": "DE/MV",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statewide full-day statutory list; exclude bank-system closures and municipality-specific holidays. Diagnostic comparison only, not legal certification of every locality.",
+      "sourceIds": ["de-bbk-2027"],
+      "events": [
+        {"key": "new-year", "date": "2027-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Neujahr"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "women", "date": "2027-03-08", "name": "International Women's Day", "aliases": ["International Women's Day", "Internationaler Frauentag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "good-friday", "date": "2027-03-26", "name": "Good Friday", "aliases": ["Good Friday", "Karfreitag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2027-03-29", "name": "Easter Monday", "aliases": ["Easter Monday", "Ostermontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2027-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Tag der Arbeit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2027-05-06", "name": "Ascension Day", "aliases": ["Ascension Day", "Christi Himmelfahrt"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2027-05-17", "name": "Whit Monday", "aliases": ["Whit Monday", "Pfingstmontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "unity", "date": "2027-10-03", "name": "German Unity Day", "aliases": ["German Unity Day", "National Holiday", "Tag der Deutschen Einheit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "reformation", "date": "2027-10-31", "name": "Reformation Day", "aliases": ["Reformation Day", "Reformationstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2027-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Erster Weihnachtstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "boxing", "date": "2027-12-26", "name": "Second Christmas Day", "aliases": ["Second Christmas Day", "Boxing Day", "Zweiter Weihnachtstag"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+      ]
+    },
+    {
+      "id": "de-2027-regional-expansion-ni",
+      "country": "DE",
+      "year": 2027,
+      "path": "DE/NI",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statewide full-day statutory list; exclude bank-system closures and municipality-specific holidays. Diagnostic comparison only, not legal certification of every locality.",
+      "sourceIds": ["de-bbk-2027"],
+      "events": [
+        {"key": "new-year", "date": "2027-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Neujahr"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "good-friday", "date": "2027-03-26", "name": "Good Friday", "aliases": ["Good Friday", "Karfreitag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2027-03-29", "name": "Easter Monday", "aliases": ["Easter Monday", "Ostermontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2027-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Tag der Arbeit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2027-05-06", "name": "Ascension Day", "aliases": ["Ascension Day", "Christi Himmelfahrt"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2027-05-17", "name": "Whit Monday", "aliases": ["Whit Monday", "Pfingstmontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "unity", "date": "2027-10-03", "name": "German Unity Day", "aliases": ["German Unity Day", "National Holiday", "Tag der Deutschen Einheit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "reformation", "date": "2027-10-31", "name": "Reformation Day", "aliases": ["Reformation Day", "Reformationstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2027-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Erster Weihnachtstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "boxing", "date": "2027-12-26", "name": "Second Christmas Day", "aliases": ["Second Christmas Day", "Boxing Day", "Zweiter Weihnachtstag"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+      ]
+    },
+    {
+      "id": "de-2027-regional-expansion-nw",
+      "country": "DE",
+      "year": 2027,
+      "path": "DE/NW",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statewide full-day statutory list; exclude bank-system closures and municipality-specific holidays. Diagnostic comparison only, not legal certification of every locality.",
+      "sourceIds": ["de-bbk-2027"],
+      "events": [
+        {"key": "new-year", "date": "2027-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Neujahr"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "good-friday", "date": "2027-03-26", "name": "Good Friday", "aliases": ["Good Friday", "Karfreitag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2027-03-29", "name": "Easter Monday", "aliases": ["Easter Monday", "Ostermontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2027-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Tag der Arbeit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2027-05-06", "name": "Ascension Day", "aliases": ["Ascension Day", "Christi Himmelfahrt"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2027-05-17", "name": "Whit Monday", "aliases": ["Whit Monday", "Pfingstmontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "corpus-christi", "date": "2027-05-27", "name": "Corpus Christi", "aliases": ["Corpus Christi", "Fronleichnam"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "unity", "date": "2027-10-03", "name": "German Unity Day", "aliases": ["German Unity Day", "National Holiday", "Tag der Deutschen Einheit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "all-saints", "date": "2027-11-01", "name": "All Saints' Day", "aliases": ["All Saints' Day", "Allerheiligen"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2027-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Erster Weihnachtstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "boxing", "date": "2027-12-26", "name": "Second Christmas Day", "aliases": ["Second Christmas Day", "Boxing Day", "Zweiter Weihnachtstag"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+      ]
+    },
+    {
+      "id": "de-2027-regional-expansion-rp",
+      "country": "DE",
+      "year": 2027,
+      "path": "DE/RP",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statewide full-day statutory list; exclude bank-system closures and municipality-specific holidays. Diagnostic comparison only, not legal certification of every locality.",
+      "sourceIds": ["de-bbk-2027"],
+      "events": [
+        {"key": "new-year", "date": "2027-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Neujahr"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "good-friday", "date": "2027-03-26", "name": "Good Friday", "aliases": ["Good Friday", "Karfreitag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2027-03-29", "name": "Easter Monday", "aliases": ["Easter Monday", "Ostermontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2027-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Tag der Arbeit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2027-05-06", "name": "Ascension Day", "aliases": ["Ascension Day", "Christi Himmelfahrt"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2027-05-17", "name": "Whit Monday", "aliases": ["Whit Monday", "Pfingstmontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "corpus-christi", "date": "2027-05-27", "name": "Corpus Christi", "aliases": ["Corpus Christi", "Fronleichnam"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "unity", "date": "2027-10-03", "name": "German Unity Day", "aliases": ["German Unity Day", "National Holiday", "Tag der Deutschen Einheit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "all-saints", "date": "2027-11-01", "name": "All Saints' Day", "aliases": ["All Saints' Day", "Allerheiligen"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2027-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Erster Weihnachtstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "boxing", "date": "2027-12-26", "name": "Second Christmas Day", "aliases": ["Second Christmas Day", "Boxing Day", "Zweiter Weihnachtstag"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+      ]
+    },
+    {
+      "id": "de-2027-regional-expansion-sh",
+      "country": "DE",
+      "year": 2027,
+      "path": "DE/SH",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statewide full-day statutory list; exclude bank-system closures and municipality-specific holidays. Diagnostic comparison only, not legal certification of every locality.",
+      "sourceIds": ["de-bbk-2027"],
+      "events": [
+        {"key": "new-year", "date": "2027-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Neujahr"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "good-friday", "date": "2027-03-26", "name": "Good Friday", "aliases": ["Good Friday", "Karfreitag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2027-03-29", "name": "Easter Monday", "aliases": ["Easter Monday", "Ostermontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2027-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Tag der Arbeit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2027-05-06", "name": "Ascension Day", "aliases": ["Ascension Day", "Christi Himmelfahrt"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2027-05-17", "name": "Whit Monday", "aliases": ["Whit Monday", "Pfingstmontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "unity", "date": "2027-10-03", "name": "German Unity Day", "aliases": ["German Unity Day", "National Holiday", "Tag der Deutschen Einheit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "reformation", "date": "2027-10-31", "name": "Reformation Day", "aliases": ["Reformation Day", "Reformationstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2027-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Erster Weihnachtstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "boxing", "date": "2027-12-26", "name": "Second Christmas Day", "aliases": ["Second Christmas Day", "Boxing Day", "Zweiter Weihnachtstag"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+      ]
+    },
+    {
+      "id": "de-2027-regional-expansion-sl",
+      "country": "DE",
+      "year": 2027,
+      "path": "DE/SL",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statewide full-day statutory list; exclude bank-system closures and municipality-specific holidays. Diagnostic comparison only, not legal certification of every locality.",
+      "sourceIds": ["de-bbk-2027"],
+      "events": [
+        {"key": "new-year", "date": "2027-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Neujahr"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "good-friday", "date": "2027-03-26", "name": "Good Friday", "aliases": ["Good Friday", "Karfreitag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2027-03-29", "name": "Easter Monday", "aliases": ["Easter Monday", "Ostermontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2027-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Tag der Arbeit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2027-05-06", "name": "Ascension Day", "aliases": ["Ascension Day", "Christi Himmelfahrt"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2027-05-17", "name": "Whit Monday", "aliases": ["Whit Monday", "Pfingstmontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "corpus-christi", "date": "2027-05-27", "name": "Corpus Christi", "aliases": ["Corpus Christi", "Fronleichnam"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "assumption", "date": "2027-08-15", "name": "Assumption", "aliases": ["Assumption", "Mariae Himmelfahrt"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "unity", "date": "2027-10-03", "name": "German Unity Day", "aliases": ["German Unity Day", "National Holiday", "Tag der Deutschen Einheit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "all-saints", "date": "2027-11-01", "name": "All Saints' Day", "aliases": ["All Saints' Day", "Allerheiligen"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2027-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Erster Weihnachtstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "boxing", "date": "2027-12-26", "name": "Second Christmas Day", "aliases": ["Second Christmas Day", "Boxing Day", "Zweiter Weihnachtstag"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+      ]
+    },
+    {
+      "id": "de-2027-regional-expansion-sn",
+      "country": "DE",
+      "year": 2027,
+      "path": "DE/SN",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statewide full-day statutory list; exclude bank-system closures and municipality-specific holidays. Diagnostic comparison only, not legal certification of every locality.",
+      "sourceIds": ["de-bbk-2027", "de-sn-law", "de-sn-corpus"],
+      "events": [
+        {"key": "new-year", "date": "2027-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Neujahr"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "good-friday", "date": "2027-03-26", "name": "Good Friday", "aliases": ["Good Friday", "Karfreitag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2027-03-29", "name": "Easter Monday", "aliases": ["Easter Monday", "Ostermontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2027-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Tag der Arbeit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2027-05-06", "name": "Ascension Day", "aliases": ["Ascension Day", "Christi Himmelfahrt"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2027-05-17", "name": "Whit Monday", "aliases": ["Whit Monday", "Pfingstmontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "unity", "date": "2027-10-03", "name": "German Unity Day", "aliases": ["German Unity Day", "National Holiday", "Tag der Deutschen Einheit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "reformation", "date": "2027-10-31", "name": "Reformation Day", "aliases": ["Reformation Day", "Reformationstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "prayer", "date": "2027-11-17", "name": "Day of Prayer and Repentance", "aliases": ["Day of Prayer and Repentance", "Buss- und Bettag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2027-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Erster Weihnachtstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "boxing", "date": "2027-12-26", "name": "Second Christmas Day", "aliases": ["Second Christmas Day", "Boxing Day", "Zweiter Weihnachtstag"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+        {"key": "corpus-christi", "date": "2027-05-27", "name": "Corpus Christi", "kind": "local-only", "applicability": "Designated municipalities or municipal parts only; provider child paths are not official boundaries."}
+      ]
+    },
+    {
+      "id": "de-2027-regional-expansion-st",
+      "country": "DE",
+      "year": 2027,
+      "path": "DE/ST",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statewide full-day statutory list; exclude bank-system closures and municipality-specific holidays. Diagnostic comparison only, not legal certification of every locality.",
+      "sourceIds": ["de-bbk-2027"],
+      "events": [
+        {"key": "new-year", "date": "2027-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Neujahr"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "epiphany", "date": "2027-01-06", "name": "Epiphany", "aliases": ["Epiphany", "Heilige Drei Koenige"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "good-friday", "date": "2027-03-26", "name": "Good Friday", "aliases": ["Good Friday", "Karfreitag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2027-03-29", "name": "Easter Monday", "aliases": ["Easter Monday", "Ostermontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2027-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Tag der Arbeit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2027-05-06", "name": "Ascension Day", "aliases": ["Ascension Day", "Christi Himmelfahrt"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2027-05-17", "name": "Whit Monday", "aliases": ["Whit Monday", "Pfingstmontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "unity", "date": "2027-10-03", "name": "German Unity Day", "aliases": ["German Unity Day", "National Holiday", "Tag der Deutschen Einheit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "reformation", "date": "2027-10-31", "name": "Reformation Day", "aliases": ["Reformation Day", "Reformationstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2027-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Erster Weihnachtstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "boxing", "date": "2027-12-26", "name": "Second Christmas Day", "aliases": ["Second Christmas Day", "Boxing Day", "Zweiter Weihnachtstag"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+      ]
+    },
+    {
+      "id": "de-2027-regional-expansion-th",
+      "country": "DE",
+      "year": 2027,
+      "path": "DE/TH",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statewide full-day statutory list; exclude bank-system closures and municipality-specific holidays. Diagnostic comparison only, not legal certification of every locality.",
+      "sourceIds": ["de-bbk-2027"],
+      "events": [
+        {"key": "new-year", "date": "2027-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Neujahr"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "good-friday", "date": "2027-03-26", "name": "Good Friday", "aliases": ["Good Friday", "Karfreitag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2027-03-29", "name": "Easter Monday", "aliases": ["Easter Monday", "Ostermontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2027-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Tag der Arbeit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2027-05-06", "name": "Ascension Day", "aliases": ["Ascension Day", "Christi Himmelfahrt"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2027-05-17", "name": "Whit Monday", "aliases": ["Whit Monday", "Pfingstmontag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "children", "date": "2027-09-20", "name": "World Children's Day", "aliases": ["World Children's Day", "International Children's Day"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "unity", "date": "2027-10-03", "name": "German Unity Day", "aliases": ["German Unity Day", "National Holiday", "Tag der Deutschen Einheit"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "reformation", "date": "2027-10-31", "name": "Reformation Day", "aliases": ["Reformation Day", "Reformationstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2027-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Erster Weihnachtstag"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "boxing", "date": "2027-12-26", "name": "Second Christmas Day", "aliases": ["Second Christmas Day", "Boxing Day", "Zweiter Weihnachtstag"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+        {"key": "corpus-christi", "date": "2027-05-27", "name": "Corpus Christi", "kind": "local-only", "applicability": "Designated municipalities or municipal parts only; provider child paths are not official boundaries."}
+      ]
+    },
+    {
+      "id": "fr-2027-regional-expansion-57",
+      "country": "FR",
+      "year": 2027,
+      "path": "FR/57",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "Department-wide statutory days under L3134-13; Good Friday requires municipality-level qualification. Commercial opening regulations in Moselle are separate.",
+      "sourceIds": ["fr-national-law", "fr-annual", "fr-am-law", "fr-am-commerce"],
+      "events": [
+        {"key": "new-year", "date": "2027-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Jour de l'An"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2027-03-29", "name": "Easter Monday", "aliases": ["Easter Monday", "Lundi de Paques"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2027-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Fete du Travail"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2027-05-06", "name": "Ascension Day", "aliases": ["Ascension Day", "Ascension"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "victory", "date": "2027-05-08", "name": "Victory Day", "aliases": ["Victory Day", "Victoire 1945"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2027-05-17", "name": "Whit Monday", "aliases": ["Whit Monday", "Lundi de Pentecote"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "national", "date": "2027-07-14", "name": "National Day", "aliases": ["National Day", "Bastille Day", "Fete nationale"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "assumption", "date": "2027-08-15", "name": "Assumption", "aliases": ["Assumption", "Assomption"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "all-saints", "date": "2027-11-01", "name": "All Saints' Day", "aliases": ["All Saints' Day", "Toussaint"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "armistice", "date": "2027-11-11", "name": "Armistice Day", "aliases": ["Armistice Day", "Armistice 1918"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2027-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Noel"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "boxing", "date": "2027-12-26", "name": "Second Christmas Day", "aliases": ["Second Christmas Day", "Boxing Day", "Deuxieme jour de Noel"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+        {"key": "good-friday", "date": "2027-03-26", "name": "Good Friday", "kind": "local-only", "applicability": "Only communes with a Protestant church or a shared church under L3134-13. Do not promote to all communes."}
+      ]
+    },
+    {
+      "id": "fr-2027-regional-expansion-67",
+      "country": "FR",
+      "year": 2027,
+      "path": "FR/67",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "Department-wide statutory days under L3134-13; Good Friday requires municipality-level qualification.",
+      "sourceIds": ["fr-national-law", "fr-annual", "fr-am-law"],
+      "events": [
+        {"key": "new-year", "date": "2027-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Jour de l'An"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2027-03-29", "name": "Easter Monday", "aliases": ["Easter Monday", "Lundi de Paques"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2027-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Fete du Travail"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2027-05-06", "name": "Ascension Day", "aliases": ["Ascension Day", "Ascension"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "victory", "date": "2027-05-08", "name": "Victory Day", "aliases": ["Victory Day", "Victoire 1945"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2027-05-17", "name": "Whit Monday", "aliases": ["Whit Monday", "Lundi de Pentecote"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "national", "date": "2027-07-14", "name": "National Day", "aliases": ["National Day", "Bastille Day", "Fete nationale"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "assumption", "date": "2027-08-15", "name": "Assumption", "aliases": ["Assumption", "Assomption"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "all-saints", "date": "2027-11-01", "name": "All Saints' Day", "aliases": ["All Saints' Day", "Toussaint"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "armistice", "date": "2027-11-11", "name": "Armistice Day", "aliases": ["Armistice Day", "Armistice 1918"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2027-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Noel"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "boxing", "date": "2027-12-26", "name": "Second Christmas Day", "aliases": ["Second Christmas Day", "Boxing Day", "Deuxieme jour de Noel"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+        {"key": "good-friday", "date": "2027-03-26", "name": "Good Friday", "kind": "local-only", "applicability": "Only communes with a Protestant church or a shared church under L3134-13. Do not promote to all communes."}
+      ]
+    },
+    {
+      "id": "fr-2027-regional-expansion-68",
+      "country": "FR",
+      "year": 2027,
+      "path": "FR/68",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "Department-wide statutory days under L3134-13; Good Friday requires municipality-level qualification.",
+      "sourceIds": ["fr-national-law", "fr-annual", "fr-am-law"],
+      "events": [
+        {"key": "new-year", "date": "2027-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Jour de l'An"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2027-03-29", "name": "Easter Monday", "aliases": ["Easter Monday", "Lundi de Paques"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2027-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Fete du Travail"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2027-05-06", "name": "Ascension Day", "aliases": ["Ascension Day", "Ascension"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "victory", "date": "2027-05-08", "name": "Victory Day", "aliases": ["Victory Day", "Victoire 1945"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2027-05-17", "name": "Whit Monday", "aliases": ["Whit Monday", "Lundi de Pentecote"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "national", "date": "2027-07-14", "name": "National Day", "aliases": ["National Day", "Bastille Day", "Fete nationale"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "assumption", "date": "2027-08-15", "name": "Assumption", "aliases": ["Assumption", "Assomption"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "all-saints", "date": "2027-11-01", "name": "All Saints' Day", "aliases": ["All Saints' Day", "Toussaint"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "armistice", "date": "2027-11-11", "name": "Armistice Day", "aliases": ["Armistice Day", "Armistice 1918"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2027-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Noel"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "boxing", "date": "2027-12-26", "name": "Second Christmas Day", "aliases": ["Second Christmas Day", "Boxing Day", "Deuxieme jour de Noel"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+        {"key": "good-friday", "date": "2027-03-26", "name": "Good Friday", "kind": "local-only", "applicability": "Only communes with a Protestant church or a shared church under L3134-13. Do not promote to all communes."}
+      ]
+    },
+    {
+      "id": "fr-2027-regional-expansion-bl",
+      "country": "FR",
+      "year": 2027,
+      "path": "FR/BL",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statutory list under L3133-1 and territorial abolition commemoration under L3422-2. Other local and collective-agreement holidays not adjudicated; extra claims remain review signals, not exclusions.",
+      "sourceIds": ["fr-national-law", "fr-annual", "fr-overseas-law"],
+      "events": [
+        {"key": "new-year", "date": "2027-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Jour de l'An"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2027-03-29", "name": "Easter Monday", "aliases": ["Easter Monday", "Lundi de Paques"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2027-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Fete du Travail"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2027-05-06", "name": "Ascension Day", "aliases": ["Ascension Day", "Ascension"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "victory", "date": "2027-05-08", "name": "Victory Day", "aliases": ["Victory Day", "Victoire 1945"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2027-05-17", "name": "Whit Monday", "aliases": ["Whit Monday", "Lundi de Pentecote"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "national", "date": "2027-07-14", "name": "National Day", "aliases": ["National Day", "Bastille Day", "Fete nationale"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "assumption", "date": "2027-08-15", "name": "Assumption", "aliases": ["Assumption", "Assomption"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "abolition", "date": "2027-10-09", "name": "Abolition of Slavery", "aliases": ["Abolition of Slavery", "abolition of slavery"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "all-saints", "date": "2027-11-01", "name": "All Saints' Day", "aliases": ["All Saints' Day", "Toussaint"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "armistice", "date": "2027-11-11", "name": "Armistice Day", "aliases": ["Armistice Day", "Armistice 1918"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2027-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Noel"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+      ]
+    },
+    {
+      "id": "fr-2027-regional-expansion-gf",
+      "country": "FR",
+      "year": 2027,
+      "path": "FR/GF",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statutory list under L3133-1 and territorial abolition commemoration under L3422-2. Other local and collective-agreement holidays not adjudicated; extra claims remain review signals, not exclusions.",
+      "sourceIds": ["fr-national-law", "fr-annual", "fr-overseas-law"],
+      "events": [
+        {"key": "new-year", "date": "2027-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Jour de l'An"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2027-03-29", "name": "Easter Monday", "aliases": ["Easter Monday", "Lundi de Paques"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2027-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Fete du Travail"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2027-05-06", "name": "Ascension Day", "aliases": ["Ascension Day", "Ascension"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "victory", "date": "2027-05-08", "name": "Victory Day", "aliases": ["Victory Day", "Victoire 1945"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2027-05-17", "name": "Whit Monday", "aliases": ["Whit Monday", "Lundi de Pentecote"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "abolition", "date": "2027-06-10", "name": "Abolition of Slavery", "aliases": ["Abolition of Slavery", "abolition of slavery"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "national", "date": "2027-07-14", "name": "National Day", "aliases": ["National Day", "Bastille Day", "Fete nationale"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "assumption", "date": "2027-08-15", "name": "Assumption", "aliases": ["Assumption", "Assomption"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "all-saints", "date": "2027-11-01", "name": "All Saints' Day", "aliases": ["All Saints' Day", "Toussaint"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "armistice", "date": "2027-11-11", "name": "Armistice Day", "aliases": ["Armistice Day", "Armistice 1918"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2027-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Noel"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+      ]
+    },
+    {
+      "id": "fr-2027-regional-expansion-gp",
+      "country": "FR",
+      "year": 2027,
+      "path": "FR/GP",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statutory list under L3133-1 and territorial abolition commemoration under L3422-2. Other local and collective-agreement holidays not adjudicated; extra claims remain review signals, not exclusions.",
+      "sourceIds": ["fr-national-law", "fr-annual", "fr-overseas-law"],
+      "events": [
+        {"key": "new-year", "date": "2027-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Jour de l'An"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2027-03-29", "name": "Easter Monday", "aliases": ["Easter Monday", "Lundi de Paques"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2027-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Fete du Travail"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2027-05-06", "name": "Ascension Day", "aliases": ["Ascension Day", "Ascension"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "victory", "date": "2027-05-08", "name": "Victory Day", "aliases": ["Victory Day", "Victoire 1945"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2027-05-17", "name": "Whit Monday", "aliases": ["Whit Monday", "Lundi de Pentecote"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "abolition", "date": "2027-05-27", "name": "Abolition of Slavery", "aliases": ["Abolition of Slavery", "abolition of slavery"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "national", "date": "2027-07-14", "name": "National Day", "aliases": ["National Day", "Bastille Day", "Fete nationale"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "assumption", "date": "2027-08-15", "name": "Assumption", "aliases": ["Assumption", "Assomption"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "all-saints", "date": "2027-11-01", "name": "All Saints' Day", "aliases": ["All Saints' Day", "Toussaint"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "armistice", "date": "2027-11-11", "name": "Armistice Day", "aliases": ["Armistice Day", "Armistice 1918"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2027-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Noel"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+      ]
+    },
+    {
+      "id": "fr-2027-regional-expansion-mf",
+      "country": "FR",
+      "year": 2027,
+      "path": "FR/MF",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statutory list under L3133-1 and territorial abolition commemoration under L3422-2. Other local and collective-agreement holidays not adjudicated; extra claims remain review signals, not exclusions.",
+      "sourceIds": ["fr-national-law", "fr-annual", "fr-overseas-law"],
+      "events": [
+        {"key": "new-year", "date": "2027-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Jour de l'An"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2027-03-29", "name": "Easter Monday", "aliases": ["Easter Monday", "Lundi de Paques"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2027-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Fete du Travail"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2027-05-06", "name": "Ascension Day", "aliases": ["Ascension Day", "Ascension"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "victory", "date": "2027-05-08", "name": "Victory Day", "aliases": ["Victory Day", "Victoire 1945"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2027-05-17", "name": "Whit Monday", "aliases": ["Whit Monday", "Lundi de Pentecote"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "abolition", "date": "2027-05-27", "name": "Abolition of Slavery", "aliases": ["Abolition of Slavery", "abolition of slavery"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "national", "date": "2027-07-14", "name": "National Day", "aliases": ["National Day", "Bastille Day", "Fete nationale"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "assumption", "date": "2027-08-15", "name": "Assumption", "aliases": ["Assumption", "Assomption"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "all-saints", "date": "2027-11-01", "name": "All Saints' Day", "aliases": ["All Saints' Day", "Toussaint"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "armistice", "date": "2027-11-11", "name": "Armistice Day", "aliases": ["Armistice Day", "Armistice 1918"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2027-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Noel"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+      ]
+    },
+    {
+      "id": "fr-2027-regional-expansion-mq",
+      "country": "FR",
+      "year": 2027,
+      "path": "FR/MQ",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statutory list under L3133-1 and territorial abolition commemoration under L3422-2. Other local and collective-agreement holidays not adjudicated; extra claims remain review signals, not exclusions.",
+      "sourceIds": ["fr-national-law", "fr-annual", "fr-overseas-law"],
+      "events": [
+        {"key": "new-year", "date": "2027-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Jour de l'An"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2027-03-29", "name": "Easter Monday", "aliases": ["Easter Monday", "Lundi de Paques"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2027-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Fete du Travail"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2027-05-06", "name": "Ascension Day", "aliases": ["Ascension Day", "Ascension"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "victory", "date": "2027-05-08", "name": "Victory Day", "aliases": ["Victory Day", "Victoire 1945"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2027-05-17", "name": "Whit Monday", "aliases": ["Whit Monday", "Lundi de Pentecote"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "abolition", "date": "2027-05-22", "name": "Abolition of Slavery", "aliases": ["Abolition of Slavery", "abolition of slavery"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "national", "date": "2027-07-14", "name": "National Day", "aliases": ["National Day", "Bastille Day", "Fete nationale"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "assumption", "date": "2027-08-15", "name": "Assumption", "aliases": ["Assumption", "Assomption"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "all-saints", "date": "2027-11-01", "name": "All Saints' Day", "aliases": ["All Saints' Day", "Toussaint"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "armistice", "date": "2027-11-11", "name": "Armistice Day", "aliases": ["Armistice Day", "Armistice 1918"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2027-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Noel"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+      ]
+    },
+    {
+      "id": "fr-2027-regional-expansion-re",
+      "country": "FR",
+      "year": 2027,
+      "path": "FR/RE",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statutory list under L3133-1 and territorial abolition commemoration under L3422-2. Other local and collective-agreement holidays not adjudicated; extra claims remain review signals, not exclusions.",
+      "sourceIds": ["fr-national-law", "fr-annual", "fr-overseas-law"],
+      "events": [
+        {"key": "new-year", "date": "2027-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Jour de l'An"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2027-03-29", "name": "Easter Monday", "aliases": ["Easter Monday", "Lundi de Paques"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2027-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Fete du Travail"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2027-05-06", "name": "Ascension Day", "aliases": ["Ascension Day", "Ascension"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "victory", "date": "2027-05-08", "name": "Victory Day", "aliases": ["Victory Day", "Victoire 1945"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2027-05-17", "name": "Whit Monday", "aliases": ["Whit Monday", "Lundi de Pentecote"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "national", "date": "2027-07-14", "name": "National Day", "aliases": ["National Day", "Bastille Day", "Fete nationale"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "assumption", "date": "2027-08-15", "name": "Assumption", "aliases": ["Assumption", "Assomption"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "all-saints", "date": "2027-11-01", "name": "All Saints' Day", "aliases": ["All Saints' Day", "Toussaint"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "armistice", "date": "2027-11-11", "name": "Armistice Day", "aliases": ["Armistice Day", "Armistice 1918"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "abolition", "date": "2027-12-20", "name": "Abolition of Slavery", "aliases": ["Abolition of Slavery", "abolition of slavery"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2027-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Noel"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+      ]
+    },
+    {
+      "id": "fr-2027-regional-expansion-yt",
+      "country": "FR",
+      "year": 2027,
+      "path": "FR/YT",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "diagnostic",
+      "scopeNote": "General statutory list under L3133-1 and territorial abolition commemoration under L3422-2. Other local and collective-agreement holidays not adjudicated; extra claims remain review signals, not exclusions.",
+      "sourceIds": ["fr-national-law", "fr-annual", "fr-overseas-law"],
+      "events": [
+        {"key": "new-year", "date": "2027-01-01", "name": "New Year's Day", "aliases": ["New Year's Day", "Jour de l'An"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "easter-monday", "date": "2027-03-29", "name": "Easter Monday", "aliases": ["Easter Monday", "Lundi de Paques"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "abolition", "date": "2027-04-27", "name": "Abolition of Slavery", "aliases": ["Abolition of Slavery", "abolition of slavery"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "labour", "date": "2027-05-01", "name": "Labour Day", "aliases": ["Labour Day", "Fete du Travail"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "ascension", "date": "2027-05-06", "name": "Ascension Day", "aliases": ["Ascension Day", "Ascension"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "victory", "date": "2027-05-08", "name": "Victory Day", "aliases": ["Victory Day", "Victoire 1945"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "whit-monday", "date": "2027-05-17", "name": "Whit Monday", "aliases": ["Whit Monday", "Lundi de Pentecote"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "national", "date": "2027-07-14", "name": "National Day", "aliases": ["National Day", "Bastille Day", "Fete nationale"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "assumption", "date": "2027-08-15", "name": "Assumption", "aliases": ["Assumption", "Assomption"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "all-saints", "date": "2027-11-01", "name": "All Saints' Day", "aliases": ["All Saints' Day", "Toussaint"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "armistice", "date": "2027-11-11", "name": "Armistice Day", "aliases": ["Armistice Day", "Armistice 1918"], "role": "nominal", "engineRole": "nominal"},
+        {"key": "christmas", "date": "2027-12-25", "name": "Christmas Day", "aliases": ["Christmas Day", "Noel"], "role": "nominal", "engineRole": "nominal"}
+      ],
+      "exceptions": [
+      ]
+    }
+  ]
+}
