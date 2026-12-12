@@ -43,7 +43,7 @@ export default {
   'calendar.swipeHint': 'カレンダーをスワイプして月を切り替え',
 
   'legend.title': '凡例',
-  'legend.nationalHoliday': '国民の祝日',
+  'legend.nationalHoliday': '公休日',
   'legend.culturalFestival': '文化祭',
   'legend.religiousObservance': '宗教的行事',
   'legend.traditionalCelebration': '伝統的祝祭',

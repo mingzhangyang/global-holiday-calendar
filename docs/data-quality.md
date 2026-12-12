@@ -36,7 +36,8 @@ The holiday and search APIs return `qualityByCountry`, indexed by ISO code.
 
 - `complete`: the country-year shard was read and satisfies the record contract the
   build enforced (`dataset/lib/contract.mjs`: at least one public holiday, dates inside
-  the year, scope matching type, unique event UIDs).
+  the year, scope matching legal nature and root coverage, valid jurisdiction
+  inventory, unique event UIDs).
 - `unsupported`: the country is not in the pinned coverage (`dataset/config/countries.json`,
   which the build forces the dataset to match exactly), or the year is out of range.
   Coverage never depends on whether an asset is readable.
@@ -53,20 +54,39 @@ Anything other than `complete` is served with `no-store`. SEO pages and subscrip
 feeds return 503 rather than publish an incomplete snapshot; an uncovered country's
 page is a 404.
 
-## Classification
+## Classification and region queries (H2.2-A)
 
-`scope=public` is the engine's `public` type. `bank` days (offices close, not
-statutory: e.g. JP 2 Jan, 3 Jan, 31 Dec) are `observance` in the `extended` scope and
-keep `providerType: "bank"`. `school` and `optional` days are `cultural`.
+The v2 dataset separates the rule engine's legal claim (`legalNature`) from
+country-default visibility (`scope`) and display category (`type`).
+`legalNature` is `statutory`, `bank`, `sector`, `none`, or `unknown`;
+optional/restricted days remain unknown until evidence is reviewed. This is
+not official legal certification. A regional statutory row remains
+`type=public` and `legalNature=statutory`, even for a single subdivision.
+Its country-default scope is extended. Only root statutory rows have
+`scope=public`; neither a majority nor all listed subdivisions proves a
+national root rule.
 
-A regional public holiday (`global: false`, with `subdivisionCodes`/`jurisdictions`)
-stays `public` only when it covers more than half of the country's top-level
-regions (US states, DE Länder, GB nations; a region counts when it or all of its
-listed sub-regions observe the day). Otherwise it is a local holiday: `cultural`,
-`scope=extended`, `providerType: "public"`. This keeps state-only days out of the
-default view (US 2027: 15 public, 62 local) while every row still says where it is
-statutory. State-specific official samples accept such a local holiday.
+Each v2 shard carries the complete engine jurisdiction inventory for that
+country-year; the Worker rejects malformed inventories and unknown row paths.
+Root/state rules apply to descendants; child-only coverage counts for a state
+only when all listed children are covered. Known conflicts in the engine's
+root/state inheritance are still reported, not asserted as verified law.
+A country with no root public records fails the existing build gate until a
+reviewed country policy is supplied; it never silently yields an empty default.
 
-The split counts regions, not population, so it can misjudge a few countries whose
-top-level regions are uneven (for example FR, where Good Friday covers most listed
-regions but not metropolitan France); those are data-review items.
+The three Worker endpoints share one selector:
+
+- `/api/holidays?country=GB&year=2027&jurisdiction=GB/SCT`
+- `/api/holidays/search?countries=GB&year=2027&q=summer&jurisdiction=GB/SCT`
+- `/api/holidays.ics?country=GB&year=2027&years=1&jurisdiction=GB/SCT`
+
+The optional jurisdiction parameter accepts one exact engine path of one
+requested country. Without it, scope=public means the country default and
+scope=all means all records. With it, scope=public means applicable statutory
+records, while scope=all means all applicable records; the returned row scope
+still describes the country default. Unknown/malformed selections are 400
+with no-store; unavailable shards remain unavailable, and incomplete
+multi-year feeds remain 503. The holiday API exposes the validated inventory
+as jurisdictionInventory (single country) or jurisdictionInventoryByCountry
+(batch). Region labels, selectors, share-link state, legal conflicts, stable
+identities and official correction/verification remain later H2 work.

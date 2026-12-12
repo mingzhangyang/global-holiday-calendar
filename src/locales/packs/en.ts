@@ -47,7 +47,7 @@ export default {
 
   // 图例
   'legend.title': 'Legend',
-  'legend.nationalHoliday': 'National Holiday',
+  'legend.nationalHoliday': 'Public Holiday',
   'legend.culturalFestival': 'Cultural Festival',
   'legend.religiousObservance': 'Religious Observance',
   'legend.traditionalCelebration': 'Traditional Celebration',

@@ -19,6 +19,16 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: holiday-data-quality-report
+          path: |
+            .cache/dataset/report.json
+            public/data/manifest.json
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 14
 
   e2e:
     runs-on: ubuntu-latest

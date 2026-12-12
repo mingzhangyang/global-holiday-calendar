@@ -43,7 +43,7 @@ export default {
   'calendar.swipeHint': '달력을 스와이프하여 월을 전환하세요',
 
   'legend.title': '범례',
-  'legend.nationalHoliday': '국경일',
+  'legend.nationalHoliday': '공휴일',
   'legend.culturalFestival': '문화 축제',
   'legend.religiousObservance': '종교 행사',
   'legend.traditionalCelebration': '전통 축제',

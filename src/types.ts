@@ -5,10 +5,12 @@
 export type HolidayType = 'public' | 'religious' | 'seasonal' | 'cultural' | 'observance';
 
 /**
- * `public` is the statutory set the API returns by default; `extended` covers
- * observances, festivals and calculated seasonal markers.
+ * `public` is the country-default statutory set; `extended` also covers
+ * regional statutory records and non-statutory observances. A selected
+ * region can return statutory rows whose country-default scope is extended.
  */
 export type HolidayScope = 'public' | 'extended';
+export type HolidayLegalNature = 'statutory' | 'bank' | 'sector' | 'none' | 'unknown';
 
 /** What the client asks the API for. `all` means public + extended. */
 export type RequestScope = 'public' | 'all';
@@ -30,6 +32,12 @@ export interface Holiday {
   date: string;
   type: HolidayType;
   scope: HolidayScope;
+  /** Rule-engine legal claim, not official confirmation. */
+  legalNature?: HolidayLegalNature;
+  providerType?: string;
+  jurisdictions?: string[];
+  subdivisionCodes?: string[];
+  substitute?: boolean;
   subtype?: string;
   source?: string;
   description?: string;

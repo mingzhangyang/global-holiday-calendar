@@ -278,3 +278,65 @@ counts, country/year impact, confirmed causes and proposed evidence-backed fixes
    and no-store errors without asserting unverified country-years are official.
 5. Keep annual schedules pending until the official announcement is reviewed;
    retain historical rules and prior evidence. Re-audit engine version changes.
+
+## 2026-12-11: H2.2-A implementation checkpoint
+
+Base: `3ce8b06077f60367b9ec55cd598c69d8747310b0` (PR #12 merged;
+no open PRs at inspection). Main CI run 48901762022 succeeded; H2.1 PR
+CI run 48898722033 reported 231 tests per timezone and 4,179 generated
+shards, 95,479 rows, 1,211 generator signals in 321 shards and 13 extra
+engine calendar dates. The full audit report was not retained as an artifact.
+This patch adds a report and manifest artifact upload to the checks job.
+
+H2.2 is split into A (scope and regional-query foundation), B (legal variant
+separation, stable identity and country-specific applicability policy), and
+subsequent UI integration. A intentionally makes no date corrections or
+identity migration. The v2 shard adds `legalNature` and a validated
+`jurisdictionInventory`, preserving `type`, `scope` and raw `providerType`.
+The default calendar is national-root statutory holidays only; a regional
+statutory holiday remains public in type but is extended in country-default
+scope. Neither a majority nor all enumerated regions implies national status.
+The holiday, search and ICS endpoints share one applicability predicate.
+The client cache is versioned, and cross-country display grouping does not
+combine different legal classes, substitutes or regional events. The legend
+and SEO copy distinguish public holidays from national-only holidays.
+
+**Not a production-ready regional legal calendar yet.** The engine inventory
+and root/state inheritance are provisional rule claims. The legacy generator
+still groups same-name/date variants and may choose one classification for
+multiple jurisdictions; conflicts and missing child rules remain audit signals.
+B must preserve variant-specific legal nature, scope and exclusions, and
+introduce stable occurrence identities independent of translated names.
+No root-less country is automatically assigned a majority fallback: if the
+real engine exposes one, the full build must fail pending reviewed policy.
+The country list/region selector, URL state, recent holidays and browser
+subscription/export integration remain to be completed. Official evidence,
+workday arrangements and confirmation levels follow in later H2 work.
+Do not release the provisional region interface as legally verified data.
+
+The explicit scope-only diff mode checks exact v1/v2 coverage and IDs, allows
+only type/scope/legalNature changes, and rejects unexpected date/name/other
+changes. This is an isolated-migration regression check, not a requirement to
+retain an incorrect historical total across H2. Unexpected additions/removals
+must be investigated and documented, not concealed.
+
+Local tests: 10 core regression tests in each of Pacific/Kiritimati and
+Pacific/Niue via Node 22 test runner (only the Vitest import in temporary
+copies substituted). Full repository dependencies could not be installed;
+Worker integration and client regression tests are supplied but not yet run.
+Before merge/release, apply to a clean checkout of the base and run:
+
+```sh
+npm ci
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm run test:e2e
+# Build the H2.1 base independently, then compare the real assets:
+node dataset/diff.mjs <H2.1-data-dir> public/data --scope-migration
+node dataset/audit.mjs .cache/dataset/report.json <H2.1-report.json>
+```
+
+Review all 4,179 country-year results and save the audit, manifest and diff.
+No deployment, push or PR was authorized for this checkpoint.
