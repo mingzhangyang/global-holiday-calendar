@@ -21,6 +21,23 @@ let national;
 let feed;
 const startedAt = new Date().toISOString();
 
+// Never serialize exception messages, actual/expected values, stacks or arbitrary
+// cause properties: even assertion and JSON parser errors may include secrets.
+class SmokeFailure extends Error {
+  constructor(code) { super(code); this.code = code; }
+}
+const safeFailureCodes = new Set(['RESPONSE_TOO_LARGE', 'INVALID_JSON', 'CORS_CONTENT_TYPE_NOT_ALLOWED']);
+const safeTransportCodes = new Set(['EAI_AGAIN', 'ENOTFOUND', 'ECONNREFUSED', 'ECONNRESET',
+  'ETIMEDOUT', 'UND_ERR_CONNECT_TIMEOUT', 'UND_ERR_SOCKET']);
+function diagnostic(e) {
+  let error = 'REQUEST_OR_CHECK_FAILED';
+  if (e instanceof SmokeFailure && safeFailureCodes.has(e.code)) error = e.code;
+  else if (e?.code === 'ERR_ASSERTION') error = 'ASSERTION_FAILED';
+  else if (e?.name === 'TimeoutError') error = 'TIMEOUT';
+  const cause = e?.cause?.code;
+  return safeTransportCodes.has(cause) ? { error, cause } : { error };
+}
+
 async function request(path, options = {}) {
   const url = new URL(path, base);
   assert.equal(url.origin, base.origin, 'Cross-origin request refused');
@@ -45,7 +62,7 @@ async function request(path, options = {}) {
         const { done, value } = await reader.read();
         if (done) break;
         length += value.byteLength;
-        if (length > 5 * 1024 * 1024) throw new Error('Response exceeds smoke size cap');
+        if (length > 5 * 1024 * 1024) throw new SmokeFailure('RESPONSE_TOO_LARGE');
         body += decoder.decode(value, { stream: true });
       }
       body += decoder.decode();
@@ -68,14 +85,18 @@ function publicCache(r) {
   assert.doesNotMatch(cache, /\bno-store\b/i);
 }
 function cors(r) { assert.equal(r.headers.get('access-control-allow-origin'), '*'); }
-function json(r) { assert.match(r.headers.get('content-type') || '', /application\/json/i); return JSON.parse(r.body); }
+function json(r) {
+  assert.match(r.headers.get('content-type') || '', /application\/json/i);
+  try { return JSON.parse(r.body); }
+  catch { throw new SmokeFailure('INVALID_JSON'); }
+}
 function errorJson(r, expected) { status(r, expected); noStore(r); cors(r); assert.equal(typeof json(r).error, 'string'); }
 function feedError(r, expected) { status(r, expected); noStore(r); cors(r); assert.doesNotMatch(r.body, /BEGIN:VCALENDAR/); }
 function methods(header) { return (header || '').split(',').map(s => s.trim()).sort(); }
 async function check(name, fn) {
   const t = performance.now();
   try { await fn(); results.push({name, status:'PASS', ms:Math.round(performance.now()-t)}); }
-  catch (e) { results.push({name, status:'FAIL', ms:Math.round(performance.now()-t), error:e.message, cause:e.cause?.code}); }
+  catch (e) { results.push({name, status:'FAIL', ms:Math.round(performance.now()-t), ...diagnostic(e)}); }
 }
 function finish(blocked = false) {
   const report = {origin:base.origin, startedAt, completedAt:new Date().toISOString(), requests,
@@ -88,7 +109,7 @@ function finish(blocked = false) {
 // If the domain is unreachable, stop rather than firing dozens of futile requests.
 try { home = await request('/'); }
 catch (e) {
-  results.push({name:'Transport preflight',status:'BLOCKED',error:e.message,cause:e.cause?.code});
+  results.push({name:'Transport preflight',status:'BLOCKED',...diagnostic(e)});
   finish(true);
 }
 if (home) {
@@ -161,6 +182,9 @@ if (home) {
     for(const [path,method,expected] of [[api,'GET',['GET','HEAD','OPTIONS']],[info,'POST',['OPTIONS','POST']]]) {
       const r=await request(path,{method:'OPTIONS',headers:{Origin:'https://example.org','Access-Control-Request-Method':method,'Access-Control-Request-Headers':'content-type'}});
       status(r,204);cors(r);assert.equal(r.bytes,0);assert.deepEqual(methods(r.headers.get('access-control-allow-methods')),expected);
+      // Match the explicit public HTTP contract, not substrings or a wildcard.
+      const allowedHeaders = (r.headers.get('access-control-allow-headers') || '').split(',').map(h => h.trim().toLowerCase());
+      if (!allowedHeaders.includes('content-type')) throw new SmokeFailure('CORS_CONTENT_TYPE_NOT_ALLOWED');
     }
   });
   await check('Malformed year, repeated country and invalid subscription span', async () => {
