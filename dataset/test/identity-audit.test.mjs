@@ -105,3 +105,54 @@ test('identity audit recomputes claim counts and validates label paths against o
     }
   } finally { await rm(root, { recursive: true, force: true }); }
 });
+
+test('identity audit rejects crossed reciprocal links even with a fresh digest and consistent summary', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'identity-audit-'));
+  try {
+    const paths = await fixture(root);
+    const evidence = structuredClone(shard);
+    const [first, second] = evidence.records;
+    const [firstPublished] = first.legacyPublishedIds, [secondPublished] = second.legacyPublishedIds;
+    first.legacyPublishedIds = [secondPublished];
+    second.legacyPublishedIds = [firstPublished];
+    evidence.migration.find(row => row.publishedId === firstPublished).candidateIds = [second.id];
+    evidence.migration.find(row => row.publishedId === secondPublished).candidateIds = [first.id];
+    const result = await audit(paths, evidence);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /identity candidate link mismatch/);
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+
+test('identity audit rejects forged legacy IDs, missing expected edges and duplicate reciprocal edges', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'identity-audit-'));
+  try {
+    const paths = await fixture(root);
+    // A distinct provider rule can legitimately map to the same old event.
+    const split = buildIdentityShard({ country: 'XX', year: 2027, status: 'candidate', observancesIncluded: true,
+      jurisdictionInventory: inventory, holidays: [holiday, calculated] },
+    [...claims, ...claims.map(claim => ({ ...claim, rule: 'other-new-year-rule' }))], [calculated]);
+    const valid = await audit(paths, split);
+    assert.equal(valid.status, 0, valid.stderr);
+    const forged = structuredClone(split);
+    const provider = forged.records.find(row => row.source === SOURCE);
+    provider.legacyIdCandidates = [holiday.id, 'unrelated-id'];
+    const missing = structuredClone(split);
+    const omitted = missing.records.find(row => row.source === SOURCE);
+    omitted.legacyPublishedIds = [];
+    missing.migration.find(row => row.publishedId === holiday.id).candidateIds =
+      missing.migration.find(row => row.publishedId === holiday.id).candidateIds.filter(id => id !== omitted.id);
+    const duplicate = structuredClone(split);
+    const mapping = duplicate.migration.find(row => row.publishedId === holiday.id);
+    mapping.candidateIds.push(mapping.candidateIds[0]);
+    const forgedCalculated = structuredClone(split);
+    const calc = forgedCalculated.records.find(row => row.source !== SOURCE);
+    calc.legacyIdCandidates = [holiday.id];
+    for (const [evidence, error] of [[forged, /identity legacy candidate IDs mismatch/],
+      [missing, /identity candidate link mismatch/], [duplicate, /identity published link mismatch/],
+      [forgedCalculated, /identity candidate link mismatch/]]) {
+      const result = await audit(paths, evidence);
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr, error);
+    }
+  } finally { await rm(root, { recursive: true, force: true }); }
+});

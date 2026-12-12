@@ -42,32 +42,57 @@ for await (const line of createInterface({ input: createReadStream(path), crlfDe
   const migration = new Map(shard.migration.map(row => [row.publishedId, row]));
   assert(records.size === shard.records.length && migration.size === shard.migration.length, `duplicate identity evidence: ${key}`);
   assert(migration.size === publicRows.size, `identity published row count mismatch: ${key}`);
-  let sourceClaims = 0, calculatedClaims = 0;
-  for (const row of shard.records) {
-    assert(nonempty(row.id) && row.country === shard.country && row.civilYear === shard.year && isDate(row.date, shard.year) &&
-      Array.isArray(row.labels) && Array.isArray(row.observedPaths), `invalid candidate evidence: ${key}/${row.id}`);
-    if (row.source === SOURCE) {
-      assert(row.applicability === 'exact-engine-paths' && row.labels.length > 0 &&
-        row.labels.every(label => Array.isArray(label.paths) && label.paths.length > 0), `invalid source labels: ${key}/${row.id}`);
-      const paths = row.labels.flatMap(label => label.paths);
-      assert(paths.every(path => inventory.includes(path)) && new Set(paths).size === paths.length &&
-        canonicalJson([...paths].sort()) === canonicalJson([...row.observedPaths].sort()), `identity source path mismatch: ${key}/${row.id}`);
-      sourceClaims += paths.length;
-    } else {
-      assert(nonempty(row.source) && row.applicability === 'country-context-only' && !row.labels.length && !row.observedPaths.length &&
-        canonicalJson(row.contextPaths) === canonicalJson([shard.country]), `invalid calculated evidence: ${key}/${row.id}`);
-      calculatedClaims++;
-    }
-    assert(row.legacyPublishedIds.every(id => migration.get(id)?.candidateIds.includes(row.id)), `broken candidate link: ${key}/${row.id}`);
-  }
-  assert(shard.sourceClaims === sourceClaims && shard.calculatedClaims === calculatedClaims, `identity claim count mismatch: ${key}`);
+  // Validate public endpoints before checking edges against the actual rows.
   for (const row of shard.migration) {
     const published = publicRows.get(row.publishedId);
     // Shard rows omit countryCode; the public shard key supplies it for the
     // existing ICS UID contract (not the candidate's proposed identity).
     assert(published && row.date === published.date && row.name === published.name &&
       row.publishedUid === eventUid({ ...published, countryCode: shard.country }), `identity published tuple mismatch: ${key}/${row.publishedId}`);
-    assert(row.candidateIds.length > 0 && row.candidateIds.every(id => records.get(id)?.legacyPublishedIds.includes(row.publishedId)), `broken published link: ${key}/${row.publishedId}`);
+  }
+  const expectedLinks = new Map();
+  let sourceClaims = 0, calculatedClaims = 0;
+  for (const row of shard.records) {
+    assert(nonempty(row.id) && row.country === shard.country && row.civilYear === shard.year && isDate(row.date, shard.year) &&
+      Array.isArray(row.labels) && Array.isArray(row.observedPaths), `invalid candidate evidence: ${key}/${row.id}`);
+    assert(Array.isArray(row.legacyIdCandidates) && row.legacyIdCandidates.length > 0 &&
+      row.legacyIdCandidates.every(nonempty) && new Set(row.legacyIdCandidates).size === row.legacyIdCandidates.length &&
+      Array.isArray(row.legacyPublishedIds), `invalid legacy candidate IDs: ${key}/${row.id}`);
+    if (row.source === SOURCE) {
+      assert(row.applicability === 'exact-engine-paths' && row.labels.length > 0 &&
+        row.labels.every(label => nonempty(label.name) && Array.isArray(label.paths) && label.paths.length > 0), `invalid source labels: ${key}/${row.id}`);
+      const paths = row.labels.flatMap(label => label.paths);
+      assert(paths.every(path => inventory.includes(path)) && new Set(paths).size === paths.length &&
+        canonicalJson([...paths].sort()) === canonicalJson([...row.observedPaths].sort()), `identity source path mismatch: ${key}/${row.id}`);
+      // Recover legacy rule IDs independently from the exact label names,
+      // not from the supplied migration graph or candidate ID list.
+      const legacyIds = sortUnique(row.labels.map(label => `dataset-${row.date}-${encodeURIComponent(label.name)}-${shard.country}`));
+      assert(canonicalJson(legacyIds) === canonicalJson([...row.legacyIdCandidates].sort()), `identity legacy candidate IDs mismatch: ${key}/${row.id}`);
+      sourceClaims += paths.length;
+    } else {
+      assert(nonempty(row.source) && row.applicability === 'country-context-only' && !row.labels.length && !row.observedPaths.length &&
+        canonicalJson(row.contextPaths) === canonicalJson([shard.country]) && row.legacyIdCandidates.length === 1 &&
+        nonempty(row.name), `invalid calculated evidence: ${key}/${row.id}`);
+      calculatedClaims++;
+    }
+    // Reconstruct the full set of eligible edges using the builder's exact
+    // source/date projection contract; do not accept merely reciprocal links.
+    const expected = row.legacyIdCandidates.filter(id => {
+      const published = publicRows.get(id);
+      return published && published.source === row.source && published.date === row.date &&
+        (row.source === SOURCE || published.name === row.name);
+    });
+    assert(canonicalJson([...expected].sort()) === canonicalJson([...row.legacyPublishedIds].sort()), `identity candidate link mismatch: ${key}/${row.id}`);
+    for (const id of expected) {
+      if (!expectedLinks.has(id)) expectedLinks.set(id, []);
+      expectedLinks.get(id).push(row.id);
+    }
+  }
+  assert(shard.sourceClaims === sourceClaims && shard.calculatedClaims === calculatedClaims, `identity claim count mismatch: ${key}`);
+  for (const row of shard.migration) {
+    const expected = expectedLinks.get(row.publishedId) ?? [];
+    assert(expected.length > 0 && Array.isArray(row.candidateIds) &&
+      canonicalJson([...expected].sort()) === canonicalJson([...row.candidateIds].sort()), `identity published link mismatch: ${key}/${row.publishedId}`);
   }
   addIdentityShard(summary, shard);
   if (country === shard.country && (year === null || year === shard.year)) selected.push(shard);
