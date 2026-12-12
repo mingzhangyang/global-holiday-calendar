@@ -2,17 +2,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { handleHolidayInfo } from './holiday-info.js';
 import { datasetEnv, holiday, shard } from './test-helpers.js';
 
-const IN_2026 = shard('IN', 2026, [holiday('2026-11-01', 'Diwali')], 'India');
+// The national projection supplies Diwali; the raw shard must not duplicate it.
+const IN_2026 = shard('IN', 2026, [holiday('2026-08-15', 'Independence Day')], 'India');
 const envWith = secrets => datasetEnv([IN_2026], { extra: secrets });
 
 function makeRequest(overrides = {}) {
   return new Request('https://example.com/api/holiday-info', {
     method: 'POST',
     body: JSON.stringify({
-      holiday: 'Diwali',
+      holiday: 'Diwali (Deepavali)',
       country: 'India',
       countryCode: 'IN',
-      date: '2026-11-01',
+      date: '2026-11-08',
       language: 'en',
       ...overrides
     })
@@ -63,10 +64,14 @@ describe('handleHolidayInfo provider models', () => {
   });
 
   it('uses the supported Gemini default and accepts a model override', async () => {
-    await handleHolidayInfo(makeRequest(), envWith({ GEMINI_API_KEY: 'test-key' }), { waitUntil() {} });
+    const response = await handleHolidayInfo(makeRequest(), envWith({ GEMINI_API_KEY: 'test-key' }), { waitUntil() {} });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ background: 'background' });
     const geminiCall = fetchMock.mock.calls.find(([url]) => String(url).includes('generativelanguage.googleapis.com'));
     expect(geminiCall[0]).toContain('/models/gemini-3.5-flash-lite:generateContent');
-    expect(JSON.parse(geminiCall[1].body).generationConfig)
+    const body = JSON.parse(geminiCall[1].body);
+    expect(body.contents[0].parts[0].text).toContain('"Diwali (Deepavali)"');
+    expect(body.generationConfig)
       .toEqual({ thinkingConfig: { thinkingLevel: 'minimal' } });
 
     fetchMock.mockClear();
@@ -77,6 +82,18 @@ describe('handleHolidayInfo provider models', () => {
     );
     const overrideCall = fetchMock.mock.calls.find(([url]) => String(url).includes('generativelanguage.googleapis.com'));
     expect(overrideCall[0]).toContain('/models/custom-flash:generateContent');
+  });
+
+  it('rejects an overlapping raw festival without calling the model', async () => {
+    const overlapping = shard('IN', 2026, [holiday('2026-11-01', 'Diwali')], 'India');
+    const response = await handleHolidayInfo(
+      makeRequest(),
+      datasetEnv([overlapping], { extra: { GEMINI_API_KEY: 'test-key' } }),
+      { waitUntil() {} }
+    );
+
+    expect(response.status).toBe(503);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('uses the supported Zhipu fallback default', async () => {
