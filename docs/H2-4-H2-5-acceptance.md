@@ -1,6 +1,6 @@
 # H2.4 / H2.5: practical accuracy and release acceptance
 
-Status (2026-12-12): implementation candidate complete for the limited scope below; not released or production-accepted. Baseline main `3cf74c42554dceda580ef8d088ea4ba3baf640dc`, merged PR #20, CI run 49006517297, artifact 16630303165. Raw identity evidence SHA-256: `dd9caf2419a1b5380efea133a379dff5fdc4cad14cf05066103c48dd46753c4e`.
+Status (2026-12-12): H2.4 is released and H2.5 production acceptance passed. H2 is closed for the bounded scope below. Release main `b03228db19e5cc6ceb1c6b5b8c94eb3238439a82` (merged PR #21), CI run [49013542406](https://github.com/mingzhangyang/global-holiday-calendar/actions/runs/49013542406), artifact 16633073650. Production: https://holidays.orangely.xyz. The pre-acceptance baseline remains main `3cf74c42554dceda580ef8d088ea4ba3baf640dc`, merged PR #20, CI run 49006517297, artifact 16630303165. Raw identity evidence SHA-256: `dd9caf2419a1b5380efea133a379dff5fdc4cad14cf05066103c48dd46753c4e`.
 
 ## H2.4: closeout scope
 
@@ -14,10 +14,38 @@ Product boundary: no exhaustive religious/legal calendar research. Moon-sighting
 
 ## Verification and H2.5 acceptance gates
 
+The bullets below are the gates as written before release. The production result is in the following section.
+
 - Run existing `npm run lint`, `npm run typecheck`, `npm test` in both configured extreme timezones, `npm run build`, and `npm run test:e2e`. The new `node dataset/calculated-date-audit.mjs` CI step checks the actual built shards after official-publication validation; the new Worker integration test covers API, search, public/extended scope, and ICS identity/dates. The local replay used reconstructed baseline rows, not a full new build: 29,893 rows (including 577 held identities with approximated source metadata) in 1,406 targeted shards, derived from all 95,479 actual baseline migration records. All 1,599 target corrections, 42 samples and six additions passed this replay. Five new pure tests passed in each of UTC+14 and UTC−11 using Node's native runner in place of Vitest. Repository-wide CI and Worker integration remain required.
 - After approved deployment, run `node dataset/production-smoke.mjs https://holidays.orangely.xyz --expect-h24`. This tests homepage, national and batch API, QLD/TAS official regional scope, search, SEO/sitemap, ICS date/UID/status, India additions and invalid-year handling; 11/11 passed against a local mock server, not production. Use the same command without `--expect-h24` for a baseline deployment. The prior live attempt failed at DNS resolution; web retrieval also could not reach the domain. These are environment limitations, not evidence of a site outage.
 - Run `node dataset/production-browser-smoke.mjs https://holidays.orangely.xyz` after `npm ci` and `npm run test:e2e:install`. Covers desktop month navigation, dialog/keyboard, mobile shared link and overflow, Chinese language pack, real national search; records navigation timings. No API data is stubbed; the optional AI endpoint is blocked to keep the smoke read-only. The script was syntax-checked, but this environment lacks Playwright and production connectivity. Actual calendar import in a calendar client, visual/accessibility review, and repeated representative performance measurements remain manual acceptance items. Single-run timing is not a performance SLA.
 - Do not mark H2.5 complete until the actual deployed version passes the HTTP and browser smoke checks and the manual release checklist. Do not deploy or merge automatically. Record release SHA, URL, date, test output, and any exception before closing H2.
+
+## H2.5 production record (2026-12-12)
+
+Accepted against the already deployed site. This document change does not deploy, merge application code, or change holiday data.
+
+| Item | Result |
+| --- | --- |
+| URL | https://holidays.orangely.xyz |
+| Date | 2026-12-12 |
+| Release SHA | `b03228db19e5cc6ceb1c6b5b8c94eb3238439a82` (squash of #21; PR head `15c81b1`) |
+| Open PRs | none |
+| main CI | [49013542406](https://github.com/mingzhangyang/global-holiday-calendar/actions/runs/49013542406) success: lint, typecheck, both-timezone Vitest, build, identity evidence, official scope, official publication and UID allocation, calculated-date corrections and UID preservation, e2e |
+| Artifact | 16633073650 `holiday-data-quality-report` |
+| Deploy proof | GitHub Actions does not deploy. The site exposes no git SHA. Live responses matched this commit's correction file and H2.4 markers, and the frontend bundle contains `holiday-cache-v9` |
+
+`node dataset/production-smoke.mjs https://holidays.orangely.xyz --expect-h24` passed 11/11 on three consecutive runs. That covers the homepage, national public/extended lunar dates, the US/JP/GB batch, Queensland and Tasmania regional scope, search, the country page and sitemap (1,401 URLs), ICS/API date and UID agreement, Setsubun 2025-02-02 with the preserved `20250203-` UID prefix and `TENTATIVE` status, the six India cultural rows as extended-only, and invalid year 400. A separate eight-country public query (US, JP, GB, CN, IN, AU, DE, FR, 2026) returned complete for every country.
+
+`node dataset/production-browser-smoke.mjs https://holidays.orangely.xyz` passed 4/4: desktop month navigation and Escape-to-close, mobile shared link with no horizontal overflow, the Chinese language pack, and real national search. Additional checks passed with no uncaught page errors: year picker to February 2028, clicking through to 简体中文, the cultural category filter, a CN+JP mobile search, and the Queensland subscribe control. A stale `holiday-cache-v8` entry was not displayed. The Queensland 2027 feed was a real `text/calendar` document: 13 events, all `STATUS:CONFIRMED`, Anzac Day on 2027-04-26, and no 2027-12-24.
+
+Data spot checks, not a second full-engine rebuild: all 42 CN/HK/GB/IL 2025–2027 traditional samples matched, with no duplicate id or UID in those country-years. CI already audited all 1,599 built-shard corrections; 21 of them were re-read live, including the only solar-term change (CN 2016-07-06 to 2016-07-07), Japanese seasonal dates, and astronomical dates. Each live date was the corrected date, `rule-predicted`, and the UID kept the pre-correction date prefix. All six India festival ids, dates, and extended scope matched `traditional-festival-additions.json` and were absent from the public scope. US Independence Day 2026 is the Friday 2026-07-03 substitute because 4 July is a Saturday; that is not a regression.
+
+Repeated timings, not an SLA or Core Web Vitals result: homepage 115–175 ms (Cloudflare HIT); single-country API about 50–160 ms; eight-country batch 54–378 ms; ICS about 50–92 ms. Three GETs of Japan 2024 were 141, 78, and 70 ms. API responses used `public, max-age=86400` and did not include `cf-cache-status`. Desktop DOMContentLoaded was 145–179 ms and load about 648 ms. With US+JP+GB loaded, month changes took 452 ms, then 79 ms, then 130 ms; the later changes did not refetch the same year. Mobile Chinese CN+JP first paint was about 396–469 ms.
+
+Completed: H2.1 through H2.5 for this product boundary. Not completed, and not required to close H2: import of an ICS feed in an external calendar client; a git SHA on the production response; a wording change for unreviewed regions. Unreviewed exact paths stay fail-closed. `US/CA` for 2027 returns 503 because regional rule claims require review (`unreviewed-ancestor-alias` for Washington's Birthday, `missing-ancestor-claim` for Columbus Day). The UI says the data is temporarily unavailable and shows no invented holidays. That copy sounds transient; the hold is the H2.3 decision not to publish unreviewed state calendars. `ZZ` is HTTP 200 with `unsupported` and an empty list; its ICS is 503 incomplete. An invalid year or a non-ISO country is 400 with `no-store`. Omitting `country` still defaults to the United States.
+
+Still out of scope: exhaustive religious or legal calendars, the Hong Kong 7 April 2026 extra general holiday, treating Holi/Diwali as India-wide statutory holidays, Chinese makeup-day UI, and any runtime third-party holiday API.
 
 ## Reference sources
 

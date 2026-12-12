@@ -1,6 +1,8 @@
 # H2 — Global holiday accuracy and jurisdiction governance
 
-Status: **H2.3 practical closeout prepared; review and CI pending** (2026-12-12).
+Status: **H2 closed** after H2.5 production acceptance on 2026-12-12.
+Release main `b03228db19e5cc6ceb1c6b5b8c94eb3238439a82`, CI run 49013542406,
+https://holidays.orangely.xyz. See [H2-4-H2-5-acceptance.md](H2-4-H2-5-acceptance.md).
 This document distinguishes implemented code, evidence, and proposed designs.
 It is not a statement that the dates are all officially verified.
 
@@ -471,3 +473,15 @@ ICS, mobile, i18n and production performance. Defer specialized Chinese makeup-d
 UI, retrospective legal transitions and institutional/municipal scope expansion
 unless actual usage or a material error justifies them. Production deployment
 requires separate approval and fresh evidence. See H2-official-publication.md.
+
+## H2.4 / H2.5 closeout (2026-12-12)
+
+The paragraph above is the plan at H2.3-C-Final. It is done. PR #21 merged as
+main `b03228db19e5cc6ceb1c6b5b8c94eb3238439a82`; main CI 49013542406 passed,
+including the built-shard calculated-date and UID audit. Production
+https://holidays.orangely.xyz matched that release: 1,599 date corrections and
+six India cultural rows, with existing ICS UID prefixes preserved. HTTP smoke
+passed 11/11 three times with `--expect-h24`; the real-browser smoke passed 4/4.
+H2 stops here. Do not resume exhaustive regional, municipal, or religious
+coverage. Unreviewed paths such as `US/CA` stay fail-closed. Details, timings,
+and exceptions are in H2-4-H2-5-acceptance.md.
