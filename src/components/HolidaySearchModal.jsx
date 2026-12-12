@@ -187,7 +187,7 @@ const HolidaySearchModal = ({ isOpen, onClose, onSelectHoliday, currentYear, sel
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[99999] flex items-start justify-center bg-slate-950/60 p-3 sm:p-6 backdrop-blur-sm animate-fade-in-up"
+      className="fixed inset-0 z-[99999] flex max-h-dvh flex-col items-center bg-slate-950/60 p-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:p-6 sm:pt-16 backdrop-blur-sm animate-fade-in-up"
       onClick={onClose}
     >
       <div
@@ -195,11 +195,11 @@ const HolidaySearchModal = ({ isOpen, onClose, onSelectHoliday, currentYear, sel
         role="dialog"
         aria-modal="true"
         aria-label={t('search.searchHolidays')}
-        className="surface-card-strong mt-10 sm:mt-16 w-full max-w-xl overflow-hidden rounded-3xl shadow-2xl border border-slate-200/90 dark:border-slate-700/90"
+        className="surface-card-strong flex min-h-0 max-h-full w-full max-w-xl flex-col overflow-hidden rounded-3xl shadow-2xl border border-slate-200/90 dark:border-slate-700/90"
         onClick={(event) => event.stopPropagation()}
       >
         {/* Search Header Input */}
-        <div className="flex items-center gap-3 border-b border-slate-200/80 dark:border-slate-800 p-4">
+        <div className="flex shrink-0 items-center gap-2 border-b border-slate-200/80 dark:border-slate-800 p-3 sm:gap-3 sm:p-4">
           <Search size={20} className="text-teal-600 dark:text-teal-400 shrink-0" aria-hidden="true" />
           <input
             ref={inputRef}
@@ -208,25 +208,20 @@ const HolidaySearchModal = ({ isOpen, onClose, onSelectHoliday, currentYear, sel
             onChange={(event) => setSearchTerm(event.target.value)}
             onKeyDown={handleSearchKeyDown}
             placeholder={t('search.placeholder')}
-            className="w-full bg-transparent text-base sm:text-lg text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none"
+            className="min-w-0 flex-1 bg-transparent text-base sm:text-lg text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none"
             aria-label={t('search.placeholder')}
           />
-          {searchTerm && (
-            <button
-              type="button"
-              onClick={() => setSearchTerm('')}
-              className="rounded-full p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-              aria-label={t('common.close')}
-            >
-              <X size={16} />
-            </button>
-          )}
-          <kbd className="hidden sm:inline-block rounded-md border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-xs text-slate-500 font-mono">
-            ESC
-          </kbd>
+          <button
+            type="button"
+            onClick={onClose}
+            className="focus-ring flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 dark:text-slate-400"
+            aria-label={t('common.close')}
+          >
+            <X size={20} aria-hidden="true" />
+          </button>
         </div>
 
-        <div className="max-h-40 overflow-y-auto">
+        <div className="max-h-[min(10rem,25dvh)] shrink-0 overflow-y-auto overscroll-contain">
           <DataQualityNotice qualityByCountry={shownQuality} onRetry={retrySearch} />
           {shownError && <div role="alert" className="px-4 py-2 text-sm text-amber-700 dark:text-amber-300">
             {t('errors.holidaysUnavailable')} <button type="button" className="underline" onClick={retrySearch}>{t('errors.retry')}</button>
@@ -235,7 +230,7 @@ const HolidaySearchModal = ({ isOpen, onClose, onSelectHoliday, currentYear, sel
         {/* Search Results List */}
         <div
           ref={resultsRef}
-          className="max-h-80 overflow-y-auto p-2 divide-y divide-slate-100 dark:divide-slate-800/60"
+          className="min-h-0 max-h-80 overflow-y-auto overscroll-contain p-2 divide-y divide-slate-100 dark:divide-slate-800/60"
         >
           {(loading || isSearchingGlobally) && results.length === 0 ? (
             <div className="p-8 text-center text-slate-400 text-sm">
@@ -277,7 +272,7 @@ const HolidaySearchModal = ({ isOpen, onClose, onSelectHoliday, currentYear, sel
                       <div className="text-sm font-semibold truncate">
                         {getHolidayDisplayName(holiday, language)}
                       </div>
-                      <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
                         <span className="flex items-center gap-1">
                           <MapPin size={12} aria-hidden="true" />
                           <span>{getHolidayCountryLabel(holiday, language)}</span>
@@ -305,7 +300,7 @@ const HolidaySearchModal = ({ isOpen, onClose, onSelectHoliday, currentYear, sel
         </div>
 
         {/* Footer: scope hint and the opt-in worldwide search */}
-        <div className="border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 px-4 py-2.5 text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between gap-3">
+        <div className="border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 px-4 py-2.5 text-xs text-slate-500 dark:text-slate-400 flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2">
           {canSearchGlobally ? (
             <button
               type="button"

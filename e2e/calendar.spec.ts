@@ -90,7 +90,7 @@ test('keyboard retry preserves partial search results and provenance on failure'
   await expect(result).toBeVisible();
   await expect(notice).toContainText('Some sources are incomplete or unavailable');
   await input.focus();
-  await page.keyboard.press('Tab'); // clear input
+  await page.keyboard.press('Tab'); // Close search
   await page.keyboard.press('Tab'); // Retry
   const retry = notice.getByRole('button', { name: 'Try again' });
   await expect(retry).toBeFocused();

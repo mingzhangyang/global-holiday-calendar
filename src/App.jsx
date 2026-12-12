@@ -69,6 +69,7 @@ function App() {
   const { currentView, changeView, currentDate, setCurrentDate } = useViewState();
   const [showAboutModal, setShowAboutModal] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const mobileMenuToggleRef = useRef(null);
   const [selectedCategory, setSelectedCategory] = useState(() => {
     if (typeof window === 'undefined') return 'public';
     const category = new URLSearchParams(window.location.search).get('category');
@@ -138,7 +139,12 @@ function App() {
   useEffect(() => {
     const handleKeyDown = (event) => {
       if ((event.metaKey || event.ctrlKey) && event.key === 'k') {
+        // Do not stack search above a detail or About dialog.
         event.preventDefault();
+        if (activeModalHoliday || showAboutModal) return;
+        // The menu controls unmount before the search focus trap captures focus.
+        if (isMobileMenuOpen && !isSearchOpen) mobileMenuToggleRef.current?.focus();
+        setIsMobileMenuOpen(false);
         setIsSearchOpen(previous => !previous);
       } else if (event.key === 'Escape') {
         setIsMobileMenuOpen(false);
@@ -147,7 +153,7 @@ function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [activeModalHoliday, showAboutModal, isMobileMenuOpen, isSearchOpen]);
 
   useEffect(() => {
     if (!isMobileMenuOpen) {
@@ -349,8 +355,11 @@ function App() {
       <button
         type="button"
         onClick={() => {
+          if (isMobile) {
+            mobileMenuToggleRef.current?.focus();
+            setIsMobileMenuOpen(false);
+          }
           setIsSearchOpen(true);
-          if (isMobile) setIsMobileMenuOpen(false);
         }}
         className={`focus-ring flex items-center justify-between gap-2 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-800/80 px-3 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 transition-all ${
           isMobile ? 'w-full' : ''
@@ -443,6 +452,7 @@ function App() {
           </div>
 
           <button
+            ref={mobileMenuToggleRef}
             type="button"
             onClick={() => setIsMobileMenuOpen(open => !open)}
             className="lg:hidden inline-flex items-center justify-center rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 text-slate-700 dark:text-slate-200 shadow-sm transition-colors duration-200 hover:bg-slate-50 dark:hover:bg-slate-800"
