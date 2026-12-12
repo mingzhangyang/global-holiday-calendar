@@ -81,3 +81,51 @@ test('initial migration verifies every old subscription UID and refuses reuse', 
   assert.throws(()=>verifyInitialUidContinuity(old,snapshot([{...migrated,icsUid:uid('changed')}],[])),/historical UID changed/);
   assert.throws(()=>verifyInitialUidContinuity(old,snapshot([migrated],[{...record('new',migrated.icsUid),allocation:'new'}])),/duplicate/);
 });
+
+// A transfer vacates an ID but does not retire its live subscription UID.
+test('A -> B -> C -> D reserves transferred-away IDs across chained transfers and retirement', () => {
+  const a = snapshot([record('old')]);
+  const b = snapshot([record('replacement',uid('old'))]);
+  const first = decision();
+  const hB = revise(a,b,[first],genesis(a)).uidHistory;
+  assert.deepEqual(hB.transferredSources,[first]);
+  assert.deepEqual(hB.retired,[]);
+  assert.equal(revise(b,b,[],hB).preserved,1);
+  assert.throws(()=>revise(b,snapshot([record('replacement',uid('old')),record('old',uid('fresh'))]),[],hB),/transferred identity reused/);
+  assert.throws(()=>revise(b,snapshot([record('replacement',uid('old'))],[{...record('old',uid('fresh')),allocation:'new'}]),[],hB),/transferred identity reused/);
+  const reversal = decision({fromId:'replacement',toId:'old'});
+  assert.throws(()=>revise(b,a,[reversal],hB),/transferred identity reused/);
+  const c = snapshot([record('third',uid('old'))]);
+  const second = decision({fromId:'replacement',toId:'third'});
+  const hC = revise(b,c,[second],hB).uidHistory;
+  assert.deepEqual(hC.transferredSources,[first,second]);
+  assert.deepEqual(hC.retired,[]);
+  for (const id of ['old','replacement']) {
+    assert.throws(()=>revise(c,snapshot([record('third',uid('old')),record(id,uid('fresh'))]),[],hC),/transferred identity reused/);
+  }
+  const retire = decision({fromId:'third',action:'retire'});delete retire.toId;
+  const d = snapshot([record('new')]);
+  const hD = revise(c,d,[retire],hC).uidHistory;
+  assert.deepEqual(hD.transferredSources,[first,second]);
+  assert.deepEqual(hD.retired,[retire]);
+  assert.equal(revise(d,d,[],hD).preserved,1);
+  assert.throws(()=>revise(d,snapshot([record('new'),record('old',uid('fresh'))]),[],hD),/transferred identity reused/);
+  assert.throws(()=>revise(d,snapshot([record('new'),record('unrelated',uid('old'))]),[],hD),/retired identity or UID reused/);
+  assert.throws(()=>verifyUidRevision(d,d,config([],hD),{...hD,transferredSources:[]}),/history digest mismatch/);
+});
+
+test('transfer history validates mandatory reservations, genesis and successor evidence', () => {
+  const a = snapshot([record('old')]), b = snapshot([record('replacement',uid('old'))]);
+  const initial = genesis(a);
+  assert.equal(initial.schema,'global-holiday-uid-history-v2');
+  assert.deepEqual(initial.transferredSources,[]);
+  const hB = revise(a,b,[decision()],initial).uidHistory;
+  const {transferredSources,...missing} = hB;
+  assert.throws(()=>revise(b,b,[],missing),/approved UID history/);
+  assert.throws(()=>revise(b,b,[],{...hB,schema:'global-holiday-uid-history-v1'}),/approved UID history/);
+  assert.throws(()=>revise(b,b,[],{...hB,previousHistorySha256:null}),/invalid genesis/);
+  assert.throws(()=>revise(b,b,[],{...hB,transferredSources:[...transferredSources,...transferredSources]}),/duplicate historical identity/);
+  assert.throws(()=>revise(b,b,[],{...hB,transferredSources:[decision({fromId:'replacement',toId:'third'})]}),/transferred identity active/);
+  assert.throws(()=>revise(b,b,[],{...hB,transferredSources:[decision({toId:'missing'})]}),/missing historical UID successor/);
+  assert.throws(()=>revise(b,b,[],{...hB,transferredSources:[decision({toId:'third'}),decision({fromId:'third',toId:'old'})]}),/cyclic historical UID transfer/);
+});

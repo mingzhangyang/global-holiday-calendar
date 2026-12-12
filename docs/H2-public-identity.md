@@ -138,7 +138,7 @@ including uniqueness across national and regional allocations. New regional
 occurrence slots are computed within the exact path, source rule and role,
 independently of B1 country-wide candidate slots. Later registry revisions
 require the previous approved UID history and its pinned digest, with
-cumulative retired IDs and UIDs. See [the UID revision procedure](H2-uid-revisions.md)
+cumulative retired IDs/UIDs and transferred-away ID reservations. See [the UID revision procedure](H2-uid-revisions.md)
 for the audit command and approval/storage requirements. The frozen registry
 still rejects changed source evidence until a reviewed correction revision
 is implemented. Review validation alone is not a correction engine.

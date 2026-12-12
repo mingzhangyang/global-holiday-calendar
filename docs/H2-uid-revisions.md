@@ -25,12 +25,25 @@ that snapshot and review the changed IDs before releasing the corrected build.
    Archive the resulting `uidHistory` and `uidHistorySha256` with the approved
    snapshot and config. Do not overwrite or regenerate the previous receipt.
    The receipt binds the live ID/UID allocation set and registry version to
-   the previous history digest. Retired IDs and UIDs are cumulative tombstones
-   with their original review evidence. Both national and regional allocations
-   are checked. A stale or omitted history, a different digest, or any reuse
-   of a retired ID or UID fails closed. Keep the approved config and receipts
+   the previous history digest. Receipt schema v2 retains retired IDs/UIDs
+   and, separately, every transferred-away ID with its review evidence and
+   successor. Transferred UIDs remain active through reviewed successor chains
+   until explicitly retired. Both national and regional allocations are
+   checked. A stale or omitted history, a different digest, or any reuse of
+   a retired ID/UID or transferred-away ID fails closed. Canonical share IDs
+   must never silently resolve to unrelated events; aliases/reversals require
+   a separately reviewed resolver and migration contract, not ID reuse in
+   this audit. Keep the approved config and receipts
    in trusted version control/release storage: hashes are integrity bindings,
    not signatures or independent proof of approval.
 
 This is an offline continuity audit, not a correction engine or authorization
 of new holiday law. The pinned B1 evidence/build gate remains in force.
+
+Receipt v1 did not preserve transfer-source IDs and is rejected by the v2
+validator. For the initial, not-yet-approved B2 baseline, generate v2 directly
+from the independent v2 dataset and corrected v3 allocation. If a v1 history
+was already approved, reconstruct its transfer reservations by replaying all
+archived approved transitions from the original baseline, verify the chain,
+and explicitly approve the resulting v2 receipt and digest. Never reset or
+silently fill missing history with an empty list after a transition.

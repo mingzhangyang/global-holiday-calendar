@@ -6,7 +6,7 @@ import { assert, canonicalJson, nonempty } from './contract.mjs';
 import { PUBLIC_SCHEMA, isSafeCalendarUid, legacySubscriptionUid } from '../../shared/public-identity.js';
 
 const keyOf = (country, id) => JSON.stringify([country, id]);
-const HISTORY_SCHEMA = 'global-holiday-uid-history-v1';
+const HISTORY_SCHEMA = 'global-holiday-uid-history-v2';
 const digest = value => createHash('sha256').update(canonicalJson(value)).digest('hex');
 const isDigest = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
 
@@ -17,11 +17,15 @@ function allocationDigest(snapshot, allocated) {
     allocations: [...allocated.byId.keys()].sort().map(key => allocated.byId.get(key)) });
 }
 
-function historyReceipt(snapshot, allocated, retired, previous = null) {
+function historyReceipt(snapshot, allocated, retired, transferredSources, previous = null) {
   return { schema: HISTORY_SCHEMA, snapshotSha256: allocationDigest(snapshot, allocated),
     previousHistorySha256: previous ? digest(previous) : null,
     retired: JSON.parse(canonicalJson([...retired].sort((a,b) =>
-      a.expectedUid < b.expectedUid ? -1 : a.expectedUid > b.expectedUid ? 1 : 0))) };
+      a.expectedUid < b.expectedUid ? -1 : a.expectedUid > b.expectedUid ? 1 : 0))),
+    transferredSources: JSON.parse(canonicalJson([...transferredSources].sort((a,b) => {
+      const ka = keyOf(a.country, a.fromId), kb = keyOf(b.country, b.fromId);
+      return ka < kb ? -1 : ka > kb ? 1 : 0;
+    }))) };
 }
 
 function allocations(snapshot) {
@@ -62,7 +66,7 @@ export function verifyInitialUidContinuity(before, after) {
     }
   }
   assert(preserved === after.rowCount && preserved === before.rowCount && before.shards.size === after.shards.size, 'legacy UID coverage changed');
-  const uidHistory = historyReceipt(after, allocated, []);
+  const uidHistory = historyReceipt(after, allocated, [], []);
   return { historicalPreserved: preserved, newAllocated: byUid.size - preserved, totalUnique: byUid.size,
     uidHistory, uidHistorySha256: digest(uidHistory) };
 }
@@ -79,11 +83,11 @@ function validReview(review) {
 // or in an immutable release record; a caller must not recreate genesis from
 // a later snapshot. A digest binds the receipt to its UID allocation baseline,
 // not to an external authority or the integrity of an untrusted receipt file.
-function priorRetirements(before, allocated, history) {
-  assert(history?.schema === HISTORY_SCHEMA && Array.isArray(history.retired) &&
+function priorReservations(before, allocated, history) {
+  assert(history?.schema === HISTORY_SCHEMA && Array.isArray(history.retired) && Array.isArray(history.transferredSources) &&
     (history.previousHistorySha256 === null || isDigest(history.previousHistorySha256)) &&
     history.snapshotSha256 === allocationDigest(before, allocated), 'missing or mismatched approved UID history');
-  assert(history.previousHistorySha256 !== null || history.retired.length === 0, 'invalid genesis UID history');
+  assert(history.previousHistorySha256 !== null || (history.retired.length === 0 && history.transferredSources.length === 0), 'invalid genesis UID history');
   const ids = new Set(), uids = new Set();
   for (const review of history.retired) {
     assert(validReview(review) && review.action === 'retire', 'invalid retired UID tombstone');
@@ -92,20 +96,56 @@ function priorRetirements(before, allocated, history) {
     assert(!allocated.byId.has(key) && !allocated.byUid.has(review.expectedUid), 'retired identity or UID active in baseline');
     ids.add(key); uids.add(review.expectedUid);
   }
-  return { ids, uids, retired: [...history.retired] };
+  const vacatedIds = new Set(), transitions = new Map(history.retired.map(review => [keyOf(review.country, review.fromId), review]));
+  for (const review of history.transferredSources) {
+    assert(validReview(review) && review.action === 'transfer', 'invalid transferred identity reservation');
+    const key = keyOf(review.country, review.fromId);
+    assert(!transitions.has(key), 'duplicate historical identity reservation');
+    assert(!allocated.byId.has(key), 'transferred identity active in baseline');
+    vacatedIds.add(key); transitions.set(key, review);
+  }
+  // A transferred UID remains live at its reviewed successor (or is later
+  // explicitly retired). Validate the complete lineage, allowing chained
+  // transfers but not dangling targets, cycles or merged transfer histories.
+  const targets = new Set(), verified = new Set();
+  for (const review of history.transferredSources) {
+    const target = keyOf(review.country, review.toId);
+    assert(!targets.has(target), 'duplicate historical transfer target');
+    targets.add(target);
+    const seen = new Set();
+    let key = keyOf(review.country, review.fromId);
+    while (!verified.has(key)) {
+      assert(!seen.has(key), 'cyclic historical UID transfer');
+      seen.add(key);
+      const transition = transitions.get(key);
+      if (!transition) {
+        assert(allocated.byId.get(key)?.uid === review.expectedUid, 'missing historical UID successor');
+        break;
+      }
+      assert(transition.expectedUid === review.expectedUid, 'historical UID successor mismatch');
+      if (transition.action === 'retire') break;
+      key = keyOf(transition.country, transition.toId);
+    }
+    // A verified suffix must also belong to the same UID lineage.
+    if (verified.has(key)) assert((transitions.get(key)?.expectedUid ?? allocated.byId.get(key)?.uid) === review.expectedUid, 'historical UID successor mismatch');
+    for (const visited of seen) verified.add(visited);
+  }
+  return { ids, uids, vacatedIds, retired: [...history.retired], transferredSources: [...history.transferredSources] };
 }
 
 /** Future reviewed registry revisions. A transfer preserves exactly one UID;
- * a retired UID cannot be recycled. New identities need independent UIDs.
+ * a retired UID cannot be recycled. Neither retired nor transferred-away
+ * IDs can be reused. A future alias/reversal needs a separate reviewed contract.
  * This validates continuity, not the legal accuracy of the reviewed change. */
 export function verifyUidRevision(before, after, config, history) {
   assert(config?.schema === 'global-holiday-uid-reviews-v1' && Array.isArray(config.decisions) &&
     isDigest(config.previousHistorySha256), 'invalid UID review registry: pin the previous approved history digest');
   const prior = allocations(before), current = allocations(after), reviews = new Map(), transferred = new Set();
-  const tombstones = priorRetirements(before, prior, history);
+  const tombstones = priorReservations(before, prior, history);
   assert(config.previousHistorySha256 === digest(history), 'previous approved UID history digest mismatch');
   for (const [key, row] of current.byId) {
     assert(!tombstones.ids.has(key) && !tombstones.uids.has(row.uid), `retired identity or UID reused: ${key}`);
+    assert(!tombstones.vacatedIds.has(key), `transferred identity reused: ${key}`);
   }
   for (const review of config.decisions) {
     assert(validReview(review), 'invalid UID review decision');
@@ -125,7 +165,7 @@ export function verifyUidRevision(before, after, config, history) {
     if (review.action === 'transfer') {
       const target = keyOf(review.country, review.toId);
       assert(!prior.byId.has(target) && !transferred.has(target) && current.byId.get(target)?.uid === old.uid, `invalid UID transfer: ${key}`);
-      transferred.add(target); moved++;
+      transferred.add(target); tombstones.transferredSources.push(review); moved++;
     } else {
       assert(!current.byUid.has(old.uid), `retired UID reused: ${key}`);
       tombstones.retired.push(review);
@@ -138,7 +178,7 @@ export function verifyUidRevision(before, after, config, history) {
     const old = prior.byUid.get(row.uid);
     assert(!old || old === key || transferred.has(key), `historical UID reused by another identity: ${key}`);
   }
-  const uidHistory = historyReceipt(after, current, tombstones.retired, history);
+  const uidHistory = historyReceipt(after, current, tombstones.retired, tombstones.transferredSources, history);
   return { schema: config.schema, preserved, transferred: moved, retired,
     newAllocated: current.byId.size - preserved - moved, totalUnique: current.byId.size,
     reviewCount: config.decisions.length, reviews: JSON.parse(canonicalJson(config.decisions)),
