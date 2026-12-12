@@ -10,9 +10,25 @@ const token = (prefix, parts) => `${prefix}-${createHash('sha256').update(JSON.s
 const add = (map, key, item) => { if (!map.has(key)) map.set(key, []); map.get(key).push(item); };
 const cmp = (a,b) => a < b ? -1 : a > b ? 1 : 0;
 
+// B1 slots are country-wide evidence coordinates, not regional identity
+// allocations. Include every exact claim (even retained candidates) and share
+// a slot across legal variants on the same date within one path/rule/role.
+const pathRuleRole = (row, path) => JSON.stringify([path, row.source, row.sourceKey, row.role]);
+function regionalSlots(shard) {
+  const dates = new Map();
+  for (const row of shard.records) for (const path of row.observedPaths) {
+    const key = pathRuleRole(row, path);
+    if (!dates.has(key)) dates.set(key, new Set());
+    dates.get(key).add(row.date);
+  }
+  return new Map([...dates].map(([key, values]) => [key,
+    new Map([...values].sort().map((date, index) => [date, index + 1]))]));
+}
+
 export function buildRegionalLedger(shard, publicRows, reviewedDecisions = []) {
   const allocations = allocateIdentity(shard);
   const adopted = new Map([...allocations.values()].filter(row => row.identity.status === 'adopted').map(row => [row.id, row]));
+  const slots = regionalSlots(shard);
   const records = [], links = new Map();
   for (const row of shard.records) {
     const old = adopted.get(row.id);
@@ -35,9 +51,10 @@ export function buildRegionalLedger(shard, publicRows, reviewedDecisions = []) {
         // Explicit jurisdiction anchor is required even if two rules happen
         // to share a name/date or the upstream rule string is generic.
         const holidayKey = token('hk1', ['regional-v1', shard.country, row.source, row.sourceKey, path]);
-        const occurrenceId = token('oc1', [holidayKey, shard.year, row.role, row.slot]);
+        const slot = slots.get(pathRuleRole(row, path)).get(row.date);
+        const occurrenceId = token('oc1', [holidayKey, shard.year, row.role, slot]);
         const id = token('ev1', [occurrenceId, row.providerType]);
-        push({ ...base, id, holidayKey, occurrenceId, icsUid: `${id}@global-holiday-calendar`, allocation: 'new',
+        push({ ...base, id, holidayKey, occurrenceId, slot, icsUid: `${id}@global-holiday-calendar`, allocation: 'new',
           name: label.name, localName: label.localName, paths: [path], labels: [{ ...label, paths: [path] }] });
       }
     }

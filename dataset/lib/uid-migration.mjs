@@ -1,10 +1,28 @@
 // Offline UID continuity gate. It never guesses identity from a display label
 // or date. The initial v2 projection has an exact legacyId mapping; later
 // registry revisions must provide one reviewed disposition for each lost ID.
+import { createHash } from 'node:crypto';
 import { assert, canonicalJson, nonempty } from './contract.mjs';
 import { PUBLIC_SCHEMA, isSafeCalendarUid, legacySubscriptionUid } from '../../shared/public-identity.js';
 
 const keyOf = (country, id) => JSON.stringify([country, id]);
+const HISTORY_SCHEMA = 'global-holiday-uid-history-v1';
+const digest = value => createHash('sha256').update(canonicalJson(value)).digest('hex');
+const isDigest = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
+
+// Bind the persisted receipt to this exact allocation set and registry version,
+// independently of row iteration order or display metadata.
+function allocationDigest(snapshot, allocated) {
+  return digest({ schema: snapshot.manifest.schema, registry: snapshot.manifest.identityRegistry ?? null,
+    allocations: [...allocated.byId.keys()].sort().map(key => allocated.byId.get(key)) });
+}
+
+function historyReceipt(snapshot, allocated, retired, previous = null) {
+  return { schema: HISTORY_SCHEMA, snapshotSha256: allocationDigest(snapshot, allocated),
+    previousHistorySha256: previous ? digest(previous) : null,
+    retired: JSON.parse(canonicalJson([...retired].sort((a,b) =>
+      a.expectedUid < b.expectedUid ? -1 : a.expectedUid > b.expectedUid ? 1 : 0))) };
+}
 
 function allocations(snapshot) {
   assert(snapshot.manifest.schema === PUBLIC_SCHEMA, 'UID revisions require canonical snapshots');
@@ -27,7 +45,7 @@ function allocations(snapshot) {
 
 export function verifyInitialUidContinuity(before, after) {
   assert(before.manifest.schema === 'global-holiday-dataset-v2' && after.manifest.schema === PUBLIC_SCHEMA, 'expected v2 -> v3 UID migration');
-  const { byUid } = allocations(after);
+  const allocated = allocations(after), { byUid } = allocated;
   const oldUids = new Set();
   let preserved = 0;
   for (const [key, rows] of before.shards) {
@@ -44,7 +62,9 @@ export function verifyInitialUidContinuity(before, after) {
     }
   }
   assert(preserved === after.rowCount && preserved === before.rowCount && before.shards.size === after.shards.size, 'legacy UID coverage changed');
-  return { historicalPreserved: preserved, newAllocated: byUid.size - preserved, totalUnique: byUid.size };
+  const uidHistory = historyReceipt(after, allocated, []);
+  return { historicalPreserved: preserved, newAllocated: byUid.size - preserved, totalUnique: byUid.size,
+    uidHistory, uidHistorySha256: digest(uidHistory) };
 }
 
 function validReview(review) {
@@ -55,12 +75,38 @@ function validReview(review) {
     new Date(`${review.reviewedOn}T00:00:00Z`).toISOString().slice(0,10) === review.reviewedOn;
 }
 
+// The previous approved receipt is mandatory. Keep it under version control
+// or in an immutable release record; a caller must not recreate genesis from
+// a later snapshot. A digest binds the receipt to its UID allocation baseline,
+// not to an external authority or the integrity of an untrusted receipt file.
+function priorRetirements(before, allocated, history) {
+  assert(history?.schema === HISTORY_SCHEMA && Array.isArray(history.retired) &&
+    (history.previousHistorySha256 === null || isDigest(history.previousHistorySha256)) &&
+    history.snapshotSha256 === allocationDigest(before, allocated), 'missing or mismatched approved UID history');
+  assert(history.previousHistorySha256 !== null || history.retired.length === 0, 'invalid genesis UID history');
+  const ids = new Set(), uids = new Set();
+  for (const review of history.retired) {
+    assert(validReview(review) && review.action === 'retire', 'invalid retired UID tombstone');
+    const key = keyOf(review.country, review.fromId);
+    assert(!ids.has(key) && !uids.has(review.expectedUid), 'duplicate retired UID tombstone');
+    assert(!allocated.byId.has(key) && !allocated.byUid.has(review.expectedUid), 'retired identity or UID active in baseline');
+    ids.add(key); uids.add(review.expectedUid);
+  }
+  return { ids, uids, retired: [...history.retired] };
+}
+
 /** Future reviewed registry revisions. A transfer preserves exactly one UID;
  * a retired UID cannot be recycled. New identities need independent UIDs.
  * This validates continuity, not the legal accuracy of the reviewed change. */
-export function verifyUidRevision(before, after, config = { schema: 'global-holiday-uid-reviews-v1', decisions: [] }) {
-  assert(config?.schema === 'global-holiday-uid-reviews-v1' && Array.isArray(config.decisions), 'invalid UID review registry');
+export function verifyUidRevision(before, after, config, history) {
+  assert(config?.schema === 'global-holiday-uid-reviews-v1' && Array.isArray(config.decisions) &&
+    isDigest(config.previousHistorySha256), 'invalid UID review registry: pin the previous approved history digest');
   const prior = allocations(before), current = allocations(after), reviews = new Map(), transferred = new Set();
+  const tombstones = priorRetirements(before, prior, history);
+  assert(config.previousHistorySha256 === digest(history), 'previous approved UID history digest mismatch');
+  for (const [key, row] of current.byId) {
+    assert(!tombstones.ids.has(key) && !tombstones.uids.has(row.uid), `retired identity or UID reused: ${key}`);
+  }
   for (const review of config.decisions) {
     assert(validReview(review), 'invalid UID review decision');
     const key = keyOf(review.country, review.fromId);
@@ -82,6 +128,7 @@ export function verifyUidRevision(before, after, config = { schema: 'global-holi
       transferred.add(target); moved++;
     } else {
       assert(!current.byUid.has(old.uid), `retired UID reused: ${key}`);
+      tombstones.retired.push(review);
       retired++;
     }
     reviews.delete(key);
@@ -91,7 +138,9 @@ export function verifyUidRevision(before, after, config = { schema: 'global-holi
     const old = prior.byUid.get(row.uid);
     assert(!old || old === key || transferred.has(key), `historical UID reused by another identity: ${key}`);
   }
+  const uidHistory = historyReceipt(after, current, tombstones.retired, history);
   return { schema: config.schema, preserved, transferred: moved, retired,
     newAllocated: current.byId.size - preserved - moved, totalUnique: current.byId.size,
-    reviewCount: config.decisions.length, reviews: JSON.parse(canonicalJson(config.decisions)) };
+    reviewCount: config.decisions.length, reviews: JSON.parse(canonicalJson(config.decisions)),
+    uidHistory, uidHistorySha256: digest(uidHistory) };
 }

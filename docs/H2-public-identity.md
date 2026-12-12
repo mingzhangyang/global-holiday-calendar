@@ -134,10 +134,12 @@ of H2.3, not a broad override. Regional UX, region-aware share resolution and
 subscription selection are H2.2-C.
 
 Initial migration verifies every v2 UID against the independent baseline,
-including uniqueness across national and regional allocations. For later
-registry revisions `node dataset/uid-audit.mjs <old-data> <new-data>
-dataset/config/uid-reviews.json` validates explicit one-to-one UID transfers
-or retirements; no automatic reassignment or recycling. The frozen registry
+including uniqueness across national and regional allocations. New regional
+occurrence slots are computed within the exact path, source rule and role,
+independently of B1 country-wide candidate slots. Later registry revisions
+require the previous approved UID history and its pinned digest, with
+cumulative retired IDs and UIDs. See [the UID revision procedure](H2-uid-revisions.md)
+for the audit command and approval/storage requirements. The frozen registry
 still rejects changed source evidence until a reviewed correction revision
 is implemented. Review validation alone is not a correction engine.
 
