@@ -23,7 +23,7 @@ jobs:
       - run: npm run build
       - name: Verify identity evidence artifact
         run: node dataset/identity-audit.mjs
-      - name: Verify real scope migration or v2 identity-candidate isolation
+      - name: Verify real scope or public identity migration
         if: github.event_name == 'pull_request'
         shell: bash
         env:
@@ -42,19 +42,25 @@ jobs:
               > .cache/dataset/scope-migration.json \
               2> >(tee .cache/dataset/scope-migration.stderr.log >&2)
           elif [[ "$base_schema" == global-holiday-dataset-v2 ]]; then
-            # B1 is evidence-only: no public record (including an old UID)
-            # may change. B2 must replace this gate with a reviewed migration.
-            node dataset/diff.mjs "$base_dir/public/data" public/data \
-              > .cache/dataset/identity-isolation.json
+            # Read the generated manifest, not the legacy source contract:
+            # B2 retains v2 internally for evidence but publishes v3.
+            generated_schema="$(node -p "require('$base_dir/public/data/manifest.json').schema")"
+            if [[ "$generated_schema" == global-holiday-dataset-v2 ]]; then
+              node dataset/diff.mjs "$base_dir/public/data" public/data --identity-migration \
+                > .cache/dataset/identity-isolation.json
+            else
+              node dataset/diff.mjs "$base_dir/public/data" public/data \
+                > .cache/dataset/identity-isolation.json
+            fi
             node --input-type=module -e '
               import { readFileSync } from "node:fs";
               const diff = JSON.parse(readFileSync(process.argv[1], "utf8"));
               const c = diff.counts;
               if (c.rowsBefore !== c.rowsAfter || c.added || c.removed || c.changed ||
                   Object.values(diff.coverage).some(entries => entries.length)) {
-                throw new Error("Identity candidate isolation failed: public dataset changed");
+                throw new Error("Identity migration failed: legacy projection changed");
               }
-              console.log("Identity candidate isolation verified: " + c.rowsAfter + " public rows unchanged");
+              console.log("Identity migration verified: " + c.rowsAfter + " legacy public rows unchanged");
             ' .cache/dataset/identity-isolation.json
           else
             echo "Unsupported base schema: $base_schema" >&2

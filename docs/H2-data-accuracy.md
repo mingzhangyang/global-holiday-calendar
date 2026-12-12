@@ -362,3 +362,34 @@ unchanged. CI must compare the actual v2 base assets row-for-row and upload
 both the evidence and the isolation diff. B2 adoption requires reviewing
 ambiguous mappings, actual country-year coverage and subscription continuity;
 B1 is not the completion or release of H2.2-B.
+
+## H2.2-B2.1 — guarded canonical identity adoption
+
+The merged B1 evidence has 90,938 reciprocal one-to-one candidates and 4,541
+review-required public rows. See [H2-public-identity.md](H2-public-identity.md).
+B2.1 adopts canonical IDs for the former in public schema v3, preserves the
+legacy IDs and every existing subscription UID, and retains a separate
+unresolved state for the latter. The source evidence digest and totals are
+pinned in the versioned registry; changes fail closed. The v2 -> v3 CI gate
+compares the reconstructed legacy projection exactly and independently verifies
+the allocation against the evidence. Regional public endpoints remain gated.
+B2.2 must adjudicate actual legal/coverage conflicts, implement reviewed
+registry revisions and UID allocations for new variants, and finish regional
+release validation. No official dates or legal claims are corrected here.
+
+## H2.2-B2.2 — exact claims, regional release gate and UID continuity
+
+See [H2-public-identity.md](H2-public-identity.md#b22--exact-path-regional-ledger-and-reviewed-uid-transitions).
+B2.2 retains the legacy country projection and introduces the exact-path
+regional ledger, explicit historical dispositions, new independent variant
+UIDs, reviewed exception and UID transition registries, and independent
+build/CI verification. The frozen B1 artifact replay retains 236,528 claims
+in 118,719 variants and preserves 95,479 historical subscription UIDs.
+Explicit rule-predicted regional requests can be served only when the exact
+scope passes its completeness checks: 5,809 of 7,875 public path-years and
+5,319 all path-years. No implicit legal exclusions or official confirmations.
+The remaining path-year issues are retained in the review queue; authority-
+backed data corrections are H2.3, not inferred from engine omissions.
+H2.2-C integrates regional selection, search and subscriptions in the UI.
+Full real-engine build, independent v2/v3 diff, Worker integration tests,
+asset-size/performance assessment and CI are release gates.

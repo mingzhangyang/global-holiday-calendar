@@ -32,7 +32,11 @@ import { compareOfficialCalendar } from './lib/official-calendar-audit.mjs';
 import { auditLegacyRegionalRows, auditPublishedCalendar, summarizeQualityReport, validateAuditReport } from './lib/quality-audit.mjs';
 import { dependencyClosure, isUpToDate, writeIntegrity } from './lib/build-cache.mjs';
 import { buildIdentityShard, newIdentitySummary, addIdentityShard, hashIdentityEvidence, validIdentitySummary } from './lib/identity-candidates.mjs';
-import { MIN_YEAR, MAX_YEAR, SCHEMA, SOURCE, SOURCE_VERSION, LICENSE, canonicalJson, sha256, assert } from './lib/contract.mjs';
+import { MIN_YEAR, MAX_YEAR, SOURCE, SOURCE_VERSION, LICENSE, canonicalJson, sha256, assert } from './lib/contract.mjs';
+import { adoptIdentityRows, validRegistry } from './lib/identity-adoption.mjs';
+import { PUBLIC_SCHEMA as SCHEMA, IDENTITY_REGISTRY } from '../shared/public-identity.js';
+import { REGIONAL_SCHEMA } from '../shared/regional-ledger.js';
+import { buildRegionalLedger, newRegionalSummary, addRegionalShard, regionalReviewIndex, validRegionalRegistry } from './lib/regional-adoption.mjs';
 import { getCulturalObservances } from '../worker/observances.js';
 import { POPULAR_COUNTRY_CODES, COUNTRY_NAMES } from '../worker/countries.js';
 
@@ -56,6 +60,12 @@ const INPUT_FILES = [
   'dataset/lib/contract.mjs',
   'dataset/lib/generator.mjs',
   'dataset/lib/identity-candidates.mjs',
+  'dataset/lib/identity-adoption.mjs',
+  'dataset/config/identity-registry.json',
+  'shared/public-identity.js',
+  'shared/regional-ledger.js',
+  'dataset/lib/regional-adoption.mjs',
+  'dataset/config/regional-reviews.json',
   'dataset/lib/official-calendar-audit.mjs',
   'dataset/lib/quality-audit.mjs',
   'dataset/lib/build-cache.mjs',
@@ -82,6 +92,9 @@ const inputHash = await sha256(canonicalJson({
 }));
 
 const readConfig = async name => JSON.parse(await readFile(resolve(root, 'dataset/config', name), 'utf8'));
+const registry = await readConfig('identity-registry.json');
+const reviews = await readConfig('regional-reviews.json');
+const reviewIndex = regionalReviewIndex(reviews);
 const officialChecks = await readConfig('official-checks.json');
 const officialCalendars = await readConfig('official-calendars-2027.json');
 // Validate the same report bytes that are bound to the last successful build.
@@ -93,7 +106,9 @@ if (!args.force) {
 }
 const audit = { reportPath, validate: (report, manifest) =>
   validateAuditReport(report, manifest, officialChecks, officialCalendars) &&
-  validIdentitySummary(report.identityAudit, manifest, identityDigest) };
+  validIdentitySummary(report.identityAudit, manifest, identityDigest) &&
+  validRegistry(registry, report.identityAudit, manifest, identityDigest) &&
+  validRegionalRegistry(registry, report.regionalAudit, manifest, report.identityAudit, reviews) };
 if (!args.force && await isUpToDate(out, integrityPath, inputHash, audit)) {
   const previous = JSON.parse(await readFile(resolve(out, 'manifest.json'), 'utf8'));
   console.log(`Holiday dataset is up to date (${previous.countryCount} countries, ${previous.shardCount} shards, all files verified).`);
@@ -147,6 +162,8 @@ await mkdir(cacheDir, { recursive: true });
 const identityStaging = `${identityPath}.staging`;
 await writeFile(identityStaging, '');
 const identitySummary = newIdentitySummary();
+const regionalSummary = newRegionalSummary();
+const regionalReviewQueue = [];
 
 const report = { schema: SCHEMA, sourceVersion: SOURCE_VERSION, inputHash, reviewSignals: [], officialChecks: [], officialCalendars: [], legacyRegionalIssues: [], publishedCalendars: [] };
 let shardCount = 0;
@@ -155,7 +172,7 @@ let rowCount = 0;
 for (const code of codes) {
   await mkdir(resolve(staging, 'holidays', code));
   for (let year = MIN_YEAR; year <= MAX_YEAR; year++) {
-    let candidate, identityShard;
+    let candidate, identityShard, publicRows, regionalLedger;
     try {
       const claims = [];
       candidate = generateCountryYear(Engine, code, year, countryName(code), { onClaim: claim => claims.push(claim) });
@@ -163,6 +180,8 @@ for (const code of codes) {
       const calculated = getCulturalObservances(year, code);
       candidate = appendObservances(candidate, calculated);
       identityShard = buildIdentityShard(candidate, claims, calculated);
+      publicRows = adoptIdentityRows(candidate.holidays.map(toShardRow), identityShard);
+      regionalLedger = buildRegionalLedger(identityShard, publicRows, reviewIndex.get(`${code}/${year}`) ?? []);
     } catch (error) {
       failures.push(`${code} ${year}: ${error.message}`);
       continue;
@@ -171,10 +190,13 @@ for (const code of codes) {
     // graph in memory or ship it in public/data.
     await appendFile(identityStaging, canonicalJson(identityShard));
     addIdentityShard(identitySummary, identityShard);
+    const review = addRegionalShard(regionalSummary, regionalLedger, candidate.jurisdictionInventory);
+    if (review.blocked.length) regionalReviewQueue.push(review);
     if (candidate.issues.length) report.reviewSignals.push({ country: code, year, issues: candidate.issues });
     report.officialChecks.push(...checkOfficial(candidate, officialChecks));
     const shard = {
       schema: SCHEMA,
+      identityRegistry: IDENTITY_REGISTRY,
       country: code,
       countryName: countryName(code),
       year,
@@ -182,7 +204,8 @@ for (const code of codes) {
       sourceVersion: SOURCE_VERSION,
       license: LICENSE,
       jurisdictionInventory: candidate.jurisdictionInventory,
-      holidays: candidate.holidays.map(toShardRow)
+      regionalLedger,
+      holidays: publicRows
     };
     report.legacyRegionalIssues.push(...auditLegacyRegionalRows(shard));
     for (const spec of officialCalendars.filter(spec => spec.country === code && spec.year === year)) {
@@ -235,6 +258,10 @@ await writeFile(resolve(staging, 'ATTRIBUTION.txt'), [
 
 const manifest = {
   schema: SCHEMA,
+  identityRegistry: IDENTITY_REGISTRY,
+  regionalSchema: REGIONAL_SCHEMA,
+  regionalVariantCount: regionalSummary.variants,
+  regionalPathYears: regionalSummary.pathYears,
   source: SOURCE,
   sourceVersion: SOURCE_VERSION,
   license: LICENSE,
@@ -247,6 +274,14 @@ const manifest = {
 await rename(identityStaging, identityPath);
 identityDigest = await hashIdentityEvidence(identityPath);
 report.identityAudit = { ...identitySummary, sha256: identityDigest };
+if (!validRegistry(registry, report.identityAudit, manifest, identityDigest)) {
+  failures.push('identity registry drift: review the new evidence and UID migration before publishing');
+}
+report.regionalAudit = regionalSummary;
+report.regionalReviewQueue = regionalReviewQueue;
+if (!validRegionalRegistry(registry, regionalSummary, manifest, report.identityAudit, reviews)) {
+  failures.push('regional ledger or review registry drift: inspect the exact-path review queue before publishing');
+}
 report.manifest = manifest;
 report.failures = failures;
 report.qualityAudit = summarizeQualityReport(report);
@@ -258,6 +293,8 @@ const extraOfficial = report.officialCalendars.reduce((sum, entry) => sum + entr
 console.log(`Generated ${shardCount} shards (${codes.length} countries x ${MAX_YEAR - MIN_YEAR + 1} years, ${rowCount} rows) in ${((Date.now() - started) / 1000).toFixed(1)}s.`);
 console.log(`Review signals: ${issueCount} generator issues in ${report.reviewSignals.length} shards, ${extraOfficial} extra official-calendar dates. Report: ${relative(root, reportPath)}`);
 console.log(`Identity candidates: ${identitySummary.candidates} candidates, ${identitySummary.sourceClaims} path claims, ${identitySummary.publishedReviewRows} published rows need identity review. Evidence: ${relative(root, identityPath)}`);
+
+console.log(`Regional ledger: ${regionalSummary.variants} canonical variants, ${regionalSummary.newVariants} new UIDs, ${regionalSummary.publicReady}/${regionalSummary.pathYears} rule-predicted public path-years ready.`);
 
 if (failures.length) {
   await rm(staging, { recursive: true, force: true });

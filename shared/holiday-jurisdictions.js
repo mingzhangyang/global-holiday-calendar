@@ -60,9 +60,9 @@ export function parseJurisdictionSelection(params, countries) {
 }
 
 /**
- * Public release gate: v2 cannot encode child exclusions, conflicting legal
- * variants or regional aliases. Keep the internal parser and selector for
- * H2.2-B, but never publish a selected-region calendar from this schema.
+ * Explicit rule-predicted mode. The exact-path v3 ledger, not this parser,
+ * decides whether a region calendar is structurally complete. Ordinary
+ * jurisdiction requests stay gated until the product exposes that mode.
  * @param {URLSearchParams} params
  * @param {string[]} countries
  * @returns {{jurisdiction: string | null, error: string | null, status: number}}
@@ -70,9 +70,13 @@ export function parseJurisdictionSelection(params, countries) {
 export function parsePublicJurisdictionSelection(params, countries) {
   const selection = parseJurisdictionSelection(params, countries);
   if (selection.error) return { ...selection, status: 400 };
-  if (selection.jurisdiction) return {
+  const modes = params.getAll('regionMode');
+  if (modes.length && (modes.length !== 1 || modes[0] !== 'rule-predicted' || !selection.jurisdiction)) {
+    return { jurisdiction: null, error: 'Select one jurisdiction with regionMode=rule-predicted.', status: 400 };
+  }
+  if (selection.jurisdiction && !modes.length) return {
     jurisdiction: null,
-    error: 'Regional calendars are not yet available; jurisdiction exceptions and legal variants are pending.',
+    error: 'Regional calendars are not yet available without explicit regionMode=rule-predicted.',
     status: 503
   };
   return { ...selection, status: 200 };

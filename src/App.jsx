@@ -28,6 +28,7 @@ import { getCountryDisplayName, getCountryFlag, toCountryCode } from './services
 import { getScopeForCategory, matchesCategory } from './utils/categoryUtils';
 import { getHolidayType } from './utils/holidayColors';
 import { parseDateKey } from './utils/dateUtils';
+import { resolveSharedHoliday } from './utils/calendarExport';
 
 const AboutModal = lazy(() => import('./components/AboutModal'));
 const HolidayModal = lazy(() => import('./components/HolidayModal'));
@@ -50,7 +51,7 @@ const SHARED_HOLIDAY = (() => {
     return null;
   }
 
-  return { name, date, country };
+  return { name, date, country, id: params.get('holidayId') };
 })();
 
 function App() {
@@ -156,18 +157,11 @@ function App() {
         { scope: 'all' }
       );
 
-      const targetName = SHARED_HOLIDAY.name.toLowerCase();
-      const holiday = holidays.find(candidate => {
-        const names = [candidate.name, candidate.localName]
-          .filter(Boolean)
-          .map(value => String(value).trim().toLowerCase());
-
-        return candidate.date === SHARED_HOLIDAY.date && names.includes(targetName);
-      });
+      const holiday = resolveSharedHoliday(holidays, SHARED_HOLIDAY);
 
       if (!isActive || !holiday) return;
 
-      openHoliday({ holiday, date: parseDateKey(SHARED_HOLIDAY.date) });
+      openHoliday({ holiday, date: parseDateKey(holiday.date) });
     };
 
     openSharedHoliday().catch(error => {

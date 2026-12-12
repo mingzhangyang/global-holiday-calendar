@@ -26,6 +26,15 @@ export interface CulturalInfo {
 
 export interface Holiday {
   id?: string;
+  legacyId?: string;
+  icsUid?: string;
+  verification?: 'rule-predicted';
+  applicability?: 'exact-engine-path';
+  jurisdiction?: string;
+  sourceKey?: string;
+  reviewReasons?: string[];
+  identity?: { status: 'adopted'; holidayKey: string; occurrenceId: string; role: 'nominal' | 'substitute' | 'observance'; slot: number }
+    | { status: 'needs-review'; candidateIds: string[]; reasons: string[] };
   name: string;
   localName?: string;
   /** Calendar date, always YYYY-MM-DD. */
@@ -66,6 +75,7 @@ export type HolidayDataStatus = 'complete' | 'partial' | 'unavailable' | 'unsupp
 
 export interface HolidayDataQuality {
   status: HolidayDataStatus;
+  verification?: 'rule-predicted';
   updatedAt?: string;
   sources?: Record<string, string>;
 }

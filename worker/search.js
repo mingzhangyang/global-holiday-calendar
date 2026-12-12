@@ -21,7 +21,7 @@ export async function handleHolidaySearch(request, env) {
   }
 
   const query = (url.searchParams.get('q') || '').trim().toLowerCase();
-  if (query.length < MIN_QUERY_LENGTH && !url.searchParams.has('jurisdiction')) {
+  if (query.length < MIN_QUERY_LENGTH && !url.searchParams.has('jurisdiction') && !url.searchParams.has('regionMode')) {
     return jsonResponse({ query, results: [], total: 0, qualityByCountry: {} }, 'no-store');
   }
 
@@ -39,7 +39,7 @@ export async function handleHolidaySearch(request, env) {
 
   const perCountry = await Promise.all(requested.map(async code => {
     try {
-      return { code, ...await getCountryHolidayData(year, code, env) };
+      return { code, ...await getCountryHolidayData(year, code, env, { jurisdiction, scope }) };
     } catch (error) {
       console.warn(`Search skipped ${code}:`, error.message);
       return { code, holidays: [], quality: { status: 'unavailable' } };
@@ -57,7 +57,7 @@ export async function handleHolidaySearch(request, env) {
   }
   const results = perCountry
     .flatMap(entry => entry.quality.status === 'complete' || !jurisdiction
-      ? selectHolidayRows(entry.holidays, scope, jurisdiction, entry.jurisdictionInventory) : [])
+      ? (jurisdiction ? entry.holidays : selectHolidayRows(entry.holidays, scope)) : [])
     .filter(holiday => query.length >= MIN_QUERY_LENGTH && (
       holiday.name?.toLowerCase().includes(query) ||
       holiday.localName?.toLowerCase().includes(query)
