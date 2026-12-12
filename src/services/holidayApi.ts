@@ -494,7 +494,7 @@ export async function fetchHolidayInfo(
     }
 
     const data = await response.json();
-    return data.background;
+    return isValidHolidayInfo(data?.background) ? data.background : null;
   } catch (error) {
     console.error('Error fetching holiday info:', error);
     return null;
@@ -502,25 +502,34 @@ export async function fetchHolidayInfo(
 }
 
 const INFO_CACHE_DURATION = 7 * 24 * 60 * 60 * 1000; // 7 days
+const MAX_INFO_LENGTH = 12000;
 
-function getInfoCacheKey(holidayName: string, country: string, language: string): string {
-  return `holiday-info-${holidayName}-${country}-${language}`;
+function isValidHolidayInfo(info: unknown): info is string {
+  return typeof info === 'string' && info.trim().length > 0 && info.length <= MAX_INFO_LENGTH;
+}
+
+// Discard legacy entries whose identity was not validated by the Worker.
+function getInfoCacheKey(holidayName: string, country: string, language: string, date?: string): string {
+  const year = date ? date.slice(0, 4) : String(new Date().getUTCFullYear());
+  return `holiday-info-v2:${JSON.stringify([holidayName, country, language, year])}`;
 }
 
 /**
  * Read cached AI-generated holiday info from localStorage, or null if absent/expired.
  */
-export function readCachedHolidayInfo(holidayName: string, country: string, language: string): string | null {
+export function readCachedHolidayInfo(holidayName: string, country: string, language: string, date?: string): string | null {
   if (typeof window === 'undefined') {
     return null;
   }
 
   try {
-    const cacheKey = getInfoCacheKey(holidayName, country, language);
+    const cacheKey = getInfoCacheKey(holidayName, country, language, date);
     const cachedData = window.localStorage.getItem(cacheKey);
     const cachedTimestamp = window.localStorage.getItem(`${cacheKey}-timestamp`);
-    const isExpired = cachedTimestamp && (Date.now() - parseInt(cachedTimestamp)) > INFO_CACHE_DURATION;
-    return cachedData && !isExpired ? cachedData : null;
+    const timestamp = cachedTimestamp ? Number(cachedTimestamp) : NaN;
+    const age = Date.now() - timestamp;
+    return isValidHolidayInfo(cachedData) && Number.isFinite(timestamp) && age >= 0 && age <= INFO_CACHE_DURATION
+      ? cachedData : null;
   } catch (error) {
     console.warn('Error reading cached holiday info:', error);
     return null;
@@ -534,14 +543,15 @@ export function writeCachedHolidayInfo(
   holidayName: string,
   country: string,
   language: string,
-  info: string
+  info: string,
+  date?: string
 ): void {
-  if (typeof window === 'undefined') {
+  if (typeof window === 'undefined' || !isValidHolidayInfo(info)) {
     return;
   }
 
   try {
-    const cacheKey = getInfoCacheKey(holidayName, country, language);
+    const cacheKey = getInfoCacheKey(holidayName, country, language, date);
     window.localStorage.setItem(cacheKey, info);
     window.localStorage.setItem(`${cacheKey}-timestamp`, Date.now().toString());
   } catch (error) {

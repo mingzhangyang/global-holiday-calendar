@@ -44,7 +44,7 @@ const HolidayModal = ({ date, holidays, onClose }) => {
   useEffect(() => {
     holidays.forEach((holiday, index) => {
       if ((holiday.jurisdiction && holiday.verification === 'rule-predicted') || holiday.officialEvidence) return;
-      const cached = readCachedHolidayInfo(holiday.name, holiday.countryCode || holiday.country, language);
+      const cached = readCachedHolidayInfo(holiday.name, holiday.countryCode || holiday.country, language, holiday.date);
       if (cached) {
         setDetailedInfo(previous => ({ ...previous, [index]: cached }));
       }
@@ -70,7 +70,7 @@ const HolidayModal = ({ date, holidays, onClose }) => {
     const countryKey = holiday.countryCode || holiday.country;
 
     if (!isRefresh) {
-      const cached = readCachedHolidayInfo(holiday.name, countryKey, language);
+      const cached = readCachedHolidayInfo(holiday.name, countryKey, language, holiday.date);
       if (cached) {
         setDetailedInfo(previous => ({ ...previous, [index]: cached }));
         return;
@@ -89,7 +89,7 @@ const HolidayModal = ({ date, holidays, onClose }) => {
 
       if (info) {
         setDetailedInfo(previous => ({ ...previous, [index]: info }));
-        writeCachedHolidayInfo(holiday.name, countryKey, language, info);
+        writeCachedHolidayInfo(holiday.name, countryKey, language, info, holiday.date);
 
         if (!isRefresh) {
           setShowScrollHint(index);
