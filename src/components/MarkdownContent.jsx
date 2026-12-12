@@ -20,7 +20,9 @@ const COMPONENTS = {
 };
 
 const MarkdownContent = ({ children }) => (
-  <ReactMarkdown components={COMPONENTS}>{children}</ReactMarkdown>
+  <ReactMarkdown components={COMPONENTS} skipHtml disallowedElements={['img', 'a']} unwrapDisallowed>
+    {children}
+  </ReactMarkdown>
 );
 
 export default MarkdownContent;

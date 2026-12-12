@@ -37,7 +37,7 @@ describe('holidayApi - AI info caching', () => {
   });
 
   it('returns null for expired AI info cache entries', () => {
-    const cacheKey = 'holiday-info-Old Holiday-US-en';
+    const cacheKey = `holiday-info-v2:${JSON.stringify(['Old Holiday', 'US', 'en', String(new Date().getUTCFullYear())])}`;
     globalThis.localStorage.setItem(cacheKey, 'Old cached info');
     globalThis.localStorage.setItem(
       `${cacheKey}-timestamp`,
@@ -45,6 +45,26 @@ describe('holidayApi - AI info caching', () => {
     );
 
     expect(readCachedHolidayInfo('Old Holiday', 'US', 'en')).toBeNull();
+  });
+
+  it('isolates country and year, and ignores legacy AI entries', () => {
+    globalThis.localStorage.setItem('holiday-info-Test Holiday-US-en', 'Old unvalidated background');
+    globalThis.localStorage.setItem('holiday-info-Test Holiday-US-en-timestamp', String(Date.now()));
+    expect(readCachedHolidayInfo('Test Holiday', 'US', 'en', '2026-01-01')).toBeNull();
+    writeCachedHolidayInfo('Test Holiday', 'US', 'en', 'US in 2026', '2026-01-01');
+    expect(readCachedHolidayInfo('Test Holiday', 'US', 'en', '2026-01-02')).toBe('US in 2026');
+    expect(readCachedHolidayInfo('Test Holiday', 'US', 'en', '2027-01-01')).toBeNull();
+    expect(readCachedHolidayInfo('Test Holiday', 'GB', 'en', '2026-01-01')).toBeNull();
+  });
+
+  it('rejects missing and invalid timestamps and oversized backgrounds', () => {
+    const key = `holiday-info-v2:${JSON.stringify(['Test Holiday', 'US', 'en', '2026'])}`;
+    globalThis.localStorage.setItem(key, 'cached');
+    expect(readCachedHolidayInfo('Test Holiday', 'US', 'en', '2026-01-01')).toBeNull();
+    globalThis.localStorage.setItem(`${key}-timestamp`, 'NaN');
+    expect(readCachedHolidayInfo('Test Holiday', 'US', 'en', '2026-01-01')).toBeNull();
+    writeCachedHolidayInfo('Oversized', 'US', 'en', 'x'.repeat(12001), '2026-01-01');
+    expect(readCachedHolidayInfo('Oversized', 'US', 'en', '2026-01-01')).toBeNull();
   });
 });
 
