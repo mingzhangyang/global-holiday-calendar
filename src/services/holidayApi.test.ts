@@ -170,6 +170,19 @@ describe('mergeAcrossCountries', () => {
     expect(merged.filter(row => row.global === false).map(row => row.jurisdictions)).toEqual([['US/CA'], ['GB/SCT']]);
   });
 
+  it('keeps distinct same-country canonical IDs inside cross-country display groups', () => {
+    const common = { name: 'Same Day', date: '2027-01-01', global: true };
+    const merged = mergeAcrossCountries(asHolidays([
+      { ...common, id: 'first-us', countryCode: 'US' },
+      { ...common, id: 'first-gb', countryCode: 'GB' },
+      { ...common, id: 'second-gb', countryCode: 'GB' },
+      { ...common, id: 'first-gb', countryCode: 'GB' },
+      { ...common, id: 'second-us', countryCode: 'US' }
+    ]));
+    expect(merged.map(row => row.id)).toEqual(['first-us', 'second-gb']);
+    expect(merged.map(row => row.countryCodes)).toEqual([['US', 'GB'], ['GB', 'US']]);
+  });
+
   it('keeps different holidays that fall on the same date apart', () => {
     const merged = mergeAcrossCountries(asHolidays([
       { name: 'Constitution Day', date: '2026-05-03', countryCode: 'PL', countryCodes: ['PL'] },

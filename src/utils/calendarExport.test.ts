@@ -6,7 +6,8 @@ import {
   generateIcsContent,
   buildHolidayUid,
   escapeIcsText,
-  buildHolidayShareUrl
+  buildHolidayShareUrl,
+  resolveSharedHoliday
 } from './calendarExport';
 
 describe('calendarExport - compact dates', () => {
@@ -73,6 +74,14 @@ describe('calendarExport - iCal (.ics) file generation', () => {
       .toBe(generateIcsContent(holiday).match(/^UID:.*$/m)?.[0]);
   });
 
+  it('exports the assigned subscription UID rather than the mutable date/name UID', () => {
+    const holiday = { name: 'Renamed Day', date: '2027-01-02', countryCode: 'US',
+      icsUid: '20270101-Old%20Day-US@global-holiday-calendar' };
+    expect(buildHolidayUid(holiday)).toBe(holiday.icsUid);
+    expect(generateIcsContent(holiday)).toContain('UID:' + holiday.icsUid);
+    expect(buildHolidayUid({ ...holiday, icsUid: 'invalid\r\nSUMMARY:bad' })).not.toContain('\r\n');
+  });
+
   it('escapes RFC 5545 TEXT punctuation and line breaks', () => {
     const holiday = {
       name: 'Founders, Day; 2026\\edition',
@@ -129,5 +138,24 @@ describe('calendarExport - sharing', () => {
     ));
 
     expect(url.searchParams.get('country')).toBe('DE');
+  });
+});
+
+describe('canonical holiday share identity', () => {
+  const id = 'ev1-' + 'a'.repeat(64);
+  const identity = { status: 'adopted' as const, holidayKey: 'hk1-' + 'b'.repeat(64),
+    occurrenceId: 'oc1-' + 'c'.repeat(64), role: 'nominal' as const, slot: 1 };
+  const holiday = { id, identity, name: 'Renamed', date: '2027-01-02', countryCode: 'US' };
+  it('writes a canonical ID and removes a stale one when sharing a legacy record', () => {
+    const link = new URL(buildHolidayShareUrl(holiday, 'https://example.com/?holidayId=old'));
+    expect(link.searchParams.get('holidayId')).toBe(id);
+    const legacy = new URL(buildHolidayShareUrl({ name: 'Old', date: '2027-01-01' }, link.toString()));
+    expect(legacy.searchParams.has('holidayId')).toBe(false);
+  });
+  it('resolves the canonical ID despite name/date changes and never guesses another identity', () => {
+    const other = { ...holiday, id: 'ev1-' + 'd'.repeat(64), name: 'Old', date: '2027-01-01' };
+    expect(resolveSharedHoliday([other, holiday], { id, name: 'Old', date: '2027-01-01' })).toBe(holiday);
+    expect(resolveSharedHoliday([other], { id, name: 'Old', date: '2027-01-01' })).toBeUndefined();
+    expect(resolveSharedHoliday([other], { name: 'Old', date: '2027-01-01' })).toBe(other);
   });
 });

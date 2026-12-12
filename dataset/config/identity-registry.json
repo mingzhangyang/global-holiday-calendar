@@ -1,0 +1,31 @@
+{
+  "version": "h2-b2-identity-registry-v1",
+  "policy": "adopt-reciprocal-one-to-one-with-no-review-reasons; hold-all-others",
+  "sourceVersion": "3.26.0",
+  "baselineCommit": "58dcd173db40361543736615096a8d919fcc43eb",
+  "baselineArtifact": 16590357040,
+  "baselineRun": 48914279964,
+  "evidenceSha256": "dd9caf2419a1b5380efea133a379dff5fdc4cad14cf05066103c48dd46753c4e",
+  "countries": 199,
+  "shards": 4179,
+  "rows": 95479,
+  "adopted": 90938,
+  "held": 4541,
+  "candidates": 95216,
+  "sourceClaims": 218615,
+  "calculatedClaims": 17913,
+  "regionalPolicy": {
+    "schema": "global-holiday-regional-ledger-v1",
+    "variants": 118719,
+    "retainedVariants": 90938,
+    "newVariants": 27781,
+    "legacyRetained": 90938,
+    "legacySeparated": 4541,
+    "pathYears": 7875,
+    "publicReady": 5809,
+    "publicBlocked": 2066,
+    "allReady": 5319,
+    "allBlocked": 2556,
+    "reviewedDecisions": 0
+  }
+}

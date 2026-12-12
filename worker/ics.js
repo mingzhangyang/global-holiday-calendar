@@ -8,6 +8,7 @@ import { getCountryName, parseCountryParams } from './countries.js';
 import { normalizeScopeParam } from '../shared/holiday-taxonomy.js';
 import { parsePublicJurisdictionSelection, selectHolidayRows } from '../shared/holiday-jurisdictions.js';
 import { compactDate, escapeIcsText, nextDayCompact, serializeIcsLines } from '../shared/ics-format.js';
+import { subscriptionUid } from '../shared/public-identity.js';
 
 const MAX_YEARS = 3;
 const DEFAULT_YEARS = 2;
@@ -39,12 +40,15 @@ export async function handleIcsFeed(request, env) {
 
   const collected = await Promise.all(years.flatMap(year => countryCodes.map(async code => {
     try {
-      return await getCountryHolidayData(year, code, env);
+      return await getCountryHolidayData(year, code, env, { jurisdiction, scope });
     } catch (error) {
       console.warn(`ICS feed skipped ${code} ${year}:`, error.message);
       return { holidays: [], quality: { status: 'unavailable' } };
     }
   })));
+  if (jurisdiction && collected.every(result => result.jurisdictionInventory && !result.jurisdictionInventory.includes(jurisdiction))) {
+    return invalidJurisdiction('Unknown jurisdiction for the requested country');
+  }
   // Never send a successful but truncated subscription snapshot: a calendar
   // client may remove previously imported events that disappear from the feed.
   if (collected.some(result => result.quality.status !== 'complete')) {
@@ -63,10 +67,10 @@ export async function handleIcsFeed(request, env) {
     }
     return invalidJurisdiction('Unknown jurisdiction for the requested country');
   }
-  const holidays = collected.flatMap(result => selectHolidayRows(result.holidays, scope, jurisdiction, result.jurisdictionInventory))
+  const holidays = collected.flatMap(result => jurisdiction ? result.holidays : selectHolidayRows(result.holidays, scope))
     .sort((a, b) => a.date.localeCompare(b.date));
 
-  const calendarName = `${countryCodes.map(getCountryName).join(', ')}${jurisdiction ? ` (${jurisdiction})` : ''} holidays`;
+  const calendarName = `${countryCodes.map(getCountryName).join(', ')}${jurisdiction ? ` (${jurisdiction}, rule-predicted)` : ''} holidays`;
   const body = buildCalendar(holidays, calendarName);
   const filename = `holidays-${(jurisdiction || countryCodes.join('-')).replaceAll('/', '-').toLowerCase()}.ics`;
 
@@ -105,7 +109,7 @@ export function buildCalendar(holidays, calendarName) {
 
     lines.push(
       'BEGIN:VEVENT',
-      `UID:${compactDate(holiday.date)}-${encodeURIComponent(String(holiday.name).trim())}-${holiday.countryCode}@global-holiday-calendar`,
+      `UID:${subscriptionUid(holiday)}`,
       `DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${compactDate(holiday.date)}`,
       `DTEND;VALUE=DATE:${nextDayCompact(holiday.date)}`,
@@ -113,7 +117,7 @@ export function buildCalendar(holidays, calendarName) {
       `DESCRIPTION:${escapeIcsText(holiday.description || summary)}`,
       `LOCATION:${escapeIcsText(holiday.country || holiday.countryCode)}`,
       `CATEGORIES:${escapeIcsText(holiday.type || 'holiday')}`,
-      'STATUS:CONFIRMED',
+      holiday.verification === 'rule-predicted' ? 'STATUS:TENTATIVE' : 'STATUS:CONFIRMED',
       'TRANSP:TRANSPARENT',
       'END:VEVENT'
     );

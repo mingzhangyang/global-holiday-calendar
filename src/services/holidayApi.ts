@@ -36,7 +36,7 @@ const HOLIDAYS_WORKER_URL = '/api/holidays';
 const HOLIDAY_INFO_WORKER_URL = '/api/holiday-info';
 
 const CACHE_DURATION = 24 * 60 * 60 * 1000;
-const CACHE_STORAGE_PREFIX = 'holiday-cache-v5';
+const CACHE_STORAGE_PREFIX = 'holiday-cache-v6';
 
 const memoryCache = new Map<string, CacheEntry>();
 const inFlightRequests = new Map<string, Promise<CountryResult>>();
@@ -297,20 +297,30 @@ function normalizeName(name: unknown): string {
  * This is presentation grouping, not canonical event identity.
  */
 export function mergeAcrossCountries(holidays: Holiday[]): Holiday[] {
-  const byKey = new Map<string, Holiday>();
+  type DisplayGroup = { holiday: Holiday; idsByCountry: Map<string, string | undefined> };
+  const byKey = new Map<string, DisplayGroup[]>();
+  const ordered: DisplayGroup[] = [];
 
   holidays.forEach(holiday => {
     const key = JSON.stringify([holiday.date, normalizeName(holiday.name), holiday.type, holiday.scope,
       holiday.legalNature, holiday.providerType, holiday.substitute === true,
       holiday.global === false ? [holiday.countryCode, holiday.id ?? [...(holiday.jurisdictions ?? [])].sort()] : null]);
-    const existing = byKey.get(key);
-
-    if (!existing) {
-      byKey.set(key, { ...holiday, countryCodes: [...new Set(holiday.countryCodes || [holiday.countryCode])] });
+    const countryCodes = [...new Set(holiday.countryCodes || [holiday.countryCode])];
+    const groups = byKey.get(key) ?? [];
+    // Group display across countries, not distinct identities within one country.
+    const group = groups.find(candidate => countryCodes.every(code =>
+      !candidate.idsByCountry.has(code) || candidate.idsByCountry.get(code) === holiday.id));
+    if (!group) {
+      const created = { holiday: { ...holiday, countryCodes },
+        idsByCountry: new Map(countryCodes.map(code => [code, holiday.id])) };
+      groups.push(created);
+      byKey.set(key, groups);
+      ordered.push(created);
       return;
     }
-
-    existing.countryCodes = [...new Set([...existing.countryCodes, ...(holiday.countryCodes || [holiday.countryCode])])];
+    const existing = group.holiday;
+    for (const code of countryCodes) group.idsByCountry.set(code, holiday.id);
+    existing.countryCodes = [...new Set([...existing.countryCodes, ...countryCodes])];
     if (existing.jurisdictions || holiday.jurisdictions) {
       existing.jurisdictions = [...new Set([...(existing.jurisdictions ?? []), ...(holiday.jurisdictions ?? [])])].sort();
     }
@@ -318,7 +328,7 @@ export function mergeAcrossCountries(holidays: Holiday[]): Holiday[] {
     existing.culturalInfo = existing.culturalInfo || holiday.culturalInfo;
   });
 
-  return [...byKey.values()];
+  return ordered.map(group => group.holiday);
 }
 
 function groupByDate(

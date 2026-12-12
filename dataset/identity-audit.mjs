@@ -9,6 +9,9 @@ import { parseArgs } from 'node:util';
 import { assert, canonicalJson, eventUid, isCountry, isYear, isDate, nonempty, SCHEMA, SOURCE, sortUnique } from './lib/contract.mjs';
 import { validJurisdictionInventory } from '../shared/holiday-jurisdictions.js';
 import { readSnapshot } from './lib/dataset-diff.mjs';
+import { PUBLIC_SCHEMA } from '../shared/public-identity.js';
+import { verifyRegionalLedger, newRegionalSummary, addRegionalShard, regionalReviewIndex, validRegionalRegistry } from './lib/regional-adoption.mjs';
+import { legacyIdentityRow, verifyIdentityProjection, validRegistry } from './lib/identity-adoption.mjs';
 import { IDENTITY_SCHEMA, newIdentitySummary, addIdentityShard, hashIdentityEvidence, validIdentitySummary } from './lib/identity-candidates.mjs';
 
 const { values, positionals } = parseArgs({
@@ -26,15 +29,40 @@ assert(Array.isArray(report.failures) && report.failures.length === 0 &&
 // The report and NDJSON may agree with each other while naming the wrong
 // public identities. Bind both to the independently read generated assets.
 const snapshot = await readSnapshot(values['public-data']);
-assert(snapshot.manifest.schema === SCHEMA && canonicalJson(snapshot.manifest) === canonicalJson(report.manifest), 'identity report/public manifest mismatch');
+assert([SCHEMA, PUBLIC_SCHEMA].includes(snapshot.manifest.schema) && canonicalJson(snapshot.manifest) === canonicalJson(report.manifest), 'identity report/public manifest mismatch');
+const adopted = snapshot.manifest.schema === PUBLIC_SCHEMA;
+const registry = adopted ? JSON.parse(await readFile(new URL('./config/identity-registry.json', import.meta.url), 'utf8')) : null;
+const reviews = adopted ? JSON.parse(await readFile(new URL('./config/regional-reviews.json', import.meta.url), 'utf8')) : null;
+const reviewIndex = adopted ? regionalReviewIndex(reviews) : new Map();
+const regionalSummary = newRegionalSummary(), regionalReviewQueue = [], variantUids = new Set(), publicUids = new Set();
+if (adopted) assert(validRegistry(registry, report.identityAudit, snapshot.manifest, digest), 'identity registry mismatch');
 const summary = newIdentitySummary(), seen = new Set(), selected = [];
 for await (const line of createInterface({ input: createReadStream(path), crlfDelay: Infinity })) {
   const shard = JSON.parse(line);
   const key = `${shard.country}/${shard.year}`;
   assert(shard.schema === IDENTITY_SCHEMA && isCountry(shard.country) && Number.isInteger(shard.year) &&
     !seen.has(key) && Array.isArray(shard.records) && Array.isArray(shard.migration), `invalid evidence shard: ${key}`);
-  const publicRows = snapshot.shards.get(key), inventory = snapshot.inventories.get(key);
-  assert(publicRows, `unexpected evidence shard: ${key}`);
+  const actualRows = snapshot.shards.get(key), inventory = snapshot.inventories.get(key);
+  assert(actualRows, `unexpected evidence shard: ${key}`);
+  if (adopted) {
+    const rows = [...actualRows.values()];
+    verifyIdentityProjection(rows, shard);
+    const ledger = snapshot.regionalLedgers.get(key);
+    verifyRegionalLedger(ledger, shard, rows, reviewIndex.get(key) ?? []);
+    const review = addRegionalShard(regionalSummary, ledger, inventory);
+    if (review.blocked.length) regionalReviewQueue.push(review);
+    for (const row of rows) {
+      assert(!publicUids.has(row.icsUid), 'duplicate public UID across shards');
+      publicUids.add(row.icsUid);
+    }
+    for (const row of ledger.records) {
+      assert(!variantUids.has(row.icsUid), 'duplicate canonical UID across shards');
+      variantUids.add(row.icsUid);
+    }
+  }
+  const publicRows = adopted
+    ? new Map([...actualRows.values()].map(legacyIdentityRow).map(row => [row.id, row]))
+    : actualRows;
   assert(validJurisdictionInventory(shard.country, shard.jurisdictionInventory) &&
     canonicalJson(sortUnique(shard.jurisdictionInventory)) === canonicalJson(inventory), `identity jurisdiction inventory mismatch: ${key}`);
   seen.add(key);
@@ -99,5 +127,13 @@ for await (const line of createInterface({ input: createReadStream(path), crlfDe
 }
 assert(seen.size === snapshot.shards.size, 'identity coverage mismatch');
 assert(canonicalJson({ ...summary, sha256: digest }) === canonicalJson(report.identityAudit), 'identity summary mismatch');
+if (adopted) {
+  assert(validRegionalRegistry(registry, regionalSummary, snapshot.manifest, summary, reviews), 'regional registry mismatch');
+  assert(canonicalJson(regionalSummary) === canonicalJson(report.regionalAudit) &&
+    canonicalJson(regionalReviewQueue) === canonicalJson(report.regionalReviewQueue), 'regional audit report mismatch');
+  for (const ledger of snapshot.regionalLedgers.values()) for (const row of ledger.records) {
+    assert(publicUids.has(row.icsUid) === (row.allocation === 'retained'), 'canonical UID overlaps a different historical allocation');
+  }
+}
 assert(country === undefined || selected.length > 0, 'requested country-year not covered');
-console.log(JSON.stringify({ identityAudit: report.identityAudit, ...(country ? { selected } : {}) }, null, 2));
+console.log(JSON.stringify({ identityAudit: report.identityAudit, ...(adopted ? { regionalAudit: regionalSummary } : {}), ...(country ? { selected } : {}) }, null, 2));

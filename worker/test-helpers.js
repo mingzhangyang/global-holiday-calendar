@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import { SCHEMA } from '../dataset/lib/contract.mjs';
+import { PUBLIC_SCHEMA, IDENTITY_REGISTRY, legacySubscriptionUid } from '../shared/public-identity.js';
 import { countryDefaultScope, legalNatureFor } from '../shared/holiday-jurisdictions.js';
 
 /** An execution context whose waitUntil does nothing, for handler tests. */
@@ -28,14 +28,20 @@ export function holiday(date, name, overrides = {}) {
 /** One country-year shard as dataset/build.mjs writes it. A nationwide row
  * without jurisdictions gets the country's own, as the generator writes it. */
 export function shard(country, year, holidays, countryName = country, inventory) {
-  holidays = holidays.map(row => row.global && !row.jurisdictions?.length ? { ...row, jurisdictions: [country] } : row);
+  holidays = holidays.map(row => {
+    const normalized = row.global && !row.jurisdictions?.length ? { ...row, jurisdictions: [country] } : row;
+    return { legacyId: normalized.id, icsUid: legacySubscriptionUid({ ...normalized, countryCode: country }),
+      identity: { status: 'needs-review', candidateIds: ['ev1-' + 'a'.repeat(64)], reasons: ['fixture'] },
+      ...normalized };
+  });
   const paths = new Set([country]);
   for (const row of holidays) for (const path of row.jurisdictions ?? []) {
     const parts = path.split('/');
     for (let i = 1; i <= parts.length; i++) paths.add(parts.slice(0, i).join('/'));
   }
   return {
-    schema: SCHEMA,
+    schema: PUBLIC_SCHEMA,
+    identityRegistry: IDENTITY_REGISTRY,
     jurisdictionInventory: inventory ?? [...paths].sort(),
     country,
     countryName,

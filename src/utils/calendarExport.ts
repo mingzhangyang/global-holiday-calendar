@@ -2,6 +2,7 @@
 
 import type { HolidayLike } from '../types';
 import { compactDate, escapeIcsText, nextDayCompact, serializeIcsLines } from '../../shared/ics-format.js';
+import { isSafeCalendarUid } from '../../shared/public-identity.js';
 
 export { escapeIcsText };
 
@@ -11,11 +12,11 @@ type ExportableHoliday = HolidayLike & { date: string };
 export const formatCompactDate = compactDate;
 
 /**
- * Build a stable UID from the holiday's date, name, and country.
- * URL encoding keeps the UID safe even when a holiday contains punctuation
- * or non-Latin characters.
+ * Prefer the allocated subscription UID for dataset records. Older ad-hoc
+ * records keep the historical browser export fallback.
  */
 export function buildHolidayUid(holiday: ExportableHoliday): string {
+  if (isSafeCalendarUid(holiday.icsUid)) return holiday.icsUid;
   const date = formatCompactDate(holiday.date);
   const name = encodeURIComponent(String(holiday.name || 'Holiday').trim());
   const country = encodeURIComponent(
@@ -70,7 +71,7 @@ export function generateIcsContent(holiday: ExportableHoliday): string {
     `SUMMARY:${cleanSummary}`,
     `DESCRIPTION:${cleanDesc}`,
     `LOCATION:${cleanLocation}`,
-    'STATUS:CONFIRMED',
+    holiday.verification === 'rule-predicted' ? 'STATUS:TENTATIVE' : 'STATUS:CONFIRMED',
     'TRANSP:TRANSPARENT',
     'END:VEVENT',
     'END:VCALENDAR'
@@ -121,12 +122,16 @@ export function buildHolidayShareUrl(holiday: ExportableHoliday, shareUrl?: stri
     const url = new URL(rawUrl, baseUrl);
 
     url.searchParams.delete('holiday');
+    url.searchParams.delete('holidayId');
     url.searchParams.delete('date');
     url.searchParams.delete('country');
 
     const date = String(holiday.date || '').split('T')[0];
     url.searchParams.set('holiday', holiday.name || holiday.localName || '');
     url.searchParams.set('date', date);
+    if (holiday.identity?.status === 'adopted' && typeof holiday.id === 'string' && /^ev1-[a-f0-9]{64}$/.test(holiday.id)) {
+      url.searchParams.set('holidayId', holiday.id);
+    }
 
     // Always an ISO code: a display name changes with the reader's language.
     const countryCode = holiday.countryCode || holiday.countryCodes?.[0];
@@ -145,6 +150,20 @@ export function buildHolidayShareUrl(holiday: ExportableHoliday, shareUrl?: stri
     console.warn('Failed to build holiday share URL:', error);
     return rawUrl;
   }
+}
+
+/** Canonical links resolve only the specified ID. Never open a different
+ * same-name event. Legacy links still match name/date. */
+export function resolveSharedHoliday<T extends HolidayLike>(
+  holidays: T[], target: { id?: string | null; name: string; date: string }
+): T | undefined {
+  if (target.id !== undefined && target.id !== null) {
+    if (!/^ev1-[a-f0-9]{64}$/.test(target.id)) return undefined;
+    return holidays.find(row => row.identity?.status === 'adopted' && row.id === target.id);
+  }
+  const name = target.name.trim().toLowerCase();
+  return holidays.find(row => row.date === target.date &&
+    [row.name, row.localName].some(label => label?.trim().toLowerCase() === name));
 }
 
 /**
