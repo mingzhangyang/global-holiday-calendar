@@ -104,3 +104,27 @@ test('overlapping rest blocks, invalid calendar dates, work/rest collision rejec
   assert.throws(()=>expandWorkSchedule({...base,blocks:[...base.blocks,{key:'overlap',from:'2026-01-03',through:'2026-01-05'}]},spec),/overlapping/);
   assert.throws(()=>expandWorkSchedule({...base,blocks:[...base.blocks,{key:'bad',from:'2026-02-30',through:'2026-02-30'}]},spec),/invalid/);
 });
+test('competing annual work schedules for the same country and year are rejected',()=>{
+  const base=evidence.workSchedules.find(s=>s.country==='CN'&&s.year===2026);
+  const alternate=structuredClone(base),spec=scopeFor('cn-2026-national-statutory');
+  alternate.id='cn-2026-annual-rest-work-revised';
+  alternate.blocks.find(b=>b.key==='new-year').through='2026-01-04';
+  alternate.makeupWorkdays=alternate.makeupWorkdays.filter(date=>date!=='2026-01-04');
+  assert.equal(expandWorkSchedule(base,spec).days.find(d=>d.date==='2026-01-04').kind,'makeup-workday');
+  assert.equal(expandWorkSchedule(alternate,spec).days.find(d=>d.date==='2026-01-04').kind,'announced-rest');
+  for(const workSchedules of [[...evidence.workSchedules,alternate],[alternate,...evidence.workSchedules]]){
+    const e={...evidence,workSchedules};
+    assert.throws(()=>validateEvidence(e,{...corrections,officialEvidenceSha256:digest(e)}),/duplicate work schedule country\/year CN\/2026/);
+  }
+});
+test('annual schedule uniqueness is independent of ID and allows distinct years',()=>{
+  assert.equal(validateEvidence(evidence,corrections),true);
+  const base=evidence.workSchedules.find(s=>s.country==='CN'&&s.year===2026);
+  const e={...evidence,workSchedules:[...evidence.workSchedules,{...base,id:'cn-2026-annual-rest-work-copy'}]};
+  assert.throws(()=>validateEvidence(e,{...corrections,officialEvidenceSha256:digest(e)}),/duplicate work schedule country\/year CN\/2026/);
+});
+test('annual schedule IDs remain unique across distinct years',()=>{
+  const e=structuredClone(evidence);
+  e.workSchedules.find(s=>s.year===2027).id=e.workSchedules.find(s=>s.year===2026).id;
+  assert.throws(()=>validateEvidence(e,{...corrections,officialEvidenceSha256:digest(e)}),/invalid work schedule/);
+});

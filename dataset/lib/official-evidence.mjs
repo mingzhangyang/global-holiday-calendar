@@ -89,14 +89,16 @@ export function validateEvidence(evidence, corrections) {
     assert(!targets.has(targetKey), `duplicate correction target ${decision.id}`);
     targets.add(targetKey); ids.add(decision.id);
   }
-  const scheduleIds = new Set();
+  const scheduleIds = new Set(), scheduleTuples = new Set();
   for (const schedule of evidence.workSchedules) {
     assert(key(schedule.id) && !scheduleIds.has(schedule.id) && schedule.country === 'CN' && yearOk(schedule.year) &&
       text(schedule.coverage) && sourceReferences(schedule.sourceIds, sources), `invalid work schedule ${schedule.id}`);
+    const tuple = `${schedule.country}/${schedule.year}`;
+    assert(!scheduleTuples.has(tuple), `duplicate work schedule country/year ${tuple}: ${schedule.id}`);
     const statutory = evidence.scopes.find(s => s.country === 'CN' && s.year === schedule.year && s.basis === 'national-statutory');
     assert(statutory, `work schedule lacks statutory evidence ${schedule.id}`);
     expandWorkSchedule(schedule, statutory);
-    scheduleIds.add(schedule.id);
+    scheduleIds.add(schedule.id); scheduleTuples.add(tuple);
   }
   return true;
 }
