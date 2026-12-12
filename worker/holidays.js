@@ -19,6 +19,7 @@ import { validateRows } from '../dataset/lib/contract.mjs';
 import { PUBLIC_SCHEMA, IDENTITY_REGISTRY, validPublicIdentityRows } from '../shared/public-identity.js';
 import { REGION_MODE, selectRegionalClaims, validRegionalLedger } from '../shared/regional-ledger.js';
 import { isCoveredCountry } from './coverage.js';
+import { officialPlans, verifyOfficialPublication, officialCountryRows, officialRegionSelection } from '../shared/official-publication.js';
 
 export const MIN_YEAR = 2015;
 export const MAX_YEAR = 2035;
@@ -214,6 +215,16 @@ export async function getCountryHolidayData(year, countryCode, env, { jurisdicti
   }
   if (!isValidShard(shard, code, year)) return unavailable('dataset shard malformed');
 
+  let officialPublication;
+  try {
+    if (officialPlans(code, year).some(plan => plan.path !== code) &&
+        !validRegionalLedger(shard.regionalLedger, code, year, shard.jurisdictionInventory, shard.holidays)) {
+      return unavailable('official publication requires a valid regional ledger');
+    }
+    officialPublication = verifyOfficialPublication(shard);
+  } catch {
+    return unavailable('official publication missing or mismatched');
+  }
   const countryName = shard.countryName || getCountryName(code);
   if (jurisdiction) {
     if (!shard.jurisdictionInventory.includes(jurisdiction)) {
@@ -223,24 +234,28 @@ export async function getCountryHolidayData(year, countryCode, env, { jurisdicti
     if (!validRegionalLedger(shard.regionalLedger, code, year, shard.jurisdictionInventory, shard.holidays)) {
       return unavailable('regional ledger missing or malformed');
     }
-    const selected = selectRegionalClaims(shard.regionalLedger, jurisdiction, scope);
+    const selected = officialRegionSelection(officialPublication, jurisdiction, scope,
+      selectRegionalClaims(shard.regionalLedger, jurisdiction, scope));
     const quality = { status: selected.status, verification: REGION_MODE,
+      ...(selected.officialScope ? { officialScope: selected.officialScope } : {}),
       ...(selected.issues.length ? { reason: 'regional rule claims require review', issues: selected.issues } : {}),
       sources: { dataset: 'ok' }, dataset: `${shard.source}@${shard.sourceVersion}` };
     const holidays = selected.holidays.map(row => withCulturalInfo({ ...row, countryCode: code,
-      country: countryName, description: `Rule-predicted calendar entry for ${jurisdiction}; not officially confirmed.` }, countryName));
+      country: countryName, description: row.description || `Rule-predicted calendar entry for ${jurisdiction}; not officially confirmed.` }, countryName));
     return { holidays, jurisdictionInventory: shard.jurisdictionInventory, quality };
   }
-  const holidays = shard.holidays.map(row => withCulturalInfo({
+  const holidays = officialCountryRows(shard, officialPublication).map(row => withCulturalInfo({
     ...row,
     countryCode: code,
     country: countryName,
     description: row.description || describe(row, countryName)
   }));
+  const rootScope = officialPublication?.scopes.find(scope => scope.path === code);
   return {
     holidays,
     jurisdictionInventory: shard.jurisdictionInventory,
-    quality: { status: 'complete', sources: { dataset: 'ok' }, dataset: `${shard.source}@${shard.sourceVersion}` }
+    quality: { status: 'complete', sources: { dataset: 'ok' }, dataset: `${shard.source}@${shard.sourceVersion}`,
+      ...(rootScope ? { officialScope: { id: rootScope.id, path: rootScope.path, basis: rootScope.basis, revision: officialPublication.revision } } : {}) }
   };
 }
 

@@ -1,5 +1,12 @@
 // 英语
 export default {
+  "official.reviewed": "Reviewed against official sources",
+  "official.excluded": "Outside the reviewed public scope",
+  "official.mixed": "Regional entries are rule predictions unless individually marked with official evidence.",
+  "official.national-statutory": "National statutory holidays",
+  "official.federal-observed": "Federal observed workdays (not state holidays)",
+  "official.regional-bank": "Regional bank holidays",
+  "official.regional-statutory": "Regional statutory holidays",
   "region.label": "Region",
   "region.countryDefault": "Country default",
   "region.loading": "Loading regions…",

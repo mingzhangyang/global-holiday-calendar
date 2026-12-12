@@ -3,6 +3,7 @@
 import type { HolidayLike } from '../types';
 import { compactDate, escapeIcsText, nextDayCompact, serializeIcsLines } from '../../shared/ics-format.js';
 import { isSafeCalendarUid } from '../../shared/public-identity.js';
+import { officialIcsFields, isOfficialRegionRow } from '../../shared/official-status.js';
 import { setRegionParams, validRegion } from '../services/regionalCalendar';
 
 export { escapeIcsText };
@@ -73,6 +74,7 @@ export function generateIcsContent(holiday: ExportableHoliday): string {
     `DESCRIPTION:${cleanDesc}`,
     `LOCATION:${cleanLocation}`,
     holiday.verification === 'rule-predicted' ? 'STATUS:TENTATIVE' : 'STATUS:CONFIRMED',
+    ...officialIcsFields(holiday),
     'TRANSP:TRANSPARENT',
     'END:VEVENT',
     'END:VCALENDAR'
@@ -141,9 +143,9 @@ export function buildHolidayShareUrl(holiday: ExportableHoliday, shareUrl?: stri
     if (countryCode) {
       url.searchParams.set('country', countryCode);
       url.searchParams.set('countries', countryCode);
-      if (holiday.verification === 'rule-predicted' && validRegion(holiday.jurisdiction, countryCode)) {
+      if ((holiday.verification === 'rule-predicted' || isOfficialRegionRow(holiday)) && validRegion(holiday.jurisdiction, countryCode)) {
         setRegionParams(url.searchParams, holiday.jurisdiction, countryCode);
-        url.searchParams.set('category', holiday.legalNature === 'statutory' ? 'public' : 'all');
+        url.searchParams.set('category', holiday.officialEvidence?.status !== 'outside-reviewed-scope' && (holiday.legalNature === 'statutory' || isOfficialRegionRow(holiday)) ? 'public' : 'all');
       }
     }
 
@@ -165,7 +167,7 @@ export function buildHolidayShareUrl(holiday: ExportableHoliday, shareUrl?: stri
 export function resolveSharedHoliday<T extends HolidayLike>(
   holidays: T[], target: { id?: string | null; name: string; date: string; jurisdiction?: string | null }
 ): T | undefined {
-  const candidates = holidays.filter(row => target.jurisdiction ? row.jurisdiction === target.jurisdiction && row.verification === 'rule-predicted' : !row.jurisdiction);
+  const candidates = holidays.filter(row => target.jurisdiction ? row.jurisdiction === target.jurisdiction && (row.verification === 'rule-predicted' || isOfficialRegionRow(row)) : !row.jurisdiction);
   if (target.id !== undefined && target.id !== null) {
     if (!/^ev1-[a-f0-9]{64}$/.test(target.id)) return undefined;
     return candidates.find(row => row.identity?.status === 'adopted' && row.id === target.id);

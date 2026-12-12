@@ -1,4 +1,7 @@
-import { test } from 'vitest';
+import { test, vi } from 'vitest';
+// Synthetic raw-data fixture suite; real official registry is tested separately.
+vi.mock('../dataset/config/official-publication.json', () => ({ default: { revision: 'synthetic-fixtures', scopes: [], sources: {} } }));
+
 import assert from 'node:assert/strict';
 import { handleHolidays } from './holidays.js';
 import { handleHolidaySearch } from './search.js';

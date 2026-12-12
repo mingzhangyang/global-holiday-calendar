@@ -9,6 +9,7 @@ import { normalizeScopeParam } from '../shared/holiday-taxonomy.js';
 import { parsePublicJurisdictionSelection, selectHolidayRows } from '../shared/holiday-jurisdictions.js';
 import { compactDate, escapeIcsText, nextDayCompact, serializeIcsLines } from '../shared/ics-format.js';
 import { subscriptionUid } from '../shared/public-identity.js';
+import { officialIcsFields } from '../shared/official-status.js';
 
 const MAX_YEARS = 3;
 const DEFAULT_YEARS = 2;
@@ -118,6 +119,7 @@ export function buildCalendar(holidays, calendarName) {
       `LOCATION:${escapeIcsText(holiday.country || holiday.countryCode)}`,
       `CATEGORIES:${escapeIcsText(holiday.type || 'holiday')}`,
       holiday.verification === 'rule-predicted' ? 'STATUS:TENTATIVE' : 'STATUS:CONFIRMED',
+      ...officialIcsFields(holiday),
       'TRANSP:TRANSPARENT',
       'END:VEVENT'
     );

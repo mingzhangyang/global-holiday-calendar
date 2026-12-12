@@ -52,7 +52,7 @@ test('region selection drives the calendar, upcoming, search, subscription and r
   await selector.selectOption(region);
   await expect(page.getByRole('button', { name: /January 2, 2026, 1 holiday/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /January 19, 2026, 1 holiday/ })).toHaveCount(0);
-  await expect(page.getByText('Rule-predicted holidays; not officially confirmed.', { exact: true })).toBeVisible();
+  await expect(page.getByText('Regional entries are rule predictions unless individually marked with official evidence.', { exact: true })).toBeVisible();
   await expect(page.getByText('California Test Holiday', { exact: true }).first()).toBeVisible();
   await expect(page).toHaveURL(/jurisdiction=US%2FCA/);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow');

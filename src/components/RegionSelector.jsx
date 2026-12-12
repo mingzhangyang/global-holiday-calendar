@@ -57,7 +57,7 @@ export default function RegionSelector({ country, year, scope, jurisdiction, inv
       {current.status === 'ready' && paths.length === 0 && <span>{t('region.noRegions')}</span>}
       <button type="button" className="accent-button-soft focus-ring rounded-xl px-3 py-2 font-medium ml-auto" disabled={status === 'checking'} onClick={verifyFeed}>{t(status === 'checking' ? 'region.checking' : 'region.subscribe')}</button>
     </div>
-    {jurisdiction && <p className="text-amber-800 dark:text-amber-200" role="status">{t('region.predicted')} {scope === 'all' && t('region.extended')}</p>}
+    {jurisdiction && <p className="text-amber-800 dark:text-amber-200" role="status">{t('official.mixed')} {scope === 'all' && t('region.extended')}</p>}
     {status === 'failed' && <p role="alert" className="text-amber-800 dark:text-amber-200">{t('region.feedUnavailable')}</p>}
     {status === 'ready' && <div className="space-y-1">
       <label htmlFor="holiday-feed-url">{t('region.feedHelp')}</label>

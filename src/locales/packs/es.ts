@@ -1,5 +1,12 @@
 // 西班牙语
 export default {
+  "official.reviewed": "Verificado con fuentes oficiales",
+  "official.excluded": "Fuera del ámbito de festivos públicos revisado",
+  "official.mixed": "Los festivos regionales se calculan por reglas, salvo los que indican evidencia oficial de forma individual.",
+  "official.national-statutory": "Festivos legales nacionales",
+  "official.federal-observed": "Días de descanso federales observados (no festivos estatales)",
+  "official.regional-bank": "Festivos bancarios regionales",
+  "official.regional-statutory": "Festivos legales regionales",
   "region.label": "Región",
   "region.countryDefault": "Calendario nacional predeterminado",
   "region.loading": "Cargando regiones…",

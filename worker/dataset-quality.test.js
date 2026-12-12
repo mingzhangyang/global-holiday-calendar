@@ -1,4 +1,7 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+// Synthetic raw-data fixture suite; real official registry is tested separately.
+vi.mock('../dataset/config/official-publication.json', () => ({ default: { revision: 'synthetic-fixtures', scopes: [], sources: {} } }));
+
 import { handleHolidays } from './holidays.js';
 import { handleHolidaySearch } from './search.js';
 import { handleIcsFeed } from './ics.js';

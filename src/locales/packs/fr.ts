@@ -1,5 +1,12 @@
 // 法语
 export default {
+  "official.reviewed": "Vérifié auprès de sources officielles",
+  "official.excluded": "Hors du périmètre public vérifié",
+  "official.mixed": "Les jours fériés régionaux sont estimés par règles, sauf mention individuelle de preuve officielle.",
+  "official.national-statutory": "Jours fériés légaux nationaux",
+  "official.federal-observed": "Jours chômés fédéraux observés (hors jours fériés des États)",
+  "official.regional-bank": "Jours fériés bancaires régionaux",
+  "official.regional-statutory": "Jours fériés légaux régionaux",
   "region.label": "Région",
   "region.countryDefault": "Calendrier national par défaut",
   "region.loading": "Chargement des régions…",

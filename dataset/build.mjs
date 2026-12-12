@@ -38,6 +38,8 @@ import { PUBLIC_SCHEMA as SCHEMA, IDENTITY_REGISTRY } from '../shared/public-ide
 import { REGIONAL_SCHEMA } from '../shared/regional-ledger.js';
 import { buildRegionalLedger, newRegionalSummary, addRegionalShard, regionalReviewIndex, validRegionalRegistry } from './lib/regional-adoption.mjs';
 import { getCulturalObservances } from '../worker/observances.js';
+import { buildOfficialPublication, samePublication } from '../shared/official-publication.js';
+import { validatePublicationRegistry } from './lib/official-publication.mjs';
 import { POPULAR_COUNTRY_CODES, COUNTRY_NAMES } from '../worker/countries.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -67,6 +69,12 @@ const INPUT_FILES = [
   'dataset/lib/regional-adoption.mjs',
   'dataset/config/regional-reviews.json',
   'dataset/lib/official-calendar-audit.mjs',
+  'dataset/lib/official-evidence.mjs',
+  'dataset/lib/official-publication.mjs',
+  'dataset/config/official-evidence.json',
+  'dataset/config/official-corrections.json',
+  'dataset/config/official-publication.json',
+  'shared/official-publication.js',
   'dataset/lib/quality-audit.mjs',
   'dataset/lib/build-cache.mjs',
   'dataset/config/countries.json',
@@ -97,6 +105,9 @@ const reviews = await readConfig('regional-reviews.json');
 const reviewIndex = regionalReviewIndex(reviews);
 const officialChecks = await readConfig('official-checks.json');
 const officialCalendars = await readConfig('official-calendars-2027.json');
+const publicationEvidence = await readConfig('official-evidence.json');
+const publicationCorrections = await readConfig('official-corrections.json');
+const officialSummary = validatePublicationRegistry(publicationEvidence, publicationCorrections);
 // Validate the same report bytes that are bound to the last successful build.
 // A cached skip must preserve the offline evidence as well as the public
 // assets. The validated report binds the exact evidence bytes and coverage.
@@ -106,6 +117,7 @@ if (!args.force) {
 }
 const audit = { reportPath, validate: (report, manifest) =>
   validateAuditReport(report, manifest, officialChecks, officialCalendars) &&
+  samePublication(manifest.officialPublication, officialSummary) &&
   validIdentitySummary(report.identityAudit, manifest, identityDigest) &&
   validRegistry(registry, report.identityAudit, manifest, identityDigest) &&
   validRegionalRegistry(registry, report.regionalAudit, manifest, report.identityAudit, reviews) };
@@ -168,6 +180,7 @@ const regionalReviewQueue = [];
 const report = { schema: SCHEMA, sourceVersion: SOURCE_VERSION, inputHash, reviewSignals: [], officialChecks: [], officialCalendars: [], legacyRegionalIssues: [], publishedCalendars: [] };
 let shardCount = 0;
 let rowCount = 0;
+let publishedScopes = 0, publishedShards = 0;
 
 for (const code of codes) {
   await mkdir(resolve(staging, 'holidays', code));
@@ -207,6 +220,17 @@ for (const code of codes) {
       regionalLedger,
       holidays: publicRows
     };
+    try {
+      const publication = buildOfficialPublication(shard);
+      if (publication) {
+        shard.officialPublication = publication;
+        publishedScopes += publication.scopes.length;
+        publishedShards++;
+      }
+    } catch (error) {
+      failures.push(`official publication ${code}/${year}: ${error.message}`);
+      continue;
+    }
     report.legacyRegionalIssues.push(...auditLegacyRegionalRows(shard));
     for (const spec of officialCalendars.filter(spec => spec.country === code && spec.year === year)) {
       try {
@@ -262,6 +286,7 @@ const manifest = {
   regionalSchema: REGIONAL_SCHEMA,
   regionalVariantCount: regionalSummary.variants,
   regionalPathYears: regionalSummary.pathYears,
+  officialPublication: officialSummary,
   source: SOURCE,
   sourceVersion: SOURCE_VERSION,
   license: LICENSE,
@@ -274,6 +299,12 @@ const manifest = {
 await rename(identityStaging, identityPath);
 identityDigest = await hashIdentityEvidence(identityPath);
 report.identityAudit = { ...identitySummary, sha256: identityDigest };
+try {
+  validatePublicationRegistry(publicationEvidence, publicationCorrections, identityDigest);
+  assert(publishedScopes === officialSummary.scopes && publishedShards === officialSummary.shards, 'official publication coverage drift');
+} catch (error) {
+  failures.push(error.message);
+}
 if (!validRegistry(registry, report.identityAudit, manifest, identityDigest)) {
   failures.push('identity registry drift: review the new evidence and UID migration before publishing');
 }

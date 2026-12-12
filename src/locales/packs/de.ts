@@ -1,5 +1,12 @@
 // 德语
 export default {
+  "official.reviewed": "Anhand amtlicher Quellen geprüft",
+  "official.excluded": "Außerhalb des geprüften Feiertagsumfangs",
+  "official.mixed": "Regionale Feiertage sind regelbasierte Prognosen, sofern nicht einzeln mit amtlichen Nachweisen gekennzeichnet.",
+  "official.national-statutory": "Landesweite gesetzliche Feiertage",
+  "official.federal-observed": "Beobachtete Bundesfeiertage (keine Feiertage der Bundesstaaten)",
+  "official.regional-bank": "Regionale Bankfeiertage",
+  "official.regional-statutory": "Regionale gesetzliche Feiertage",
   "region.label": "Region",
   "region.countryDefault": "Landesstandard",
   "region.loading": "Regionen werden geladen…",

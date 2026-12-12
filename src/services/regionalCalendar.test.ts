@@ -158,3 +158,28 @@ test('subscription is rolling, exact, and refused on incomplete or non-ICS respo
   }
   await withFetch(async () => new Response('Incomplete', { status: 503 }), async () => { assert.equal(await checkSubscription(url), false); });
 });
+
+test('official exact-region claims require matching scope metadata', async () => {
+  const officialScope = { id: 'scope-test', path, basis: 'regional-bank', revision: 'test-revision' };
+  const official = { ...row, legalNature: 'bank', verification: 'official-confirmed', applicability: 'official-scope',
+    officialEvidence: { scopeId: officialScope.id, path, basis: officialScope.basis, revision: officialScope.revision,
+      status: 'official-confirmed' } };
+  const verified = { ...data, qualityByCountry: { US: { ...quality, officialScope } }, holidays: [official] };
+  await withFetch(async () => json(verified), async () => {
+    assert.equal((await fetchRegionalYear(year, country, path, 'public')).quality.status, 'complete');
+  });
+  for (const bad of [{ ...official, officialEvidence: { ...official.officialEvidence, path: 'US/NY' } }, row]) {
+    await withFetch(async () => json({ ...verified, holidays: [bad] }), async () => {
+      assert.equal((await fetchRegionalYear(year, country, path, 'public')).quality.status, 'unavailable');
+    });
+  }
+});
+
+test('confirmed region subscription events carry exact official scope markers', async () => {
+  const url = buildSubscriptionUrl(country, 'public', path, 'https://example.test');
+  const first = new Date().getUTCFullYear();
+  const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Global Holiday Calendar//EN','X-WR-CALNAME:US (US/CA\\, rule-predicted) holidays', ...[first,first+1].flatMap(y => ['BEGIN:VEVENT',`UID:${y}@global-holiday-calendar`,'DTSTAMP:20260101T120000Z',`DTSTART;VALUE=DATE:${y}0102`,`DTEND;VALUE=DATE:${y}0103`,'SUMMARY:Day','STATUS:CONFIRMED','X-HOLIDAY-VERIFICATION:official-confirmed',`X-HOLIDAY-SCOPE:${path}`,'X-HOLIDAY-BASIS:regional-statutory','END:VEVENT']),'END:VCALENDAR',''];
+  const good = lines.join('\r\n');
+  await withFetch(async () => new Response(good, { headers: { 'Content-Type': 'text/calendar' } }), async () => { assert.equal(await checkSubscription(url), true); });
+  await withFetch(async () => new Response(good.replace('X-HOLIDAY-SCOPE:US/CA','X-HOLIDAY-SCOPE:US/NY'), { headers: { 'Content-Type': 'text/calendar' } }), async () => { assert.equal(await checkSubscription(url), false); });
+});
