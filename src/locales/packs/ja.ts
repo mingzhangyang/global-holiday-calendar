@@ -57,6 +57,9 @@ export default {
   'calendar.today': '今日',
   'calendar.previousMonth': '前月',
   'calendar.nextMonth': '翌月',
+  'calendar.previousYear': '前年',
+  'calendar.nextYear': '翌年',
+  'calendar.changeMonthYear': '年月を選択',
   'calendar.weekdays': ['日', '月', '火', '水', '木', '金', '土'],
   'calendar.months': [
     '1月', '2月', '3月', '4月', '5月', '6月',
@@ -193,6 +196,8 @@ export default {
   'calendar.downloadIcs': 'iCal (.ics) をダウンロード',
   'calendar.share': '共有',
   'calendar.copied': 'リンクをコピーしました！',
+  'calendar.shared': '共有しました',
+  'calendar.shareFailed': '共有またはコピーに失敗しました。下のリンクをコピーしてください。',
 
   // 下一个节日倒计时 & 洞察卡片
   'stats.nextHoliday': '次の祝日・行事',

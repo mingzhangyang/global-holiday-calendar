@@ -28,7 +28,7 @@ const MonthNavigationHeader = ({
           type="button"
           onClick={() => onNavigate(-1)}
           disabled={currentDate.getFullYear() === MIN_DATA_YEAR && currentDate.getMonth() === 0}
-          className="focus-ring rounded-full border border-teal-500 bg-teal-700/50 p-2.5 hover:bg-orange-500 hover:border-orange-500 transition-colors"
+          className="focus-ring flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-teal-500 bg-teal-700/50 hover:bg-orange-500 hover:border-orange-500 transition-colors disabled:opacity-40 disabled:pointer-events-none"
           aria-label={t('calendar.previousMonth')}
         >
           <ChevronLeft className="w-5 h-5" />
@@ -38,7 +38,6 @@ const MonthNavigationHeader = ({
           <MonthYearPicker
             currentDate={currentDate}
             onDateChange={onCurrentDateChange}
-            align="center"
           />
           <div>
             <button
@@ -55,7 +54,7 @@ const MonthNavigationHeader = ({
           type="button"
           onClick={() => onNavigate(1)}
           disabled={currentDate.getFullYear() === MAX_DATA_YEAR && currentDate.getMonth() === 11}
-          className="focus-ring rounded-full border border-teal-500 bg-teal-700/50 p-2.5 hover:bg-orange-500 hover:border-orange-500 transition-colors"
+          className="focus-ring flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-teal-500 bg-teal-700/50 hover:bg-orange-500 hover:border-orange-500 transition-colors disabled:opacity-40 disabled:pointer-events-none"
           aria-label={t('calendar.nextMonth')}
         >
           <ChevronRight className="w-5 h-5" />

@@ -31,8 +31,10 @@ const LANGUAGE_TO_DEFAULT_COUNTRY: Record<string, string> = {
  * @returns {Promise<string|null>} 国家代码或 null
  */
 export async function getUserCountryFromLocation(): Promise<string | null> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 2500);
   try {
-    const response = await fetch('/api/geo');
+    const response = await fetch('/api/geo', { signal: controller.signal });
     if (!response.ok) {
       console.warn('Failed to get country from /api/geo:', response.status);
       return null;
@@ -42,8 +44,10 @@ export async function getUserCountryFromLocation(): Promise<string | null> {
     const code = String(data.country || '').toUpperCase();
     return /^[A-Z]{2}$/.test(code) ? code : null;
   } catch (error) {
-    console.warn('Error getting country from /api/geo:', error);
+    if (!controller.signal.aborted) console.warn('Error getting country from /api/geo:', error);
     return null;
+  } finally {
+    clearTimeout(timeout);
   }
 }
 

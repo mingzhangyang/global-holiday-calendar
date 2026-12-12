@@ -4,7 +4,7 @@ import { X, Calendar, MapPin, Clock, Book, Info, ChevronDown, Loader2, AlertCirc
 import { fetchHolidayInfo, readCachedHolidayInfo, writeCachedHolidayInfo } from '../services/holidayApi';
 import { useI18n, useTranslation } from '../hooks/useI18n';
 import { getLocaleFromLanguage } from '../services/i18nService';
-import { generateGoogleCalendarUrl, downloadIcsFile, shareHoliday } from '../utils/calendarExport';
+import { generateGoogleCalendarUrl, downloadIcsFile, shareHoliday, buildHolidayShareUrl } from '../utils/calendarExport';
 import { getHolidayColor } from '../utils/holidayColors';
 import {
   getHolidayCountryLabel,
@@ -32,12 +32,9 @@ const HolidayModal = ({ date, holidays, onClose }) => {
     const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
     const result = await shareHoliday(holiday, shareUrl);
 
-    if (result === 'copied' || result === 'shared') {
-      setShareStatus(previous => ({ ...previous, [index]: true }));
-      setTimeout(() => {
-        setShareStatus(previous => ({ ...previous, [index]: false }));
-      }, 2500);
-    }
+    if (result === 'aborted') return;
+    const status = { result, url: result === 'failed' ? buildHolidayShareUrl(holiday, shareUrl) : '' };
+    setShareStatus(previous => ({ ...previous, [index]: status }));
   };
 
   // Auto-load detailed information from localStorage when the modal opens
@@ -272,19 +269,29 @@ const HolidayModal = ({ date, holidays, onClose }) => {
                       className="focus-ring flex items-center justify-center space-x-1.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/90 px-3 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/60"
                       title={t('calendar.share')}
                     >
-                      {shareStatus[index] ? (
-                        <>
-                          <Check size={14} className="text-teal-600 dark:text-teal-400" aria-hidden="true" />
-                          <span className="text-teal-600 dark:text-teal-400 font-semibold">{t('calendar.copied')}</span>
-                        </>
-                      ) : (
-                        <>
-                          <Share2 size={14} aria-hidden="true" />
-                          <span>{t('calendar.share')}</span>
-                        </>
-                      )}
+                      <Share2 size={14} aria-hidden="true" />
+                      <span>{t('calendar.share')}</span>
                     </button>
                   </div>
+
+                  {shareStatus[index]?.result === 'failed' ? (
+                    <div className="mt-2 space-y-1">
+                      <p role="status" className="text-sm text-slate-700 dark:text-slate-300">{t('calendar.shareFailed')}</p>
+                      <input
+                        type="text"
+                        readOnly
+                        value={shareStatus[index].url}
+                        onFocus={(event) => event.currentTarget.select()}
+                        aria-label={t('calendar.share')}
+                        className="focus-ring block min-h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                      />
+                    </div>
+                  ) : shareStatus[index] && (
+                    <p role="status" className="mt-2 flex items-center gap-1.5 text-sm font-medium text-teal-700 dark:text-teal-300">
+                      <Check size={14} aria-hidden="true" />
+                      {t(shareStatus[index].result === 'shared' ? 'calendar.shared' : 'calendar.copied')}
+                    </p>
+                  )}
 
                   {errorInfo[index] && !loadingInfo[index] && (
                     <div className="mt-2 flex items-center gap-1.5 text-sm text-red-600 dark:text-red-400" role="alert">
