@@ -240,6 +240,47 @@ const INFO_CACHE_TTL_SECONDS = 7 * 24 * 60 * 60; // 7 days
 // provider-account quotas/budgets are still required for a hard spend ceiling.
 const DAILY_AI_BUDGET = 400;
 
+// Advisory per-location cooldown, separate from the spend counters. It never
+// shares request-bound I/O or treats a cache marker as a successful AI answer.
+function cooldownKey(provider) {
+  const url = new URL('https://holiday-cache.internal/ai-cooldown-v1');
+  url.searchParams.set('provider', provider.name);
+  url.searchParams.set('model', provider.model);
+  return new Request(url.toString(), { method: 'GET' });
+}
+
+function cooldownSeconds(failure) {
+  if (failure.kind === 'http' && failure.status === 429) return 60;
+  if ((failure.kind === 'http' && failure.status >= 500) ||
+      failure.kind === 'timeout' || failure.kind === 'network-or-invalid-response') return 30;
+  return 0;
+}
+
+async function remainingCooldown(cache, provider) {
+  try {
+    const marker = await cache.match(cooldownKey(provider));
+    const until = marker?.ok ? Number(marker.headers.get('X-AI-Cooldown-Until')) : NaN;
+    return Number.isFinite(until) ? Math.max(0, Math.ceil((until - Date.now()) / 1000)) : 0;
+  } catch {
+    // Best effort only; the mandatory limiter/budget still fail closed.
+    console.warn(JSON.stringify({ event: 'ai_cooldown_read_failed', provider: provider.name }));
+    return 0;
+  }
+}
+
+async function markCooldown(cache, provider, failure) {
+  const seconds = cooldownSeconds(failure);
+  if (!seconds) return;
+  try {
+    await cache.put(cooldownKey(provider), new Response(null, {
+      headers: { 'Content-Type': 'text/plain', 'Cache-Control': `public, max-age=${seconds}`,
+        'X-AI-Cooldown-Until': String(Date.now() + seconds * 1000) }
+    }));
+  } catch {
+    console.warn(JSON.stringify({ event: 'ai_cooldown_write_failed', provider: provider.name }));
+  }
+}
+
 function budgetRequest(day) {
   return new Request(`https://holiday-cache.internal/ai-budget?day=${day}`, { method: 'GET' });
 }
@@ -399,8 +440,14 @@ export async function handleHolidayInfo(request, env) {
     { name: 'gemini', key: env.GEMINI_API_KEY, call: callGemini, model: env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL },
     { name: 'zhipu', key: env.ZHIPU_API_KEY, call: callZhipu, model: env.ZHIPU_MODEL || DEFAULT_ZHIPU_MODEL }
   ];
+  let retryAfter = Infinity;
   for (const provider of providers) {
     if (!provider.key) continue;
+    const cooling = await remainingCooldown(cache, provider);
+    if (cooling > 0) {
+      retryAfter = Math.min(retryAfter, cooling);
+      continue;
+    }
     const denied = await checkProviderBudget(env, cache);
     if (denied) return denied;
     let content;
@@ -410,7 +457,8 @@ export async function handleHolidayInfo(request, env) {
       const failure = error instanceof ProviderFailure ? error : new ProviderFailure('configuration-or-request');
       console.warn(JSON.stringify({ event: 'ai_provider_failed', provider: provider.name, kind: failure.kind, status: failure.status }));
       // Do not use a second provider to evade a content/safety rejection.
-      if (failure.kind === 'blocked') break;
+      if (failure.kind === 'blocked') return errorResponse('Holiday background is temporarily unavailable.', 502);
+      await markCooldown(cache, provider, failure);
       continue;
     }
     // Cache only a successful, bounded background. Keep public cache headers
@@ -424,5 +472,7 @@ export async function handleHolidayInfo(request, env) {
     }
     return jsonResponse({ background: content });
   }
-  return errorResponse('Holiday background is temporarily unavailable.', 502);
+  return Number.isFinite(retryAfter)
+    ? errorResponse('Holiday background is temporarily unavailable.', 503, { 'Retry-After': String(retryAfter) })
+    : errorResponse('Holiday background is temporarily unavailable.', 502);
 }

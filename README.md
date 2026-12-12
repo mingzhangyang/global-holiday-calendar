@@ -44,7 +44,7 @@ Live: [https://holidays.orangely.xyz](https://holidays.orangely.xyz)
 ## 🚀 Getting Started
 
 ### Prerequisites
-- Node.js (version 16 or higher)
+- Node.js 22 (same as CI)
 - npm or yarn package manager
 
 ### Installation
@@ -64,7 +64,7 @@ Live: [https://holidays.orangely.xyz](https://holidays.orangely.xyz)
    
    The application uses a unified Cloudflare Worker architecture (`worker/index.js`) serving both the static frontend and `/api/*` endpoints.
 
-   Configure any desired upstream AI or data API keys as Worker secrets:
+   Configure optional AI provider keys as Worker secrets (base holiday data needs no secrets):
    ```bash
    # Set primary AI provider secret (Google Gemini 3.5 Flash-Lite)
    npx wrangler secret put GEMINI_API_KEY
@@ -236,8 +236,8 @@ global-holiday-calendar/
 - Caps the selection at what the API answers in one request
 
 ### Holiday Data Architecture
-- **Real-time API integration** via Cloudflare Workers
-- **Multiple data sources** (Nager.Date, Calendarific)
+- **Self-contained, build-time dataset** served through the Worker ASSETS binding
+- **No runtime third-party holiday data provider**
 - **AI-powered enrichment** using Gemini (with Zhipu BigModel fallback)
 - **Smart caching** for performance optimization
 - **Fallback mechanisms** for reliable data delivery
@@ -257,39 +257,38 @@ Cloudflare Worker (`worker/index.js`).
 | `GET /api/holidays?year=2026&countries=US,GB,JP&scope=all` | Up to 12 countries in one request; `scope=all` adds observances, festivals and seasonal markers |
 | `GET /api/holidays/search?q=diwali&year=2026` | Search across the [20 common countries](shared/search-countries.js), or the `countries` you pass (max 20). Not the full country list. |
 | `GET /api/holidays.ics?country=CN&years=2` | Subscribable calendar feed (RFC 5545), refreshed daily by the client |
-| `GET /api/countries` | Nager's live coverage, curated short list flagged `popular` |
+| `GET /api/countries` | Generated dataset coverage, curated short list flagged `popular` |
 | `POST /api/holiday-info` | AI-written cultural background (rate limited per IP) |
 | `GET /api/geo` | Visitor's country from Cloudflare request metadata |
 | `GET /{cc}/{yyyy-mm}` | Edge-rendered, indexable page, e.g. `/jp/2026-05` |
 | `GET /sitemap.xml` | Generated over a rolling window of months |
 
-`scope` defaults to `public`. The edge cache always stores the full set per country and
-year, so switching scope in the UI is a filter, not another upstream fetch.
+`scope` defaults to `public`. Successful complete public responses can be cached;
+errors and degraded results use `no-store`. Read-only APIs support GET/HEAD/OPTIONS.
+Years must be four digits within 2015-2035; explicit invalid or oversized country
+selections return 400 (holiday batch 12, search 20, ICS 5). Search accepts up to
+150 characters; ICS accepts 1-3 years within the dataset range. Unknown API paths
+return 404, not the SPA. Omitted country/year defaults and valid regional
+selections remain supported.
 
-#### Holiday data (`holidays.js`, `observances.js`, `shared/holiday-taxonomy.js`)
-- **Multiple sources**: Nager.Date and Calendarific, merged by date and name, with Nager
-  authoritative for statutory days and a statutory classification from either winning
-- **Canonical types**: every provider's free-form `type` is mapped onto the five-type
-  taxonomy the client renders — one implementation in `shared/`, imported by both sides,
-  so the Worker and the legend can never disagree about what a day is
-- **Calculated observances**: solar terms via the 通用寿星公式 in China Standard Time (the
-  leap-day correction changes at 惊蛰, and a short table covers the terms the linear fit
-  misses by minutes), and equinoxes/solstices via Meeus' periodic series converted to each
-  country's local date
-- **Graceful degradation**: Nager's `204` (a country it does not cover) is an
-  answer and is cached; Calendarific and calculated observances still apply.
-  A Nager `5xx` or network failure is not cached and the country is reported
-  in `failed`, so the client can tell "no data" from "no holidays". If
-  Calendarific fails while Nager succeeded, the Nager result is returned but
-  not cached, so the optional source is retried.
+#### Holiday data (`holidays.js`, `shared/holiday-taxonomy.js`)
+- Generated offline from pinned date-holidays rules and reviewed corrections;
+  the Worker reads and validates its own ASSETS shards.
+- Statutory and extended scope, explicit regional rules, stable subscription
+  identities and calculated observances are covered by H1/H2.
+- A missing or malformed covered shard is unavailable, never an empty calendar.
+  Degraded batches/search are non-cacheable; incomplete subscriptions fail closed.
 
 #### Holiday info (`holiday-info.js`)
 - **AI Integration**: Gemini primary, Zhipu BigModel fallback. The model is called only
   when the holiday already exists in the dataset for that country and year; the prompt
   uses the dataset's name, not the raw request body
 - **JWT Authentication**: token generation for the Zhipu API
-- **Rate limited** per client IP (10 requests / minute) and by a per-location daily
-  budget. Provider error bodies are logged, not returned to the client
+- **Rate limited** per IP and aggregate provider attempts (10 per minute per location),
+  plus a soft per-location daily budget. Provider calls have bounded bodies, output
+  and deadlines, sanitized diagnostics and short per-provider failure cooldowns.
+  Configure provider account quotas/billing controls separately; these edge
+  measures are not a global hard spend ceiling.
 
 #### Indexable pages (`pages.js`)
 - Server-rendered HTML for "public holidays in *country* in *month*", the query the SPA
@@ -308,8 +307,8 @@ year, so switching scope in the UI is a filter, not another upstream fetch.
 
 ### Holiday Database
 The application provides comprehensive global holiday coverage:
-- **Real-time data** from multiple authoritative sources
-- **190+ countries** supported through API integration
+- **Offline-generated data** with reviewed corrections and explicit quality states
+- **199 countries/territories**, 2015-2035
 - **Cultural significance** and historical context via AI
 - **Traditional customs** and celebration methods
 - **Color-coded indicators** for easy identification
@@ -329,10 +328,11 @@ The application provides comprehensive global holiday coverage:
 ## 🔧 Customization
 
 ### Adding Supported Countries & Observances
-Countries come from Nager's live list at runtime; to promote one into the curated short list,
-add its ISO code to `POPULAR_COUNTRY_CODES` in `worker/countries.js` (and its English name to
-`COUNTRY_NAMES`). Calculated observances for a country live in `worker/observances.js` —
-extend `getCulturalObservances` there. Both are covered by `worker/*.test.js`.
+Countries come from the pinned generated coverage. To promote a covered country
+into the curated list, add its ISO code to `POPULAR_COUNTRY_CODES` in
+`worker/countries.js` (and its English name to `COUNTRY_NAMES`). See
+`docs/data-quality.md` and `docs/H2-data-accuracy.md` for data governance.
+API security and operational acceptance are documented in `docs/H3-api-ai-security.md`.
 
 ### Styling Customization
 Color, surface and accent tokens live as CSS variables in `src/index.css`.

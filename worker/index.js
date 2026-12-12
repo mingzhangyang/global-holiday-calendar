@@ -4,61 +4,60 @@ import { handleCountries } from './country-list.js';
 import { handleHolidaySearch } from './search.js';
 import { handleIcsFeed } from './ics.js';
 import { handleCountryMonthPage, handleSitemap, matchCountryMonthPath } from './pages.js';
+import { apiError, guardReadRequest, secureResponse } from './http.js';
+
+const readRoutes = new Map([
+  ['/api/holidays', handleHolidays],
+  ['/api/holidays/search', handleHolidaySearch],
+  ['/api/holidays.ics', handleIcsFeed],
+  ['/api/countries', handleCountries],
+  ['/api/geo', request => new Response(JSON.stringify({ country: request.cf?.country ?? null }), {
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'Access-Control-Allow-Origin': '*'
+    }
+  })]
+]);
+
+async function routeApi(request, env, ctx, pathname) {
+  if (pathname === '/api/holiday-info') return handleHolidayInfo(request, env, ctx);
+  const handler = readRoutes.get(pathname);
+  if (!handler) return apiError('API endpoint not found.', 404);
+  const guarded = guardReadRequest(request);
+  return guarded || handler(request, env);
+}
+
+async function routePage(request, env, pathname) {
+  // Indexable country/month pages and sitemap intentionally shadow assets.
+  if (pathname === '/sitemap.xml') return handleSitemap(request);
+  const countryMonth = matchCountryMonthPath(pathname);
+  if (countryMonth) return handleCountryMonthPage(countryMonth, request, env);
+  const response = await env.ASSETS.fetch(request);
+  // Do not turn a missing write request into a successful SPA navigation.
+  if (response.status === 404 && (request.method === 'GET' || request.method === 'HEAD')) {
+    return env.ASSETS.fetch(new Request(new URL('/', request.url).toString(), { method: request.method }));
+  }
+  return response;
+}
 
 export default {
   async fetch(request, env, ctx) {
-    const url = new URL(request.url);
-    const pathname = url.pathname;
-
-    // Route API requests to the appropriate handlers
-    if (pathname === '/api/holidays') {
-      return handleHolidays(request, env);
+    const { pathname } = new URL(request.url);
+    const api = pathname === '/api' || pathname.startsWith('/api/');
+    let response;
+    try {
+      response = await (api ? routeApi(request, env, ctx, pathname) : routePage(request, env, pathname));
+    } catch {
+      // Never expose a binding exception, user input or secret in a response/log.
+      console.warn(JSON.stringify({ event: api ? 'api_unhandled_failure' : 'page_unhandled_failure' }));
+      response = api
+        ? apiError('Service temporarily unavailable.', 503, pathname === '/api/holiday-info'
+          ? { 'Access-Control-Allow-Methods': 'POST, OPTIONS' } : {})
+        : new Response('Service temporarily unavailable.', {
+          status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }
+        });
     }
-
-    if (pathname === '/api/holidays/search') {
-      return handleHolidaySearch(request, env);
-    }
-
-    if (pathname === '/api/holidays.ics') {
-      return handleIcsFeed(request, env);
-    }
-
-    if (pathname === '/api/countries') {
-      return handleCountries(request, env);
-    }
-
-    if (pathname === '/api/holiday-info') {
-      return handleHolidayInfo(request, env, ctx);
-    }
-
-    // Country detection from Cloudflare's request metadata — avoids asking
-    // visitors for browser geolocation permission just to pick a default filter.
-    if (pathname === '/api/geo') {
-      return new Response(JSON.stringify({ country: request.cf?.country ?? null }), {
-        headers: {
-          'Content-Type': 'application/json',
-          'Cache-Control': 'no-store'
-        }
-      });
-    }
-
-    // Indexable, edge-rendered country/month pages (/us/2026-01) and the
-    // sitemap that advertises them. Both shadow static assets deliberately.
-    if (pathname === '/sitemap.xml') {
-      return handleSitemap(request);
-    }
-
-    const countryMonth = matchCountryMonthPath(pathname);
-    if (countryMonth) {
-      return handleCountryMonthPage(countryMonth, request, env);
-    }
-
-    // Fall through to static assets (the React SPA).
-    // A client-side path has no asset of its own, so serve index.html.
-    const response = await env.ASSETS.fetch(request);
-    if (response.status === 404) {
-      return env.ASSETS.fetch(new Request(new URL('/', request.url).toString()));
-    }
-    return response;
+    return secureResponse(response, { api, head: request.method === 'HEAD' });
   }
 };

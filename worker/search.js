@@ -3,7 +3,8 @@
 // Cross-country search runs in the Worker, next to the dataset shards, so the
 // browser sends the query instead of downloading every country's year.
 
-import { getCountryHolidayData, omitProse, CORS_HEADERS, parseYear } from './holidays.js';
+import { getCountryHolidayData, omitProse, CORS_HEADERS, parseYearParam } from './holidays.js';
+import { guardReadRequest } from './http.js';
 import { parseCountryParams } from './countries.js';
 import { normalizeScopeParam } from '../shared/holiday-taxonomy.js';
 import { parsePublicJurisdictionSelection, selectHolidayRows } from '../shared/holiday-jurisdictions.js';
@@ -12,20 +13,22 @@ import { SEARCH_COUNTRY_CODES } from '../shared/search-countries.js';
 
 const MAX_RESULTS = 30;
 const MIN_QUERY_LENGTH = 2;
+const MAX_QUERY_LENGTH = 150;
 
 export async function handleHolidaySearch(request, env) {
   const url = new URL(request.url);
 
-  if (request.method === 'OPTIONS') {
-    return new Response(null, { status: 204, headers: CORS_HEADERS });
-  }
+  const guarded = guardReadRequest(request);
+  if (guarded) return guarded;
 
-  const query = (url.searchParams.get('q') || '').trim().toLowerCase();
-  if (query.length < MIN_QUERY_LENGTH && !url.searchParams.has('jurisdiction') && !url.searchParams.has('regionMode')) {
-    return jsonResponse({ query, results: [], total: 0, qualityByCountry: {} }, 'no-store');
+  const queries = url.searchParams.getAll('q');
+  const rawQuery = queries[0] ?? '';
+  if (queries.length > 1 || rawQuery.length > MAX_QUERY_LENGTH) {
+    return jsonResponse({ error: 'Invalid search query' }, 'no-store', 400);
   }
+  const query = rawQuery.trim().toLowerCase();
 
-  const year = parseYear(url.searchParams.get('year') || new Date().getUTCFullYear().toString());
+  const year = parseYearParam(url.searchParams);
   if (year === null) {
     return jsonResponse({ error: 'Invalid year' }, 'no-store', 400);
   }
@@ -34,8 +37,12 @@ export async function handleHolidaySearch(request, env) {
   const requested = url.searchParams.has('countries') || url.searchParams.has('country')
     ? parseCountryParams(url.searchParams, { max: 20 })
     : SEARCH_COUNTRY_CODES;
+  if (!requested.length) return jsonResponse({ error: 'Invalid country selection' }, 'no-store', 400);
   const { jurisdiction, error: jurisdictionError, status: jurisdictionStatus } = parsePublicJurisdictionSelection(url.searchParams, requested);
   if (jurisdictionError) return jsonResponse({ error: jurisdictionError }, 'no-store', jurisdictionStatus);
+  if (query.length < MIN_QUERY_LENGTH && !jurisdiction) {
+    return jsonResponse({ query, results: [], total: 0, qualityByCountry: {} }, 'no-store');
+  }
 
   const perCountry = await Promise.all(requested.map(async code => {
     try {
