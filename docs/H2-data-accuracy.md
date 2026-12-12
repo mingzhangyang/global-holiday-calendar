@@ -431,3 +431,12 @@ lists may supersede incomplete engine public claims, never extended coverage.
 The independent read-back audit and existing raw snapshot isolation gates
 are both mandatory. Official work/rest notices and remaining legal coverage
 are separate follow-up work; no unreviewed authority claim is promoted.
+
+## H2.3-C1 — additional Australian regional evidence
+
+See [H2-regional-expansion.md](H2-regional-expansion.md). Add 12 diagnostic
+scopes, 150 general full-day claims and 53 special applicability claims for
+NT, QLD, SA, TAS, VIC and WA in 2026/2027. The existing official evidence
+audit reports exact engine and regional ledger comparisons separately from
+the pinned A/B1 registry. No new legal correction, publication or UID is
+authorized. Complete actual snapshot review before C5 publication.
