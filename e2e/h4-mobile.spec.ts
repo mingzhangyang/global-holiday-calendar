@@ -41,7 +41,8 @@ test('search remains within a short mobile viewport with many results and qualit
     if (url.searchParams.get('year') !== '2026') return route.fallback();
     const codes = (url.searchParams.get('countries') || url.searchParams.get('country') || '').split(',');
     const rows = Array.from({ length: 12 }, (_, i) => ({
-      ...US_HOLIDAYS[0], id: `h4-${i}`, name: `New Year ${i + 1}`, localName: `New Year ${i + 1}`
+      ...US_HOLIDAYS[0], id: `h4-${i}`, name: `New Year ${i + 1}`, localName: `New Year ${i + 1}`,
+      date: `2026-01-${String(i + 1).padStart(2, '0')}`
     }));
     return route.fulfill({ json: {
       countries: Object.fromEntries(codes.map(code => [code, rows.map(row => ({ ...row, countryCode: code }))])),
@@ -60,16 +61,63 @@ test('search remains within a short mobile viewport with many results and qualit
   const dialog = page.getByRole('dialog', { name: 'Search Holidays' });
   await expect(dialog.getByRole('button', { name: 'Close', exact: true })).toBeVisible();
   await dialog.getByRole('textbox').fill('New Year');
-  await expect(dialog.getByRole('button', { name: /New Year 1\b/ })).toBeVisible();
+  const rows = dialog.getByRole('button', { name: /^New Year \d+\b/ });
+  await expect(rows).toHaveCount(12);
+  await expect(rows.first()).toBeInViewport({ ratio: 0.99 });
   await expect(dialog.getByText('Some holiday data may be missing.')).toBeVisible();
-  await expect(dialog.getByText('12 results')).toBeVisible();
-  // The bottom hint and close button must remain in the viewport, while the
-  // result region can scroll independently.
+  const count = dialog.getByText('12 results');
+  const close = dialog.getByRole('button', { name: 'Close', exact: true });
   await expect(dialog).toBeInViewport({ ratio: 0.99 });
-  await expect(dialog.getByText('12 results')).toBeInViewport({ ratio: 0.99 });
-  await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(count).toBeInViewport({ ratio: 0.99 });
+  await expect(close).toBeInViewport({ ratio: 0.99 });
+
+  const lastResult = rows.last();
+  await expect(lastResult).toHaveAccessibleName(/New Year 12\b/);
+  // Result buttons are direct children of the independently scrolling list.
+  const scroller = lastResult.locator('..');
+  await expect.poll(() => scroller.evaluate(element => {
+    const { clientHeight, scrollHeight } = element;
+    return clientHeight > 0 && scrollHeight > clientHeight &&
+      ['auto', 'scroll'].includes(getComputedStyle(element).overflowY);
+  })).toBe(true);
+  await expect(lastResult).not.toBeInViewport({ ratio: 0.99 });
+  await scroller.evaluate(element => { element.scrollTop = element.scrollHeight; });
+  await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+  await expect(lastResult).toBeInViewport({ ratio: 0.99 });
+  await expect(count).toBeInViewport({ ratio: 0.99 });
+  await expect(close).toBeInViewport({ ratio: 0.99 });
+  await lastResult.click();
   await expect(dialog).toBeHidden();
+  await expect(page.getByRole('dialog').getByRole('heading', { name: 'New Year 12', exact: true })).toBeVisible();
 });
+
+for (const key of ['Control+k', 'Meta+k', 'Enter']) {
+  test(`mobile menu search restores focus to the toggle (${key})`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(JANUARY_2026);
+    const toggle = page.getByRole('button', { name: 'Open navigation menu', exact: true });
+    const menu = page.locator('#mobile-header-menu');
+    await toggle.focus();
+    await page.keyboard.press('Enter');
+    await expect(menu).toBeVisible();
+    // The dismiss-overlay button is first in tab order, then the search control.
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    await expect(menu.getByRole('button', { name: 'Search Holidays', exact: true })).toBeFocused();
+    await page.keyboard.press(key);
+    await expect(menu).toHaveCount(0);
+    const dialog = page.getByRole('dialog', { name: 'Search Holidays' });
+    await expect(dialog.getByRole('textbox')).toBeFocused();
+    if (key === 'Meta+k') {
+      await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+    } else {
+      await page.keyboard.press('Escape');
+    }
+    await expect(dialog).toHaveCount(0);
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(toggle).toBeFocused();
+  });
+}
 
 test('search shortcut does not stack a search dialog above holiday details', async ({ page }) => {
   await page.goto(JANUARY_2026);
