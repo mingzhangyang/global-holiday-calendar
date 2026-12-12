@@ -14,6 +14,7 @@ import { MIN_DATA_YEAR, MAX_DATA_YEAR } from '../services/regionalCalendar';
 const MonthNavigationHeader = ({
   currentDate,
   onCurrentDateChange,
+  onBeforeMonthPickerOpen,
   onNavigate,
   showLoadingBadge = false,
   children
@@ -38,6 +39,7 @@ const MonthNavigationHeader = ({
           <MonthYearPicker
             currentDate={currentDate}
             onDateChange={onCurrentDateChange}
+            onBeforeOpen={onBeforeMonthPickerOpen}
           />
           <div>
             <button

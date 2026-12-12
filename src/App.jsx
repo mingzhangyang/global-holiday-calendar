@@ -174,6 +174,12 @@ function App() {
     sharedCancelled.current = true;
     setShareFailed(false);
   }, []);
+  // Opening the picker is explicit navigation intent, even if no month is selected.
+  const prepareMonthPicker = useCallback(() => {
+    if (activeModalHoliday || showAboutModal || isSearchOpen || isMobileMenuOpen) return false;
+    cancelSharedHoliday();
+    return true;
+  }, [activeModalHoliday, showAboutModal, isSearchOpen, isMobileMenuOpen, cancelSharedHoliday]);
   const navigateDate = useCallback(value => {
     cancelSharedHoliday();
     setCurrentDate(value);
@@ -570,6 +576,7 @@ function App() {
               <Calendar
                 currentDate={currentDate}
                 onCurrentDateChange={navigateDate}
+                onBeforeMonthPickerOpen={prepareMonthPicker}
                 monthHolidays={holidaysByDate}
                 loading={loading}
                 error={error}
@@ -581,6 +588,7 @@ function App() {
               <HolidayListView
                 currentDate={currentDate}
                 onCurrentDateChange={navigateDate}
+                onBeforeMonthPickerOpen={prepareMonthPicker}
                 monthHolidays={holidaysByDate}
                 loading={loading}
                 error={error}

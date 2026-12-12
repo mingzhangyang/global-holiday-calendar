@@ -4,7 +4,7 @@ import { useTranslation } from '../hooks/useI18n';
 
 import { MIN_DATA_YEAR as MIN_YEAR, MAX_DATA_YEAR as MAX_YEAR } from '../services/regionalCalendar';
 
-const MonthYearPicker = ({ currentDate, onDateChange }) => {
+const MonthYearPicker = ({ currentDate, onDateChange, onBeforeOpen }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [pickerYear, setPickerYear] = useState(() => currentDate.getFullYear());
   const { t } = useTranslation();
@@ -31,6 +31,7 @@ const MonthYearPicker = ({ currentDate, onDateChange }) => {
 
   const openPicker = () => {
     if (!dialogRef.current || dialogRef.current.open) return;
+    if (onBeforeOpen?.() === false) return;
     setPickerYear(currentYear);
     dialogRef.current.showModal();
     setIsOpen(true);

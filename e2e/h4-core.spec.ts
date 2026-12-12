@@ -53,7 +53,9 @@ test('late geo cannot undo manual clearing even if country storage is blocked', 
   await page.locator('#country-filter').getByRole('button', { name: /United Kingdom/ }).click();
   await page.getByRole('button', { name: 'Remove United Kingdom', exact: true }).click();
   await page.evaluate(async () => {
-    (window as Window & { h4ReleaseGeo: () => void }).h4ReleaseGeo();
+    const releaseGeo = (window as Window & { h4ReleaseGeo?: () => void }).h4ReleaseGeo;
+    if (!releaseGeo) throw new Error('Deferred geo request was not captured');
+    releaseGeo();
     await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
   });
   await expect(page.getByText('No Countries Selected', { exact: true }).first()).toBeVisible();

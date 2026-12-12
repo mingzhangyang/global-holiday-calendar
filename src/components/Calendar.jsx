@@ -14,6 +14,7 @@ import MonthNavigationHeader from './MonthNavigationHeader';
 const Calendar = ({
   currentDate,
   onCurrentDateChange,
+  onBeforeMonthPickerOpen,
   monthHolidays = {},
   loading = false,
   error = null,
@@ -112,6 +113,7 @@ const Calendar = ({
       <MonthNavigationHeader
         currentDate={currentDate}
         onCurrentDateChange={onCurrentDateChange}
+        onBeforeMonthPickerOpen={onBeforeMonthPickerOpen}
         onNavigate={navigateMonth}
         showLoadingBadge={loading && showLoadingState && hasMonthData}
       >
