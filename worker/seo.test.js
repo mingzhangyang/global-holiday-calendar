@@ -4,6 +4,7 @@ import worker from './index.js';
 import { handleSitemap, matchCountryMonthPath, SITE_ORIGIN } from './pages.js';
 import { POPULAR_COUNTRY_CODES } from './countries.js';
 import { matchCountryYearPath } from './annual-pages.js';
+import { DIRECTORY_PATH, localizedAnnualDiscovery } from '../shared/seo-locales.js';
 import { annualDiscoveryPaths } from '../shared/seo-annual.js';
 import { datasetEnv, holiday, shard } from './test-helpers.js';
 
@@ -148,19 +149,20 @@ test('sitemap is stable within a month, bounded, unique, canonical and next-year
   assert.equal(first, later);
   assert.doesNotMatch(first, /<lastmod>|<changefreq>|<priority>/);
   const list = urls(first);
-  assert.equal(list.length, 1 + POPULAR_COUNTRY_CODES.length * 25 + annualDiscoveryPaths(new Date('2026-12-01T00:00:00Z')).length);
+  const annual = annualDiscoveryPaths(new Date('2026-12-01T00:00:00Z'));
+  assert.equal(list.length, 2 + POPULAR_COUNTRY_CODES.length * 25 + annual.length + localizedAnnualDiscovery(annual).length);
   assert.equal(new Set(list).size, list.length);
   assert.ok(list.includes(SITE_ORIGIN + '/us/2027-12'));
   for (const loc of list) {
     const url = new URL(loc);
     assert.equal(url.origin, SITE_ORIGIN);
     assert.equal(url.search, '');
-    if (url.pathname !== '/') assert.ok(matchCountryMonthPath(url.pathname) || matchCountryYearPath(url.pathname), loc);
+    if (url.pathname !== '/' && url.pathname !== DIRECTORY_PATH) assert.ok(matchCountryMonthPath(url.pathname) || matchCountryYearPath(url.pathname), loc);
   }
   for (const date of ['2015-01-01T00:00:00Z', '2035-12-31T23:59:59Z', '2036-12-31T00:00:00Z']) {
     for (const loc of urls(await handleSitemap(new Date(date)).text())) {
       const path = new URL(loc).pathname;
-      if (path !== '/') assert.ok(matchCountryMonthPath(path) || matchCountryYearPath(path), loc);
+      if (path !== '/' && path !== DIRECTORY_PATH) assert.ok(matchCountryMonthPath(path) || matchCountryYearPath(path), loc);
     }
   }
   const map = await call('/sitemap.xml');

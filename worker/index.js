@@ -6,6 +6,7 @@ import { handleIcsFeed } from './ics.js';
 import { canonicalSiteOrigin, handleCountryMonthPage, handleSitemap, matchCountryMonthPath } from './pages.js';
 import { apiError, guardReadRequest, secureResponse } from './http.js';
 import { handleCountryYearPage, matchCountryYearPath } from './annual-pages.js';
+import { handleCalendarDirectory, matchDirectoryPath } from './calendar-directory.js';
 
 const readRoutes = new Map([
   ['/api/holidays', handleHolidays],
@@ -34,7 +35,8 @@ async function routePage(request, env, pathname) {
   const read = request.method === 'GET' || request.method === 'HEAD';
   const countryMonth = matchCountryMonthPath(pathname);
   const countryYear = matchCountryYearPath(pathname);
-  const document = countryMonth || countryYear || ['/', '/index.html', '/robots.txt', '/sitemap.xml'].includes(pathname);
+  const directory = matchDirectoryPath(pathname);
+  const document = countryMonth || countryYear || directory || ['/', '/index.html', '/robots.txt', '/sitemap.xml'].includes(pathname);
   if (document && !read) {
     return new Response('Method not allowed.', { status: 405, headers: { Allow: 'GET, HEAD' } });
   }
@@ -42,6 +44,7 @@ async function routePage(request, env, pathname) {
   // Country page normalization includes its host, case, slash and query in one hop.
   if (countryMonth) return handleCountryMonthPage(countryMonth, request, env);
   if (countryYear) return handleCountryYearPage(countryYear, request, env);
+  if (directory) return handleCalendarDirectory(request);
 
   const origin = canonicalSiteOrigin(url);
   if (read && (origin !== url.origin || pathname === '/index.html' || (pathname === '/sitemap.xml' && url.search))) {
