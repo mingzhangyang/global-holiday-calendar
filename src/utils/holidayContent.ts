@@ -64,7 +64,12 @@ export function getHolidayContent(holiday: HolidayLike, language = 'en'): Holida
     return {
       ...labels,
       description: `${pack.solarContext} ${text} ${pack.solarNonstatutory}`,
-      culturalInfo: { origin: pack.solarOrigin }
+      // The richer localized introduction supplements the source record; it
+      // does not replace its cultural significance or traditional practices.
+      culturalInfo: lang === 'en'
+        ? { ...holiday.culturalInfo, origin: pack.solarOrigin }
+        : { origin: pack.solarOrigin },
+      originalCulturalInfo: lang !== 'en' ? holiday.culturalInfo : undefined
     };
   }
 

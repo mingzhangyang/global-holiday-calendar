@@ -5,7 +5,7 @@ import { useTranslation } from '../hooks/useI18n';
 import { fetchHolidays, searchHolidays } from '../services/holidayApi';
 import DataQualityNotice from './DataQualityNotice';
 import { parseDateKey } from '../utils/dateUtils';
-import { filterLocalHolidays } from '../utils/holidaySearch';
+import { filterLocalHolidays, getSearchResultKey, getSupplementalLocalResults, getLocalSearchScopeLabel } from '../utils/holidaySearch';
 import { getLocaleFromLanguage } from '../services/i18nService';
 import { getHolidayColor } from '../utils/holidayColors';
 import { getHolidayCountryLabel, getHolidayDisplayName } from '../utils/holidayDisplay';
@@ -109,7 +109,18 @@ const HolidaySearchModal = ({ isOpen, onClose, getFallbackFocus, onSelectHoliday
     [normalizedTerm, localHolidays, language]
   );
 
-  const results = globalResults ?? filteredHolidays;
+  // The Worker searches canonical names only, so a successful wider search
+  // may omit local-language aliases and descriptions. Keep those matches
+  // after the server results, without duplicating a canonical occurrence.
+  const supplemental = useMemo(
+    () => getSupplementalLocalResults(globalResults, filteredHolidays),
+    [globalResults, filteredHolidays]
+  );
+  const results = useMemo(
+    () => globalResults === null ? filteredHolidays : [...globalResults, ...supplemental],
+    [globalResults, filteredHolidays, supplemental]
+  );
+  const localScopeLabel = getLocalSearchScopeLabel(language);
 
   const resetGlobalSearch = useCallback(() => {
     globalRequest.current?.abort();
@@ -162,7 +173,18 @@ const HolidaySearchModal = ({ isOpen, onClose, getFallbackFocus, onSelectHoliday
   const shownError = globalError || (globalResults === null && localError);
   const incomplete = shownError || Object.values(shownQuality).some(quality => quality.status !== 'complete');
   const hasGlobalSearch = globalResults !== null || globalError;
-  const retrySearch = hasGlobalSearch ? handleGlobalSearch : () => setRetryToken(token => token + 1);
+  const retryLocalSearch = () => {
+    setSelectedIndex(0);
+    setRetryToken(token => token + 1);
+  };
+  const retrySearch = hasGlobalSearch ? handleGlobalSearch : retryLocalSearch;
+  // A local-only row must not inherit the wider response's quality metadata
+  // (which may not cover that country, or may describe a different snapshot).
+  const supplementalCountries = new Set(supplemental.map(row => row.countryCode));
+  const supplementalQuality = Object.fromEntries(Object.entries(localQuality)
+    .filter(([code]) => supplementalCountries.has(code)));
+  const showSupplementalNotice = Object.values(supplementalQuality)
+    .some(quality => quality.status !== 'complete' || quality.officialScope);
 
   const handleItemClick = useCallback((holiday) => {
     onSelectHoliday({ holiday, date: parseDateKey(holiday.date) });
@@ -230,6 +252,10 @@ const HolidaySearchModal = ({ isOpen, onClose, getFallbackFocus, onSelectHoliday
 
         <div className="max-h-[min(10rem,25dvh)] shrink-0 overflow-y-auto overscroll-contain">
           <DataQualityNotice qualityByCountry={shownQuality} onRetry={retrySearch} />
+          {showSupplementalNotice && <div aria-label={localScopeLabel}>
+            <p className="px-4 pt-2 text-xs font-semibold">{localScopeLabel}</p>
+            <DataQualityNotice qualityByCountry={supplementalQuality} onRetry={retryLocalSearch} />
+          </div>}
           {shownError && <div role="alert" className="px-4 py-2 text-sm text-amber-700 dark:text-amber-300">
             {t('errors.holidaysUnavailable')} <button type="button" className="underline" onClick={retrySearch}>{t('errors.retry')}</button>
           </div>}
@@ -259,7 +285,7 @@ const HolidaySearchModal = ({ isOpen, onClose, getFallbackFocus, onSelectHoliday
 
               return (
                 <button
-                  key={`${holiday.countryCode}-${holiday.id || `${holiday.date}-${holiday.name}`}`}
+                  key={getSearchResultKey(holiday)}
                   type="button"
                   onClick={() => handleItemClick(holiday)}
                   onMouseEnter={() => setSelectedIndex(index)}
@@ -289,6 +315,9 @@ const HolidaySearchModal = ({ isOpen, onClose, getFallbackFocus, onSelectHoliday
                           <Calendar size={12} aria-hidden="true" />
                           <span>{formatted}</span>
                         </span>
+                        {globalResults !== null && index >= globalResults.length && (
+                          <span className="font-medium">{localScopeLabel}</span>
+                        )}
                       </div>
                     </div>
                   </div>

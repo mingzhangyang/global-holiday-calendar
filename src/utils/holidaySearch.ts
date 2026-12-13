@@ -1,6 +1,6 @@
 import type { HolidayLike } from '../types';
 import { getHolidayDisplayName } from './holidayDisplay';
-import { getHolidayContent } from './holidayContent';
+import { getContentLanguage, getHolidayContent } from './holidayContent';
 
 type SearchableHoliday = {
   name?: string;
@@ -32,4 +32,34 @@ function matchesLocalized(holiday: SearchableHoliday, term: string, language: st
   const content = getHolidayContent(row, language);
   return getHolidayDisplayName(row, language).toLowerCase().includes(term) ||
     Boolean(content.description?.toLowerCase().includes(term));
+}
+
+// Use the same country-scoped canonical identity as the result rows. Never
+// deduplicate by translated label: different dates or countries can share it.
+export function getSearchResultKey(holiday: HolidayLike): string {
+  return JSON.stringify([holiday.countryCode, holiday.id || [holiday.date, holiday.name]]);
+}
+
+/** Keep local-only matches when the server's narrower canonical search succeeds. */
+export function getSupplementalLocalResults<T extends HolidayLike>(
+  globalResults: readonly T[] | null, localResults: readonly T[]
+): T[] {
+  if (globalResults === null) return [];
+  const seen = new Set(globalResults.map(getSearchResultKey));
+  return localResults.filter(row => {
+    const key = getSearchResultKey(row);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+const LOCAL_SEARCH_SCOPE_LABELS: Record<string, string> = {
+  en: 'Selected countries', fr: 'Pays sélectionnés', de: 'Ausgewählte Länder',
+  es: 'Países seleccionados', 'zh-CN': '已选国家', 'zh-TW': '已選國家',
+  ja: '選択した国', ko: '선택한 국가'
+};
+
+export function getLocalSearchScopeLabel(language: string): string {
+  return LOCAL_SEARCH_SCOPE_LABELS[getContentLanguage(language)];
 }

@@ -40,3 +40,23 @@ for (const [language, heading, text] of [
     await expect(dialog.getByText('is one of the 24 solar terms of the traditional Chinese calendar.')).toHaveCount(0);
   });
 }
+
+test('H6 widening search retains a localized match absent from the server response', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.route('**/api/holidays/search?*', route => route.fulfill({ json: {
+    results: [], total: 0, qualityByCountry: { CN: { status: 'complete' } }
+  } }));
+  await page.goto('/?lang=ko&view=calendar&countries=CN&month=2026-12&category=all');
+  await page.getByRole('button', { name: '공휴일 검색', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: '공휴일 검색' });
+  await dialog.getByRole('textbox').fill('대설');
+  const match = dialog.getByRole('button', { name: /대설/ });
+  await expect(match).toHaveCount(1);
+  const widen = dialog.getByRole('button', { name: /주요 .*개국에서 검색/ });
+  await widen.click();
+  await expect(widen).toHaveCount(0);
+  await expect(match).toHaveCount(1);
+  await expect(match).toContainText('선택한 국가');
+  await match.click();
+  await expect(page.getByRole('dialog').getByRole('heading', { name: '대설', exact: true })).toBeVisible();
+});
