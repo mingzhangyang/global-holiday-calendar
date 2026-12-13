@@ -206,6 +206,7 @@ export default {
   'theme.title': 'Theme',
   'theme.light': 'Light',
   'theme.dark': 'Dark',
+  'theme.classicPostcard': 'Classic world postcard',
   'theme.system': 'System',
 
   // 导出与分享

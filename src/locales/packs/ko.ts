@@ -195,6 +195,7 @@ export default {
   'theme.title': '테마',
   'theme.light': '라이트 모드',
   'theme.dark': '다크 모드',
+  'theme.classicPostcard': '클래식 세계 엽서',
   'theme.system': '시스템 기본값',
 
   // 导出与分享

@@ -269,18 +269,6 @@ html.dark .skeleton-shimmer {
   color: var(--text-primary);
 }
 
-.month-postcard::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: url('/horizon.svg') right bottom / 70% auto no-repeat;
-}
-
-.dark .month-postcard::before {
-  filter: brightness(.94) saturate(.85);
-}
-
 .month-heading {
   font: bold clamp(1.75rem, 4.35cqi, 2.5rem)/1.2 Georgia, "Times New Roman", serif;
   letter-spacing: -.04em;
@@ -393,12 +381,6 @@ html.dark .skeleton-shimmer {
   .month-postcard {
     min-height: 8rem;
     padding: .875rem;
-  }
-
-  .month-postcard::before {
-    background-size: auto clamp(4.8rem, 23vw, 8rem);
-    background-position: right -24px bottom;
-    mask-image: linear-gradient(to right, transparent 47%, black 59%);
   }
 
   .month-heading { font-size: clamp(1.25rem, 6vw, 1.75rem); }

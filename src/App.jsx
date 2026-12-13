@@ -6,6 +6,7 @@ import CountryFilter from './components/CountryFilter';
 import RegionSelector from './components/RegionSelector';
 import Legend from './components/Legend';
 import LanguageSelector from './components/LanguageSelector';
+import { useTheme } from './hooks/useTheme';
 import ThemeSelector from './components/ThemeSelector';
 import CategoryFilter from './components/CategoryFilter';
 import HolidaySearchModal from './components/HolidaySearchModal';
@@ -57,6 +58,24 @@ const SHARED_HOLIDAY = (() => {
 })();
 
 function App() {
+  const appearance = useTheme();
+  const [classicPostcard, setClassicPostcard] = useState(() => {
+    try {
+      return window.localStorage.getItem('calendar-postcard') === 'classic';
+    } catch {
+      return false;
+    }
+  });
+
+  const changePostcard = classic => {
+    setClassicPostcard(classic);
+    try {
+      window.localStorage.setItem('calendar-postcard', classic ? 'classic' : 'monthly');
+    } catch {
+      // Keep the in-memory preference when storage is unavailable.
+    }
+  };
+
   const {
     selectedCountries,
     updateSelectedCountries,
@@ -363,7 +382,12 @@ function App() {
       </div>
 
       <div className={isMobile ? 'w-full' : ''}>
-        <ThemeSelector fullWidth={isMobile} />
+        <ThemeSelector
+          fullWidth={isMobile}
+          appearance={appearance}
+          classicPostcard={classicPostcard}
+          onPostcardChange={changePostcard}
+        />
       </div>
 
       <div className={isMobile ? 'w-full' : ''}>
@@ -385,7 +409,7 @@ function App() {
   );
 
   return (
-    <div className="app-shell min-h-screen text-slate-900 dark:text-slate-100">
+    <div className={`app-shell min-h-screen text-slate-900 dark:text-slate-100 ${classicPostcard ? 'classic-postcard' : ''}`}>
       {/* Header — trimmed on mobile to the logo and one menu button */}
       <header
         className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/92 dark:bg-slate-950/90 px-3 py-1.5 text-slate-900 dark:text-slate-100 backdrop-blur-xl sm:px-6 sm:py-2 md:px-8"

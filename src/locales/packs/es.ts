@@ -195,6 +195,7 @@ export default {
   'theme.title': 'Tema',
   'theme.light': 'Claro',
   'theme.dark': 'Oscuro',
+  'theme.classicPostcard': 'Postal clásica del mundo',
   'theme.system': 'Sistema',
 
   // 导出与分享

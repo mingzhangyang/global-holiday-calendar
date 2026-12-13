@@ -1,6 +1,7 @@
 import React from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslation } from '../hooks/useI18n';
+import Postcard from './postcards/Postcard';
 import MonthYearPicker from './MonthYearPicker';
 import { MIN_DATA_YEAR, MAX_DATA_YEAR } from '../services/regionalCalendar';
 
@@ -21,6 +22,7 @@ const MonthNavigationHeader = ({
   return (
     <>
       <div className="month-postcard">
+        <Postcard month={currentDate.getMonth()} />
         <MonthYearPicker
           currentDate={currentDate}
           onDateChange={onCurrentDateChange}
