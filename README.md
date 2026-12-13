@@ -170,7 +170,7 @@ global-holiday-calendar/
 │   │   ├── useMonthNavigation.ts # Month paging and the swipe gesture
 │   │   ├── useStableCountries.ts # Content-keyed country list for effect deps
 │   │   ├── useUpcomingHolidays.ts# Countdown that crosses month and year boundaries
-│   │   ├── useSeo.ts             # Dynamic SEO metadata & JSON-LD injection
+│   │   ├── useSeo.ts             # Document language and state-URL robots policy
 │   │   ├── useUrlStateSync.ts    # URL ↔ state synchronization
 │   │   └── useViewState.ts       # View mode & month state
 │   ├── locales/
@@ -293,8 +293,10 @@ selections remain supported.
 #### Indexable pages (`pages.js`)
 - Server-rendered HTML for "public holidays in *country* in *month*", the query the SPA
   could never answer for a crawler
-- Canonical URL, `Event` JSON-LD, prev/next month links, and a link into the app
-- A rolling sitemap replaces the static file, which could not track a moving window
+- Canonical URL, `WebPage` JSON-LD, bounded prev/next month links, and a link into the app
+- A rolling sitemap lists canonical, covered country/month URLs within the dataset range.
+- The app's query-string state URLs remain shareable but are not independent index pages.
+  See [H5 SEO discoverability](docs/H5-seo-discoverability.md).
 
 ### Data Flow
 1. **One month fetch**: `useMonthHolidays` in `App.jsx` is the only place a month is loaded;

@@ -125,7 +125,7 @@ test('short valid search stays cheap and malformed region selection is still rej
   assert.equal(env.ASSETS.fetch.mock.calls.length, 0);
 });
 
-test('security headers cover the SPA fallback, and static rules match the Worker policy', async () => {
+test('security headers cover the root and real 404s, and static rules match the Worker policy', async () => {
   const requests = [];
   const env = { ASSETS: { fetch: async request => {
     requests.push(request.method);
@@ -133,11 +133,14 @@ test('security headers cover the SPA fallback, and static rules match the Worker
       ? new Response('<html>App</html>', { headers: { 'Content-Type': 'text/html', 'Cache-Control': 'public, max-age=0' } })
       : new Response('missing', { status: 404 });
   } } };
-  const response = await call('/shared-calendar', env);
+  const response = await call('/', env);
   assert.equal(response.status, 200);
   assert.equal(await response.text(), '<html>App</html>');
   security(response);
   assert.equal(response.headers.get('Cache-Control'), 'public, max-age=0');
+  const missing = await call('/shared-calendar', env);
+  assert.equal(missing.status, 404);
+  security(missing);
   const post = await call('/missing', env, 'POST');
   assert.equal(post.status, 404);
   assert.deepEqual(requests, ['GET', 'GET', 'POST']);
