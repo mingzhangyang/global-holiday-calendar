@@ -6,6 +6,7 @@ import CountryFilter from './components/CountryFilter';
 import RegionSelector from './components/RegionSelector';
 import Legend from './components/Legend';
 import LanguageSelector from './components/LanguageSelector';
+import { useTheme } from './hooks/useTheme';
 import ThemeSelector from './components/ThemeSelector';
 import CategoryFilter from './components/CategoryFilter';
 import HolidaySearchModal from './components/HolidaySearchModal';
@@ -57,6 +58,24 @@ const SHARED_HOLIDAY = (() => {
 })();
 
 function App() {
+  const appearance = useTheme();
+  const [classicPostcard, setClassicPostcard] = useState(() => {
+    try {
+      return window.localStorage.getItem('calendar-postcard') === 'classic';
+    } catch {
+      return false;
+    }
+  });
+
+  const changePostcard = classic => {
+    setClassicPostcard(classic);
+    try {
+      window.localStorage.setItem('calendar-postcard', classic ? 'classic' : 'monthly');
+    } catch {
+      // Keep the in-memory preference when storage is unavailable.
+    }
+  };
+
   const {
     selectedCountries,
     updateSelectedCountries,
@@ -117,6 +136,7 @@ function App() {
     jurisdiction
   });
 
+  const incomplete = Object.values(qualityByCountry).some(quality => quality.status !== 'complete');
   const [qualityReloadToken, setQualityReloadToken] = useState(0);
   const upcoming = useUpcomingHolidays({ countries: dataCountries, scope, jurisdiction, limit: 3, reloadToken: qualityReloadToken });
   const retryData = useCallback(() => {
@@ -297,6 +317,8 @@ function App() {
     invalidRegion
   });
 
+  const qualityNotice = !loading && <DataQualityNotice qualityByCountry={qualityByCountry} onRetry={retryData} />;
+
   const faqItems = useMemo(() => {
     const items = t('faq.items');
     return Array.isArray(items) ? items : [];
@@ -315,7 +337,7 @@ function App() {
         ref={isMobile ? null : desktopSearchRef}
         type="button"
         onClick={() => handleOpenSearch(isMobile)}
-        className={`focus-ring flex items-center justify-between gap-2 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-800/80 px-3 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 transition-all ${
+        className={`focus-ring flex items-center justify-between gap-2 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-800/80 px-3 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 transition-all ${
           isMobile ? 'w-full' : ''
         }`}
         aria-label={t('search.searchHolidays')}
@@ -330,7 +352,7 @@ function App() {
       </button>
 
       <div
-        className="flex items-center rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-800/80 p-1"
+        className="flex items-center rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-800/80 p-1"
         role="group"
         aria-label={t('listView.viewToggle')}
       >
@@ -342,11 +364,11 @@ function App() {
             key={tab.id}
             type="button"
             onClick={() => handleViewChange(tab.id)}
-            className={`focus-ring flex items-center justify-center space-x-1.5 rounded-xl transition-colors duration-200 text-xs sm:text-sm ${
+            className={`focus-ring flex items-center justify-center space-x-1.5 rounded-lg transition-colors duration-200 text-xs sm:text-sm whitespace-nowrap ${
               isMobile ? 'flex-1 px-3 py-2' : 'px-2.5 py-1.5'
             } ${
               currentView === tab.id
-                ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm ring-1 ring-slate-200 dark:ring-slate-700 font-semibold'
+                ? 'bg-teal-800 dark:bg-teal-700 text-white shadow-sm font-semibold'
                 : 'text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700/60'
             }`}
             aria-label={t(tab.labelKey)}
@@ -360,7 +382,12 @@ function App() {
       </div>
 
       <div className={isMobile ? 'w-full' : ''}>
-        <ThemeSelector fullWidth={isMobile} />
+        <ThemeSelector
+          fullWidth={isMobile}
+          appearance={appearance}
+          classicPostcard={classicPostcard}
+          onPostcardChange={changePostcard}
+        />
       </div>
 
       <div className={isMobile ? 'w-full' : ''}>
@@ -370,25 +397,25 @@ function App() {
       <button
         type="button"
         onClick={handleOpenAboutModal}
-        className={`focus-ring flex items-center justify-center space-x-2 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 shadow-sm transition-colors duration-200 text-sm hover:bg-slate-50 dark:hover:bg-slate-700/80 ${
+        className={`focus-ring flex items-center justify-center space-x-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 shadow-sm transition-colors duration-200 text-sm hover:bg-slate-50 dark:hover:bg-slate-700/80 ${
           isMobile ? 'w-full px-4 py-2.5' : 'px-3 py-2'
         }`}
         aria-label={t('about.button')}
       >
         <Info size={16} aria-hidden="true" />
-        <span className={isMobile ? 'inline' : 'hidden md:inline'}>{t('about.button')}</span>
+        <span className={isMobile ? 'inline' : 'hidden xl:inline'}>{t('about.button')}</span>
       </button>
     </div>
   );
 
   return (
-    <div className="app-shell min-h-screen text-slate-900 dark:text-slate-100">
+    <div className={`app-shell min-h-screen text-slate-900 dark:text-slate-100 ${classicPostcard ? 'classic-postcard' : ''}`}>
       {/* Header — trimmed on mobile to the logo and one menu button */}
       <header
         className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/92 dark:bg-slate-950/90 px-3 py-1.5 text-slate-900 dark:text-slate-100 backdrop-blur-xl sm:px-6 sm:py-2 md:px-8"
         role="banner"
       >
-        <div className="mx-auto max-w-7xl relative z-10 flex items-center justify-between gap-4">
+        <div className="mx-auto max-w-[76rem] relative z-10 flex items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-3 py-1">
             <Logo
               size="medium"
@@ -409,7 +436,7 @@ function App() {
             ref={mobileMenuToggleRef}
             type="button"
             onClick={() => setIsMobileMenuOpen(open => !open)}
-            className="focus-ring lg:hidden inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 text-slate-700 dark:text-slate-200 shadow-sm transition-colors duration-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+            className="focus-ring lg:hidden inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 text-slate-700 dark:text-slate-200 shadow-sm transition-colors duration-200 hover:bg-slate-50 dark:hover:bg-slate-800"
             aria-label={t(isMobileMenuOpen ? 'navigation.menuClose' : 'navigation.menuOpen')}
             aria-expanded={isMobileMenuOpen}
             aria-controls="mobile-header-menu"
@@ -446,12 +473,12 @@ function App() {
       )}
 
       {/* Main Content — bottom padding clears the mobile thumb-zone nav */}
-      <main className="relative z-10 mx-auto max-w-7xl px-3 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-4 sm:px-6 sm:pb-8 sm:pt-8 lg:px-8">
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 sm:mb-8">
-          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+      <main className="relative z-10 mx-auto max-w-7xl px-3 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-4 sm:px-6 sm:pb-8 sm:pt-6 lg:px-8">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 sm:mb-5">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              className="pill-chip focus-ring min-h-11 sm:min-h-0 max-w-full cursor-pointer border-teal-200/70 dark:border-teal-800/70 bg-teal-50/65 dark:bg-teal-950/40 text-teal-800 dark:text-teal-200 text-xs sm:text-sm hover:bg-teal-100/80 dark:hover:bg-teal-900/60"
+              className="focus-ring inline-flex items-center gap-2 min-h-11 sm:min-h-9 text-teal-800 dark:text-teal-200 text-xs sm:text-sm font-semibold hover:underline mr-1"
               aria-controls="country-filter"
               onClick={() => setCountryFilterFocusRequest(value => value + 1)}
             >
@@ -470,12 +497,12 @@ function App() {
                   key={code}
                   type="button"
                   onClick={() => changeCountries(selectedCountries.filter(selected => selected !== code))}
-                  className="group flex items-center gap-1.5 rounded-full border border-fuchsia-200/70 dark:border-fuchsia-800/70 bg-fuchsia-50/65 dark:bg-fuchsia-950/40 px-2.5 py-1 text-xs sm:text-sm text-fuchsia-800 dark:text-fuchsia-200 transition-colors hover:bg-fuchsia-100/80 focus:outline-none focus:ring-2 focus:ring-fuchsia-400"
+                  className="group focus-ring flex items-center gap-1.5 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 pl-2 pr-1.5 py-1.5 text-xs sm:text-sm text-slate-700 dark:text-slate-200 hover:border-teal-500"
                   aria-label={t('navigation.removeCountry', { country: getCountryDisplayName(code, language) })}
                 >
                   <span aria-hidden="true">{getCountryFlag(code)}</span>
                   <span className="truncate max-w-[10rem]">{getCountryDisplayName(code, language)}</span>
-                  <X size={13} className="ml-0.5 text-fuchsia-400 opacity-60 transition-all group-hover:text-fuchsia-600 group-hover:opacity-100" aria-hidden="true" />
+                  <X size={13} className="ml-0.5 text-slate-400 group-hover:text-red-500" aria-hidden="true" />
                 </button>
               ))
             )}
@@ -487,11 +514,11 @@ function App() {
           />
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 sm:gap-5 lg:gap-6">
           {/* On phones the calendar comes first: filters and legend used to
               push it a full screen down. */}
           <aside
-            className="order-2 lg:order-1 lg:col-span-1 space-y-4 sm:space-y-6 lg:sticky lg:top-24 self-start"
+            className="order-2 lg:order-1 lg:col-span-1 space-y-4 sm:space-y-5 lg:sticky lg:top-24 self-start"
             aria-label={t('navigation.filters')}
           >
             <CountryFilter
@@ -507,7 +534,7 @@ function App() {
           </aside>
 
           <section
-            className="order-1 lg:order-2 lg:col-span-3 space-y-5 sm:space-y-8"
+            className="order-1 lg:order-2 lg:col-span-3 space-y-4 sm:space-y-5 min-w-0"
             id="main-view"
             aria-label={t('navigation.results')}
           >
@@ -526,7 +553,7 @@ function App() {
             {shareFailed && <p role="alert" className="surface-card rounded-xl p-3 text-sm">{t('region.shareUnavailable')}</p>}
             {!invalidRegion && <>
             {jurisdiction && !loading && error && <p role="alert" className="surface-card rounded-xl p-3 text-sm text-amber-800 dark:text-amber-200">{t('region.unavailable')}</p>}
-            {!loading && <DataQualityNotice qualityByCountry={qualityByCountry} onRetry={retryData} />}
+            {incomplete && qualityNotice}
             {currentView === 'calendar' ? (
               <Calendar
                 currentDate={currentDate}
@@ -549,11 +576,13 @@ function App() {
                 error={error}
                 onRetry={retryData}
                 hasSelection={selectedCountries.length > 0}
-                incomplete={Object.values(qualityByCountry).some(quality => quality.status !== 'complete')}
+                incomplete={incomplete}
                 selectedCategory={selectedCategory}
                 onSelectDay={handleSelectDay}
               />
             )}
+
+            {!incomplete && qualityNotice}
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4 mb-2">
               <UpcomingHolidayWidget
@@ -562,7 +591,7 @@ function App() {
                 loading={upcoming.loading}
                 onSelectHoliday={handleSelectUpcomingHoliday}
               />
-              {!loading && Object.values(qualityByCountry).every(quality => quality.status === 'complete') && <HolidayBreakdownWidget
+              {!loading && !incomplete && <HolidayBreakdownWidget
                 monthHolidays={holidaysByDate}
                 selectedCategory={selectedCategory}
                 onSelectCategory={changeCategory}
@@ -582,7 +611,7 @@ function App() {
                 </h2>
                 <div className="space-y-3">
                   {faqItems.map((item, index) => (
-                    <details key={index} className="group rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white/70 dark:bg-slate-900/60 px-4 py-3 shadow-sm">
+                    <details key={index} className="group rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white/70 dark:bg-slate-900/60 px-4 py-3 shadow-sm">
                       <summary className="cursor-pointer list-none font-medium text-slate-900 dark:text-white flex items-center justify-between gap-3">
                         <span>{item.question}</span>
                         <span className="text-slate-400 transition-transform group-open:rotate-45" aria-hidden="true">+</span>

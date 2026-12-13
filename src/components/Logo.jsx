@@ -19,8 +19,8 @@ const Logo = ({
       container: 'space-x-2'
     },
     medium: {
-      icon: 32,
-      text: 'text-xl md:text-2xl lg:text-3xl',
+      icon: 40,
+      text: 'text-base sm:text-xl xl:text-2xl',
       container: 'space-x-3'
     },
     large: {
@@ -42,10 +42,10 @@ const Logo = ({
 
   return (
     <div className={`flex items-center ${currentSize.container} ${className}`}>
-      <div className={`flex shrink-0 items-center justify-center rounded-2xl p-2 backdrop-blur-md ${
+      <div className={`flex shrink-0 items-center justify-center rounded-xl ${
         isLightVariant
-          ? 'border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm'
-          : 'border border-white/15 bg-white/12 shadow-lg'
+          ? ''
+          : 'p-2 bg-white/12'
       }`}>
         {useImage ? (
           logoFormat === 'svg' ? (
@@ -81,7 +81,7 @@ const Logo = ({
       </div>
       
       {showText && (
-        <div className="text-center sm:text-left">
+        <div className="text-left">
           <TitleTag 
             className={`${currentSize.text} font-bold tracking-tight ${isLightVariant ? 'text-slate-950 dark:text-white' : 'text-white'}`}
           >
@@ -89,7 +89,7 @@ const Logo = ({
           </TitleTag>
           {size === 'medium' || size === 'large' ? (
             <p 
-              className={`mt-1 text-xs md:text-sm ${isLightVariant ? 'text-slate-500 dark:text-slate-400' : 'text-white/70'}`}
+              className={`hidden xl:block text-xs ${isLightVariant ? 'text-slate-500 dark:text-slate-400' : 'text-white/70'}`}
             >
               {t('app.subtitle')}
             </p>

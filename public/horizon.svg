@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 640 168" fill="none">
+  <defs>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#ff9654"/><stop offset="1" stop-color="#ffda81"/>
+    </linearGradient>
+    <path id="cloud" fill="#fffef1" d="M0 0q2-6 17-6c4-14 19-13 24-9 7-21 38-21 44 4q13-3 18 6 18 0 20 5Z"/>
+    <g id="tree">
+      <path fill="#175659" d="M-4 0q-4-17 4-40Q8-17 4 0Z"/>
+      <path fill="#387667" d="M-4 0q-4-17 4-40V0Z"/>
+    </g>
+    <g id="roof">
+      <path fill="#154955" d="M-34-5q12 3 34-13Q22-2 34-5l-6 6h-56Z"/>
+      <path fill="#448081" d="M-34-5q12 3 34-13L-11-3Z"/>
+      <path stroke="#ffcb70" d="M-28 1h56"/>
+      <path fill="#a83d28" d="M-21 2h42v13h-42z"/>
+      <path fill="#f28044" d="M-21 4h24v10h-24z"/>
+      <path stroke="#663c36" stroke-width="3" d="M-17 4v8m7-8v8m7-8v8M5 4v8m7-8v8m7-8v8"/>
+    </g>
+    <g id="house">
+      <path fill="#fff1c3" d="M0 0h22v19H0z"/>
+      <path fill="#e1a363" d="M15 0h7v19h-7z"/>
+      <path fill="#dc5d37" d="M-2 0l5-6h15l6 6Z"/>
+      <path stroke="#31616a" stroke-width="2" d="M3 4v4m5-4v4m4-4v4m6-4v4M3 12v4m5-4v4m4-4v4"/>
+    </g>
+    <g id="bird" stroke="#245762" stroke-width="1.8" stroke-linecap="round">
+      <path d="M0 0q6-1 9 4 2-6 9-7"/>
+    </g>
+  </defs>
+  <circle cx="426" cy="81" r="58" fill="url(#sun)"/>
+  <g opacity=".86">
+    <use xlink:href="#cloud" transform="translate(180 80) scale(.78)"/>
+    <use xlink:href="#cloud" transform="translate(358 61) scale(.55)"/>
+    <use xlink:href="#cloud" transform="translate(505 49) scale(.93)"/>
+    <use xlink:href="#cloud" transform="translate(446 76) scale(.42)"/>
+  </g>
+  <path stroke="#467c79" stroke-dasharray="4 5" d="M86 103C152 90 160 49 133 54S122 96 190 37"/>
+  <g transform="translate(187 36) rotate(-32)">
+    <path fill="#155760" d="M-8-3H4L-8-19l6-1L15-4h11q13 4 0 8H15L-2 20l-6-1L4 3H-8l-7 5h-4l4-8-4-8h4Z"/>
+    <path fill="#f36739" d="M-19-8h4l6 5h-7Zm0 16h4l6-5h-7Z"/>
+  </g>
+  <use xlink:href="#bird" x="328" y="37"/>
+  <use xlink:href="#bird" transform="translate(350 26) scale(.66)"/>
+  <use xlink:href="#bird" transform="translate(470 45) scale(.7)"/>
+  <!-- Mountain ridges and snow -->
+  <path fill="#9dc8b6" d="M95 151l98-39 28 2 49-25 31 15 58-36 42 34 51-20 39 9 79-44 70 48v73H95Z"/>
+  <path fill="#609f9e" d="M250 146l61-34 62-15 58-36 19 1 34 23 69 27 87-40v96H250Z"/>
+  <path fill="#fff6da" d="M392 85l39-24 19 1 34 23-22-8 5 9-20-14-7 11-3-12-19 14 5-10Z"/>
+  <path fill="#377e81" d="M438 73l2 10 7-11 20 14-5-9 22 8 69 27-48 7Z"/>
+  <path fill="#5a9883" d="M95 153q92-63 170-34t129 2q30-21 100-14t146-34v95H95Z"/>
+  <path fill="#246b70" d="M220 130q49-42 98-24t109 22q70-10 115-16t98-38v94H220Z"/>
+  <!-- Paris -->
+  <g transform="translate(288 17)" fill="#154855">
+    <path fill-rule="evenodd" d="M-2 14h4Q6 93 37 126H22a22 22 0 0 0-44 0h-15Q-6 93-2 14Zm2 32-5 29H5Zm-6 34-5 15h22L6 80Z"/>
+    <path d="M-1 0h2v13h-2zM-4 12h8v6h-8zM-12 74h24v5h-24zM-21 95h42v6h-42z"/>
+    <path stroke="#f9b660" stroke-dasharray="1 3" d="M-19 98h38m-30-22h22"/>
+  </g>
+  <path fill="#71bcc0" d="M221 132h304l-25 36H236Z"/>
+  <path stroke="#ffedbb" stroke-linecap="round" stroke-width="2" d="M319 135h39m35 1h31m-22 4h45m-72 4h42m-20 6h31m-111 0h41m4 6h22m30 2h48"/>
+  <path fill="#fffadc" d="M373 113v26h-16Zm2 6v20h10Z"/>
+  <path fill="#143f49" d="M355 141h32l-5 4h-21Z"/>
+  <!-- Hillside village -->
+  <use xlink:href="#tree" x="216" y="139"/>
+  <use xlink:href="#tree" transform="translate(226 140) scale(.8)"/>
+  <use xlink:href="#house" x="234" y="123"/>
+  <use xlink:href="#house" x="253" y="129"/>
+  <use xlink:href="#house" x="191" y="132"/>
+  <use xlink:href="#house" x="212" y="137"/>
+  <use xlink:href="#tree" x="179" y="148"/>
+  <use xlink:href="#tree" transform="translate(168 149) scale(.65)"/>
+  <path fill="#185860" d="M0 168q78-4 146-25t199 8l-74 4 118 13Z"/>
+  <path fill="#79a35e" d="M0 168q121-22 169-11t101 11Z"/>
+  <path fill="#10464e" d="M100 168q83-28 126-18t96 18Z"/>
+  <!-- Pagoda -->
+  <g transform="translate(532 0)">
+    <path stroke="#253f42" stroke-width="2" d="M0 21v31"/>
+    <path stroke="#bf6035" stroke-width="5" stroke-dasharray="2 2" d="M0 28v15"/>
+    <use xlink:href="#roof" transform="translate(0 57) scale(.74)"/>
+    <use xlink:href="#roof" transform="translate(0 73) scale(.86)"/>
+    <use xlink:href="#roof" transform="translate(0 91) scale(1)"/>
+    <use xlink:href="#roof" transform="translate(0 111) scale(1.14)"/>
+    <use xlink:href="#roof" transform="translate(0 134) scale(1.32)"/>
+  </g>
+  <path fill="#18505a" d="M410 168q26-22 67-30t59-3l104-37v70Z"/>
+  <g fill="#e96d39">
+    <circle cx="480" cy="131" r="13"/><circle cx="460" cy="136" r="9"/>
+    <circle cx="593" cy="112" r="27"/><circle cx="631" cy="91" r="32"/>
+  </g>
+  <g fill="#ffae53">
+    <circle cx="471" cy="135" r="8"/><circle cx="452" cy="142" r="7"/>
+    <circle cx="570" cy="130" r="16"/><circle cx="588" cy="122" r="14"/>
+  </g>
+  <path fill="#103f49" d="M400 168q65-30 117-23 39-2 75-23t48-12v58Z"/>
+  <path fill="#267067" d="M488 168q76-7 94-26 11-9 58-15v41Z"/>
+  <path fill="#123e46" d="M544 168q28-22 60-19 6-15 36-15v34Z"/>
+</svg>

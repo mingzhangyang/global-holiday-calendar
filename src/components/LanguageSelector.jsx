@@ -57,7 +57,7 @@ const LanguageSelector = ({ fullWidth = false }) => {
         type="button"
         onClick={toggleSelector}
         disabled={isLoading}
-        className={`focus-ring accent-button-soft flex items-center space-x-2 rounded-2xl px-3 py-2.5 text-sm font-medium ${fullWidth ? 'w-full justify-between' : ''}`}
+        className={`focus-ring flex items-center space-x-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 px-2 py-2.5 text-sm font-medium ${fullWidth ? 'w-full justify-between' : ''}`}
         aria-label={t('language.selector')}
         aria-expanded={isOpen}
         aria-haspopup="listbox"

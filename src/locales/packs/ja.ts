@@ -195,6 +195,7 @@ export default {
   'theme.title': 'テーマ',
   'theme.light': 'ライト',
   'theme.dark': 'ダーク',
+  'theme.classicPostcard': 'クラシックな世界の絵はがき',
   'theme.system': 'システム設定',
 
   // 导出与分享

@@ -195,6 +195,7 @@ export default {
   'theme.title': '主題',
   'theme.light': '淺色模式',
   'theme.dark': '深色模式',
+  'theme.classicPostcard': '經典環球明信片',
   'theme.system': '跟隨系統',
 
   // 导出与分享

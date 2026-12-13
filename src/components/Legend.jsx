@@ -46,17 +46,17 @@ const Legend = ({ typeCounts = null }) => {
 
       {isExpanded && (
         <div className="px-4 pb-4 sm:px-5 sm:pb-5">
-          <ul className="space-y-2 text-sm">
+          <ul className="space-y-3 text-sm">
             {HOLIDAY_TYPES.map(type => {
               const count = typeCounts?.[type] ?? null;
 
               return (
                 <li
                   key={type}
-                  className="flex items-center gap-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 px-3 py-2"
+                  className="flex items-center gap-3"
                 >
                   <span
-                    className="h-3 w-3 shrink-0 rounded-full"
+                    className="h-2.5 w-2.5 shrink-0 rounded-full"
                     style={{ backgroundColor: HOLIDAY_TYPE_COLORS[type] }}
                     aria-hidden="true"
                   />

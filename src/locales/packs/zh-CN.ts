@@ -197,6 +197,7 @@ export default {
   'theme.title': '主题',
   'theme.light': '浅色模式',
   'theme.dark': '深色模式',
+  'theme.classicPostcard': '经典环球明信片',
   'theme.system': '跟随系统',
 
   // 导出与分享

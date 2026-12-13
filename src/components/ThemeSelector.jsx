@@ -1,10 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Sun, Moon, Monitor, Check } from 'lucide-react';
-import { useTheme } from '../hooks/useTheme';
 import { useTranslation } from '../hooks/useI18n';
 
-const ThemeSelector = ({ fullWidth = false }) => {
-  const { theme, setTheme, isDarkMode } = useTheme();
+const ThemeSelector = ({ fullWidth = false, appearance, classicPostcard, onPostcardChange }) => {
+  const { theme, setTheme, isDarkMode } = appearance;
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
@@ -48,10 +47,9 @@ const ThemeSelector = ({ fullWidth = false }) => {
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className={`focus-ring accent-button-soft flex items-center space-x-2 rounded-2xl px-3 py-2.5 text-sm font-medium ${fullWidth ? 'w-full justify-between' : ''}`}
+        className={`focus-ring flex items-center space-x-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 px-2 py-2.5 text-sm font-medium ${fullWidth ? 'w-full justify-between' : ''}`}
         aria-label={t('theme.title')}
         aria-expanded={isOpen}
-        aria-haspopup="listbox"
       >
         <CurrentIcon size={18} />
         <span className={`${fullWidth ? 'inline text-sm flex-1 text-left' : 'hidden md:inline text-sm'}`}>
@@ -60,12 +58,12 @@ const ThemeSelector = ({ fullWidth = false }) => {
       </button>
 
       {isOpen && (
-        <div className={`surface-card-strong absolute top-full mt-2 overflow-hidden rounded-2xl py-2 z-[9999] shadow-xl ${fullWidth ? 'left-0 right-0 w-full' : 'right-0 w-44'}`}>
+        <div className={`surface-card-strong absolute top-full mt-2 overflow-hidden rounded-2xl py-2 z-[9999] shadow-xl ${fullWidth ? 'left-0 right-0 w-full' : 'right-0 w-56'}`}>
           <div className="border-b border-slate-200/80 dark:border-slate-800 px-3 py-2 text-xs font-medium uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
             {t('theme.title')}
           </div>
 
-          <div role="listbox">
+          <div role="listbox" aria-label={t('theme.title')}>
             {options.map((opt) => {
               const Icon = opt.icon;
               return (
@@ -96,6 +94,15 @@ const ThemeSelector = ({ fullWidth = false }) => {
               );
             })}
           </div>
+          <label className="flex items-center gap-2 border-t border-slate-200 dark:border-slate-700 px-3 py-3 text-sm cursor-pointer">
+            <input
+              type="checkbox"
+              className="size-4 accent-teal-700"
+              checked={classicPostcard}
+              onChange={event => onPostcardChange(event.target.checked)}
+            />
+            {t('theme.classicPostcard')}
+          </label>
         </div>
       )}
     </div>
