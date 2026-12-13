@@ -220,6 +220,188 @@ test('homepage discovery and sitemap use identical bounded current/next-year pat
       assert.match(html, /lang="en" aria-label="Annual holiday calendars \(English\)"/);
       assert.match(html, /<\/div><nav|<\/div>\s*<nav/);
       assert.doesNotMatch(html, /<script|<noscript/);
-    } else assert.equal(html, template);
+    } else assert.match(html, /href="\/calendars"/);
   }
+});
+
+const translated = [
+  { code: 'FR', language: 'fr', path: '/fr/fr/2027', local: 'Jour de l’an', title: 'Jours fériés en France en 2027', warning: 'ne garantissent pas un jour de congé' },
+  { code: 'JP', language: 'ja', path: '/ja/jp/2027', local: '元日', title: '2027年 日本の祝日カレンダー', warning: '個別の休暇制度とは異なります' },
+  { code: 'CN', language: 'zh-CN', path: '/zh-cn/cn/2027', local: '元旦', title: '2027年中国法定节假日一览', warning: '不是完整放假调休安排' }
+];
+
+test('localized annual routes have self canonicals, reciprocal alternates, real localized body and identical dates', async () => {
+  for (const { code, language, path, local, title, warning } of translated) {
+    setup(() => data([row('2027-01-01', 'New Year', { localName: local }), row('2027-01-02', 'English only', { localName: '' }), row('2027-02-01', 'Extended', { scope: 'extended' })]));
+    const englishPath = `/${code.toLowerCase()}/2027`;
+    const english = await (await call(englishPath)).text();
+    const res = await call(path);
+    assert.equal(res.status, 200);
+    const html = await res.text();
+    assert.ok(html.includes(`<html lang="${language}">`));
+    assert.ok(html.includes(`<h1>${title}</h1>`));
+    assert.ok(html.includes(`<strong>${local}</strong>`));
+    assert.ok(html.includes('<strong lang="en">English only</strong>'));
+    assert.ok(html.includes(warning));
+    assert.ok(html.includes(`<link rel="canonical" href="${SITE_ORIGIN}${path}">`));
+    assert.equal(jsonLd(html).inLanguage, language);
+    assert.equal(jsonLd(html).url, SITE_ORIGIN + path);
+    for (const document of [english, html]) {
+      assert.ok(document.includes(`<link rel="alternate" hreflang="en" href="${SITE_ORIGIN}${englishPath}">`));
+      assert.ok(document.includes(`<link rel="alternate" hreflang="${language}" href="${SITE_ORIGIN}${path}">`));
+      assert.ok(document.includes(`href="${path}" lang="${language}" hreflang="${language}"`));
+      assert.ok(document.includes(`href="${englishPath}" lang="en" hreflang="en"`));
+      assert.equal((document.match(/<link rel="alternate"/g) || []).length, 2);
+      assert.doesNotMatch(document, /hreflang="x-default"|Extended/);
+    }
+    const dateList = document => [...document.matchAll(/<time datetime="([^"]+)"/g)].map(match => match[1]);
+    assert.deepEqual(dateList(html), dateList(english));
+    assert.equal(dateList(html).length, 2);
+    assert.ok(html.includes(`lang=${language}"`));
+    assert.ok(html.includes(`href="${englishPath}-01" hreflang="en"`));
+    assert.ok(html.includes(`href="${path.replace('2027', '2028')}"`));
+    const head = await call(path, 'HEAD');
+    assert.equal(head.status, 200);
+    assert.equal(await head.text(), '');
+  }
+});
+
+test('only real localized pairs exist; noncanonical aliases redirect without loading data', async () => {
+  setup(() => { throw new Error('unexpected dataset read'); });
+  for (const path of ['/de/fr/2027', '/fr/us/2027', '/ja/fr/2027', '/zh-tw/cn/2027', '/ko/jp/2027', '/fr/fr/2027-01', '/ja/jp/2036']) {
+    assert.equal((await call(path)).status, 404, path);
+  }
+  for (const [input, target] of [
+    ['https://holiday.orangely.xyz/FR/FR/2027/?lang=en', '/fr/fr/2027'],
+    ['/ZH-CN/CN/2027/?foo=bar', '/zh-cn/cn/2027'],
+    ['/JA/JP/2027/', '/ja/jp/2027']
+  ]) {
+    const res = await call(input);
+    assert.equal(res.status, 301);
+    assert.equal(res.headers.get('Location'), SITE_ORIGIN + target);
+  }
+  assert.equal((await call('/ja/jp/2027', 'POST')).status, 405);
+  assert.equal(getCountryHolidayData.mock.calls.length, 0);
+  setup(() => ({ quality: { status: 'unavailable' }, holidays: [] }));
+  const failed = await call('/ja/jp/2027');
+  assert.equal(failed.status, 503);
+  assert.equal(failed.headers.get('Cache-Control'), 'no-store');
+});
+
+test('reviewed localized evidence keeps source links and scope caveats; no injected markup', async () => {
+  const officialEvidence = { path: 'CN', basis: 'national-statutory', status: 'official-rule-derived', scopeNote: 'Official scope note.',
+    references: [{ authority: 'Official <authority>', url: 'https://example.org/official' }, { authority: 'Bad', url: 'javascript:alert(1)' }] };
+  setup(() => data([row('2027-01-01', 'New Year', { localName: '<script>元旦</script>', officialEvidence })], { path: 'CN', basis: 'national-statutory' }));
+  const html = await (await call('/zh-cn/cn/2027')).text();
+  assert.match(html, /已按所列官方证据的适用范围核对/);
+  assert.match(html, /Official &lt;authority&gt;/);
+  assert.match(html, /&lt;script&gt;元旦&lt;\/script&gt;/);
+  assert.doesNotMatch(html, /<script>元旦|javascript:alert/);
+});
+
+test('directory is crawlable, advances with UTC, uses covered routes and does not read shards', async () => {
+  const { handleCalendarDirectory } = await import('./calendar-directory.js');
+  const { POPULAR_COUNTRY_CODES } = await import('./countries.js');
+  const { matchCountryMonthPath } = await import('./pages.js');
+  setup(() => { throw new Error('unexpected dataset read'); });
+  const request = new Request(SITE_ORIGIN + '/calendars');
+  const december = await handleCalendarDirectory(request, new Date('2026-12-31T23:59:59Z')).text();
+  const january = await handleCalendarDirectory(request, new Date('2027-01-01T00:00:00Z')).text();
+  assert.match(december, /<h1>Holiday calendars by country<\/h1>/);
+  assert.ok(december.includes(`href="${SITE_ORIGIN}/calendars"`));
+  assert.doesNotMatch(december, /\/api\/holidays\.ics\?country=/);
+  for (const code of POPULAR_COUNTRY_CODES) {
+    assert.ok(december.includes(`href="/${code.toLowerCase()}/2026-12"`));
+    assert.ok(january.includes(`href="/${code.toLowerCase()}/2027-01"`));
+  }
+  const paths = [...december.matchAll(/href="(\/[^"?]+)"/g)].map(match => match[1]);
+  for (const path of paths.filter(path => !['/calendars', '/logo.svg', '/data/ATTRIBUTION.txt'].includes(path))) {
+    assert.ok(matchCountryYearPath(path) || matchCountryMonthPath(path), path);
+  }
+  for (const { path } of translated) assert.ok(december.includes(`href="${path}"`));
+  const redirect = await call('https://holiday.orangely.xyz/CALENDARS/?x=1');
+  assert.equal(redirect.status, 301);
+  assert.equal(redirect.headers.get('Location'), SITE_ORIGIN + '/calendars');
+  assert.equal((await call('/calendars', 'POST')).status, 405);
+  assert.equal((await call('/calendars')).status, 200);
+  const head = await call('/calendars', 'HEAD');
+  assert.equal(head.status, 200);
+  assert.equal(await head.text(), '');
+  assert.equal(getCountryHolidayData.mock.calls.length, 0);
+});
+
+test('production smoke checks real route output, exact sitemap membership and rejects canonical/index drift', async () => {
+  const { runSeoSmoke, expectedSitemap, verifySitemap } = await import('../scripts/seo-smoke.mjs');
+  const { handleCalendarDirectory } = await import('./calendar-directory.js');
+  const today = new Date('2026-12-15T12:00:00Z');
+  const template = `<html lang="en"><head><link rel="canonical" href="${SITE_ORIGIN}/"><meta name="robots" content="max-snippet:-1"></head><body><div id="root"></div></body></html>`;
+  const assets = { ASSETS: { fetch: async request => {
+    const path = new URL(request.url).pathname;
+    if (path === '/') return new Response(injectAnnualDiscovery(template, today), { headers: { 'Content-Type': 'text/html' } });
+    if (path === '/robots.txt') return new Response(`User-agent: *\nAllow: /\nSitemap: ${SITE_ORIGIN}/sitemap.xml`);
+    return new Response('Not found', { status: 404 });
+  } } };
+  setup((year, code, _env, options) => {
+    if (code === 'GB' && options?.jurisdiction) return bankData(options.jurisdiction, dates[options.jurisdiction]);
+    const localName = { FR: 'Jour de l’an', JP: '元日', CN: '元旦' }[code] || 'New Year';
+    return data([row(`${year}-01-01`, 'New Year', { localName })]);
+  });
+  const fixtureFetch = async (url, init) => {
+    const request = new Request(url, { method: init.method });
+    const parsed = new URL(url);
+    if (url === SITE_ORIGIN + '/sitemap.xml') return handleSitemap(today);
+    if (url === SITE_ORIGIN + '/calendars') return handleCalendarDirectory(request, today);
+    if (parsed.origin === SITE_ORIGIN || parsed.hostname === 'holiday.orangely.xyz') return worker.fetch(request, assets, {});
+    throw new Error('Unexpected external request');
+  };
+  const good = await runSeoSmoke({ fetchImpl: fixtureFetch, today });
+  assert.equal(good.checks.filter(check => check.status !== 'PASS').length, 0, JSON.stringify(good.checks));
+  assert.equal(good.browser, 'NOT_RUN');
+  assert.match(good.searchConsole, /NOT_RUN/);
+  assert.ok(good.requests.length < 60);
+  const xml = await handleSitemap(today).text();
+  assert.equal(verifySitemap(xml, today).count, expectedSitemap(today).length);
+  assert.throws(() => verifySitemap(xml.replace('/us/2027</loc>', '/us/2036</loc>'), today), /noncanonical sitemap/);
+  assert.throws(() => verifySitemap(xml.replace('</urlset>', `<url><loc>${SITE_ORIGIN}/</loc></url></urlset>`), today), /Duplicate/);
+  for (const variant of [
+    { header: 'noindex' },
+    { header: 'none' },
+    { header: 'Googlebot: none' },
+    { meta: '<meta name="robots" content="none">' },
+    { meta: '<meta name="robots" content="index"><meta name="robots" content="noindex">' },
+    { meta: '<meta name="googlebot" content="noindex">' },
+  ]) {
+    const broken = await runSeoSmoke({ today, fetchImpl: async (url, init) => {
+      const response = await fixtureFetch(url, init);
+      if ([SITE_ORIGIN + '/', SITE_ORIGIN + '/ja/jp/2027'].includes(url) && init.method === 'GET') {
+        const headers = new Headers(response.headers);
+        if (variant.header) headers.set('X-Robots-Tag', variant.header);
+        const html = await response.text();
+        return new Response(variant.meta ? html.replace('</head>', variant.meta + '</head>') : html, { status: response.status, headers });
+      }
+      return response;
+    } });
+    assert.equal(broken.checks.find(check => check.name === 'Root HTTP and static discovery').status, 'FAIL', JSON.stringify(variant));
+    assert.equal(broken.checks.find(check => check.name.startsWith('Annual JP')).status, 'FAIL', JSON.stringify(variant));
+  }
+  for (const header of ['bingbot: nofollow, noindex', 'bingbot: noindex, follow', 'googlebot: noindex, follow', 'none', null]) {
+    const broken = await runSeoSmoke({ today, fetchImpl: async (url, init) => {
+      const response = await fixtureFetch(url, init);
+      if (url === SITE_ORIGIN + '/?lang=en' && init.method === 'GET') {
+        const headers = new Headers(response.headers);
+        if (header === null) headers.delete('X-Robots-Tag');
+        else headers.set('X-Robots-Tag', header);
+        return new Response(response.body, { status: response.status, headers });
+      }
+      return response;
+    } });
+    const queryCheck = broken.checks.find(check => check.name.startsWith('Eight interactive languages'));
+    assert.equal(queryCheck.status, 'FAIL', String(header));
+    assert.match(queryCheck.error, /Root query HTTP robots policy mismatch: \?lang=en/);
+    assert.equal(broken.checks.find(check => check.name === 'Root HTTP and static discovery').status, 'PASS');
+  }
+  const unreachable = await runSeoSmoke({ today, fetchImpl: async () => { throw new Error('DNS unavailable'); } });
+  assert.equal(unreachable.requests.length, 1);
+  assert.equal(unreachable.checks[0].status, 'FAIL');
+  assert.match(unreachable.browser, /unreachable/);
 });

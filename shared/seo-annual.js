@@ -1,5 +1,7 @@
 // A deliberately small pilot. Keep homepage discovery and the sitemap in sync
 // without adding a runtime dependency or generating country/language products.
+import { DIRECTORY_PATH } from './seo-locales.js';
+
 export const ANNUAL_COUNTRIES = Object.freeze({
   US: 'United States',
   GB: 'United Kingdom',
@@ -32,11 +34,11 @@ export function annualDiscoveryPaths(today = new Date()) {
 // All interpolated strings come from the fixed country list and bounded years.
 export function injectAnnualDiscovery(html, today = new Date()) {
   const links = annualDiscoveryPaths(today);
-  if (!links.length) return html;
   if (!html.includes('</head>') || !html.includes('</body>')) throw new Error('Annual discovery requires a complete HTML template');
   const nav = `<nav class="annual-discovery" lang="en" aria-label="Annual holiday calendars (English)">
   <h2>Annual holiday calendars <span>(English)</span></h2>
   ${[...new Set(links.map(link => link.year))].map(year => `<div class="annual-discovery-year"><strong>${year}</strong>${links.filter(link => link.year === year).map(link => `<a href="${link.path}">${link.name} ${year}</a>`).join('')}</div>`).join('\n  ')}
+  <a href="${DIRECTORY_PATH}">Browse all popular country calendars</a>
 </nav>`;
   const style = `<style>
   .annual-discovery { padding: 1rem max(1rem, calc((100% - 72rem) / 2)); color: var(--text-primary, #0f172a); background: var(--app-bg, #f6f7fb); font: .875rem/1.6 system-ui, sans-serif; }

@@ -8,6 +8,7 @@ import { getCountryHolidayData, SourceUnavailable } from './holidays.js';
 import { POPULAR_COUNTRY_CODES, getCountryName } from './countries.js';
 import { isCoveredCountry } from './coverage.js';
 import { annualDiscoveryPaths, annualPath, isAnnualCountry, validSeoYear } from '../shared/seo-annual.js';
+import { DIRECTORY_PATH, localizedAnnualDiscovery } from '../shared/seo-locales.js';
 
 const PATH_PATTERN = /^\/([a-zA-Z]{2})\/(\d{4})-(\d{2})\/?$/;
 export const SITE_ORIGIN = 'https://holidays.orangely.xyz';
@@ -70,16 +71,16 @@ function shiftMonth(year, month, delta) {
   return { year: Math.floor(index / 12), month: (index % 12) + 1 };
 }
 
-export function formatMonth(year, month, options = { month: 'long', year: 'numeric' }) {
-  return new Date(Date.UTC(year, month - 1, 1)).toLocaleDateString('en-US', {
+export function formatMonth(year, month, options = { month: 'long', year: 'numeric' }, language = 'en-US') {
+  return new Date(Date.UTC(year, month - 1, 1)).toLocaleDateString(language, {
     ...options,
     timeZone: 'UTC'
   });
 }
 
-function formatDay(dateStr) {
+export function formatDay(dateStr, language = 'en-US') {
   const [year, month, day] = dateStr.split('-').map(Number);
-  return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString('en-US', {
+  return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString(language, {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
@@ -163,6 +164,7 @@ function renderCountryMonthPage({ code, year, month, holidays, officialScope }) 
     ${validSeoYear(next.year) ? `<a href="${monthPath(code, next.year, next.month)}" rel="next">${escapeHtml(formatMonth(next.year, next.month))} →</a>` : ''}
     ${isAnnualCountry(code) ? `<a href="${annualPath(code, year)}">${year} annual holiday calendar</a>` : ''}
     <a class="cta" href="${escapeHtml(appUrl)}">Open the interactive calendar</a>
+    <a href="${DIRECTORY_PATH}">Browse country calendars</a>
   </nav>
 
   <h2>${escapeHtml(label)}</h2>
@@ -190,7 +192,7 @@ export function renderHolidayRow(holiday, includeScopeNote = true) {
         </li>`;
 }
 
-export function renderCalendarDocument({ code, title, description, canonical, body }) {
+export function renderCalendarDocument({ code, title, description, canonical, body, language = 'en', ogLocale = 'en_US', alternates = [], translation }) {
   // A calendar entry is not an event with a venue, attendance or schedule.
   const structuredData = {
     '@context': 'https://schema.org',
@@ -198,17 +200,18 @@ export function renderCalendarDocument({ code, title, description, canonical, bo
     name: title,
     description,
     url: canonical,
-    inLanguage: 'en'
+    inLanguage: language
   };
 
   return `<!doctype html>
-<html lang="en">
+<html lang="${escapeHtml(language)}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(title)} | Global Holiday Calendar</title>
 <meta name="description" content="${escapeHtml(description)}">
-<link rel="canonical" href="${canonical}">
+<link rel="canonical" href="${escapeHtml(canonical)}">
+${alternates.map(item => `<link rel="alternate" hreflang="${escapeHtml(item.language)}" href="${SITE_ORIGIN}${escapeHtml(item.path)}">`).join('\n')}
 <meta name="robots" content="index, follow">
 <link rel="icon" type="image/svg+xml" href="/logo.svg">
 <meta property="og:title" content="${escapeHtml(title)}">
@@ -216,7 +219,7 @@ export function renderCalendarDocument({ code, title, description, canonical, bo
 <meta property="og:type" content="website">
 <meta property="og:url" content="${canonical}">
 <meta property="og:site_name" content="Global Holiday Calendar">
-<meta property="og:locale" content="en_US">
+<meta property="og:locale" content="${escapeHtml(ogLocale)}">
 <meta property="og:image" content="${SITE_ORIGIN}/logo.png">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="${escapeHtml(title)}">
@@ -241,6 +244,7 @@ export function renderCalendarDocument({ code, title, description, canonical, bo
   li.holiday { display:flex; gap:1rem; padding:.85rem 1rem; border-bottom:1px solid var(--line); }
   li.holiday:last-child { border-bottom:0; }
   li.holiday time { flex:0 0 7.5rem; color:var(--muted); font-variant-numeric: tabular-nums; }
+  nav.months [aria-current="page"] { font-weight: 700; }
   .local { display:block; color:var(--muted); font-size:.9rem; }
   .type { display:inline-block; margin-top:.25rem; font-size:.75rem; padding:.1rem .5rem; border-radius:999px; border:1px solid var(--line); color:var(--muted); }
   .quality { color: var(--muted); font-size: .9rem; }
@@ -260,12 +264,11 @@ export function renderCalendarDocument({ code, title, description, canonical, bo
 
   <footer>
     <p>
-      Data derived from <a href="https://github.com/commenthol/date-holidays">date-holidays</a>
-      (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, <a href="/data/ATTRIBUTION.txt">attribution</a>).
-      Subscribe to the country-default calendar:
-      <a href="/api/holidays.ics?country=${escapeHtml(code)}">holidays.ics</a>.
+      ${escapeHtml(translation?.attribution ?? 'Data derived from')} <a href="https://github.com/commenthol/date-holidays">date-holidays</a>
+      (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, <a href="/data/ATTRIBUTION.txt">${escapeHtml(translation?.credit ?? 'attribution')}</a>).
+      ${code ? `${escapeHtml(translation?.subscribe ?? 'Subscribe to the country-default calendar')}: <a href="/api/holidays.ics?country=${escapeHtml(code)}">holidays.ics</a>.` : ''}
     </p>
-    <p><a href="/">Global Holiday Calendar</a> — holidays, festivals and traditions worldwide.</p>
+    <p><a href="/">${escapeHtml(translation?.footer ?? 'Global Holiday Calendar')}</a> · <a href="${DIRECTORY_PATH}">${escapeHtml(translation?.directory ?? 'Browse country calendars')}</a></p>
   </footer>
 </main>
 </body>
@@ -283,8 +286,9 @@ export function handleSitemap(today = new Date()) {
   const baseYear = today.getUTCFullYear();
   const baseMonth = today.getUTCMonth() + 1;
 
-  const urls = [`${SITE_ORIGIN}/`, ...annualDiscoveryPaths(today)
-    .filter(({ code }) => isCoveredCountry(code)).map(({ path }) => `${SITE_ORIGIN}${path}`)];
+  const annual = annualDiscoveryPaths(today).filter(({ code }) => isCoveredCountry(code));
+  const urls = [`${SITE_ORIGIN}/`, `${SITE_ORIGIN}${DIRECTORY_PATH}`, ...annual.map(({ path }) => `${SITE_ORIGIN}${path}`),
+    ...localizedAnnualDiscovery(annual).map(({ path }) => `${SITE_ORIGIN}${path}`)];
 
   POPULAR_COUNTRY_CODES.filter(isCoveredCountry).forEach(code => {
     for (let offset = -SITEMAP_MONTHS_BACK; offset <= SITEMAP_MONTHS_AHEAD; offset++) {

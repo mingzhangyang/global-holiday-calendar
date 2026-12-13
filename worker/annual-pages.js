@@ -5,7 +5,9 @@ import { isCoveredCountry } from './coverage.js';
 import { officialPlans } from '../shared/official-publication.js';
 import { isOfficialRegionRow, isOfficialVerification } from '../shared/official-status.js';
 import { ANNUAL_COUNTRIES, annualPath, isAnnualCountry, validSeoYear } from '../shared/seo-annual.js';
-import { canonicalSiteOrigin, escapeHtml, formatMonth, monthPath, renderCalendarDocument, renderHolidayRow, SITE_ORIGIN } from './pages.js';
+import { canonicalSiteOrigin, escapeHtml, formatDay, formatMonth, monthPath, renderCalendarDocument, renderHolidayRow, SITE_ORIGIN } from './pages.js';
+import { ANNUAL_LOCALES, annualAlternates, annualLocalePath } from '../shared/seo-locales.js';
+import { annualTranslation } from './annual-translations.js';
 
 const GB_REGIONS = [
   ['GB/ENG', 'England'], ['GB/WLS', 'Wales'],
@@ -13,11 +15,15 @@ const GB_REGIONS = [
 ];
 
 export function matchCountryYearPath(pathname) {
-  const match = /^\/([a-zA-Z]{2})\/(\d{4})\/?$/.exec(pathname);
+  const match = /^\/(?:(fr|ja|zh-cn)\/)?([a-z]{2})\/(\d{4})\/?$/i.exec(pathname);
   if (!match) return null;
-  const code = match[1].toUpperCase();
-  const year = Number(match[2]);
-  return isAnnualCountry(code) && isCoveredCountry(code) && validSeoYear(year) ? { code, year } : null;
+  const [, prefix, rawCode, rawYear] = match;
+  const code = rawCode.toUpperCase();
+  const year = Number(rawYear);
+  if (!isAnnualCountry(code) || !isCoveredCountry(code) || !validSeoYear(year)) return null;
+  if (!prefix) return { code, year };
+  const language = ANNUAL_LOCALES[code];
+  return language?.toLowerCase() === prefix.toLowerCase() ? { code, year, language } : null;
 }
 
 function unavailable() {
@@ -27,8 +33,9 @@ function unavailable() {
   });
 }
 
-function appUrl(code, year, jurisdiction) {
+function appUrl(code, year, jurisdiction, language) {
   const params = new URLSearchParams({ countries: code, month: `${year}-01`, category: 'public' });
+  if (language) params.set('lang', language);
   if (jurisdiction) {
     params.set('jurisdiction', jurisdiction);
     params.set('regionMode', 'rule-predicted');
@@ -75,7 +82,7 @@ async function loadAnnualCalendar(code, year, env) {
   };
 }
 
-function renderQuality(section) {
+function renderQuality(section, translation) {
   const evidence = section.rows.map(row => row.officialEvidence).filter(item =>
     item && item.path === section.scope?.path && item.basis === section.scope?.basis && isOfficialVerification(item.status));
   const notes = [...new Set(evidence.map(item => item.scopeNote).filter(Boolean))];
@@ -91,12 +98,62 @@ function renderQuality(section) {
   const detail = notes.length ? notes.map(escapeHtml).join(' ') : 'Regional and individual leave entitlements may differ.';
   const sourceLinks = [...sources].map(([url, authority]) => `<a href="${escapeHtml(url)}">${escapeHtml(authority)}</a>`).join('; ');
   const statuses = [...new Set(evidence.map(item => item.status))];
+  if (translation) {
+    const reviewed = section.scope && evidence.length === section.rows.length;
+    const statusText = statuses.map(status => translation.statuses[status]).filter(Boolean).map(escapeHtml).join(' · ');
+    return `<p class="quality">${escapeHtml(reviewed ? translation.official : translation.rule)}${reviewed && statusText ? ` ${statusText}.` : ''}${reviewed && sourceLinks ? ` ${escapeHtml(translation.sources)}: <span lang="en">${sourceLinks}</span>.` : ''}</p>${reviewed && notes.length ? `<details class="quality"><summary>${escapeHtml(translation.note)}</summary><p lang="en">${notes.map(escapeHtml).join(' ')}</p></details>` : ''}`;
+  }
   return section.scope && evidence.length === section.rows.length
     ? `<p class="quality">Reviewed official scope (${statuses.map(escapeHtml).join(', ')}). ${detail}${sourceLinks ? ` Sources: ${sourceLinks}.` : ''}</p>`
     : '<p class="quality">Rule-based calendar dates, not an official guarantee. Regional, sector and individual leave entitlements may differ.</p>';
 }
 
-function renderAnnualPage({ code, year, sections, bankCalendar, regions }) {
+function renderLanguageLinks(code, year, language, label) {
+  const links = annualAlternates(code, year);
+  if (!links.length) return '';
+  return `<nav class="months" aria-label="${escapeHtml(label)}">${links.map(item => `<a href="${item.path}" lang="${item.language}" hreflang="${item.language}"${item.language === language ? ' aria-current="page"' : ''}>${escapeHtml(item.name)}</a>`).join('')}</nav>`;
+}
+
+function renderLocalizedRow(holiday, language, translation) {
+  const localName = holiday.localName?.trim();
+  const hasLocal = localName && (language === 'fr'
+    ? localName !== holiday.name
+    : language === 'ja' ? /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(localName) : /\p{Script=Han}/u.test(localName));
+  return `<li class="holiday">
+    <time datetime="${escapeHtml(holiday.date)}">${escapeHtml(formatDay(holiday.date, language))}</time>
+    <div><strong${hasLocal ? '' : ' lang="en"'}>${escapeHtml(hasLocal ? localName : holiday.name)}</strong>
+      ${hasLocal && holiday.name !== localName ? `<span class="local" lang="en">${escapeHtml(holiday.name)}</span>` : ''}
+      <span class="type">${escapeHtml(translation.rowType)}</span>
+    </div></li>`;
+}
+
+function renderLocalizedAnnualPage({ code, year, sections, language }) {
+  // Localized pages are only for FR/JP/CN, whose annual content is one
+  // country-default section. Never flatten the UK regional calendar.
+  const translation = annualTranslation(language);
+  const section = sections[0];
+  const title = translation.title(year);
+  const description = translation.description(year, section.rows.length);
+  const years = [year - 1, year + 1].filter(validSeoYear).map(other => `<a href="${annualLocalePath(code, other, language)}">${escapeHtml(translation.otherYear(other))}</a>`).join('');
+  const months = Array.from({ length: 12 }, (_, i) => `<a href="${monthPath(code, year, i + 1)}" hreflang="en">${escapeHtml(formatMonth(year, i + 1, undefined, language))}</a>`).join('');
+  const body = `<nav class="months" aria-label="${escapeHtml(translation.navigation)}">
+    <a href="/">${escapeHtml(translation.home)}</a>${years}
+    <a class="cta" href="${escapeHtml(appUrl(code, year, undefined, language))}">${escapeHtml(translation.app)}</a>
+  </nav>
+  ${renderLanguageLinks(code, year, language, translation.language)}
+  <p class="quality">${escapeHtml(translation.warning)}</p>
+  <h2>${escapeHtml(translation.heading)}</h2>
+  ${renderQuality(section, translation)}
+  <p class="quality">${escapeHtml(translation.nameFallback)}</p>
+  <ul>${section.rows.map(row => renderLocalizedRow(row, language, translation)).join('')}</ul>
+  <h2>${escapeHtml(translation.months)}</h2>
+  <nav class="months" aria-label="${escapeHtml(translation.monthNav)}">${months}</nav>`;
+  return renderCalendarDocument({ code, title, description, canonical: SITE_ORIGIN + annualLocalePath(code, year, language), body,
+    language, ogLocale: translation.locale, alternates: annualAlternates(code, year), translation });
+}
+
+function renderAnnualPage({ code, year, sections, bankCalendar, regions, language }) {
+  if (language && language !== 'en') return renderLocalizedAnnualPage({ code, year, sections, language });
   const country = ANNUAL_COUNTRIES[code];
   const federal = sections[0].scope?.basis === 'federal-observed';
   const label = bankCalendar ? 'bank holidays' : federal ? 'federal observed holidays'
@@ -126,6 +183,7 @@ function renderAnnualPage({ code, year, sections, bankCalendar, regions }) {
     ${yearLinks}
     <a class="cta" href="${escapeHtml(appUrl(code, year))}">${bankCalendar ? 'Open the country-default interactive calendar' : 'Open the interactive calendar'}</a>
   </nav>
+  ${renderLanguageLinks(code, year, 'en', 'Languages of this page')}
   ${scopeWarning ? `<p class="quality">${escapeHtml(scopeWarning)}</p>` : ''}
   ${regions.length ? `<nav class="months" aria-label="Interactive regional calendars">${regions.map(([path, name]) => `<a href="${escapeHtml(appUrl(code, year, path))}">${escapeHtml(name)} calendar</a>`).join('')}</nav>` : ''}
   ${sections.map(section => `<section>
@@ -137,17 +195,17 @@ function renderAnnualPage({ code, year, sections, bankCalendar, regions }) {
   <nav class="months" aria-label="${escapeHtml(country)} monthly calendars for ${year}">
     ${monthLinks}
   </nav>`;
-  return renderCalendarDocument({ code, title, description, canonical: `${SITE_ORIGIN}${annualPath(code, year)}`, body });
+  return renderCalendarDocument({ code, title, description, canonical: `${SITE_ORIGIN}${annualPath(code, year)}`, body, alternates: annualAlternates(code, year) });
 }
 
-export async function handleCountryYearPage({ code, year }, request, env) {
+export async function handleCountryYearPage({ code, year, language }, request, env) {
   const url = new URL(request.url);
-  const path = annualPath(code, year);
+  const path = annualLocalePath(code, year, language);
   const origin = canonicalSiteOrigin(url);
   if (url.pathname !== path || url.search || url.origin !== origin) return Response.redirect(`${origin}${path}`, 301);
   try {
     const calendar = await loadAnnualCalendar(code, year, env);
-    const html = renderAnnualPage({ code, year, ...calendar });
+    const html = renderAnnualPage({ code, year, language, ...calendar });
     return new Response(html, { headers: {
       'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=3600, s-maxage=86400'
     } });

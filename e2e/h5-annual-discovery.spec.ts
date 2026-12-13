@@ -16,6 +16,24 @@ test('built homepage has crawlable annual links that remain visible after the ap
   await page.goto(JANUARY_2026);
   const discovery = page.getByRole('navigation', { name: 'Annual holiday calendars (English)' });
   await expect(discovery).toHaveCount(1);
-  await expect(discovery.getByRole('link')).toHaveCount(annualLinks.length);
+  await expect(discovery.getByRole('link')).toHaveCount(annualLinks.length + 1);
+  await expect(discovery.locator('a[href="/calendars"]')).toBeVisible();
+  expect(html).toContain('href="/calendars"');
   for (const path of annualLinks) await expect(discovery.locator(`a[href="${path}"]`)).toBeVisible();
+});
+
+test('the eight interactive language entries keep the home canonical and are not indexable after JS', async ({ page }) => {
+  test.setTimeout(90000);
+  await stubHolidayApi(page);
+  for (const language of ['en', 'de', 'es', 'fr', 'ja', 'ko', 'zh-CN', 'zh-TW']) {
+    await page.goto(`/?lang=${language}&countries=US&month=2026-01&category=public`);
+    await expect(page.locator('html')).toHaveAttribute('lang', language);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://holidays.orangely.xyz/');
+    await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(0);
+  }
+  await page.goto('/');
+  await expect(page.locator('#root > *').first()).toBeVisible();
+  await expect(page.locator('meta[name="robots"]')).not.toHaveAttribute('content', /noindex/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://holidays.orangely.xyz/');
 });
