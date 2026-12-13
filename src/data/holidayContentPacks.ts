@@ -3,7 +3,7 @@
 // signature instead of guessing a festival from its display name.
 import type { CulturalInfo } from '../types';
 
-export type ContentPack = { solarContext: string; solarOrigin: string; solarNonstatutory: string; equinox: string; solstice: string; japanese: string; indian: string; celtic: string; nordic: string; statutory: string; bank: string; other: string; predicted: string; official: string; excluded: string; original: string; source: string };
+export type ContentPack = { solarContext: string; solarOrigin: string; solarNonstatutory: string; equinox: string; solstice: string; japanese: string; indian: string; celtic: string; nordic: string; statutory: string; bank: string; other: string; predicted: string; official: string; excluded: string; original: string; source: string; regionalStatutory: string; regionalBank: string; regionalOther: string };
 export const CONTENT_PACKS: Record<string, ContentPack> = {
   "en": {
     "solarContext": "One of the 24 solar terms in the traditional Chinese calendar.",
@@ -22,7 +22,10 @@ export const CONTENT_PACKS: Record<string, ContentPack> = {
     "official": "Calendar entry within a reviewed official scope. Consult the source and scope below.",
     "excluded": "Outside the reviewed official scope; this entry is not certified by that review.",
     "original": "Original source text",
-    "source": "Source: Global Holiday Calendar"
+    "source": "Source: Global Holiday Calendar",
+    "regionalStatutory": "Statutory public holiday in parts of the indicated country, not necessarily nationwide.",
+    "regionalBank": "Bank holiday in parts of the indicated country; not necessarily a general public holiday.",
+    "regionalOther": "Calendar observance in parts of the indicated country."
   },
   "fr": {
     "solarContext": "L’un des 24 termes solaires du calendrier chinois traditionnel.",
@@ -41,7 +44,10 @@ export const CONTENT_PACKS: Record<string, ContentPack> = {
     "official": "Entrée dans un périmètre officiel vérifié. Consultez les sources et le périmètre ci-dessous.",
     "excluded": "Hors du périmètre officiel vérifié ; cette entrée n’est pas certifiée par cet examen.",
     "original": "Texte original de la source",
-    "source": "Source : Global Holiday Calendar"
+    "source": "Source : Global Holiday Calendar",
+    "regionalStatutory": "Jour férié légal dans certaines régions du pays indiqué, pas nécessairement dans tout le pays.",
+    "regionalBank": "Jour férié bancaire dans certaines régions du pays indiqué, pas nécessairement un jour férié général.",
+    "regionalOther": "Observance dans certaines régions du pays indiqué."
   },
   "de": {
     "solarContext": "Einer der 24 Sonnenabschnitte im traditionellen chinesischen Kalender.",
@@ -60,7 +66,10 @@ export const CONTENT_PACKS: Record<string, ContentPack> = {
     "official": "Eintrag innerhalb eines amtlich überprüften Geltungsbereichs. Siehe Quellen und Umfang unten.",
     "excluded": "Außerhalb des amtlich überprüften Geltungsbereichs; durch diese Prüfung nicht bestätigt.",
     "original": "Originaltext der Quelle",
-    "source": "Quelle: Global Holiday Calendar"
+    "source": "Quelle: Global Holiday Calendar",
+    "regionalStatutory": "Gesetzlicher Feiertag in Teilen des angegebenen Landes, nicht unbedingt landesweit.",
+    "regionalBank": "Bankfeiertag in Teilen des angegebenen Landes, nicht unbedingt ein allgemeiner Feiertag.",
+    "regionalOther": "Kalendereintrag in Teilen des angegebenen Landes."
   },
   "es": {
     "solarContext": "Uno de los 24 términos solares del calendario chino tradicional.",
@@ -79,7 +88,10 @@ export const CONTENT_PACKS: Record<string, ContentPack> = {
     "official": "Entrada dentro de un ámbito oficial revisado. Consulte las fuentes y el alcance indicados.",
     "excluded": "Fuera del ámbito oficial revisado; esta entrada no está certificada por esa revisión.",
     "original": "Texto original de la fuente",
-    "source": "Fuente: Global Holiday Calendar"
+    "source": "Fuente: Global Holiday Calendar",
+    "regionalStatutory": "Festivo legal en algunas regiones del país indicado, no necesariamente en todo el país.",
+    "regionalBank": "Festivo bancario en algunas regiones del país indicado, no necesariamente un festivo general.",
+    "regionalOther": "Conmemoración en algunas regiones del país indicado."
   },
   "zh-CN": {
     "solarContext": "中国传统历法中的二十四节气之一。",
@@ -98,7 +110,10 @@ export const CONTENT_PACKS: Record<string, ContentPack> = {
     "official": "此条目处于已核查的官方范围内，具体依据及范围见下方。",
     "excluded": "此条目不在已核查的官方范围内，不能视为经该核查确认。",
     "original": "来源原文",
-    "source": "来源：Global Holiday Calendar"
+    "source": "来源：Global Holiday Calendar",
+    "regionalStatutory": "所示国家部分地区的法定节假日，并非必然全国适用。",
+    "regionalBank": "所示国家部分地区的银行假日，不一定属于普遍适用的法定节假日。",
+    "regionalOther": "所示国家部分地区的日历纪念日或文化活动。"
   },
   "zh-TW": {
     "solarContext": "中國傳統曆法中的二十四節氣之一。",
@@ -117,7 +132,10 @@ export const CONTENT_PACKS: Record<string, ContentPack> = {
     "official": "此項目位於已查核的官方範圍內，具體依據及範圍見下方。",
     "excluded": "此項目不在已查核的官方範圍內，不能視為經該查核確認。",
     "original": "來源原文",
-    "source": "來源：Global Holiday Calendar"
+    "source": "來源：Global Holiday Calendar",
+    "regionalStatutory": "所示國家部分地區的法定假日，並非必然全國適用。",
+    "regionalBank": "所示國家部分地區的銀行假日，不一定屬於普遍適用的法定假日。",
+    "regionalOther": "所示國家部分地區的曆法紀念日或文化活動。"
   },
   "ja": {
     "solarContext": "中国の伝統暦の二十四節気の一つです。",
@@ -136,7 +154,10 @@ export const CONTENT_PACKS: Record<string, ContentPack> = {
     "official": "公式資料に基づき検証した範囲内の項目です。下記の出典と範囲を確認してください。",
     "excluded": "公式資料に基づく検証の範囲外であり、今回の検証による確認はされていません。",
     "original": "出典の原文",
-    "source": "出典：Global Holiday Calendar"
+    "source": "出典：Global Holiday Calendar",
+    "regionalStatutory": "表示された国の一部地域に適用される法定祝日で、全国共通とは限りません。",
+    "regionalBank": "表示された国の一部地域の銀行休業日で、一般の法定祝日とは限りません。",
+    "regionalOther": "表示された国の一部地域の暦上の記念日または行事です。"
   },
   "ko": {
     "solarContext": "중국 전통 역법의 24절기 중 하나입니다.",
@@ -155,7 +176,10 @@ export const CONTENT_PACKS: Record<string, ContentPack> = {
     "official": "공식 자료로 검토한 범위 내의 항목입니다. 아래 출처와 범위를 확인하세요.",
     "excluded": "공식 검토 범위 밖의 항목으로 해당 검토에서 확인되지 않았습니다.",
     "original": "출처 원문",
-    "source": "출처: Global Holiday Calendar"
+    "source": "출처: Global Holiday Calendar",
+    "regionalStatutory": "표시된 국가의 일부 지역에 적용되는 법정 공휴일이며 전국 공통은 아닐 수 있습니다.",
+    "regionalBank": "표시된 국가의 일부 지역 은행 휴일이며 일반 법정 공휴일은 아닐 수 있습니다.",
+    "regionalOther": "표시된 국가의 일부 지역에서 기념하는 달력상 행사입니다."
   }
 };
 

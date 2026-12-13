@@ -1,0 +1,42 @@
+import { test, expect } from '@playwright/test';
+import { stubHolidayApi } from './fixtures';
+
+const snow = {
+  id: 'solar-term-2026-大雪', sourceKey: 'major-snow',
+  name: '大雪 (Major Snow)', localName: '大雪', date: '2026-12-07',
+  countryCode: 'CN', country: 'China', type: 'seasonal', subtype: 'solar-term',
+  scope: 'extended', source: 'solar-term-calculation', verification: 'rule-predicted',
+  legalNature: 'none', global: true,
+  description: '大雪 (Major Snow) is one of the 24 solar terms of the traditional Chinese calendar.'
+};
+
+test.beforeEach(async ({ page }) => {
+  await stubHolidayApi(page);
+  await page.route('**/api/countries', route => route.fulfill({ json: { countries: [{ code: 'CN', name: 'China', popular: true }], total: 1 } }));
+  await page.route('**/api/holidays?*', route => {
+    const url = new URL(route.request().url());
+    const codes = (url.searchParams.get('countries') || url.searchParams.get('country') || '').split(',');
+    const countries = Object.fromEntries(codes.map(code => [code, code === 'CN' && url.searchParams.get('year') === '2026' ? [snow] : []]));
+    return route.fulfill({ json: { year: 2026, scope: url.searchParams.get('scope') || 'all', countries,
+      qualityByCountry: Object.fromEntries(codes.map(code => [code, { status: 'complete' }])) } });
+  });
+});
+
+for (const [language, heading, text] of [
+  ['zh-CN', '大雪', '黄经255°'],
+  ['zh-TW', '大雪', '黃經255°'],
+  ['en', 'Major Snow', '255°']
+]) {
+  test(`H6 solar-term modal and Google Calendar match ${language}`, async ({ page }) => {
+    const params = new URLSearchParams({ lang: language, view: 'calendar', countries: 'CN', country: 'CN',
+      month: '2026-12', category: 'all', holiday: snow.name, date: snow.date });
+    await page.goto('/?' + params);
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('heading', { name: heading, exact: true })).toBeVisible();
+    await expect(dialog.getByText(text, { exact: false })).toBeVisible();
+    const href = await dialog.locator('a[href*="calendar.google.com"]').getAttribute('href');
+    expect(new URL(href!).searchParams.get('details')).toContain(text);
+    await expect(dialog.getByText('is one of the 24 solar terms of the traditional Chinese calendar.')).toHaveCount(0);
+  });
+}

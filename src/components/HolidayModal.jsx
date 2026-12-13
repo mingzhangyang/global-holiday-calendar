@@ -18,7 +18,8 @@ import { validOfficialEvidence } from '../../shared/official-evidence-shape.js';
 
 const MarkdownContent = lazy(() => import('./MarkdownContent'));
 
-// Async responses and cached AI text are scoped to the actual event and locale.
+// Async responses and cached AI text are scoped to the actual event and locale,
+// never to the array index of whichever holiday happens to be on screen.
 const detailKey = (holiday, language) => JSON.stringify([language, holiday.id, holiday.name, holiday.countryCode || holiday.country, holiday.date, holiday.jurisdiction]);
 
 const HolidayModal = ({ date, holidays, onClose }) => {

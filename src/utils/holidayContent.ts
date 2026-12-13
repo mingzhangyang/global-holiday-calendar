@@ -11,7 +11,7 @@ export interface HolidayContent {
   sourceLabel: string;
 }
 
-function own<T>(table: Record<string, T>, key: string): T | undefined {
+function hasOwn<T>(table: Record<string, T>, key: string): T | undefined {
   return Object.hasOwn(table, key) ? table[key] : undefined;
 }
 
@@ -19,20 +19,21 @@ export function getContentLanguage(language = 'en'): string {
   return Object.hasOwn(CONTENT_PACKS, language) ? language : 'en';
 }
 
-// Match the calculated source, not an arbitrary holiday with a similar name.
-// In particular Qingming's statutory row must retain its legal status.
+// A stable calculated sourceKey is the primary identifier. Only the explicitly
+// identified Chinese solar-term source may use the legacy local-name fallback.
+// Never identify an ordinary Qingming public holiday by its display name alone.
 export function getSolarTermKey(holiday: HolidayLike): string | undefined {
-  if (holiday.countryCode !== 'CN' || holiday.officialEvidence || holiday.legalNature === 'statutory' ||
+  if (holiday.countryCode !== 'CN' || holiday.officialEvidence || holiday.legalNature === 'statutory' || holiday.legalNature === 'bank' ||
       (holiday.source !== 'solar-term-calculation' && holiday.subtype !== 'solar-term')) return undefined;
   const key = holiday.sourceKey;
-  if (key && own(SOLAR_TERM_DESCRIPTIONS.en, key)) return key;
-  return own(SOLAR_TERM_LOCAL_KEYS, holiday.localName || '');
+  if (key && hasOwn(SOLAR_TERM_DESCRIPTIONS.en, key)) return key;
+  return hasOwn(SOLAR_TERM_LOCAL_KEYS, holiday.localName || '');
 }
 
 export function getSolarTermLocalizedName(holiday: HolidayLike, language: string): string | undefined {
   const key = getSolarTermKey(holiday);
-  const names = own(SOLAR_TERM_NAMES, language);
-  return key && names ? own(names, key) : undefined;
+  const names = hasOwn(SOLAR_TERM_NAMES, language);
+  return key && names ? hasOwn(names, key) : undefined;
 }
 
 function isGeneratedDescription(holiday: HolidayLike): boolean {
@@ -47,9 +48,12 @@ function isGeneratedDescription(holiday: HolidayLike): boolean {
       `Rule-predicted calendar entry for ${holiday.jurisdiction}; not officially confirmed.`);
 }
 
-/** A pure presentation projection. Never mutate a canonical record or infer
- * legal status from its display name, category or country-default scope.
- * Untranslated source prose remains available, clearly marked as original. */
+/**
+ * Pure presentation projection. The raw record remains canonical for
+ * identity, source verification, sharing, API caches and subscriptions.
+ * Never pass foreign-language source prose off as a translation: unknown
+ * prose stays available under an explicitly labeled original-text disclosure.
+ */
 export function getHolidayContent(holiday: HolidayLike, language = 'en'): HolidayContent {
   const lang = getContentLanguage(language);
   const pack = CONTENT_PACKS[lang];
@@ -75,11 +79,14 @@ export function getHolidayContent(holiday: HolidayLike, language = 'en'): Holida
   else if (source === 'nordic-calendar') calculated = pack.nordic;
 
   const evidence = holiday.officialEvidence;
+  const regionalOnly = holiday.global === false && !holiday.jurisdiction;
   const neutral = evidence
     ? (evidence.status === 'outside-reviewed-scope' ? pack.excluded : pack.official)
     : holiday.verification === 'rule-predicted' && holiday.jurisdiction ? pack.predicted
-      : holiday.legalNature === 'statutory' ? pack.statutory
-        : holiday.legalNature === 'bank' ? pack.bank : pack.other;
+      : holiday.legalNature === 'statutory' ? (regionalOnly ? pack.regionalStatutory : pack.statutory)
+        : holiday.legalNature === 'bank' ? (regionalOnly ? pack.regionalBank : pack.bank) : (regionalOnly ? pack.regionalOther : pack.other);
+  // Preserve explicitly sourced descriptions in English. For other languages
+  // use a localized neutral summary and make unknown text available verbatim.
   const description = evidence ? (lang === 'en' ? holiday.description || neutral : neutral)
     : calculated || (lang === 'en' && holiday.description ? holiday.description : neutral);
   const originalDescription = lang !== 'en' && holiday.description &&
@@ -87,7 +94,7 @@ export function getHolidayContent(holiday: HolidayLike, language = 'en'): Holida
 
   const info = holiday.culturalInfo;
   const signature = info?.significance;
-  const translated = signature && lang !== 'en' && own(CURATED_CULTURAL_INFO[lang], signature);
+  const translated = signature && lang !== 'en' && hasOwn(CURATED_CULTURAL_INFO[lang], signature);
   return {
     ...labels,
     description,

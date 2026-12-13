@@ -52,7 +52,12 @@ export function getHolidaySecondaryName(holiday: NamedHoliday, language = 'en'):
   if (!holiday) return '';
 
   const primary = getHolidayDisplayName(holiday, language);
-  const alternatives = (getSolarTermLocalizedName(holiday, language) ? [holiday.name, holiday.localName] : [holiday.localName, holiday.name])
+  const termName = getSolarTermLocalizedName(holiday, language);
+  if (termName) {
+    const alternatives = [getSolarTermLocalizedName(holiday, 'zh-CN'), getSolarTermLocalizedName(holiday, 'en')];
+    return alternatives.find(value => value && value !== primary) || '';
+  }
+  const alternatives = [holiday.localName, holiday.name]
     .map(value => value?.trim())
     .filter(Boolean);
 

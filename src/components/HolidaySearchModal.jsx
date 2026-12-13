@@ -105,8 +105,8 @@ const HolidaySearchModal = ({ isOpen, onClose, getFallbackFocus, onSelectHoliday
   // Filtering a cached index is local; only the explicit global action
   // requests the server. Match the current query immediately.
   const filteredHolidays = useMemo(
-    () => filterLocalHolidays(localHolidays, normalizedTerm),
-    [normalizedTerm, localHolidays]
+    () => filterLocalHolidays(localHolidays, normalizedTerm, language),
+    [normalizedTerm, localHolidays, language]
   );
 
   const results = globalResults ?? filteredHolidays;

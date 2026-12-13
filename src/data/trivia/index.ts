@@ -10,14 +10,20 @@ export interface TriviaEntry {
 
 const LOADERS: Record<string, () => Promise<{ default: TriviaEntry[] }>> = {
   en: () => import('./en.js'),
-  'zh-CN': () => import('./zh-CN.js')
+  'zh-CN': () => import('./zh-CN.js'),
+  'zh-TW': () => import('./zh-TW.js'),
+  fr: () => import('./fr.js'),
+  de: () => import('./de.js'),
+  es: () => import('./es.js'),
+  ja: () => import('./ja.js'),
+  ko: () => import('./ko.js')
 };
 
 const cache = new Map<string, Promise<TriviaEntry[]>>();
 
 /**
- * Trivia for a language, falling back to English for languages that have not
- * been translated yet.
+ * Trivia for all supported languages. Unknown languages fall back to English;
+ * failed supported-language loads stay empty rather than displaying English.
  */
 export async function loadTrivia(language = 'en'): Promise<TriviaEntry[]> {
   const key = LOADERS[language] ? language : 'en';
@@ -32,7 +38,7 @@ export async function loadTrivia(language = 'en'): Promise<TriviaEntry[]> {
     .catch(error => {
       console.warn(`Failed to load ${key} trivia:`, error);
       cache.delete(key);
-      return key === 'en' ? [] : loadTrivia('en');
+      return [];
     });
 
   cache.set(key, promise);
