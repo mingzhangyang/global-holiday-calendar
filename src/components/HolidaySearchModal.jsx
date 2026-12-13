@@ -169,22 +169,20 @@ const HolidaySearchModal = ({ isOpen, onClose, getFallbackFocus, onSelectHoliday
     }
   }, [currentYear, normalizedTerm, scope, jurisdiction]);
 
-  const shownQuality = globalResults === null ? localQuality : globalQuality;
-  const shownError = globalError || (globalResults === null && localError);
-  const incomplete = shownError || Object.values(shownQuality).some(quality => quality.status !== 'complete');
+  // Localized aliases are searched only in the selected-country index. A
+  // successful canonical Worker response cannot certify that local coverage
+  // is complete, even when there are no supplemental matches to display.
+  const localIncomplete = localError || Object.values(localQuality).some(quality => quality.status !== 'complete');
+  const globalIncomplete = globalError || Object.values(globalQuality).some(quality => quality.status !== 'complete');
+  const incomplete = localIncomplete || globalIncomplete;
   const hasGlobalSearch = globalResults !== null || globalError;
   const retryLocalSearch = () => {
     setSelectedIndex(0);
     setRetryToken(token => token + 1);
   };
-  const retrySearch = hasGlobalSearch ? handleGlobalSearch : retryLocalSearch;
-  // A local-only row must not inherit the wider response's quality metadata
-  // (which may not cover that country, or may describe a different snapshot).
-  const supplementalCountries = new Set(supplemental.map(row => row.countryCode));
-  const supplementalQuality = Object.fromEntries(Object.entries(localQuality)
-    .filter(([code]) => supplementalCountries.has(code)));
-  const showSupplementalNotice = Object.values(supplementalQuality)
-    .some(quality => quality.status !== 'complete' || quality.officialScope);
+  const showLocalNotice = localIncomplete || Object.values(localQuality).some(quality => quality.officialScope);
+  const showGlobalNotice = globalIncomplete || Object.values(globalQuality).some(quality => quality.officialScope);
+  const globalScopeLabel = t('search.searchAllCountries', { count: SEARCH_COUNTRY_CODES.length });
 
   const handleItemClick = useCallback((holiday) => {
     onSelectHoliday({ holiday, date: parseDateKey(holiday.date) });
@@ -251,13 +249,19 @@ const HolidaySearchModal = ({ isOpen, onClose, getFallbackFocus, onSelectHoliday
         </div>
 
         <div className="max-h-[min(10rem,25dvh)] shrink-0 overflow-y-auto overscroll-contain">
-          <DataQualityNotice qualityByCountry={shownQuality} onRetry={retrySearch} />
-          {showSupplementalNotice && <div aria-label={localScopeLabel}>
-            <p className="px-4 pt-2 text-xs font-semibold">{localScopeLabel}</p>
-            <DataQualityNotice qualityByCountry={supplementalQuality} onRetry={retryLocalSearch} />
+          {showLocalNotice && <div role="group" aria-label={localScopeLabel}>
+            {hasGlobalSearch && <p className="px-4 pt-2 text-xs font-semibold">{localScopeLabel}</p>}
+            <DataQualityNotice qualityByCountry={localQuality} onRetry={retryLocalSearch} />
+            {localError && <div role="alert" className="px-4 py-2 text-sm text-amber-700 dark:text-amber-300">
+              {t('errors.holidaysUnavailable')} <button type="button" className="underline" onClick={retryLocalSearch}>{t('errors.retry')}</button>
+            </div>}
           </div>}
-          {shownError && <div role="alert" className="px-4 py-2 text-sm text-amber-700 dark:text-amber-300">
-            {t('errors.holidaysUnavailable')} <button type="button" className="underline" onClick={retrySearch}>{t('errors.retry')}</button>
+          {showGlobalNotice && <div role="group" aria-label={globalScopeLabel}>
+            <p className="px-4 pt-2 text-xs font-semibold">{globalScopeLabel}</p>
+            <DataQualityNotice qualityByCountry={globalQuality} onRetry={handleGlobalSearch} />
+            {globalError && <div role="alert" className="px-4 py-2 text-sm text-amber-700 dark:text-amber-300">
+              {t('errors.holidaysUnavailable')} <button type="button" className="underline" onClick={handleGlobalSearch}>{t('errors.retry')}</button>
+            </div>}
           </div>}
         </div>
         {/* Search Results List */}
@@ -349,7 +353,7 @@ const HolidaySearchModal = ({ isOpen, onClose, getFallbackFocus, onSelectHoliday
               ) : (
                 <Globe size={12} aria-hidden="true" />
               )}
-              <span>{t('search.searchAllCountries', { count: SEARCH_COUNTRY_CODES.length })}</span>
+              <span>{globalScopeLabel}</span>
             </button>
           ) : (
             <span>{jurisdiction ? t('region.searchOnly') : t('search.shortcutHint')}</span>
