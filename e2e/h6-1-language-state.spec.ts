@@ -142,3 +142,53 @@ test('a failed chunk leaves English committed and a deliberate reload retries Ch
   expect(new URL(page.url()).searchParams.get('countries')).toBe('US');
   expect(new URL(page.url()).searchParams.get('month')).toBe('2026-01');
 });
+
+for (const source of ['stored', 'url'] as const) {
+  for (const mobile of [false, true]) {
+    test(`a failed ${source} cold start is recoverable with ${mobile ? 'mobile' : 'desktop'} menus closed`, async ({ page }) => {
+      if (mobile) await page.setViewportSize({ width: 390, height: 844 });
+      const preferred = source === 'stored' ? 'zh-CN' : 'en';
+      await page.addInitScript(language => localStorage.setItem('preferred-language', language), preferred);
+      let fail = true;
+      let failedRequests = 0;
+      await page.route('**/assets/zh-CN-*.js', async route => {
+        if (fail) {
+          failedRequests++;
+          await route.abort('failed');
+        } else await route.continue();
+      });
+      const url = source === 'stored'
+        ? JANUARY_2026.replace('lang=en&', '')
+        : JANUARY_2026.replace('lang=en', 'lang=zh-CN');
+      await page.goto(url);
+      const banner = page.getByRole('banner');
+      const menu = banner.getByRole('button', { name: mobile ? String(en['navigation.menuOpen']) : String(en['language.selector']), exact: true });
+      const status = banner.getByRole('status').filter({ hasText: 'Could not load 简体中文' });
+      const retry = banner.getByRole('button', { name: String(en['errors.retry']), exact: true });
+      const reload = banner.getByRole('button', { name: String(en['language.reload']), exact: true });
+      await expect(menu).toHaveAttribute('aria-expanded', 'false');
+      await expect(status).toBeVisible();
+      await expect(retry).toBeVisible();
+      await expect(reload).toBeVisible();
+      expect(failedRequests).toBeGreaterThan(0);
+      await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+      await expect(faq(page).getByRole('heading')).toHaveText(String(en['faq.title']));
+      expect(await page.evaluate(() => localStorage.getItem('preferred-language'))).toBe(preferred);
+      expect(new URL(page.url()).searchParams.get('lang')).toBe(source === 'stored' ? null : 'zh-CN');
+
+      // In-document retry may still fail because the browser caches the bad module.
+      await retry.click();
+      await expect(status).toBeVisible();
+      await expect(menu).toHaveAttribute('aria-expanded', 'false');
+      fail = false;
+      await reload.click();
+      await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
+      await expect(faq(page).getByRole('heading')).toHaveText(String(zhCN['faq.title']));
+      await expect(status).toHaveCount(0);
+      await expect.poll(() => page.evaluate(() => localStorage.getItem('preferred-language'))).toBe('zh-CN');
+      expect(new URL(page.url()).searchParams.get('lang')).toBe('zh-CN');
+      expect(new URL(page.url()).searchParams.get('countries')).toBe('US');
+      expect(new URL(page.url()).searchParams.get('month')).toBe('2026-01');
+    });
+  }
+}

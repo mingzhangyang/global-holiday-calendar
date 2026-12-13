@@ -8,7 +8,6 @@ const LanguageSelector = ({ fullWidth = false }) => {
     currentLanguage,
     isOpen,
     isLoading,
-    failedLanguage,
     supportedLanguages,
     getLanguageDisplayName,
     handleLanguageSelect,
@@ -18,17 +17,6 @@ const LanguageSelector = ({ fullWidth = false }) => {
 
   const { t } = useTranslation();
   const dropdownRef = useRef(null);
-
-  // Some browsers retain a failed dynamic-module fetch for the life of the
-  // document. A deliberate reload retries in a fresh module graph while
-  // preserving all other calendar/filter parameters.
-  const reloadFailedLanguage = () => {
-    if (!failedLanguage) return;
-    const url = new URL(window.location.href);
-    url.searchParams.set('lang', failedLanguage);
-    if (url.href === window.location.href) window.location.reload();
-    else window.location.assign(url.href);
-  };
 
   // 点击外部关闭下拉菜单
   useEffect(() => {
@@ -95,20 +83,6 @@ const LanguageSelector = ({ fullWidth = false }) => {
           <div className="border-b border-slate-200/80 dark:border-slate-800 px-3 py-2 text-xs font-medium uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
             {t('language.change')}
           </div>
-
-          {failedLanguage && (
-            <div className="border-b border-slate-200/80 dark:border-slate-800 px-3 py-2 text-xs text-slate-700 dark:text-slate-200">
-              <p role="status">{t('language.loadFailed', { language: getLanguageDisplayName(failedLanguage) })}</p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                <button type="button" className="focus-ring underline" onClick={() => handleLanguageSelect(failedLanguage)}>
-                  {t('errors.retry')}
-                </button>
-                <button type="button" className="focus-ring underline" onClick={reloadFailedLanguage}>
-                  {t('language.reload')}
-                </button>
-              </div>
-            </div>
-          )}
 
           <div className="max-h-64 overflow-y-auto" role="listbox">
             {supportedLanguages.map(({ code, name }) => (

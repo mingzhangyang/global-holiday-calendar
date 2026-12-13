@@ -6,6 +6,7 @@ import CountryFilter from './components/CountryFilter';
 import RegionSelector from './components/RegionSelector';
 import Legend from './components/Legend';
 import LanguageSelector from './components/LanguageSelector';
+import LanguageLoadNotice from './components/LanguageLoadNotice';
 import { useTheme } from './hooks/useTheme';
 import ThemeSelector from './components/ThemeSelector';
 import CategoryFilter from './components/CategoryFilter';
@@ -412,6 +413,7 @@ function App() {
         className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/92 dark:bg-slate-950/90 px-3 py-1.5 text-slate-900 dark:text-slate-100 backdrop-blur-xl sm:px-6 sm:py-2 md:px-8"
         role="banner"
       >
+        <LanguageLoadNotice />
         <div className="mx-auto max-w-[76rem] relative z-10 flex items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-3 py-1">
             <Logo
@@ -445,7 +447,7 @@ function App() {
             <>
               <button
                 type="button"
-                className="lg:hidden fixed inset-0 top-[52px] bg-slate-950/20 backdrop-blur-sm"
+                className="lg:hidden fixed inset-0 top-[52px] -z-10 bg-slate-950/20 backdrop-blur-sm"
                 aria-label={t('navigation.menuClose')}
                 onClick={() => {
                   mobileMenuToggleRef.current?.focus();
