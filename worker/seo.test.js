@@ -12,8 +12,9 @@ const ROOT_HTML = '<!doctype html><html><head><link rel="canonical" href="https:
 const call = (path, env = {}, method = 'GET') => worker.fetch(new Request(new URL(path, SITE_ORIGIN), { method }), env, {});
 const fixture = () => datasetEnv([
   shard('DE', 2026, [holiday('2026-01-01', 'New Year'), holiday('2026-02-01', 'February only')], 'Germany'),
-  shard('DE', 2015, [], 'Germany'),
-  shard('DE', 2035, [], 'Germany')
+  // Keep boundary months empty without violating the annual shard contract.
+  shard('DE', 2015, [holiday('2015-02-01', 'February only')], 'Germany'),
+  shard('DE', 2035, [holiday('2035-11-01', 'November only')], 'Germany')
 ]);
 const staticEnv = () => ({ ASSETS: { fetch: async request => {
   const path = new URL(request.url).pathname;
@@ -114,6 +115,11 @@ test('complete empty months are informative 200; unavailable covered data is ret
   const empty = await call('/de/2015-01', fixture());
   assert.equal(empty.status, 200);
   assert.match(await empty.text(), /No country-level public holidays/);
+  const invalidYear = await call('/de/2015-01', datasetEnv([shard('DE', 2015, [], 'Germany')]));
+  assert.equal(invalidYear.status, 503);
+  assert.equal(invalidYear.headers.get('Cache-Control'), 'no-store');
+  assert.ok(invalidYear.headers.get('Retry-After'));
+  assert.doesNotMatch(await invalidYear.text(), /No country-level public holidays/);
   const down = await call('/de/2026-01', datasetEnv([], { failing: ['DE/2026'] }));
   assert.equal(down.status, 503);
   assert.equal(down.headers.get('Cache-Control'), 'no-store');
@@ -122,10 +128,14 @@ test('complete empty months are informative 200; unavailable covered data is ret
 });
 
 test('SSR navigation never links outside dataset coverage', async () => {
-  const earliest = await (await call('/de/2015-01', fixture())).text();
+  const earliestResponse = await call('/de/2015-01', fixture());
+  assert.equal(earliestResponse.status, 200);
+  const earliest = await earliestResponse.text();
   assert.doesNotMatch(earliest, /href="\/de\/2014-12"/);
   assert.match(earliest, /href="\/de\/2015-02"/);
-  const latest = await (await call('/de/2035-12', fixture())).text();
+  const latestResponse = await call('/de/2035-12', fixture());
+  assert.equal(latestResponse.status, 200);
+  const latest = await latestResponse.text();
   assert.doesNotMatch(latest, /href="\/de\/2036-01"/);
   assert.match(latest, /href="\/de\/2035-11"/);
 });
