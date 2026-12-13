@@ -40,7 +40,8 @@ describe('rendered country/month page', () => {
     expect(html).toContain("New Year's Day");
     expect(html).not.toContain('Later Holiday');
     expect(html).toContain('<link rel="canonical" href="https://holidays.orangely.xyz/de/2026-01">');
-    expect(html).toContain('"@type":"Event"');
+    expect(html).toContain('"@type":"WebPage"');
+    expect(html).not.toContain('"@type":"Event"');
     expect(html).toContain('/de/2025-12');
     expect(html).toContain('/de/2026-02');
   });
@@ -74,11 +75,11 @@ describe('rendered country/month page', () => {
 
 describe('sitemap', () => {
   it('lists the home page and country/month pages', () => {
-    const response = handleSitemap(new Request('https://example.com/sitemap.xml'));
+    const response = handleSitemap(new Date('2026-12-12T00:00:00Z'));
     return response.text().then(xml => {
       expect(response.headers.get('Content-Type')).toContain('application/xml');
-      expect(xml).toContain('<loc>https://example.com/</loc>');
-      expect(xml).toMatch(/<loc>https:\/\/example\.com\/us\/\d{4}-\d{2}<\/loc>/);
+      expect(xml).toContain('<loc>https://holidays.orangely.xyz/</loc>');
+      expect(xml).toMatch(/<loc>https:\/\/holidays\.orangely\.xyz\/us\/\d{4}-\d{2}<\/loc>/);
       expect((xml.match(/<url>/g) || []).length).toBeGreaterThan(100);
     });
   });

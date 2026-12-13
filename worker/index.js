@@ -3,7 +3,7 @@ import { handleHolidayInfo } from './holiday-info.js';
 import { handleCountries } from './country-list.js';
 import { handleHolidaySearch } from './search.js';
 import { handleIcsFeed } from './ics.js';
-import { handleCountryMonthPage, handleSitemap, matchCountryMonthPath } from './pages.js';
+import { canonicalSiteOrigin, handleCountryMonthPage, handleSitemap, matchCountryMonthPath } from './pages.js';
 import { apiError, guardReadRequest, secureResponse } from './http.js';
 
 const readRoutes = new Map([
@@ -29,14 +29,33 @@ async function routeApi(request, env, ctx, pathname) {
 }
 
 async function routePage(request, env, pathname) {
-  // Indexable country/month pages and sitemap intentionally shadow assets.
-  if (pathname === '/sitemap.xml') return handleSitemap(request);
+  const url = new URL(request.url);
+  const read = request.method === 'GET' || request.method === 'HEAD';
   const countryMonth = matchCountryMonthPath(pathname);
+  const document = countryMonth || ['/', '/index.html', '/robots.txt', '/sitemap.xml'].includes(pathname);
+  if (document && !read) {
+    return new Response('Method not allowed.', { status: 405, headers: { Allow: 'GET, HEAD' } });
+  }
+
+  // Country page normalization includes its host, case, slash and query in one hop.
   if (countryMonth) return handleCountryMonthPage(countryMonth, request, env);
+
+  const origin = canonicalSiteOrigin(url);
+  if (read && (origin !== url.origin || pathname === '/index.html' || (pathname === '/sitemap.xml' && url.search))) {
+    const target = new URL(origin);
+    target.pathname = pathname === '/index.html' ? '/' : pathname;
+    target.search = pathname === '/sitemap.xml' ? '' : url.search;
+    return Response.redirect(target.toString(), 301);
+  }
+  if (pathname === '/sitemap.xml') return handleSitemap();
+
+  // The SPA lives only at /. Missing paths must remain 404, not the homepage.
   const response = await env.ASSETS.fetch(request);
-  // Do not turn a missing write request into a successful SPA navigation.
-  if (response.status === 404 && (request.method === 'GET' || request.method === 'HEAD')) {
-    return env.ASSETS.fetch(new Request(new URL('/', request.url).toString(), { method: request.method }));
+  if (pathname === '/' && url.search) {
+    const headers = new Headers(response.headers);
+    headers.set('X-Robots-Tag', 'noindex, follow');
+    headers.set('Cache-Control', 'no-store');
+    return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
   }
   return response;
 }

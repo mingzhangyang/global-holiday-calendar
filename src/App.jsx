@@ -23,19 +23,16 @@ import { useSeo } from './hooks/useSeo';
 import { useCountries } from './hooks/useCountries';
 import { useMonthHolidays } from './hooks/useMonthHolidays';
 import { useUpcomingHolidays } from './hooks/useUpcomingHolidays';
-import { getLocaleFromLanguage } from './services/i18nService';
 import { fetchHolidaysForCountry } from './services/holidayApi';
 import { getCountryDisplayName, getCountryFlag, toCountryCode } from './services/countryService';
 import { getScopeForCategory, matchesCategory } from './utils/categoryUtils';
 import { getHolidayType } from './utils/holidayColors';
 import { parseDateKey } from './utils/dateUtils';
 import { resolveSharedHoliday } from './utils/calendarExport';
-import { readRegionSelection, validRegion, regionPathLabel } from './services/regionalCalendar';
+import { readRegionSelection, validRegion } from './services/regionalCalendar';
 
 const AboutModal = lazy(() => import('./components/AboutModal'));
 const HolidayModal = lazy(() => import('./components/HolidayModal'));
-
-const SUPPORTED_LANGUAGE_CODES = ['en', 'fr', 'de', 'es', 'zh-CN', 'zh-TW', 'ja', 'ko'];
 
 /**
  * Read a shared holiday link once, at module load — before the URL-sync
@@ -290,7 +287,7 @@ function App() {
         .join(', ') + (selectedCountries.length > 3 ? ` +${selectedCountries.length - 3}` : '');
 
   const currentMonthKey = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}`;
-  const { buildLocalizedUrl } = useUrlStateSync({
+  useUrlStateSync({
     language,
     currentView,
     currentMonthKey,
@@ -310,69 +307,7 @@ function App() {
     return Array.isArray(months) ? months[currentDate.getMonth()] : '';
   }, [currentDate, t]);
 
-  const localizedLocale = getLocaleFromLanguage(language);
-  const seoTitle = `${t('app.title')} | ${jurisdiction ? regionPathLabel(jurisdiction) : currentView === 'calendar' ? t('listView.calendarView') : t('listView.listView')}`;
-  const seoDescription = `${t('app.subtitle')}. ${monthLabel ? `${monthLabel} ${currentDate.getFullYear()}. ` : ''}${selectionSummary}. ${jurisdiction ? t('region.predicted') : t('legend.note')}`;
-  const seoImage = `${typeof window !== 'undefined' ? window.location.origin : 'https://holidays.orangely.xyz'}/logo.png`;
-
-  const alternateLinks = useMemo(() => ([
-    ...SUPPORTED_LANGUAGE_CODES.map(code => ({
-      hreflang: code.toLowerCase(),
-      href: buildLocalizedUrl(code)
-    })),
-    { hreflang: 'x-default', href: buildLocalizedUrl('en') }
-  ]), [buildLocalizedUrl]);
-
-  const structuredData = useMemo(() => ({
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'WebPage',
-        name: seoTitle,
-        description: seoDescription,
-        url: buildLocalizedUrl(language),
-        inLanguage: language,
-        primaryImageOfPage: seoImage
-      },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          {
-            '@type': 'ListItem',
-            position: 1,
-            name: t('app.title'),
-            item: buildLocalizedUrl(language)
-          },
-          {
-            '@type': 'ListItem',
-            position: 2,
-            name: monthLabel || currentMonthKey,
-            item: buildLocalizedUrl(language)
-          }
-        ]
-      },
-      {
-        '@type': 'FAQPage',
-        mainEntity: faqItems.map(item => ({
-          '@type': 'Question',
-          name: item.question,
-          acceptedAnswer: { '@type': 'Answer', text: item.answer }
-        }))
-      }
-    ]
-  }), [buildLocalizedUrl, currentMonthKey, faqItems, language, monthLabel, seoDescription, seoImage, seoTitle, t]);
-
-  useSeo({
-    title: seoTitle,
-    description: seoDescription,
-    language,
-    canonical: buildLocalizedUrl(language),
-    image: seoImage,
-    locale: localizedLocale,
-    structuredData,
-    alternateLinks,
-    noIndex: Boolean(jurisdiction || invalidRegion)
-  });
+  useSeo(language);
 
   const renderHeaderControls = (isMobile = false) => (
     <div className={isMobile ? 'flex flex-col gap-3' : 'flex items-center gap-2.5 w-full sm:w-auto'}>

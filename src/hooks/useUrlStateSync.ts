@@ -30,8 +30,8 @@ function createStateSearchParams({ language, currentView, currentMonthKey, selec
 }
 
 /**
- * Keep the address bar in step with what is on screen, and hand out the same
- * URL for canonical/hreflang links and for sharing.
+ * Keep the address bar in step with what is on screen, and construct state
+ * URLs for sharing. These are not SEO canonical or hreflang URLs.
  */
 export function useUrlStateSync({ language, currentView, currentMonthKey, selectedCountries, category, jurisdiction, invalidRegion }: UrlState) {
   useEffect(() => {

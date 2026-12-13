@@ -5,10 +5,20 @@
 // static HTML in one round trip, and link into the app for everything else.
 
 import { getCountryHolidayData, SourceUnavailable } from './holidays.js';
-import { POPULAR_COUNTRY_CODES, getCountryName, isValidCountryCode } from './countries.js';
+import { POPULAR_COUNTRY_CODES, getCountryName } from './countries.js';
+import { isCoveredCountry } from './coverage.js';
 
 const PATH_PATTERN = /^\/([a-zA-Z]{2})\/(\d{4})-(\d{2})\/?$/;
-const SITE_ORIGIN = 'https://holidays.orangely.xyz';
+export const SITE_ORIGIN = 'https://holidays.orangely.xyz';
+
+export function canonicalSiteOrigin(url) {
+  return ['holiday.orangely.xyz', 'holidays.orangely.xyz'].includes(url.hostname)
+    ? SITE_ORIGIN : url.origin;
+}
+
+function validYear(year) {
+  return year >= 2015 && year <= 2035;
+}
 // Months either side of today that the sitemap advertises.
 const SITEMAP_MONTHS_BACK = 6;
 const SITEMAP_MONTHS_AHEAD = 18;
@@ -22,7 +32,7 @@ export function matchCountryMonthPath(pathname) {
   const year = Number(rawYear);
   const month = Number(rawMonth);
 
-  if (!isValidCountryCode(code) || month < 1 || month > 12 || year < 2015 || year > 2035) {
+  if (!isCoveredCountry(code) || month < 1 || month > 12 || !validYear(year)) {
     return null;
   }
 
@@ -91,10 +101,11 @@ export async function handleCountryMonthPage(match, request, env) {
   const { code, year, month } = match;
   const url = new URL(request.url);
 
-  // One canonical spelling: lower-case country code, zero-padded month.
+  // One document per country/month. Query parameters do not affect this SSR page.
   const canonicalPath = monthPath(code, year, month);
-  if (url.pathname !== canonicalPath) {
-    return Response.redirect(`${url.origin}${canonicalPath}`, 301);
+  const origin = canonicalSiteOrigin(url);
+  if (url.pathname !== canonicalPath || url.search || url.origin !== origin) {
+    return Response.redirect(`${origin}${canonicalPath}`, 301);
   }
 
   let holidays, officialScope;
@@ -149,27 +160,15 @@ function renderCountryMonthPage({ code, year, month, holidays, officialScope }) 
   const next = shiftMonth(year, month, 1);
   const appUrl = `/?countries=${code}&month=${year}-${String(month).padStart(2, '0')}&category=public`;
 
+  const canonical = `${SITE_ORIGIN}${monthPath(code, year, month)}`;
+  // A calendar entry is not an event with a venue, attendance or schedule.
   const structuredData = {
     '@context': 'https://schema.org',
-    '@type': 'ItemList',
+    '@type': 'WebPage',
     name: title,
     description,
-    itemListElement: publicHolidays.map((holiday, index) => ({
-      '@type': 'ListItem',
-      position: index + 1,
-      item: {
-        '@type': 'Event',
-        name: holiday.name,
-        startDate: holiday.date,
-        endDate: holiday.date,
-        eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-        eventStatus: 'https://schema.org/EventScheduled',
-        location: {
-          '@type': 'Country',
-          name: countryName
-        }
-      }
-    }))
+    url: canonical,
+    inLanguage: 'en'
   };
 
   const renderRow = holiday => `
@@ -190,12 +189,20 @@ function renderCountryMonthPage({ code, year, month, holidays, officialScope }) 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(title)} | Global Holiday Calendar</title>
 <meta name="description" content="${escapeHtml(description)}">
-<link rel="canonical" href="${SITE_ORIGIN}${monthPath(code, year, month)}">
+<link rel="canonical" href="${canonical}">
+<meta name="robots" content="index, follow">
 <link rel="icon" type="image/svg+xml" href="/logo.svg">
 <meta property="og:title" content="${escapeHtml(title)}">
 <meta property="og:description" content="${escapeHtml(description)}">
 <meta property="og:type" content="website">
-<meta property="og:url" content="${SITE_ORIGIN}${monthPath(code, year, month)}">
+<meta property="og:url" content="${canonical}">
+<meta property="og:site_name" content="Global Holiday Calendar">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="${SITE_ORIGIN}/logo.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="${escapeHtml(title)}">
+<meta name="twitter:description" content="${escapeHtml(description)}">
+<meta name="twitter:image" content="${SITE_ORIGIN}/logo.png">
 <script type="application/ld+json">${serializeJsonLd(structuredData)}</script>
 <style>
   :root { color-scheme: light dark; --bg:#f8fafc; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --accent:#0d9488; }
@@ -227,8 +234,8 @@ function renderCountryMonthPage({ code, year, month, holidays, officialScope }) 
   <p class="lead">${escapeHtml(description)}</p>
 
   <nav class="months" aria-label="Nearby months">
-    <a href="${monthPath(code, previous.year, previous.month)}" rel="prev">← ${escapeHtml(formatMonth(previous.year, previous.month))}</a>
-    <a href="${monthPath(code, next.year, next.month)}" rel="next">${escapeHtml(formatMonth(next.year, next.month))} →</a>
+    ${validYear(previous.year) ? `<a href="${monthPath(code, previous.year, previous.month)}" rel="prev">← ${escapeHtml(formatMonth(previous.year, previous.month))}</a>` : ''}
+    ${validYear(next.year) ? `<a href="${monthPath(code, next.year, next.month)}" rel="next">${escapeHtml(formatMonth(next.year, next.month))} →</a>` : ''}
     <a class="cta" href="${escapeHtml(appUrl)}">Open the interactive calendar</a>
   </nav>
 
@@ -248,7 +255,7 @@ function renderCountryMonthPage({ code, year, month, holidays, officialScope }) 
       Subscribe in your calendar app:
       <a href="/api/holidays.ics?country=${escapeHtml(code)}">holidays.ics</a>.
     </p>
-    <p><a href="${escapeHtml(appUrl)}">Global Holiday Calendar</a> — holidays, festivals and traditions worldwide.</p>
+    <p><a href="/">Global Holiday Calendar</a> — holidays, festivals and traditions worldwide.</p>
   </footer>
 </main>
 </body>
@@ -262,25 +269,23 @@ function renderCountryMonthPage({ code, year, month, holidays, officialScope }) 
  * This replaces the static public/sitemap.xml — a file cannot list a window
  * that moves with the calendar.
  */
-export function handleSitemap(request) {
-  const origin = new URL(request.url).origin;
-  const today = new Date();
+export function handleSitemap(today = new Date()) {
   const baseYear = today.getUTCFullYear();
   const baseMonth = today.getUTCMonth() + 1;
 
-  const urls = [`${origin}/`];
+  const urls = [`${SITE_ORIGIN}/`];
 
-  POPULAR_COUNTRY_CODES.forEach(code => {
+  POPULAR_COUNTRY_CODES.filter(isCoveredCountry).forEach(code => {
     for (let offset = -SITEMAP_MONTHS_BACK; offset <= SITEMAP_MONTHS_AHEAD; offset++) {
       const { year, month } = shiftMonth(baseYear, baseMonth, offset);
-      urls.push(`${origin}${monthPath(code, year, month)}`);
+      if (validYear(year)) urls.push(`${SITE_ORIGIN}${monthPath(code, year, month)}`);
     }
   });
 
-  const lastmod = today.toISOString().split('T')[0];
+  // Omit lastmod until a real content revision timestamp is available.
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map(url => `  <url><loc>${url}</loc><lastmod>${lastmod}</lastmod><changefreq>weekly</changefreq></url>`).join('\n')}
+${urls.map(url => `  <url><loc>${url}</loc></url>`).join('\n')}
 </urlset>`;
 
   return new Response(body, {
