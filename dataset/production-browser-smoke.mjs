@@ -184,6 +184,13 @@ try {
     assert(target && target.height>=44,'Month target too small');
     await page.keyboard.press('Escape'); await expect(picker).toBeHidden();
     await expect(trigger).toBeFocused();
+    // Reopen and exercise a real selection, not just the target's geometry.
+    await trigger.click();
+    await expect(picker).toBeVisible();
+    await december.click();
+    await expect(picker).toBeHidden();
+    await expect(page.getByRole('button',{name:'December 2027',exact:true})).toBeVisible();
+    await expect.poll(()=>new URL(page.url()).searchParams.get('month')).toBe('2027-12');
     const search = page.getByRole('navigation').getByRole('button',{name:'Search',exact:true});
     const searchStart = performance.now();
     await search.click();
