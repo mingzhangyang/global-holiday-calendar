@@ -126,6 +126,8 @@ export default {
   'language.selector': '语言',
   'language.current': '当前：{language}',
   'language.change': '更改语言',
+  'language.loadFailed': "无法加载{language}，当前语言保持不变。",
+  'language.reload': "刷新页面并重试",
 
   // 列表视图
   'listView.noCountriesSelected': '未选择国家',

@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo } from 'react';
 import { setRegionParams } from '../services/regionalCalendar';
 
 interface UrlState {
-  language: string;
+  language: string | null;
+  languageUnsettled?: boolean;
   currentView: string;
   currentMonthKey: string;
   selectedCountries: string[];
@@ -13,7 +14,7 @@ interface UrlState {
 
 function createStateSearchParams({ language, currentView, currentMonthKey, selectedCountries, category, jurisdiction }: UrlState): URLSearchParams {
   const params = new URLSearchParams();
-  params.set('lang', language);
+  if (language) params.set('lang', language);
   params.set('view', currentView);
   params.set('month', currentMonthKey);
 
@@ -33,12 +34,14 @@ function createStateSearchParams({ language, currentView, currentMonthKey, selec
  * Keep the address bar in step with what is on screen, and construct state
  * URLs for sharing. These are not SEO canonical or hreflang URLs.
  */
-export function useUrlStateSync({ language, currentView, currentMonthKey, selectedCountries, category, jurisdiction, invalidRegion }: UrlState) {
+export function useUrlStateSync({ language, languageUnsettled = false, currentView, currentMonthKey, selectedCountries, category, jurisdiction, invalidRegion }: UrlState) {
   useEffect(() => {
     if (typeof window === 'undefined' || invalidRegion) return;
 
+    // Preserve a startup URL preference (or its absence) during a pending
+    // or failed pack load. Do not replace it with a temporary English fallback.
     const params = createStateSearchParams({
-      language,
+      language: languageUnsettled ? new URLSearchParams(window.location.search).get('lang') : language,
       currentView,
       currentMonthKey,
       selectedCountries,
@@ -47,7 +50,7 @@ export function useUrlStateSync({ language, currentView, currentMonthKey, select
     });
 
     window.history.replaceState({}, '', `${window.location.pathname}?${params.toString()}`);
-  }, [category, currentMonthKey, currentView, language, selectedCountries, jurisdiction, invalidRegion]);
+  }, [category, currentMonthKey, currentView, language, languageUnsettled, selectedCountries, jurisdiction, invalidRegion]);
 
   const origin = typeof window !== 'undefined' ? window.location.origin : 'https://holidays.orangely.xyz';
 

@@ -126,6 +126,8 @@ export default {
   'language.selector': '語言',
   'language.current': '當前：{language}',
   'language.change': '更改語言',
+  'language.loadFailed': "無法載入{language}，目前語言維持不變。",
+  'language.reload': "重新載入並重試",
   'listView.noCountriesSelected': '未選擇國家',
   'listView.selectCountriesPrompt': '請從篩選器中選擇一個或多個國家以查看節日。',
   'listView.noHolidays': '未找到節日',

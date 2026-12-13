@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toCountryCodes } from '../services/countryService';
 import { getUserDefaultCountry } from '../services/locationService';
 import { useI18n } from './useI18n';
+import { getInitialLanguageFromUrl } from '../services/i18nService';
 
-const SUPPORTED_LANGUAGE_CODES = ['en', 'fr', 'de', 'es', 'zh-CN', 'zh-TW', 'ja', 'ko'];
 const SELECTED_COUNTRIES_STORAGE_KEY = 'selectedCountries';
 
 function readQueryParam(name: string): string | null {
@@ -21,11 +21,6 @@ function getInitialCountriesFromUrl(): string[] | null {
 
   const codes = toCountryCodes(countriesParam.split(','));
   return codes.length > 0 ? codes : null;
-}
-
-function getInitialLanguageFromUrl(): string | null {
-  const langParam = readQueryParam('lang');
-  return langParam && SUPPORTED_LANGUAGE_CODES.includes(langParam) ? langParam : null;
 }
 
 /**
@@ -67,7 +62,7 @@ export function useAppInitialization() {
   const userSelectedCountries = useRef(false);
   const [initialStoredCountries] = useState(getStoredCountries);
   const hasCountryPreference = initialCountriesFromUrl !== null || initialStoredCountries !== null;
-  const { detectLanguage, changeLanguage } = useI18n();
+  const { detectLanguage } = useI18n();
 
   const [selectedCountries, setSelectedCountries] = useState(
     () => initialCountriesFromUrl ?? initialStoredCountries ?? []
@@ -103,11 +98,9 @@ export function useAppInitialization() {
       let defaultCountry: string | null = null;
 
       try {
-        if (initialLanguageFromUrl) {
-          await changeLanguage(initialLanguageFromUrl);
-          // Explicit language and country preferences need no geolocation.
-          if (hasCountryPreference || userSelectedCountries.current) return;
-        }
+        // The language store has already captured and requested the explicit
+        // URL language. Explicit language and country need no geolocation.
+        if (initialLanguageFromUrl && (hasCountryPreference || userSelectedCountries.current)) return;
 
         defaultCountry = await getUserDefaultCountry();
 
@@ -124,7 +117,7 @@ export function useAppInitialization() {
     };
 
     initializeDefaults();
-  }, [changeLanguage, detectLanguage, hasCountryPreference, initialLanguageFromUrl]);
+  }, [detectLanguage, hasCountryPreference, initialLanguageFromUrl]);
 
   return {
     selectedCountries,

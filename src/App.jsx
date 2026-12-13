@@ -120,7 +120,7 @@ function App() {
     setSelectedCategory(category);
   }, []);
 
-  const { t, language } = useTranslation();
+  const { t, language, pendingLanguage, failedLanguage } = useTranslation();
   const countries = useCountries();
 
   // Only the categories beyond public holidays need the extended payload.
@@ -309,6 +309,7 @@ function App() {
   const currentMonthKey = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}`;
   useUrlStateSync({
     language,
+    languageUnsettled: Boolean(pendingLanguage || failedLanguage),
     currentView,
     currentMonthKey,
     selectedCountries,
@@ -319,15 +320,11 @@ function App() {
 
   const qualityNotice = !loading && <DataQualityNotice qualityByCountry={qualityByCountry} onRetry={retryData} />;
 
-  const faqItems = useMemo(() => {
-    const items = t('faq.items');
-    return Array.isArray(items) ? items : [];
-  }, [t]);
-
-  const monthLabel = useMemo(() => {
-    const months = t('calendar.months');
-    return Array.isArray(months) ? months[currentDate.getMonth()] : '';
-  }, [currentDate, t]);
+  // These small lookups need no memoization. Always read the committed pack.
+  const items = t('faq.items');
+  const faqItems = Array.isArray(items) ? items : [];
+  const months = t('calendar.months');
+  const monthLabel = Array.isArray(months) ? months[currentDate.getMonth()] : '';
 
   useSeo(language);
 

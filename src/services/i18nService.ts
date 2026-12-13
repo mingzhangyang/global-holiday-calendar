@@ -80,6 +80,13 @@ function getBrowserLanguage(): string | null {
   return null;
 }
 
+// The explicit URL preference is read before the first history replacement.
+export function getInitialLanguageFromUrl(): string | null {
+  if (typeof window === 'undefined') return null;
+  const language = new URLSearchParams(window.location.search).get('lang');
+  return language && Object.hasOwn(SUPPORTED_LANGUAGES, language) ? language : null;
+}
+
 // 获取用户的首选语言
 export function getUserLanguage(): string {
   return getStoredLanguage() ?? getBrowserLanguage() ?? 'en';

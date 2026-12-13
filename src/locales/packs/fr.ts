@@ -126,6 +126,8 @@ export default {
   'language.selector': 'Langue',
   'language.current': 'Actuel : {language}',
   'language.change': 'Changer de Langue',
+  'language.loadFailed': "Impossible de charger {language}. La langue actuelle reste inchangée.",
+  'language.reload': "Recharger et réessayer",
 
   // Vue liste
   'listView.noCountriesSelected': 'Aucun Pays Sélectionné',

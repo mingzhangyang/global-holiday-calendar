@@ -126,6 +126,8 @@ export default {
   'language.selector': '언어',
   'language.current': '현재: {language}',
   'language.change': '언어 변경',
+  'language.loadFailed': "{language} 언어를 불러오지 못했습니다. 현재 언어는 유지됩니다.",
+  'language.reload': "새로고침 후 다시 시도",
   'listView.noCountriesSelected': '선택된 국가가 없습니다',
   'listView.selectCountriesPrompt': '휴일을 보려면 필터에서 하나 이상의 국가를 선택하세요.',
   'listView.noHolidays': '휴일을 찾을 수 없습니다',
