@@ -191,6 +191,12 @@ export default {
   'search.resultCount': '{count} results',
 
   // 类别筛选
+  'categoryFilter.title': 'Holiday category',
+  'navigation.menuOpen': 'Open navigation menu',
+  'navigation.menuClose': 'Close navigation menu',
+  'navigation.removeCountry': 'Remove {country}',
+  'navigation.filters': 'Country filters and legend',
+  'navigation.results': 'Holiday results',
   'categoryFilter.all': 'All Observances',
   'categoryFilter.public': 'Public Holidays',
   'categoryFilter.cultural': 'Cultural Festivals',

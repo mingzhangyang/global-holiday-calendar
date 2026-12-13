@@ -180,6 +180,12 @@ export default {
   'search.resultCount': '결과 {count}건',
 
   // 类别筛选
+  'categoryFilter.title': '공휴일 카테고리',
+  'navigation.menuOpen': '탐색 메뉴 열기',
+  'navigation.menuClose': '탐색 메뉴 닫기',
+  'navigation.removeCountry': '{country} 제거',
+  'navigation.filters': '국가 필터 및 범례',
+  'navigation.results': '공휴일 결과',
   'categoryFilter.all': '모든 기념일',
   'categoryFilter.public': '법정 공휴일',
   'categoryFilter.cultural': '전통 축제',

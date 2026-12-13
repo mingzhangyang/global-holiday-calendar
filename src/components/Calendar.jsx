@@ -33,6 +33,9 @@ const Calendar = ({
   const currentMonth = currentDate.getMonth();
   const locale = getLocaleFromLanguage(language);
   const firstDayOfWeek = useMemo(() => getFirstDayOfWeek(locale), [locale]);
+  const dateFormatter = useMemo(() => new Intl.DateTimeFormat(locale, {
+    year: 'numeric', month: 'long', day: 'numeric'
+  }), [locale]);
 
   const calendarDays = useMemo(() => {
     const firstDayOfMonth = new Date(currentYear, currentMonth, 1).getDay();
@@ -94,11 +97,7 @@ const Calendar = ({
   const hasMonthData = Object.keys(monthHolidays).length > 0;
 
   const formatCalendarLabel = (date, holidayCount) => {
-    const formattedDate = date.toLocaleDateString(locale, {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    });
+    const formattedDate = dateFormatter.format(date);
 
     if (!holidayCount) return formattedDate;
 
@@ -176,12 +175,13 @@ const Calendar = ({
                     }
                     ${
                       isInteractive
-                        ? 'cursor-pointer active:scale-[0.98] sm:hover:-translate-y-0.5 sm:hover:shadow-md transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 focus-visible:ring-offset-2'
+                        ? 'cursor-pointer active:scale-[0.98] sm:hover:-translate-y-0.5 sm:hover:shadow-md transform focus-ring'
                         : 'cursor-default'
                     }
                   `}
                   aria-label={formatCalendarLabel(dayInfo.date, dayInfo.holidays.length)}
                   aria-disabled={!isInteractive}
+                  aria-current={dayInfo.isToday ? 'date' : undefined}
                 >
                   <div className="mb-1 flex w-full items-start justify-between gap-1 sm:mb-1.5">
                     <span className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-xs sm:text-sm font-semibold ${

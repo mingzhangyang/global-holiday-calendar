@@ -182,6 +182,12 @@ export default {
   'search.resultCount': '{count} 条结果',
 
   // 类别筛选
+  'categoryFilter.title': '节日类别',
+  'navigation.menuOpen': '打开导航菜单',
+  'navigation.menuClose': '关闭导航菜单',
+  'navigation.removeCountry': '移除{country}',
+  'navigation.filters': '国家筛选与图例',
+  'navigation.results': '节日结果',
   'categoryFilter.all': '全部节庆',
   'categoryFilter.public': '法定公休',
   'categoryFilter.cultural': '民俗节庆',

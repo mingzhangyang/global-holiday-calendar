@@ -180,6 +180,12 @@ export default {
   'search.resultCount': '{count} resultados',
 
   // 类别筛选
+  'categoryFilter.title': 'Categoría de festividades',
+  'navigation.menuOpen': 'Abrir menú de navegación',
+  'navigation.menuClose': 'Cerrar menú de navegación',
+  'navigation.removeCountry': 'Quitar {country}',
+  'navigation.filters': 'Filtros por país y leyenda',
+  'navigation.results': 'Resultados de festividades',
   'categoryFilter.all': 'Todas las celebraciones',
   'categoryFilter.public': 'Días festivos',
   'categoryFilter.cultural': 'Festivales culturales',

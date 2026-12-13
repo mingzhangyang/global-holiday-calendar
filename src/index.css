@@ -238,8 +238,22 @@ textarea,
 }
 
 .focus-ring:focus-visible {
-  outline: none;
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
   box-shadow: 0 0 0 4px rgba(45, 212, 191, 0.22);
+}
+
+/* Follow the system preference without adding another app setting. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+
+  .accent-button:hover {
+    transform: none;
+  }
 }
 
 /* Dark Mode Theme Tokens & Styles */

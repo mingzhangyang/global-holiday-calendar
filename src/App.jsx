@@ -70,6 +70,7 @@ function App() {
   const [showAboutModal, setShowAboutModal] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const mobileMenuToggleRef = useRef(null);
+  const desktopSearchRef = useRef(null);
   const [countryFilterFocusRequest, setCountryFilterFocusRequest] = useState(0);
   const [selectedCategory, setSelectedCategory] = useState(() => {
     if (typeof window === 'undefined') return 'public';
@@ -137,43 +138,54 @@ function App() {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  useEffect(() => {
-    const handleKeyDown = (event) => {
-      if ((event.metaKey || event.ctrlKey) && event.key === 'k') {
-        // Do not stack search above a detail or About dialog.
-        event.preventDefault();
-        if (activeModalHoliday || showAboutModal) return;
-        // The menu controls unmount before the search focus trap captures focus.
-        if (isMobileMenuOpen && !isSearchOpen) mobileMenuToggleRef.current?.focus();
-        setIsMobileMenuOpen(false);
-        setIsSearchOpen(previous => !previous);
-      } else if (event.key === 'Escape') {
-        setIsMobileMenuOpen(false);
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activeModalHoliday, showAboutModal, isMobileMenuOpen, isSearchOpen]);
-
-  useEffect(() => {
-    if (!isMobileMenuOpen) {
-      document.body.style.overflow = '';
-      return undefined;
-    }
-
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [isMobileMenuOpen]);
-
   // Explicit navigation/selection supersedes the one-shot shared-link lookup.
   // The automatic shared open uses the underlying setter, not these handlers.
   const cancelSharedHoliday = useCallback(() => {
     sharedCancelled.current = true;
     setShareFailed(false);
   }, []);
+
+  const handleOpenSearch = useCallback((restoreMenuFocus = false) => {
+    // Do not stack search above a detail or About dialog.
+    if (activeModalHoliday || showAboutModal) return;
+    // Menu controls unmount on close; the bottom-nav opener stays mounted.
+    if (restoreMenuFocus && isMobileMenuOpen) mobileMenuToggleRef.current?.focus();
+    cancelSharedHoliday();
+    // Release the menu's scroll lock before the search dialog acquires its own.
+    setIsMobileMenuOpen(false);
+    setIsSearchOpen(true);
+  }, [activeModalHoliday, showAboutModal, isMobileMenuOpen, cancelSharedHoliday]);
+
+  const getSearchFallbackFocus = useCallback(() => {
+    // A responsive layout change may hide the original search opener.
+    const desktopSearch = desktopSearchRef.current;
+    return desktopSearch?.getClientRects().length ? desktopSearch : mobileMenuToggleRef.current;
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key === 'k') {
+        event.preventDefault();
+        if (activeModalHoliday || showAboutModal) return;
+        if (isSearchOpen) setIsSearchOpen(false);
+        else handleOpenSearch(true);
+      } else if (event.key === 'Escape' && isMobileMenuOpen) {
+        mobileMenuToggleRef.current?.focus();
+        setIsMobileMenuOpen(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [activeModalHoliday, showAboutModal, isMobileMenuOpen, isSearchOpen, handleOpenSearch]);
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = previousOverflow; };
+  }, [isMobileMenuOpen]);
+
   // Opening the picker is explicit navigation intent, even if no month is selected.
   const prepareMonthPicker = useCallback(() => {
     if (activeModalHoliday || showAboutModal || isSearchOpen || isMobileMenuOpen) return false;
@@ -241,11 +253,16 @@ function App() {
   }, [openResolvedHoliday]);
 
   const handleViewChange = (view) => {
+    if (isMobileMenuOpen) mobileMenuToggleRef.current?.focus();
     changeView(view);
     setIsMobileMenuOpen(false);
   };
 
   const handleOpenAboutModal = () => {
+    // Opening About is explicit intent; a late shared-link response must
+    // not open a second dialog over it.
+    cancelSharedHoliday();
+    if (isMobileMenuOpen) mobileMenuToggleRef.current?.focus();
     setShowAboutModal(true);
     setIsMobileMenuOpen(false);
   };
@@ -360,14 +377,9 @@ function App() {
   const renderHeaderControls = (isMobile = false) => (
     <div className={isMobile ? 'flex flex-col gap-3' : 'flex items-center gap-2.5 w-full sm:w-auto'}>
       <button
+        ref={isMobile ? null : desktopSearchRef}
         type="button"
-        onClick={() => {
-          if (isMobile) {
-            mobileMenuToggleRef.current?.focus();
-            setIsMobileMenuOpen(false);
-          }
-          setIsSearchOpen(true);
-        }}
+        onClick={() => handleOpenSearch(isMobile)}
         className={`focus-ring flex items-center justify-between gap-2 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-800/80 px-3 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 transition-all ${
           isMobile ? 'w-full' : ''
         }`}
@@ -384,8 +396,8 @@ function App() {
 
       <div
         className="flex items-center rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-800/80 p-1"
-        role="tablist"
-        aria-label="View selection"
+        role="group"
+        aria-label={t('listView.viewToggle')}
       >
         {[
           { id: 'calendar', icon: CalendarViewIcon, labelKey: 'listView.calendarView' },
@@ -395,15 +407,15 @@ function App() {
             key={tab.id}
             type="button"
             onClick={() => handleViewChange(tab.id)}
-            className={`flex items-center justify-center space-x-1.5 rounded-xl transition-colors duration-200 text-xs sm:text-sm ${
+            className={`focus-ring flex items-center justify-center space-x-1.5 rounded-xl transition-colors duration-200 text-xs sm:text-sm ${
               isMobile ? 'flex-1 px-3 py-2' : 'px-2.5 py-1.5'
             } ${
               currentView === tab.id
                 ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm ring-1 ring-slate-200 dark:ring-slate-700 font-semibold'
                 : 'text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700/60'
             }`}
-            role="tab"
-            aria-selected={currentView === tab.id}
+            aria-label={t(tab.labelKey)}
+            aria-pressed={currentView === tab.id}
             aria-controls="main-view"
           >
             <tab.icon size={15} aria-hidden="true" />
@@ -423,7 +435,7 @@ function App() {
       <button
         type="button"
         onClick={handleOpenAboutModal}
-        className={`flex items-center justify-center space-x-2 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 shadow-sm transition-colors duration-200 text-sm hover:bg-slate-50 dark:hover:bg-slate-700/80 ${
+        className={`focus-ring flex items-center justify-center space-x-2 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 shadow-sm transition-colors duration-200 text-sm hover:bg-slate-50 dark:hover:bg-slate-700/80 ${
           isMobile ? 'w-full px-4 py-2.5' : 'px-3 py-2'
         }`}
         aria-label={t('about.button')}
@@ -462,8 +474,8 @@ function App() {
             ref={mobileMenuToggleRef}
             type="button"
             onClick={() => setIsMobileMenuOpen(open => !open)}
-            className="lg:hidden inline-flex items-center justify-center rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 text-slate-700 dark:text-slate-200 shadow-sm transition-colors duration-200 hover:bg-slate-50 dark:hover:bg-slate-800"
-            aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            className="focus-ring lg:hidden inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 text-slate-700 dark:text-slate-200 shadow-sm transition-colors duration-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+            aria-label={t(isMobileMenuOpen ? 'navigation.menuClose' : 'navigation.menuOpen')}
             aria-expanded={isMobileMenuOpen}
             aria-controls="mobile-header-menu"
           >
@@ -475,8 +487,11 @@ function App() {
               <button
                 type="button"
                 className="lg:hidden fixed inset-0 top-[52px] bg-slate-950/20 backdrop-blur-sm"
-                aria-label="Close navigation menu"
-                onClick={() => setIsMobileMenuOpen(false)}
+                aria-label={t('navigation.menuClose')}
+                onClick={() => {
+                  mobileMenuToggleRef.current?.focus();
+                  setIsMobileMenuOpen(false);
+                }}
               />
               <div
                 id="mobile-header-menu"
@@ -521,7 +536,7 @@ function App() {
                   type="button"
                   onClick={() => changeCountries(selectedCountries.filter(selected => selected !== code))}
                   className="group flex items-center gap-1.5 rounded-full border border-fuchsia-200/70 dark:border-fuchsia-800/70 bg-fuchsia-50/65 dark:bg-fuchsia-950/40 px-2.5 py-1 text-xs sm:text-sm text-fuchsia-800 dark:text-fuchsia-200 transition-colors hover:bg-fuchsia-100/80 focus:outline-none focus:ring-2 focus:ring-fuchsia-400"
-                  aria-label={`Remove ${getCountryDisplayName(code, language)}`}
+                  aria-label={t('navigation.removeCountry', { country: getCountryDisplayName(code, language) })}
                 >
                   <span aria-hidden="true">{getCountryFlag(code)}</span>
                   <span className="truncate max-w-[10rem]">{getCountryDisplayName(code, language)}</span>
@@ -542,7 +557,7 @@ function App() {
               push it a full screen down. */}
           <aside
             className="order-2 lg:order-1 lg:col-span-1 space-y-4 sm:space-y-6 lg:sticky lg:top-24 self-start"
-            aria-label="Country filters and legend"
+            aria-label={t('navigation.filters')}
           >
             <CountryFilter
               countries={countries}
@@ -559,9 +574,14 @@ function App() {
           <section
             className="order-1 lg:order-2 lg:col-span-3 space-y-5 sm:space-y-8"
             id="main-view"
-            aria-live="polite"
-            aria-label="Holiday results"
+            aria-label={t('navigation.results')}
           >
+            {!invalidRegion && (
+              <p role="status" className="sr-only">
+                {monthLabel} {currentDate.getFullYear()} · {selectionSummary} · {t(`categoryFilter.${selectedCategory}`)}
+                {loading ? ` · ${t('calendar.loading')}` : ''}
+              </p>
+            )}
             <RegionSelector
               key={JSON.stringify([selectedCountries, invalidRegion])}
               country={selectedCountries.length === 1 ? selectedCountries[0] : null}
@@ -648,6 +668,7 @@ function App() {
         key={JSON.stringify([dataCountries, jurisdiction, scope, currentDate.getFullYear()])}
         isOpen={isSearchOpen && !invalidRegion}
         onClose={() => setIsSearchOpen(false)}
+        getFallbackFocus={getSearchFallbackFocus}
         onSelectHoliday={openHoliday}
         currentYear={currentDate.getFullYear()}
         selectedCountries={dataCountries}
@@ -668,7 +689,7 @@ function App() {
       <MobileBottomNav
         viewMode={currentView}
         onViewModeChange={handleViewChange}
-        onOpenSearch={() => setIsSearchOpen(true)}
+        onOpenSearch={() => handleOpenSearch()}
         onJumpToday={() => navigateDate(new Date())}
       />
 

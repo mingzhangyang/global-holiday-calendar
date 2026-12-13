@@ -182,6 +182,12 @@ export default {
   'search.resultCount': '{count} résultats',
 
   // 类别筛选
+  'categoryFilter.title': 'Catégorie de fête',
+  'navigation.menuOpen': 'Ouvrir le menu de navigation',
+  'navigation.menuClose': 'Fermer le menu de navigation',
+  'navigation.removeCountry': 'Retirer {country}',
+  'navigation.filters': 'Filtres par pays et légende',
+  'navigation.results': 'Résultats des fêtes',
   'categoryFilter.all': 'Toutes les célébrations',
   'categoryFilter.public': 'Jours fériés',
   'categoryFilter.cultural': 'Festivals culturels',
