@@ -1,3 +1,4 @@
+import { CalendarPlus, MapPin } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from '../hooks/useI18n';
 import { buildSubscriptionUrl, checkSubscription, fetchRegionInventory, regionPathLabel } from '../services/regionalCalendar';
@@ -44,10 +45,10 @@ export default function RegionSelector({ country, year, scope, jurisdiction, inv
   </div>;
   if (!country) return null;
   const paths = current.paths;
-  return <div className="surface-card rounded-2xl p-3 sm:p-4 text-sm space-y-2">
+  return <div className="surface-card rounded-2xl px-3 py-2 sm:px-4 text-sm space-y-2">
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-      <label className="font-medium" htmlFor="holiday-region">{t('region.label')}</label>
-      <select id="holiday-region" className="focus-ring min-w-0 max-w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" value={jurisdiction || ''} onChange={event => onChange(event.target.value || null)}>
+      <label className="inline-flex items-center gap-1.5 font-medium" htmlFor="holiday-region"><MapPin size={16} aria-hidden="true" />{t('region.label')}</label>
+      <select id="holiday-region" className="focus-ring min-w-0 max-w-full flex-1 sm:flex-none rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" value={jurisdiction || ''} onChange={event => onChange(event.target.value || null)}>
         <option value="">{t('region.countryDefault')}</option>
         {jurisdiction && !paths.includes(jurisdiction) && <option value={jurisdiction}>{regionPathLabel(jurisdiction)}</option>}
         {paths.map(path => <option value={path} key={path}>{regionPathLabel(path)}</option>)}
@@ -55,7 +56,7 @@ export default function RegionSelector({ country, year, scope, jurisdiction, inv
       {current.status === 'loading' && <span role="status">{t('region.loading')}</span>}
       {current.status === 'failed' && <button type="button" className="underline" onClick={() => setRetry(value => value + 1)}>{t('region.inventoryUnavailable')} · {t('errors.retry')}</button>}
       {current.status === 'ready' && paths.length === 0 && <span>{t('region.noRegions')}</span>}
-      <button type="button" className="accent-button-soft focus-ring rounded-xl px-3 py-2 font-medium ml-auto" disabled={status === 'checking'} onClick={verifyFeed}>{t(status === 'checking' ? 'region.checking' : 'region.subscribe')}</button>
+      <button type="button" className="focus-ring inline-flex items-center gap-2 rounded-lg px-2 py-2 font-semibold text-teal-800 dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-950 ml-auto" disabled={status === 'checking'} onClick={verifyFeed}><CalendarPlus size={16} aria-hidden="true" />{t(status === 'checking' ? 'region.checking' : 'region.subscribe')}</button>
     </div>
     {jurisdiction && <p className="text-amber-800 dark:text-amber-200" role="status">{t('official.mixed')} {scope === 'all' && t('region.extended')}</p>}
     {status === 'failed' && <p role="alert" className="text-amber-800 dark:text-amber-200">{t('region.feedUnavailable')}</p>}

@@ -4,6 +4,7 @@ import { getLocaleFromLanguage } from '../services/i18nService';
 import { getFirstDayOfWeek, getLeadingDayCount, rotateToWeekStart, toDateKey } from '../utils/dateUtils';
 import { matchesCategory } from '../utils/categoryUtils';
 import { getHolidayColor } from '../utils/holidayColors';
+import { getCountryFlag } from '../services/countryService';
 import { getHolidayDisplayName } from '../utils/holidayDisplay';
 import { useDelayedLoading } from '../hooks/useDelayedLoading';
 import { useMonthNavigation } from '../hooks/useMonthNavigation';
@@ -116,9 +117,9 @@ const Calendar = ({
         onNavigate={navigateMonth}
         showLoadingBadge={loading && showLoadingState && hasMonthData}
       >
-        <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
+        <div className="weekdays grid grid-cols-7">
           {weekdayNames.map((day, index) => (
-            <div key={day} className="text-center text-[11px] sm:text-sm font-medium py-1.5 sm:py-2 uppercase sm:normal-case tracking-wide sm:tracking-normal">
+            <div key={day} className="text-center text-[11px] sm:text-xs font-semibold py-3 uppercase tracking-wider">
               <span className="sm:hidden">{mobileWeekdayNames[index]}</span>
               <span className="hidden sm:inline">{day}</span>
             </div>
@@ -127,13 +128,13 @@ const Calendar = ({
       </MonthNavigationHeader>
 
       {/* Calendar Grid */}
-      <div className="relative bg-white/40 dark:bg-slate-900/40 p-1.5 sm:p-3">
+      <div className="relative">
         {error && !loading ? (
           <HolidayFetchError onRetry={onRetry} />
         ) : loading && showLoadingState && !hasMonthData ? (
-          <div className="grid grid-cols-7 gap-1 sm:gap-1.5 animate-fade-in-up" aria-hidden="true">
-            {Array.from({ length: 42 }).map((_, index) => (
-              <div key={index} className="min-h-[3.85rem] sm:min-h-[5.5rem] lg:min-h-[6.5rem] rounded-lg sm:rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 p-1.5 sm:p-2">
+          <div className="month-grid grid grid-cols-7 animate-fade-in-up" aria-hidden="true">
+            {Array.from({ length: calendarDays.length }).map((_, index) => (
+              <div key={index} className="calendar-day">
                 <div className="skeleton-shimmer h-3 w-5 rounded-full mb-2" />
                 <div className="hidden sm:block skeleton-shimmer h-2.5 w-full rounded-full mb-1.5" />
                 <div className="hidden sm:block skeleton-shimmer h-2.5 w-2/3 rounded-full" />
@@ -141,9 +142,12 @@ const Calendar = ({
             ))}
           </div>
         ) : (
-          <div className={`grid grid-cols-7 gap-1 sm:gap-1.5 ${loading && showLoadingState ? 'opacity-70' : ''}`}>
+          <div className={`month-grid grid grid-cols-7 ${loading && showLoadingState ? 'opacity-70' : ''}`}>
             {calendarDays.map((dayInfo, index) => {
               const hasHolidays = dayInfo.holidays.length > 0;
+              const multipleCountries = dayInfo.holidays.some(holiday =>
+                holiday.countryCode !== dayInfo.holidays[0].countryCode
+              );
               const isInteractive = hasHolidays && dayInfo.isCurrentMonth;
 
               return (
@@ -162,83 +166,31 @@ const Calendar = ({
                     setHoverRect(null);
                   }}
                   disabled={!isInteractive}
-                  className={`
-                    relative flex min-h-[3.85rem] sm:min-h-[5.5rem] lg:min-h-[6.5rem] flex-col overflow-hidden rounded-lg sm:rounded-xl border px-1 py-1.5 sm:p-2 transition-all duration-200 text-left
-                    ${
-                      dayInfo.isToday
-                        ? 'bg-teal-600 border-teal-600 text-white shadow-md ring-2 ring-teal-400/40'
-                        : hasHolidays && dayInfo.isCurrentMonth
-                        ? 'bg-cyan-50/80 dark:bg-cyan-950/40 border-cyan-200/90 dark:border-cyan-800/60 shadow-sm'
-                        : dayInfo.isCurrentMonth
-                        ? 'bg-white/90 dark:bg-slate-900/60 border-slate-200/80 dark:border-slate-800/80 hover:bg-slate-50/90 dark:hover:bg-slate-800/60'
-                        : 'bg-slate-50/40 dark:bg-slate-950/30 border-slate-200/40 dark:border-slate-800/40 opacity-40'
-                    }
-                    ${
-                      isInteractive
-                        ? 'cursor-pointer active:scale-[0.98] sm:hover:-translate-y-0.5 sm:hover:shadow-md transform focus-ring'
-                        : 'cursor-default'
-                    }
-                  `}
+                  className={`calendar-day ${!dayInfo.isCurrentMonth ? 'outside-month' : ''} ${isInteractive ? 'focus-ring' : ''}`}
                   aria-label={formatCalendarLabel(dayInfo.date, dayInfo.holidays.length)}
                   aria-disabled={!isInteractive}
                   aria-current={dayInfo.isToday ? 'date' : undefined}
                 >
-                  <div className="mb-1 flex w-full items-start justify-between gap-1 sm:mb-1.5">
-                    <span className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-xs sm:text-sm font-semibold ${
-                      dayInfo.isToday
-                        ? 'bg-white/20 text-white font-bold'
-                        : dayInfo.isCurrentMonth
-                        ? 'text-slate-900 dark:text-slate-100'
-                        : 'text-slate-400 dark:text-slate-600'
-                    }`}>
-                      {dayInfo.day}
-                    </span>
-
-                    {hasHolidays && (
-                      <div className="hidden sm:flex flex-wrap items-center gap-1 self-start">
-                        {dayInfo.holidays.slice(0, 3).map((holiday, holidayIndex) => (
-                          <span
-                            key={holidayIndex}
-                            className="h-2 w-2 rounded-full shadow-sm ring-1 ring-white/70 dark:ring-slate-900/70"
-                            style={{ backgroundColor: getHolidayColor(holiday) }}
-                            title={getHolidayDisplayName(holiday, language)}
-                          />
-                        ))}
-                        {dayInfo.holidays.length > 3 && (
-                          <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
-                            +{dayInfo.holidays.length - 3}
-                          </span>
-                        )}
-                      </div>
-                    )}
-                  </div>
-
-                  {hasHolidays && dayInfo.isCurrentMonth && (
-                    <div className="flex flex-1 flex-col justify-end overflow-hidden">
-                      <div className="mt-auto flex items-center gap-1 sm:hidden" aria-hidden="true">
-                        {dayInfo.holidays.slice(0, 3).map((holiday, holidayIndex) => (
-                          <span
-                            key={holidayIndex}
-                            className={`h-1.5 w-1.5 rounded-full ${dayInfo.isToday ? 'ring-1 ring-white/30' : ''}`}
-                            style={{ backgroundColor: getHolidayColor(holiday) }}
-                          />
-                        ))}
-                      </div>
-                      {dayInfo.holidays.slice(0, 2).map((holiday, holidayIndex) => (
+                  <span className="day-number">{dayInfo.day}</span>
+                  {isInteractive && (
+                    <div className="day-events" aria-hidden="true">
+                      {dayInfo.holidays.slice(0, 3).map((holiday, holidayIndex) => (
                         <div
                           key={holidayIndex}
-                          className={`hidden truncate text-[11px] leading-4 sm:block font-medium ${
-                            dayInfo.isToday ? 'text-teal-100' : 'text-slate-700 dark:text-slate-200'
-                          }`}
+                          className={`day-event ${holidayIndex === 2 ? 'sm:hidden' : ''}`}
+                          style={{ '--event-color': getHolidayColor(holiday) }}
                           title={getHolidayDisplayName(holiday, language)}
                         >
-                          {getHolidayDisplayName(holiday, language)}
+                          <span className="hidden truncate sm:block">
+                            {multipleCountries && holiday.countryCode && (holiday.countryCodes?.length ?? 1) === 1 && (
+                              <span className="mr-1">{getCountryFlag(holiday.countryCode)}</span>
+                            )}
+                            {getHolidayDisplayName(holiday, language)}
+                          </span>
                         </div>
                       ))}
                       {dayInfo.holidays.length > 2 && (
-                        <div className={`hidden pt-0.5 text-[11px] font-semibold sm:block ${
-                          dayInfo.isToday ? 'text-teal-200' : 'text-slate-500 dark:text-slate-400'
-                        }`}>
+                        <div className="hidden truncate text-[11px] font-medium sm:block text-slate-600 dark:text-slate-300">
                           {t('common.moreCount', { count: dayInfo.holidays.length - 2 })}
                         </div>
                       )}

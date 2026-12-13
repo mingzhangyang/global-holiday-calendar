@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Filter, X, Globe, MapPin, Search } from 'lucide-react';
+import { Check, ChevronUp, ChevronDown, Globe, MapPin, Search } from 'lucide-react';
 import { useTranslation } from '../hooks/useI18n';
 import { getCountryFlag } from '../services/countryService';
 import { MAX_BATCH_COUNTRIES } from '../../shared/api-limits.js';
@@ -78,27 +78,27 @@ const CountryFilter = ({
   return (
     <div id="country-filter" className="surface-card overflow-hidden rounded-[24px]">
       {/* Filter Header */}
-      <div className="bg-cyan-600 p-4 text-white">
+      <div className="px-4 pt-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-2">
-            <Filter size={20} />
+            <Globe size={19} className="text-teal-700 dark:text-teal-400" />
             <h3 className="text-lg font-semibold">{t('countryFilter.title')}</h3>
           </div>
           <button
             type="button"
             onClick={() => setIsExpanded(!isExpanded)}
-            className="focus-ring rounded-full border border-white/10 bg-white/10 p-2 hover:bg-white/15"
+            className="focus-ring rounded-full bg-slate-100 dark:bg-slate-800 p-1.5 text-slate-500 dark:text-slate-400"
             aria-label={isExpanded ? t('countryFilter.collapse') : t('countryFilter.expand')}
             aria-expanded={isExpanded}
           >
-            {isExpanded ? <X size={20} /> : <Filter size={20} />}
+            {isExpanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
           </button>
         </div>
 
-        <div className="mt-2 text-sm opacity-90">
+        <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
           {isLoadingLocation ? (
             <span className="flex items-center space-x-1">
-              <span className="animate-spin rounded-full h-3 w-3 border border-white border-t-transparent" />
+              <span className="animate-spin rounded-full h-3 w-3 border border-current border-t-transparent" />
               <span>{t('countryFilter.detectingLocation')}</span>
             </span>
           ) : locationDetected && selectedCount > 0 ? (
@@ -117,7 +117,7 @@ const CountryFilter = ({
       {/* Filter Content */}
       {isExpanded ? (
         <div className="p-3 sm:p-4">
-          <label className="mb-3 flex items-center gap-2 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2">
+          <label className="mb-3 flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 focus-within:border-teal-600">
             <Search size={16} className="text-slate-400 shrink-0" aria-hidden="true" />
             <input
               ref={searchRef}
@@ -125,17 +125,17 @@ const CountryFilter = ({
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder={t('countryFilter.searchPlaceholder')}
-              className="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none"
+              className="min-w-0 w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none"
               aria-label={t('countryFilter.searchPlaceholder')}
             />
           </label>
 
-          <div className="mb-3 flex flex-wrap gap-2">
+          <div className="mb-3 flex flex-wrap justify-between gap-2">
             {selectedCount > 0 && (
               <button
                 type="button"
                 onClick={() => onCountriesChange([])}
-                className="focus-ring rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700"
+                className="focus-ring text-xs font-medium text-slate-600 dark:text-slate-300 hover:underline py-1"
               >
                 {t('countryFilter.clearSelection')}
               </button>
@@ -144,7 +144,7 @@ const CountryFilter = ({
               <button
                 type="button"
                 onClick={() => setShowAll(value => !value)}
-                className="accent-button-soft focus-ring rounded-2xl px-3 py-2 text-sm font-medium"
+                className="focus-ring text-xs font-semibold text-teal-700 dark:text-teal-300 hover:underline py-1"
               >
                 {showAll ? t('countryFilter.showPopular') : t('countryFilter.showAllCountries')}
               </button>
@@ -157,7 +157,7 @@ const CountryFilter = ({
             </p>
           )}
 
-          <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
+          <div className="space-y-0.5 max-h-80 overflow-y-auto pr-1 [scrollbar-width:thin]">
             {visibleCountries.length === 0 && (
               <p className="px-3 py-6 text-center text-sm text-slate-500 dark:text-slate-400">
                 {t('countryFilter.noMatches')}
@@ -176,21 +176,23 @@ const CountryFilter = ({
                   disabled={isDisabled}
                   aria-pressed={isSelected}
                   className={`
-                    focus-ring w-full flex items-center space-x-3 rounded-2xl border p-3 text-left transition-all duration-200
+                    focus-ring w-full flex items-center space-x-3 rounded-lg text-sm px-2.5 py-2 text-left transition-all duration-200
                     ${
                       isSelected
-                        ? 'border-teal-200 dark:border-teal-800/70 bg-teal-50/80 dark:bg-teal-950/50 text-teal-900 dark:text-teal-200 shadow-sm'
+                        ? 'bg-teal-50 dark:bg-teal-950/50 text-teal-900 dark:text-teal-200'
                         : isDisabled
                         ? 'border-transparent bg-white/40 dark:bg-slate-800/30 text-slate-400 dark:text-slate-600 cursor-not-allowed'
-                        : 'border-transparent bg-white/65 dark:bg-slate-800/50 text-slate-700 dark:text-slate-200 hover:border-slate-200 dark:hover:border-slate-700 hover:bg-white dark:hover:bg-slate-800'
+                        : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }
                   `}
                 >
                   <span className="text-lg" aria-hidden="true">{getCountryFlag(country.code)}</span>
                   <span className="font-medium flex-1 truncate">{country.displayName}</span>
-                  {isSelected && (
-                    <span className="h-2.5 w-2.5 rounded-full bg-teal-500 shadow-[0_0_0_4px_rgba(20,184,166,0.15)]" />
-                  )}
+                  <span className={`grid size-4 place-items-center rounded border ${isSelected
+                    ? 'border-teal-700 bg-teal-700 text-white'
+                    : 'border-slate-300 dark:border-slate-600'}`} aria-hidden="true">
+                    {isSelected && <Check size={12} strokeWidth={3} />}
+                  </span>
                 </button>
               );
             })}

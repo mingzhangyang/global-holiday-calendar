@@ -77,7 +77,7 @@ const MonthYearPicker = ({ currentDate, onDateChange, onBeforeOpen }) => {
         ref={triggerRef}
         type="button"
         onClick={openPicker}
-        className="group inline-flex max-w-full items-center gap-1.5 rounded-2xl px-2.5 py-1 text-lg font-bold text-white transition-all hover:bg-white/15 focus:outline-none focus:ring-2 focus:ring-white/40 sm:text-2xl"
+        className="month-heading focus-ring group inline-flex max-w-full items-center gap-2 rounded-lg"
         aria-label={`${monthNames[currentMonth]} ${currentYear}`}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
