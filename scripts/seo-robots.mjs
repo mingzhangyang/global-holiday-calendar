@@ -11,6 +11,13 @@ export function hasNoindexHeader(value = '') {
   });
 }
 
+// Query responses have a deliberately strict Worker contract. Do not use the
+// conservative canonical-page detector as positive evidence: Fetch can merge
+// scoped rules and separate generic fields into an indistinguishable string.
+export function hasQueryRobotsPolicy(value) {
+  return /^\s*(?:noindex\s*,\s*follow|follow\s*,\s*noindex)\s*$/i.test(value || '');
+}
+
 const decode = value => value.replace(/&#(x[\da-f]+|\d+);?/gi, (_, entity) => {
   const code = entity[0].toLowerCase() === 'x' ? parseInt(entity.slice(1), 16) : Number(entity);
   return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : '\ufffd';

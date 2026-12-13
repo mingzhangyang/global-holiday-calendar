@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import { hasNoindex, hasNoindexHeader, hasNoindexMeta } from './seo-robots.mjs';
+import { hasNoindex, hasNoindexHeader, hasNoindexMeta, hasQueryRobotsPolicy } from './seo-robots.mjs';
 
 const metaCases = [
   ['generic none', '<meta name="robots" content="none">', true],
@@ -43,4 +43,34 @@ test('conflicting sources cannot override a blocking rule', () => {
   headers.append('X-Robots-Tag', 'bingbot: index');
   headers.append('X-Robots-Tag', 'noindex');
   assert.equal(hasNoindex('', headers.get('X-Robots-Tag')), true);
+});
+
+const queryCases = [
+  ['Worker contract', 'noindex, follow', true],
+  ['case, whitespace and order', ' Follow , NOINDEX ', true],
+  ['ambiguous other-bot scope', 'bingbot: nofollow, noindex', false],
+  ['other-bot scope with follow', 'bingbot: noindex, follow', false],
+  ['Googlebot only', 'googlebot: noindex, follow', false],
+  ['generic noindex without follow', 'noindex', false],
+  ['generic none', 'none', false],
+  ['conflicting directives', 'noindex, follow, index', false],
+  ['extra scope', 'noindex, follow, bingbot: nofollow', false],
+  ['substring only', 'noindex-example, follow', false],
+  ['missing header', null, false],
+];
+for (const [name, header, expected] of queryCases) {
+  test(`query robots policy: ${name}`, () => assert.equal(hasQueryRobotsPolicy(header), expected));
+}
+
+test('ambiguous combined header blocks canonical acceptance but cannot prove query policy', () => {
+  const single = new Headers({ 'X-Robots-Tag': 'bingbot: nofollow, noindex' });
+  const combined = new Headers();
+  combined.append('X-Robots-Tag', 'bingbot: nofollow');
+  combined.append('X-Robots-Tag', 'noindex');
+  assert.equal(single.get('X-Robots-Tag'), combined.get('X-Robots-Tag'));
+  for (const headers of [single, combined]) {
+    const value = headers.get('X-Robots-Tag');
+    assert.equal(hasNoindexHeader(value), true);
+    assert.equal(hasQueryRobotsPolicy(value), false);
+  }
 });

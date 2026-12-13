@@ -384,6 +384,22 @@ test('production smoke checks real route output, exact sitemap membership and re
     assert.equal(broken.checks.find(check => check.name === 'Root HTTP and static discovery').status, 'FAIL', JSON.stringify(variant));
     assert.equal(broken.checks.find(check => check.name.startsWith('Annual JP')).status, 'FAIL', JSON.stringify(variant));
   }
+  for (const header of ['bingbot: nofollow, noindex', 'bingbot: noindex, follow', 'googlebot: noindex, follow', 'none', null]) {
+    const broken = await runSeoSmoke({ today, fetchImpl: async (url, init) => {
+      const response = await fixtureFetch(url, init);
+      if (url === SITE_ORIGIN + '/?lang=en' && init.method === 'GET') {
+        const headers = new Headers(response.headers);
+        if (header === null) headers.delete('X-Robots-Tag');
+        else headers.set('X-Robots-Tag', header);
+        return new Response(response.body, { status: response.status, headers });
+      }
+      return response;
+    } });
+    const queryCheck = broken.checks.find(check => check.name.startsWith('Eight interactive languages'));
+    assert.equal(queryCheck.status, 'FAIL', String(header));
+    assert.match(queryCheck.error, /Root query HTTP robots policy mismatch: \?lang=en/);
+    assert.equal(broken.checks.find(check => check.name === 'Root HTTP and static discovery').status, 'PASS');
+  }
   const unreachable = await runSeoSmoke({ today, fetchImpl: async () => { throw new Error('DNS unavailable'); } });
   assert.equal(unreachable.requests.length, 1);
   assert.equal(unreachable.checks[0].status, 'FAIL');

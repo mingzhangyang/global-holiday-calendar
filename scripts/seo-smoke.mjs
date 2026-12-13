@@ -3,7 +3,7 @@
 import { writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { performance } from 'node:perf_hooks';
-import { hasNoindex, hasNoindexHeader } from './seo-robots.mjs';
+import { hasNoindex, hasQueryRobotsPolicy } from './seo-robots.mjs';
 import { annualDiscoveryPaths, validSeoYear } from '../shared/seo-annual.js';
 import { annualAlternates, DIRECTORY_PATH, localizedAnnualDiscovery } from '../shared/seo-locales.js';
 import { POPULAR_COUNTRY_CODES } from '../worker/countries.js';
@@ -140,7 +140,7 @@ export async function runSeoSmoke({ fetchImpl = fetch, today = new Date(), brows
   await check('Eight interactive languages, filters and tracking stay nonindexable', async () => {
     for (const query of [...LANGUAGES.map(language => `?lang=${language}`), '?countries=US%2CGB&month=2027-01&view=list', '?utm_source=seo-smoke', '?month=9999-13']) {
       const { response, html } = await request('/' + query);
-      require(response.status === 200 && hasNoindexHeader(response.headers.get('X-Robots-Tag')), `Root query HTTP noindex missing: ${query}`);
+      require(response.status === 200 && hasQueryRobotsPolicy(response.headers.get('X-Robots-Tag')), `Root query HTTP robots policy mismatch: ${query}`);
       require(/no-store/i.test(response.headers.get('Cache-Control') || ''), `Root query cache policy: ${query}`);
       require(links(html, 'canonical')[0]?.href === canonical('/'), `Root query canonical: ${query}`);
     }
