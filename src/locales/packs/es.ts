@@ -126,6 +126,8 @@ export default {
   'language.selector': 'Idioma',
   'language.current': 'Actual: {language}',
   'language.change': 'Cambiar Idioma',
+  'language.loadFailed': "No se pudo cargar {language}. El idioma actual no ha cambiado.",
+  'language.reload': "Recargar y reintentar",
   'listView.noCountriesSelected': 'Ningún país seleccionado',
   'listView.selectCountriesPrompt': 'Seleccione uno o más países en el filtro para ver las festividades.',
   'listView.noHolidays': 'No se encontraron festividades',

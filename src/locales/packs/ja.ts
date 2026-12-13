@@ -126,6 +126,8 @@ export default {
   'language.selector': '言語',
   'language.current': '現在：{language}',
   'language.change': '言語を変更',
+  'language.loadFailed': "{language}を読み込めませんでした。現在の言語は変更されていません。",
+  'language.reload': "再読み込みして再試行",
   'listView.noCountriesSelected': '国が選択されていません',
   'listView.selectCountriesPrompt': '祝日を表示するには、フィルターから1つ以上の国を選択してください。',
   'listView.noHolidays': '祝日が見つかりません',

@@ -134,6 +134,8 @@ export default {
   'language.selector': 'Language',
   'language.current': 'Current: {language}',
   'language.change': 'Change Language',
+  'language.loadFailed': "Could not load {language}. Your current language is unchanged.",
+  'language.reload': "Reload and try again",
 
   // 列表视图
   'listView.noCountriesSelected': 'No Countries Selected',

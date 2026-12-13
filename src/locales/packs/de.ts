@@ -126,6 +126,8 @@ export default {
   'language.selector': 'Sprache',
   'language.current': 'Aktuell: {language}',
   'language.change': 'Sprache Ändern',
+  'language.loadFailed': "{language} konnte nicht geladen werden. Die aktuelle Sprache bleibt unverändert.",
+  'language.reload': "Neu laden und erneut versuchen",
   'listView.noCountriesSelected': 'Keine Länder ausgewählt',
   'listView.selectCountriesPrompt': 'Bitte wählen Sie einen oder mehrere Länder im Filter aus, um Feiertage anzuzeigen.',
   'listView.noHolidays': 'Keine Feiertage gefunden',
