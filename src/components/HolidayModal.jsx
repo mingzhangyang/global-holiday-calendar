@@ -5,6 +5,7 @@ import { fetchHolidayInfo, readCachedHolidayInfo, writeCachedHolidayInfo } from 
 import { useI18n, useTranslation } from '../hooks/useI18n';
 import { getLocaleFromLanguage } from '../services/i18nService';
 import { generateGoogleCalendarUrl, downloadIcsFile, shareHoliday, buildHolidayShareUrl } from '../utils/calendarExport';
+import { getHolidayContent } from '../utils/holidayContent';
 import { getHolidayColor } from '../utils/holidayColors';
 import {
   getHolidayCountryLabel,
@@ -16,6 +17,9 @@ import { useFocusTrap } from '../hooks/useFocusTrap';
 import { validOfficialEvidence } from '../../shared/official-evidence-shape.js';
 
 const MarkdownContent = lazy(() => import('./MarkdownContent'));
+
+// Async responses and cached AI text are scoped to the actual event and locale.
+const detailKey = (holiday, language) => JSON.stringify([language, holiday.id, holiday.name, holiday.countryCode || holiday.country, holiday.date, holiday.jurisdiction]);
 
 const HolidayModal = ({ date, holidays, onClose }) => {
   const [detailedInfo, setDetailedInfo] = useState({});
@@ -30,7 +34,7 @@ const HolidayModal = ({ date, holidays, onClose }) => {
 
   const handleShare = async (holiday, index) => {
     const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
-    const result = await shareHoliday(holiday, shareUrl);
+    const result = await shareHoliday(holiday, shareUrl, language);
 
     if (result === 'aborted') return;
     const status = { result, url: result === 'failed' ? buildHolidayShareUrl(holiday, shareUrl) : '' };
@@ -39,11 +43,11 @@ const HolidayModal = ({ date, holidays, onClose }) => {
 
   // Auto-load detailed information from localStorage when the modal opens
   useEffect(() => {
-    holidays.forEach((holiday, index) => {
+    holidays.forEach(holiday => {
       if ((holiday.jurisdiction && holiday.verification === 'rule-predicted') || holiday.officialEvidence) return;
       const cached = readCachedHolidayInfo(holiday.name, holiday.countryCode || holiday.country, language, holiday.date);
       if (cached) {
-        setDetailedInfo(previous => ({ ...previous, [index]: cached }));
+        setDetailedInfo(previous => ({ ...previous, [detailKey(holiday, language)]: cached }));
       }
     });
   }, [holidays, language]);
@@ -60,7 +64,8 @@ const HolidayModal = ({ date, holidays, onClose }) => {
 
   useEffect(() => () => clearTimeout(hintTimeoutRef.current), []);
 
-  const fetchDetailedInfo = async (holiday, index) => {
+  const fetchDetailedInfo = async (holiday) => {
+    const index = detailKey(holiday, language);
     if (loadingInfo[index] || (holiday.jurisdiction && holiday.verification === 'rule-predicted') || holiday.officialEvidence) return;
 
     const isRefresh = Boolean(detailedInfo[index]);
@@ -148,6 +153,8 @@ const HolidayModal = ({ date, holidays, onClose }) => {
             const color = getHolidayColor(holiday);
             const displayName = getHolidayDisplayName(holiday, language);
             const secondaryName = getHolidaySecondaryName(holiday, language);
+            const content = getHolidayContent(holiday, language);
+            const infoKey = detailKey(holiday, language);
 
             return (
               <div key={index} className="rounded-[24px] border border-slate-200/80 dark:border-slate-800 bg-white/70 dark:bg-slate-900/60 p-4 shadow-sm sm:p-5">
@@ -174,76 +181,86 @@ const HolidayModal = ({ date, holidays, onClose }) => {
                 {holiday.verification === 'rule-predicted' && !holiday.officialEvidence && <p className="mb-3 text-sm text-amber-800 dark:text-amber-200">{t('region.predicted')}</p>}
                 {validOfficialEvidence(holiday.officialEvidence) && <div className="mb-3 space-y-1 text-sm text-slate-700 dark:text-slate-300">
                   <p className="font-semibold">{t(holiday.officialEvidence.status === 'outside-reviewed-scope' ? 'official.excluded' : 'official.reviewed')} · {t(`official.${holiday.officialEvidence.basis}`)}</p>
-                  <p>{holiday.officialEvidence.scopeNote}</p>
+                  <p><span className="font-medium">{content.originalLabel}: </span>{holiday.officialEvidence.scopeNote}</p>
                   {holiday.officialEvidence.references.map(ref => <a key={ref.id} href={ref.url} target="_blank" rel="noopener noreferrer" className="block underline">{ref.authority}: {ref.document}</a>)}
                 </div>}
-                {holiday.description && (
+                {content.description && (
                   <p className="mb-4 leading-relaxed text-slate-700 dark:text-slate-300">
-                    {holiday.description}
+                    {content.description}
                   </p>
                 )}
 
                 <div className="space-y-4">
-                  {holiday.culturalInfo?.significance && (
+                  {content.culturalInfo?.significance && (
                     <div>
                       <div className="flex items-center space-x-2 mb-2">
                         <span className="h-3 w-3 rounded-full" style={{ backgroundColor: color }} aria-hidden="true" />
                         <h4 className="font-semibold text-slate-900 dark:text-white">{t('holidayModal.significance')}</h4>
                       </div>
                       <p className="ml-5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-                        {holiday.culturalInfo.significance}
+                        {content.culturalInfo.significance}
                       </p>
                     </div>
                   )}
 
-                  {holiday.culturalInfo?.traditions && (
+                  {content.culturalInfo?.traditions && (
                     <div>
                       <div className="flex items-center space-x-2 mb-2">
                         <Clock size={16} className="text-slate-500 dark:text-slate-400" aria-hidden="true" />
                         <h4 className="font-semibold text-slate-900 dark:text-white">{t('holidayModal.customs')}</h4>
                       </div>
                       <p className="ml-5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-                        {holiday.culturalInfo.traditions}
+                        {content.culturalInfo.traditions}
                       </p>
                     </div>
                   )}
 
-                  {holiday.culturalInfo?.origin && (
+                  {content.culturalInfo?.origin && (
                     <div>
                       <div className="flex items-center space-x-2 mb-2">
                         <Book size={16} className="text-slate-500 dark:text-slate-400" aria-hidden="true" />
                         <h4 className="font-semibold text-slate-900 dark:text-white">{t('holidayModal.historical')}</h4>
                       </div>
                       <p className="ml-5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-                        {holiday.culturalInfo.origin}
+                        {content.culturalInfo.origin}
                       </p>
                     </div>
+                  )}
+
+                  {(content.originalDescription || content.originalCulturalInfo) && (
+                    <details className="text-sm text-slate-600 dark:text-slate-400">
+                      <summary className="cursor-pointer font-medium">{content.originalLabel}</summary>
+                      {content.originalDescription && <p className="mt-2">{content.originalDescription}</p>}
+                      {Object.entries(content.originalCulturalInfo || {}).map(([field, value]) => (
+                        <p key={field} className="mt-2">{value}</p>
+                      ))}
+                    </details>
                   )}
 
                   {/* Action Buttons Toolbar */}
                   <div className="mt-4 flex flex-wrap items-center gap-2">
                     {!(holiday.jurisdiction && holiday.verification === 'rule-predicted') && !holiday.officialEvidence && <button
                       type="button"
-                      onClick={() => fetchDetailedInfo(holiday, index)}
-                      disabled={loadingInfo[index]}
+                      onClick={() => fetchDetailedInfo(holiday)}
+                      disabled={loadingInfo[infoKey]}
                       className="accent-button-soft focus-ring flex flex-1 sm:flex-initial cursor-pointer items-center justify-center space-x-2 rounded-2xl px-3 py-2.5 disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                      {loadingInfo[index] ? (
+                      {loadingInfo[infoKey] ? (
                         <Loader2 size={16} className="animate-spin" aria-hidden="true" />
                       ) : (
                         <Info size={16} aria-hidden="true" />
                       )}
                       <span className="text-sm font-medium">
-                        {loadingInfo[index]
+                        {loadingInfo[infoKey]
                           ? t('holidayModal.loading')
-                          : detailedInfo[index]
+                          : detailedInfo[infoKey]
                           ? t('holidayModal.refresh')
                           : t('holidayModal.getDetailed')}
                       </span>
                     </button>}
 
                     <a
-                      href={generateGoogleCalendarUrl({ ...holiday, name: displayName, country: getHolidayCountryLabel(holiday, language) })}
+                      href={generateGoogleCalendarUrl(holiday, language)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="focus-ring flex items-center justify-center space-x-1.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/90 px-3 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/60"
@@ -255,7 +272,7 @@ const HolidayModal = ({ date, holidays, onClose }) => {
 
                     <button
                       type="button"
-                      onClick={() => downloadIcsFile({ ...holiday, name: displayName, country: getHolidayCountryLabel(holiday, language) })}
+                      onClick={() => downloadIcsFile(holiday, language)}
                       className="focus-ring flex items-center justify-center space-x-1.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/90 px-3 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/60"
                       title={t('calendar.downloadIcs')}
                     >
@@ -293,16 +310,16 @@ const HolidayModal = ({ date, holidays, onClose }) => {
                     </p>
                   )}
 
-                  {errorInfo[index] && !loadingInfo[index] && (
+                  {errorInfo[infoKey] && !loadingInfo[infoKey] && (
                     <div className="mt-2 flex items-center gap-1.5 text-sm text-red-600 dark:text-red-400" role="alert">
                       <AlertCircle size={14} aria-hidden="true" />
                       <span>{t('holidayModal.loadError')}</span>
                     </div>
                   )}
 
-                  {!holiday.officialEvidence && detailedInfo[index] && (
+                  {!holiday.officialEvidence && detailedInfo[infoKey] && (
                     <div className="surface-card-muted mt-4 rounded-2xl p-4 relative">
-                      {showScrollHint === index && (
+                      {showScrollHint === infoKey && (
                         <div className="absolute -top-4 right-4 flex animate-bounce items-center gap-1 rounded-full bg-teal-100 dark:bg-teal-950 px-3 py-1 font-medium text-teal-700 dark:text-teal-300 shadow-md sm:right-auto sm:left-1/2 sm:-translate-x-1/2">
                           <span className="text-xs">{t('holidayModal.scrollHint')}</span>
                           <ChevronDown size={14} aria-hidden="true" />
@@ -313,7 +330,7 @@ const HolidayModal = ({ date, holidays, onClose }) => {
                       </h4>
                       <div className="prose prose-sm max-w-none text-sm text-slate-700 dark:text-slate-300">
                         <Suspense fallback={<p className="text-slate-400">{t('common.loading')}</p>}>
-                          <MarkdownContent>{detailedInfo[index]}</MarkdownContent>
+                          <MarkdownContent>{detailedInfo[infoKey]}</MarkdownContent>
                         </Suspense>
                       </div>
                     </div>

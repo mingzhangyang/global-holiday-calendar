@@ -1,6 +1,8 @@
 // Calendar Export and Share Utilities (.ics, Google Calendar, Web Share)
 
 import type { HolidayLike } from '../types';
+import { getHolidayCountryLabel, getHolidayDisplayName } from './holidayDisplay';
+import { getHolidayContent, getHolidayExportDescription } from './holidayContent';
 import { compactDate, escapeIcsText, nextDayCompact, serializeIcsLines } from '../../shared/ics-format.js';
 import { isSafeCalendarUid } from '../../shared/public-identity.js';
 import { officialIcsFields, isOfficialRegionRow } from '../../shared/official-status.js';
@@ -9,6 +11,15 @@ import { setRegionParams, validRegion } from '../services/regionalCalendar';
 export { escapeIcsText };
 
 type ExportableHoliday = HolidayLike & { date: string };
+
+function exportPresentation(holiday: ExportableHoliday, language?: string) {
+  if (!language) return holiday;
+  return { ...holiday,
+    name: getHolidayDisplayName(holiday, language),
+    country: getHolidayCountryLabel(holiday, language) || holiday.country || holiday.countryCode,
+    description: getHolidayExportDescription(holiday, language)
+  };
+}
 
 /** Format YYYY-MM-DD into Google Calendar / iCal compact date format. */
 export const formatCompactDate = compactDate;
@@ -34,13 +45,14 @@ export const getNextDayCompactDate = nextDayCompact;
 /**
  * Generate a direct link to add the holiday to Google Calendar.
  */
-export function generateGoogleCalendarUrl(holiday: ExportableHoliday): string {
+export function generateGoogleCalendarUrl(record: ExportableHoliday, language?: string): string {
+  const holiday = exportPresentation(record, language);
   const startDate = formatCompactDate(holiday.date);
   const endDate = getNextDayCompactDate(holiday.date);
   const country = holiday.country ?? holiday.countryCode ?? 'Global';
   const title = encodeURIComponent(`${holiday.name} (${country})`);
   const details = encodeURIComponent(
-    `${holiday.description || holiday.name}\n\nCultural celebration in ${country}.\nSource: Global Holiday Calendar`
+    `${holiday.description || holiday.name}\n\n${getHolidayContent(record, language).sourceLabel}`
   );
   const location = encodeURIComponent(country);
 
@@ -50,10 +62,11 @@ export function generateGoogleCalendarUrl(holiday: ExportableHoliday): string {
 /**
  * Generate standard iCalendar (.ics) string content.
  */
-export function generateIcsContent(holiday: ExportableHoliday): string {
+export function generateIcsContent(record: ExportableHoliday, language?: string): string {
+  const holiday = exportPresentation(record, language);
   const startDate = formatCompactDate(holiday.date);
   const endDate = getNextDayCompactDate(holiday.date);
-  const uid = buildHolidayUid(holiday);
+  const uid = buildHolidayUid(record);
   const nowStamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
   const cleanSummary = escapeIcsText(holiday.name || 'Holiday');
   const cleanDesc = escapeIcsText(holiday.description || holiday.name || '');
@@ -86,12 +99,12 @@ export function generateIcsContent(holiday: ExportableHoliday): string {
 /**
  * Trigger download of an .ics file in browser environments.
  */
-export function downloadIcsFile(holiday: ExportableHoliday): void {
+export function downloadIcsFile(holiday: ExportableHoliday, language?: string): void {
   if (typeof window === 'undefined' || typeof document === 'undefined') {
     return;
   }
 
-  const icsContent = generateIcsContent(holiday);
+  const icsContent = generateIcsContent(holiday, language);
   const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
   const filename = `${String(holiday.name ?? 'holiday').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${holiday.date}.ics`;
 
@@ -181,11 +194,12 @@ export function resolveSharedHoliday<T extends HolidayLike>(
  * Share a holiday via Web Share API or copy URL to clipboard.
  * Returns a promise resolving to 'shared' | 'copied' | 'failed'.
  */
-export async function shareHoliday(holiday: ExportableHoliday, shareUrl?: string): Promise<string> {
+export async function shareHoliday(holiday: ExportableHoliday, shareUrl?: string, language?: string): Promise<string> {
   const urlToShare = buildHolidayShareUrl(holiday, shareUrl);
+  const presentation = exportPresentation(holiday, language);
   const shareData = {
-    title: `${holiday.name} - Global Holiday Calendar`,
-    text: `Discover ${holiday.name} in ${holiday.country} on ${holiday.date}!`,
+    title: `${presentation.name} - Global Holiday Calendar`,
+    text: `${presentation.name} · ${presentation.country || ''} · ${holiday.date}`,
     url: urlToShare
   };
 
