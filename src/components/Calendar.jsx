@@ -5,12 +5,23 @@ import { getFirstDayOfWeek, getLeadingDayCount, rotateToWeekStart, toDateKey } f
 import { matchesCategory } from '../utils/categoryUtils';
 import { getHolidayColor } from '../utils/holidayColors';
 import { getCountryFlag } from '../services/countryService';
-import { getHolidayDisplayName } from '../utils/holidayDisplay';
+import { getHolidayCountryLabel, getHolidayDisplayName } from '../utils/holidayDisplay';
 import { useDelayedLoading } from '../hooks/useDelayedLoading';
 import { useMonthNavigation } from '../hooks/useMonthNavigation';
 import DayHoverPopover from './DayHoverPopover';
 import HolidayFetchError from './HolidayFetchError';
 import MonthNavigationHeader from './MonthNavigationHeader';
+
+// A grouped holiday retains a representative countryCode; countryCodes is
+// the effective set of countries when present.
+const getHolidayCountryCodes = holiday => [...new Set(
+  (holiday.countryCodes?.length ? holiday.countryCodes : [holiday.countryCode]).filter(Boolean)
+)];
+
+const getHolidayCountryMarker = (countryCodes, multipleCountries) => {
+  if (countryCodes.length > 1) return '🌐';
+  return multipleCountries && countryCodes.length === 1 ? getCountryFlag(countryCodes[0]) : '';
+};
 
 const Calendar = ({
   currentDate,
@@ -145,9 +156,7 @@ const Calendar = ({
           <div className={`month-grid grid grid-cols-7 ${loading && showLoadingState ? 'opacity-70' : ''}`}>
             {calendarDays.map((dayInfo, index) => {
               const hasHolidays = dayInfo.holidays.length > 0;
-              const multipleCountries = dayInfo.holidays.some(holiday =>
-                holiday.countryCode !== dayInfo.holidays[0].countryCode
-              );
+              const multipleCountries = new Set(dayInfo.holidays.flatMap(getHolidayCountryCodes)).size > 1;
               const isInteractive = hasHolidays && dayInfo.isCurrentMonth;
 
               return (
@@ -174,21 +183,24 @@ const Calendar = ({
                   <span className="day-number">{dayInfo.day}</span>
                   {isInteractive && (
                     <div className="day-events" aria-hidden="true">
-                      {dayInfo.holidays.slice(0, 3).map((holiday, holidayIndex) => (
-                        <div
-                          key={holidayIndex}
-                          className={`day-event ${holidayIndex === 2 ? 'sm:hidden' : ''}`}
-                          style={{ '--event-color': getHolidayColor(holiday) }}
-                          title={getHolidayDisplayName(holiday, language)}
-                        >
-                          <span className="hidden truncate sm:block">
-                            {multipleCountries && holiday.countryCode && (holiday.countryCodes?.length ?? 1) === 1 && (
-                              <span className="mr-1">{getCountryFlag(holiday.countryCode)}</span>
-                            )}
-                            {getHolidayDisplayName(holiday, language)}
-                          </span>
-                        </div>
-                      ))}
+                      {dayInfo.holidays.slice(0, 3).map((holiday, holidayIndex) => {
+                        const countryCodes = getHolidayCountryCodes(holiday);
+                        const marker = getHolidayCountryMarker(countryCodes, multipleCountries);
+                        const name = getHolidayDisplayName(holiday, language);
+                        return (
+                          <div
+                            key={holidayIndex}
+                            className={`day-event ${holidayIndex === 2 ? 'sm:hidden' : ''}`}
+                            style={{ '--event-color': getHolidayColor(holiday) }}
+                            title={countryCodes.length > 1 ? `${name} (${getHolidayCountryLabel(holiday, language)})` : name}
+                          >
+                            <span className="hidden truncate sm:block">
+                              {marker && <span className="mr-1">{marker}</span>}
+                              {name}
+                            </span>
+                          </div>
+                        );
+                      })}
                       {dayInfo.holidays.length > 2 && (
                         <div className="hidden truncate text-[11px] font-medium sm:block text-slate-600 dark:text-slate-300">
                           {t('common.moreCount', { count: dayInfo.holidays.length - 2 })}
