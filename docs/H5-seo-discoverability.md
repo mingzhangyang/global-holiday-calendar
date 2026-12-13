@@ -2,9 +2,13 @@
 
 ## Current release status (2026-12-12 US Eastern)
 
-H5.1 code is merged in main `2a9f6e8b292a25230739dc0b0205d3ba991c677e`; merged main checks, E2E and Cloudflare build passed. H5.2 [PR #31](https://github.com/mingzhangyang/global-holiday-calendar/pull/31) is OPEN at `e5bffa966e654d5aa5783d4aef3853dba6740779`, with all three PR checks successful. These are read-only observations at both the start and final preparation recheck. H5.3–H5.5 implementation/tooling is a separate local patch candidate based on that exact PR head, NOT merged main. No new remote branch, PR, push, manual CI run or deployment. After #31 merges, recheck actual main and reapply/revalidate the candidate before any authorized push. The historical preparation records below are superseded by this status. Passing build checks do not establish the deployed custom-domain contents.
+H5.1 code is merged in main `2a9f6e8b292a25230739dc0b0205d3ba991c677e`. H5.2 [PR #31](https://github.com/mingzhangyang/global-holiday-calendar/pull/31) is merged; its merge commit `ff35a97daba59101d2945e0d4a679b254c6b1a0c` is the base of the open [PR #32](https://github.com/mingzhangyang/global-holiday-calendar/pull/32) for H5.3–H5.5. The initial #32 HEAD `bb40870d3828c493ced5536dd381aeea10406535` passed GitHub CI and the Cloudflare build/deployment bot reported success; review corrections are in progress on #32. Normal checks and review of the repaired HEAD are still required before merge. The historical preparation records below are superseded by this status. Passing build/deployment checks do not establish the deployed custom-domain contents or search outcomes.
 
 H5 code closeout is NOT production/search closeout. H3 production security and provider account-level cost protection, H4 production browser/device/performance acceptance, H5 live HTTP/browser/Worker metric evidence and Search Console account data remain OPEN.
+
+## Historical pre-#31-merge preparation snapshot (superseded)
+
+H5.1 code is merged in main `2a9f6e8b292a25230739dc0b0205d3ba991c677e`; merged main checks, E2E and Cloudflare build passed. H5.2 [PR #31](https://github.com/mingzhangyang/global-holiday-calendar/pull/31) is OPEN at `e5bffa966e654d5aa5783d4aef3853dba6740779`, with all three PR checks successful. These are read-only observations at both the start and final preparation recheck. H5.3–H5.5 implementation/tooling is a separate local patch candidate based on that exact PR head, NOT merged main. No new remote branch, PR, push, manual CI run or deployment. After #31 merges, recheck actual main and reapply/revalidate the candidate before any authorized push. The historical preparation records below are superseded by this status. Passing build checks do not establish the deployed custom-domain contents.
 
 ## Historical H5.1 status and scope (2026-12-12 US Eastern)
 
@@ -114,7 +118,7 @@ This is an intent-fit assessment, not measured query volume, competition, rankin
 
 ## H5.3 — international SEO and index policy
 
-**Implementation candidate, not deployed.** Eight interactive languages remain supported: en, de, es, fr, ja, ko, zh-CN and zh-TW. Limit the initial indexable translation pilot to three useful native-language annual calendars rather than all countries × languages × date ranges:
+**Historical implementation candidate record (see current release status above).** Eight interactive languages remain supported: en, de, es, fr, ja, ko, zh-CN and zh-TW. Limit the initial indexable translation pilot to three useful native-language annual calendars rather than all countries × languages × date ranges:
 
 | Country | English canonical | Localized canonical | Language |
 | --- | --- | --- | --- |

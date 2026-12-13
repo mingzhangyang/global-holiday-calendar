@@ -3,6 +3,7 @@
 import { writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { performance } from 'node:perf_hooks';
+import { hasNoindex, hasNoindexHeader } from './seo-robots.mjs';
 import { annualDiscoveryPaths, validSeoYear } from '../shared/seo-annual.js';
 import { annualAlternates, DIRECTORY_PATH, localizedAnnualDiscovery } from '../shared/seo-locales.js';
 import { POPULAR_COUNTRY_CODES } from '../worker/countries.js';
@@ -54,8 +55,7 @@ export function verifySitemap(xml, today) {
 function verifyDocument(html, response, path, language = 'en', alternates = [], calendar = true) {
   require(response.status === 200, `Expected 200, received ${response.status}`);
   require(/text\/html/i.test(response.headers.get('Content-Type') || ''), 'Expected HTML');
-  require(!/noindex/i.test(response.headers.get('X-Robots-Tag') || ''), 'Unexpected HTTP noindex');
-  require(!/noindex/i.test(meta(html, 'name', 'robots') || ''), 'Unexpected HTML noindex');
+  require(!hasNoindex(html, response.headers.get('X-Robots-Tag')), 'Unexpected HTTP or HTML noindex');
   require(links(html, 'canonical').length === 1 && links(html, 'canonical')[0].href === canonical(path), 'Invalid self canonical');
   require(meta(html, 'property', 'og:url') === canonical(path), 'Open Graph URL mismatch');
   require(Boolean(meta(html, 'name', 'description')) && /<title>[^<]+<\/title>/i.test(html), 'Missing document metadata');
@@ -111,7 +111,7 @@ export async function runSeoSmoke({ fetchImpl = fetch, today = new Date(), brows
   await check('Root HTTP and static discovery', async () => {
     const { response, html } = await request('/');
     require(response.status === 200, `Root status ${response.status}`);
-    require(!/noindex/i.test(response.headers.get('X-Robots-Tag') || '') && !/noindex/i.test(meta(html, 'name', 'robots') || ''), 'Root noindex');
+    require(!hasNoindex(html, response.headers.get('X-Robots-Tag')), 'Root noindex');
     require(links(html, 'canonical').length === 1 && links(html, 'canonical')[0].href === canonical('/'), 'Root canonical');
     require(links(html, 'alternate').filter(item => item.hreflang).length === 0, 'Root advertises unsupported locales');
     require(hrefs(html).has(DIRECTORY_PATH), 'Missing root directory link');
@@ -140,7 +140,7 @@ export async function runSeoSmoke({ fetchImpl = fetch, today = new Date(), brows
   await check('Eight interactive languages, filters and tracking stay nonindexable', async () => {
     for (const query of [...LANGUAGES.map(language => `?lang=${language}`), '?countries=US%2CGB&month=2027-01&view=list', '?utm_source=seo-smoke', '?month=9999-13']) {
       const { response, html } = await request('/' + query);
-      require(response.status === 200 && /noindex/i.test(response.headers.get('X-Robots-Tag') || ''), `Root query HTTP noindex missing: ${query}`);
+      require(response.status === 200 && hasNoindexHeader(response.headers.get('X-Robots-Tag')), `Root query HTTP noindex missing: ${query}`);
       require(/no-store/i.test(response.headers.get('Cache-Control') || ''), `Root query cache policy: ${query}`);
       require(links(html, 'canonical')[0]?.href === canonical('/'), `Root query canonical: ${query}`);
     }
@@ -221,7 +221,7 @@ export async function runSeoSmoke({ fetchImpl = fetch, today = new Date(), brows
         const root = await page.goto(ORIGIN + '/', { waitUntil: 'domcontentloaded', timeout: 20000 });
         require(root?.ok(), 'Bare root browser navigation failed');
         await page.waitForFunction(() => document.querySelector('#root')?.children.length > 0, undefined, { timeout: 15000 });
-        require(!/noindex/i.test(await page.locator('meta[name="robots"]').getAttribute('content') || ''), 'Bare root becomes noindex after rendering');
+        require(!hasNoindex(await page.content(), await root.headerValue('x-robots-tag')), 'Bare root becomes noindex after rendering');
         require(await page.locator('link[rel="canonical"]').getAttribute('href') === canonical('/'), 'Bare root canonical drift');
         for (const language of LANGUAGES) {
           const response = await page.goto(`${ORIGIN}/?lang=${language}&countries=US&month=${year}-01`, { waitUntil: 'domcontentloaded', timeout: 20000 });

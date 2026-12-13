@@ -363,16 +363,27 @@ test('production smoke checks real route output, exact sitemap membership and re
   assert.equal(verifySitemap(xml, today).count, expectedSitemap(today).length);
   assert.throws(() => verifySitemap(xml.replace('/us/2027</loc>', '/us/2036</loc>'), today), /noncanonical sitemap/);
   assert.throws(() => verifySitemap(xml.replace('</urlset>', `<url><loc>${SITE_ORIGIN}/</loc></url></urlset>`), today), /Duplicate/);
-  const broken = await runSeoSmoke({ today, fetchImpl: async (url, init) => {
-    const response = await fixtureFetch(url, init);
-    if (url === SITE_ORIGIN + '/ja/jp/2027' && init.method === 'GET') {
-      const headers = new Headers(response.headers);
-      headers.set('X-Robots-Tag', 'noindex');
-      return new Response(response.body, { status: response.status, headers });
-    }
-    return response;
-  } });
-  assert.equal(broken.checks.find(check => check.name.startsWith('Annual JP')).status, 'FAIL');
+  for (const variant of [
+    { header: 'noindex' },
+    { header: 'none' },
+    { header: 'Googlebot: none' },
+    { meta: '<meta name="robots" content="none">' },
+    { meta: '<meta name="robots" content="index"><meta name="robots" content="noindex">' },
+    { meta: '<meta name="googlebot" content="noindex">' },
+  ]) {
+    const broken = await runSeoSmoke({ today, fetchImpl: async (url, init) => {
+      const response = await fixtureFetch(url, init);
+      if ([SITE_ORIGIN + '/', SITE_ORIGIN + '/ja/jp/2027'].includes(url) && init.method === 'GET') {
+        const headers = new Headers(response.headers);
+        if (variant.header) headers.set('X-Robots-Tag', variant.header);
+        const html = await response.text();
+        return new Response(variant.meta ? html.replace('</head>', variant.meta + '</head>') : html, { status: response.status, headers });
+      }
+      return response;
+    } });
+    assert.equal(broken.checks.find(check => check.name === 'Root HTTP and static discovery').status, 'FAIL', JSON.stringify(variant));
+    assert.equal(broken.checks.find(check => check.name.startsWith('Annual JP')).status, 'FAIL', JSON.stringify(variant));
+  }
   const unreachable = await runSeoSmoke({ today, fetchImpl: async () => { throw new Error('DNS unavailable'); } });
   assert.equal(unreachable.requests.length, 1);
   assert.equal(unreachable.checks[0].status, 'FAIL');
