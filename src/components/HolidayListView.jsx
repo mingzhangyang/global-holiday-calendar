@@ -4,6 +4,7 @@ import { useTranslation } from '../hooks/useI18n';
 import { getLocaleFromLanguage } from '../services/i18nService';
 import { parseDateKey } from '../utils/dateUtils';
 import { matchesCategory } from '../utils/categoryUtils';
+import { getHolidayContent } from '../utils/holidayContent';
 import { getHolidayColor } from '../utils/holidayColors';
 import { getHolidayCountryLabel, getHolidayDisplayName, getHolidayTypeLabel } from '../utils/holidayDisplay';
 import { useDelayedLoading } from '../hooks/useDelayedLoading';
@@ -164,7 +165,9 @@ const HolidayListView = ({
 
                   {/* Holidays List */}
                   <div className="divide-y divide-slate-100 dark:divide-slate-800/60">
-                    {visibleHolidays.map((holiday, index) => (
+                    {visibleHolidays.map((holiday, index) => {
+                      const description = getHolidayContent(holiday, language).description;
+                      return (
                       <button
                         key={index}
                         type="button"
@@ -191,15 +194,16 @@ const HolidayListView = ({
                                 <span>{getHolidayTypeLabel(holiday.type, t)}</span>
                               </span>
                             </div>
-                            {holiday.description && (
+                            {description && (
                               <p className="mt-2 line-clamp-2 text-sm text-slate-700 dark:text-slate-300">
-                                {holiday.description}
+                                {description}
                               </p>
                             )}
                           </div>
                         </div>
                       </button>
-                    ))}
+                      );
+                    })}
 
                     {hasMore && !isExpanded && (
                       <div className="bg-slate-50/80 dark:bg-slate-800/60 p-3 sm:p-4">

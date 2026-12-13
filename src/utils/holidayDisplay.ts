@@ -2,6 +2,7 @@
 
 import { getCountryDisplayName } from '../services/countryService';
 import { regionPathLabel } from '../services/regionalCalendar';
+import { getSolarTermLocalizedName } from './holidayContent';
 import type { HolidayLike } from '../types';
 
 type NamedHoliday = HolidayLike | null | undefined;
@@ -28,6 +29,8 @@ const COUNTRY_LANGUAGES: Record<string, string[]> = {
 export function getHolidayDisplayName(holiday: NamedHoliday, language = 'en'): string {
   if (!holiday) return '';
 
+  const termName = getSolarTermLocalizedName(holiday, language);
+  if (termName) return termName;
   const localName = holiday.localName?.trim();
   const name = holiday.name?.trim() || localName || '';
   if (!localName || localName === name) return name;
@@ -49,6 +52,11 @@ export function getHolidaySecondaryName(holiday: NamedHoliday, language = 'en'):
   if (!holiday) return '';
 
   const primary = getHolidayDisplayName(holiday, language);
+  const termName = getSolarTermLocalizedName(holiday, language);
+  if (termName) {
+    const alternatives = [getSolarTermLocalizedName(holiday, 'zh-CN'), getSolarTermLocalizedName(holiday, 'en')];
+    return alternatives.find(value => value && value !== primary) || '';
+  }
   const alternatives = [holiday.localName, holiday.name]
     .map(value => value?.trim())
     .filter(Boolean);

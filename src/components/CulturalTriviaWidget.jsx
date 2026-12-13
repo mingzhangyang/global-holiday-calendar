@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Lightbulb, Shuffle, ArrowRight, Sparkles, MapPin } from 'lucide-react';
 import { useTranslation } from '../hooks/useI18n';
 import { parseDateKey } from '../utils/dateUtils';
+import { getHolidayContent } from '../utils/holidayContent';
 import { getHolidayColor } from '../utils/holidayColors';
 import { getHolidayCountryLabel, getHolidayDisplayName } from '../utils/holidayDisplay';
 import { getCountryDisplayName } from '../services/countryService';
@@ -15,13 +16,13 @@ const CulturalTriviaWidget = ({ monthHolidays = {}, onSelectHoliday, currentDate
   const { t, language } = useTranslation();
   const [indexOffset, setIndexOffset] = useState(0);
   const [isRotating, setIsRotating] = useState(false);
-  const [curatedTrivia, setCuratedTrivia] = useState([]);
+  const [curatedTrivia, setCuratedTrivia] = useState({ language: '', entries: [] });
 
   useEffect(() => {
     let isActive = true;
 
     loadTrivia(language).then(entries => {
-      if (isActive) setCuratedTrivia(entries);
+      if (isActive) setCuratedTrivia({ language, entries });
     });
 
     return () => {
@@ -34,10 +35,8 @@ const CulturalTriviaWidget = ({ monthHolidays = {}, onSelectHoliday, currentDate
 
     Object.entries(monthHolidays).forEach(([dateStr, list]) => {
       (list || []).forEach(holiday => {
-        const snippet =
-          holiday.culturalInfo?.traditions ||
-          holiday.culturalInfo?.significance ||
-          holiday.description;
+        const content = getHolidayContent(holiday, language);
+        const snippet = content.culturalInfo?.traditions || content.culturalInfo?.significance || content.description;
 
         if (snippet) {
           candidates.push({
@@ -54,7 +53,7 @@ const CulturalTriviaWidget = ({ monthHolidays = {}, onSelectHoliday, currentDate
 
     if (candidates.length > 0) return candidates;
 
-    return curatedTrivia.map(entry => ({
+    return (curatedTrivia.language === language ? curatedTrivia.entries : []).map(entry => ({
       ...entry,
       country: getCountryDisplayName(entry.countryCode, language)
     }));
