@@ -70,6 +70,7 @@ function App() {
   const [showAboutModal, setShowAboutModal] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const mobileMenuToggleRef = useRef(null);
+  const desktopSearchRef = useRef(null);
   const [countryFilterFocusRequest, setCountryFilterFocusRequest] = useState(0);
   const [selectedCategory, setSelectedCategory] = useState(() => {
     if (typeof window === 'undefined') return 'public';
@@ -137,20 +138,37 @@ function App() {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
+  // Explicit navigation/selection supersedes the one-shot shared-link lookup.
+  // The automatic shared open uses the underlying setter, not these handlers.
+  const cancelSharedHoliday = useCallback(() => {
+    sharedCancelled.current = true;
+    setShareFailed(false);
+  }, []);
+
+  const handleOpenSearch = useCallback((restoreMenuFocus = false) => {
+    // Do not stack search above a detail or About dialog.
+    if (activeModalHoliday || showAboutModal) return;
+    // Menu controls unmount on close; the bottom-nav opener stays mounted.
+    if (restoreMenuFocus && isMobileMenuOpen) mobileMenuToggleRef.current?.focus();
+    cancelSharedHoliday();
+    // Release the menu's scroll lock before the search dialog acquires its own.
+    setIsMobileMenuOpen(false);
+    setIsSearchOpen(true);
+  }, [activeModalHoliday, showAboutModal, isMobileMenuOpen, cancelSharedHoliday]);
+
+  const getSearchFallbackFocus = useCallback(() => {
+    // A responsive layout change may hide the original search opener.
+    const desktopSearch = desktopSearchRef.current;
+    return desktopSearch?.getClientRects().length ? desktopSearch : mobileMenuToggleRef.current;
+  }, []);
+
   useEffect(() => {
     const handleKeyDown = (event) => {
       if ((event.metaKey || event.ctrlKey) && event.key === 'k') {
-        // Do not stack search above a detail or About dialog.
         event.preventDefault();
         if (activeModalHoliday || showAboutModal) return;
-        // The menu controls unmount before the search focus trap captures focus.
-        if (isMobileMenuOpen && !isSearchOpen) mobileMenuToggleRef.current?.focus();
-        if (!isSearchOpen) {
-          sharedCancelled.current = true;
-          setShareFailed(false);
-        }
-        setIsMobileMenuOpen(false);
-        setIsSearchOpen(previous => !previous);
+        if (isSearchOpen) setIsSearchOpen(false);
+        else handleOpenSearch(true);
       } else if (event.key === 'Escape' && isMobileMenuOpen) {
         mobileMenuToggleRef.current?.focus();
         setIsMobileMenuOpen(false);
@@ -159,7 +177,7 @@ function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activeModalHoliday, showAboutModal, isMobileMenuOpen, isSearchOpen]);
+  }, [activeModalHoliday, showAboutModal, isMobileMenuOpen, isSearchOpen, handleOpenSearch]);
 
   useEffect(() => {
     if (!isMobileMenuOpen) return undefined;
@@ -168,12 +186,6 @@ function App() {
     return () => { document.body.style.overflow = previousOverflow; };
   }, [isMobileMenuOpen]);
 
-  // Explicit navigation/selection supersedes the one-shot shared-link lookup.
-  // The automatic shared open uses the underlying setter, not these handlers.
-  const cancelSharedHoliday = useCallback(() => {
-    sharedCancelled.current = true;
-    setShareFailed(false);
-  }, []);
   // Opening the picker is explicit navigation intent, even if no month is selected.
   const prepareMonthPicker = useCallback(() => {
     if (activeModalHoliday || showAboutModal || isSearchOpen || isMobileMenuOpen) return false;
@@ -365,15 +377,9 @@ function App() {
   const renderHeaderControls = (isMobile = false) => (
     <div className={isMobile ? 'flex flex-col gap-3' : 'flex items-center gap-2.5 w-full sm:w-auto'}>
       <button
+        ref={isMobile ? null : desktopSearchRef}
         type="button"
-        onClick={() => {
-          if (isMobile) {
-            mobileMenuToggleRef.current?.focus();
-            setIsMobileMenuOpen(false);
-          }
-          cancelSharedHoliday();
-          setIsSearchOpen(true);
-        }}
+        onClick={() => handleOpenSearch(isMobile)}
         className={`focus-ring flex items-center justify-between gap-2 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-800/80 px-3 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 transition-all ${
           isMobile ? 'w-full' : ''
         }`}
@@ -662,6 +668,7 @@ function App() {
         key={JSON.stringify([dataCountries, jurisdiction, scope, currentDate.getFullYear()])}
         isOpen={isSearchOpen && !invalidRegion}
         onClose={() => setIsSearchOpen(false)}
+        getFallbackFocus={getSearchFallbackFocus}
         onSelectHoliday={openHoliday}
         currentYear={currentDate.getFullYear()}
         selectedCountries={dataCountries}
@@ -682,10 +689,7 @@ function App() {
       <MobileBottomNav
         viewMode={currentView}
         onViewModeChange={handleViewChange}
-        onOpenSearch={() => {
-          cancelSharedHoliday();
-          setIsSearchOpen(true);
-        }}
+        onOpenSearch={() => handleOpenSearch()}
         onJumpToday={() => navigateDate(new Date())}
       />
 

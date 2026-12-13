@@ -119,6 +119,45 @@ test('search locks background scroll and does not steal focus after opening', as
   await expect.poll(() => page.evaluate(() => document.body.style.overflow)).toBe('');
 });
 
+for (const resize of [false, true]) {
+  test(`bottom-nav search closes the keyboard-opened menu and restores scrolling (${resize ? 'desktop resize' : 'mobile'})`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(JANUARY_2026);
+    const previousOverflow = resize ? '' : 'scroll';
+    await page.evaluate(value => { document.body.style.overflow = value; }, previousOverflow);
+    const menuToggle = page.getByRole('button', { name: 'Open navigation menu', exact: true });
+    const menu = page.locator('#mobile-header-menu');
+    await menuToggle.focus();
+    await page.keyboard.press('Enter');
+    await expect(menu).toBeVisible();
+    await expect.poll(() => page.evaluate(() => document.body.style.overflow)).toBe('hidden');
+
+    // The menu does not trap focus: activate the bottom-nav button by keyboard
+    // while the menu still owns the scroll lock, rather than clicking the backdrop.
+    const bottomSearch = page.getByRole('navigation').getByRole('button', { name: 'Search', exact: true });
+    await bottomSearch.focus();
+    await expect(bottomSearch).toBeFocused();
+    await expect(menu).toBeVisible();
+    await page.keyboard.press('Enter');
+    const dialog = page.getByRole('dialog', { name: 'Search Holidays' });
+    await expect(dialog.getByRole('textbox')).toBeFocused();
+    await expect(menu).toHaveCount(0);
+    await expect.poll(() => page.evaluate(() => document.body.style.overflow)).toBe('hidden');
+
+    if (resize) {
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await expect(bottomSearch).toBeHidden();
+      await expect(dialog.getByRole('textbox')).toBeFocused();
+      await expect.poll(() => page.evaluate(() => document.body.style.overflow)).toBe('hidden');
+    }
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    const returnTarget = resize ? page.getByRole('button', { name: 'Search Holidays', exact: true }) : bottomSearch;
+    await expect(returnTarget).toBeFocused();
+    await expect.poll(() => page.evaluate(() => document.body.style.overflow)).toBe(previousOverflow);
+  });
+}
+
 for (const kind of ['About', 'Search Holidays']) {
   test(`pending shared-link lookup cannot interrupt ${kind} dialog`, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });

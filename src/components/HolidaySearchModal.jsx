@@ -21,7 +21,7 @@ const EMPTY_COUNTRIES = [];
  * Search the countries the visitor selected. The wider search covers the
  * common-country list in shared/search-countries.js, not every country.
  */
-const HolidaySearchModal = ({ isOpen, onClose, onSelectHoliday, currentYear, selectedCountries, scope, jurisdiction }) => {
+const HolidaySearchModal = ({ isOpen, onClose, getFallbackFocus, onSelectHoliday, currentYear, selectedCountries, scope, jurisdiction }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const normalizedTerm = searchTerm.trim().toLowerCase();
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -36,7 +36,7 @@ const HolidaySearchModal = ({ isOpen, onClose, onSelectHoliday, currentYear, sel
   const [retryToken, setRetryToken] = useState(0);
   const globalRequest = useRef(null);
   const resultsRef = useRef(null);
-  const containerRef = useFocusTrap(isOpen, onClose);
+  const containerRef = useFocusTrap(isOpen, onClose, getFallbackFocus);
   const { t, language } = useTranslation();
   const locale = getLocaleFromLanguage(language);
   const resultDateFormatter = useMemo(() => isOpen ? new Intl.DateTimeFormat(locale, {

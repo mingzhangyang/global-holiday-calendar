@@ -16,18 +16,19 @@ const FOCUSABLE_SELECTOR = [
  * Without this, tabbing out of a modal lands on the page behind it — the
  * screen reader keeps reading a view the visitor cannot see.
  */
-export function useFocusTrap(isOpen: boolean, onClose?: () => void) {
+export function useFocusTrap(isOpen: boolean, onClose?: () => void, getFallbackFocus?: () => HTMLElement | null) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const previouslyFocusedRef = useRef<Element | null>(null);
 
-  // Callers pass an inline arrow, so `onClose` is a new function on every
-  // parent render. Reading it through a ref keeps the effect below keyed on
-  // `isOpen` alone: re-running it would pull focus out of the open dialog and
-  // then record an element *inside* the dialog as the one to restore to.
+  // Callbacks may change on parent renders. Reading them through refs keeps
+  // the effect below keyed on `isOpen` alone: re-running it would pull focus
+  // out of the dialog and record an element inside it as the return target.
   const onCloseRef = useRef(onClose);
+  const fallbackFocusRef = useRef(getFallbackFocus);
   useEffect(() => {
     onCloseRef.current = onClose;
-  }, [onClose]);
+    fallbackFocusRef.current = getFallbackFocus;
+  }, [onClose, getFallbackFocus]);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -73,7 +74,13 @@ export function useFocusTrap(isOpen: boolean, onClose?: () => void) {
 
     return () => {
       document.removeEventListener('keydown', handleKeyDown, true);
-      (previouslyFocusedRef.current as HTMLElement | null)?.focus?.();
+      const previous = previouslyFocusedRef.current as HTMLElement | null;
+      const fallback = fallbackFocusRef.current;
+      if (fallback && (!previous?.isConnected || previous.getClientRects().length === 0)) {
+        fallback()?.focus();
+      } else {
+        previous?.focus?.();
+      }
     };
   }, [isOpen]);
 
