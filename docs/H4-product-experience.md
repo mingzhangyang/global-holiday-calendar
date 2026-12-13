@@ -178,3 +178,62 @@ Four before and four after real Chromium DOM fixtures (320x480 and 1280x800, lig
 Added four Vitest cases in `src/utils/holidaySearch.test.ts` (limits, ordered identity, early stop, local names/descriptions/missing fields) and eight Playwright scenarios in `e2e/h4-accessibility.spec.ts` (desktop/mobile About focus, radio keyboard behavior, native view control, reduced motion/light/dark focus, search scroll/focus, delayed shared lookup against About/search). Every fixture AI endpoint is intercepted. These repository tests were authored and syntax-checked but **not executed** in this environment. Full lint/typecheck/Vitest in both timezones/build/Playwright remains required. Normal PR CI only after explicit approval, no manual triggers/reruns.
 
 For H4.5, keep the release verification compact: normal CI and existing production browser smoke, cold/warm resource counts/bytes and timing for representative calendar/list/search mobile/desktop on actual build SHA, one real phone (including Safari if available), keyboard and a representative screen-reader pass (theme/language selectors, calendar, results, modal focus), dark/light, reduced motion, long labels, empty/partial/stale/failure, multi-country and exact region, share and ICS/subscription. No claim of exhaustive contrast/AT coverage or general frontend performance baseline; measure before further optimization. Only fix demonstrated high-value failures, not cosmetic or speculative refinements. H3 live production acceptance and provider-account spend protection remain OPEN. No deployment, paid AI request, manual CI or remote write in this candidate.
+
+## H4.5: merged-code acceptance and release closeout (2026-12-12 US Eastern / 2026-12-13 UTC)
+
+**Status: H4.1–H4.4 implementation merged; merged-code CI and Cloudflare build PASS. Production acceptance BLOCKED in this environment. H4.5 is not fully closed.** This record supersedes earlier candidate-only verification statuses without changing their historical evidence. H4.5 makes no application, data, Worker, dependency or CI workflow change; only this record and the existing opt-in production browser smoke are updated. No push, PR, deployment, manual CI invocation/rerun, paid AI request or provider account change in this candidate.
+
+### Verified release baseline
+
+- Latest main: [`441994d606fcee6e5e12e0cdb204ae1502d6aead`](https://github.com/mingzhangyang/global-holiday-calendar/commit/441994d606fcee6e5e12e0cdb204ae1502d6aead); no open PR at the final check. Merged [PR #28](https://github.com/mingzhangyang/global-holiday-calendar/pull/28) final head `1fbd829a1b9b6904aaa855ebfb40dbaa19fcf720`. The two commits have identical Git tree `11212401d812732176a0d1e77625b6456e10d4bc`. This includes review follow-ups after the original H4.3/H4.4 candidate.
+- Final PR [CI 49044126775](https://github.com/mingzhangyang/global-holiday-calendar/actions/runs/49044126775) PASS, including PR-only real scope/identity migration verification. Actual job logs show 53 Vitest files / 418 tests passing in **each** of Pacific/Kiritimati and Pacific/Niue; full Playwright run 42 passed (32.0 s).
+- Merged-main [CI 49044907912](https://github.com/mingzhangyang/global-holiday-calendar/actions/runs/49044907912) PASS, completed 2026-12-13T00:21:49Z. Actual [checks log](https://github.com/mingzhangyang/global-holiday-calendar/actions/runs/49044907912/job/150859816924) shows 53 files / 418 tests in each timezone, lint/typecheck/build; actual [E2E log](https://github.com/mingzhangyang/global-holiday-calendar/actions/runs/49044907912/job/150859816919) shows 42 passed (27.0 s). Main workflow's PR-only identity migration check is not required for the push event; evidence is from the successful PR workflow. Playwright uses local built preview + API fixtures, not production or paid AI. No claim of real-device or assistive-technology coverage from Chromium automation.
+- Cloudflare GitHub check `Workers Builds: global-holiday-calendar` for this exact main SHA: completed/success at 2026-12-13T00:21:39Z, build ID `97d3c009-6768-4123-97db-eb6eba85c1d9`. This is positive build evidence, not independent confirmation of which Worker version or frontend assets are serving at the custom domain. GitHub's deployment-list endpoint is not accessible from the connector; no direct Cloudflare account inspection.
+
+### Actual build-size baseline (Vite logs)
+
+Compare pre-H4 main `f144713bf59f23ee79ee7975472de4993c590ac8` ([checks job 150823993891](https://github.com/mingzhangyang/global-holiday-calendar/actions/runs/49033875158/job/150823993891)), post-H4.2 main `f71f2c2deaf576724f6aeea6455204286d10da4e` ([checks job 150848424118](https://github.com/mingzhangyang/global-holiday-calendar/actions/runs/49041399183/job/150848424118)), and current main checks job above. Units are the rounded kB reported by Vite, not transfer bytes measured on production.
+
+| Asset | Before H4 raw / gzip (kB) | After H4.2 raw / gzip (kB) | After H4.4 raw / gzip (kB) |
+| --- | ---: | ---: | ---: |
+| Entry JS | 332.74 / 102.26 | 335.42 / 103.08 | 337.03 / 103.63 |
+| CSS | 73.12 / 12.17 | 74.42 / 12.45 | 74.21 / 12.49 |
+| Entry JS + CSS | 405.86 / 114.43 | 409.84 / 115.53 | 411.24 / 116.12 |
+| About chunk | 3.59 / 1.29 | 3.59 / 1.29 | 3.71 / 1.30 |
+| HolidayModal chunk | 11.34 / 3.39 | 11.84 / 3.52 | 11.84 / 3.52 |
+| MarkdownContent chunk | 119.20 / 36.64 | 119.20 / 36.64 | 119.20 / 36.64 |
+
+Combined entry JS/CSS gzip growth +1.69 kB (~1.48%) over H4. The HTML entry, language chunks and lazy modal/Markdown chunks remain separate. Entry JS/CSS observed in both merged-main jobs: `/assets/index-Bkmx3Xmy.js` and `/assets/index-B4imWFU8.css`. Keep as release fingerprint evidence for this tested build, not a guarantee that another build environment emits identical filenames. No justification for more speculative frontend splitting, caching or visual refactors from these static metrics. H4.3's isolated hot-path measurements remain valid in their limited context; actual site LCP, INP, network resource/transfer cost and real-device performance are not measured here.
+
+### Production access and smoke candidate
+
+- Direct DNS lookup for github.com, registry.npmjs.org and holidays.orangely.xyz returned no addresses; HTTPS HEAD failed with curl exit 6 (could not resolve host). Web retrieval of the homepage, country list and public US/GB calendar API did not return a response. A real Chromium 144.0.7559.96 navigation to the production homepage, with non-read/AI request blocking, failed `net::ERR_BLOCKED_BY_ADMINISTRATOR`. Even a synthetic local HTTP browser fixture was blocked by the same execution environment policy. No production HTTP status, asset hash, API payload, screenshot or live timing was observed. This is an environment blocker, not evidence that the public site is offline. No attempts to bypass the restriction.
+- Preserve the original four production browser checks in `dataset/production-browser-smoke.mjs`; add two compact H4 scenarios (desktop keyboard/category/About/list; short mobile list/picker/search/reduced motion). Compare observed entry JS/CSS paths with an optional pair of expected paths from the intended build log; both are necessary for fingerprint matching. Capture cold fresh-context and warm same-context reload measurements for calendar and mobile list, plus search-open-to-match observation, same-origin resource counts and browser-observed transfer bytes. Routing disables browser HTTP caching, so the warm comparison is **application storage only**, not an HTTP cache or cold/warm user benchmark. Asset matches establish frontend fingerprint consistency, not Worker commit identity. Report JSON with statuses; exit 1 for failure, 2 if blocked with no failures, 0 for all checks passing. Without expected paths, generic smoke may pass but build fingerprint remains unverified.
+- Context-level routing blocks every non-GET/HEAD request and every `/api/holiday-info` request (including query and trailing slash); service workers disabled; unexpected blocked requests fail a completed scenario. No AI click, real AI call, mutation or new CI step. Node `--check` succeeded. Deterministic Node VM tests executed the exact request-guard, metric collector and asset-check functions with mocks: guard 7/7 (read, write and AI paths), resource accounting passed (cross-origin exclusion, navigation bytes and script/style/API counts), fingerprint 4/4 (match, incorrect entry, incorrect CSS, generic unpinned mode). The npm-locked `@playwright/test` package is not installed locally; full enhanced script/browser scenarios are authored, **not run** against either a real deployed app or full local build. The helper test is not network/HTTP or app verification. The full app CI results above refer to the merged code, not this smoke-only candidate.
+
+Run in a network-enabled terminal from a checkout containing this smoke update, after verifying Cloudflare's deployed Worker version for the intended commit. The expected paths below are for the tested `441994d` build; refresh from current build logs if the intended build changes. If Cloudflare emits different hashes for an independently verified build, document that mapping rather than removing the assertion. No automatic deployment or CI invocation:
+
+```sh
+set -o pipefail
+npm ci
+npm run test:e2e:install
+H4_EXPECTED_ENTRY=/assets/index-Bkmx3Xmy.js \
+H4_EXPECTED_CSS=/assets/index-B4imWFU8.css \
+node dataset/production-browser-smoke.mjs https://holidays.orangely.xyz | tee h4-browser-smoke.txt
+```
+
+In a Bash shell, set `set -o pipefail` before the pipeline, so a nonzero smoke exit cannot be masked by `tee`. Retain the JSON output, actual deployed version, UTC run time and browser/device context; repeat once only if required to distinguish transient failures. Run the existing read-only data/API smoke separately: `node dataset/production-smoke.mjs https://holidays.orangely.xyz --expect-h24` (public multi-country, reviewed regional, search and ICS identity; no AI calls). Check the rolling subscription via the actual copied feed URL with read-only GET/HEAD, or reuse the separately authorized H3 security smoke, which covers subscription headers. H3's security smoke/account gates remain independent. Do not issue valid paid AI requests in H4 acceptance.
+
+### Final acceptance gates
+
+| Gate | State and evidence |
+| --- | --- |
+| H4.1–H4.4 merged code / project tests | PASS, exact tree and actual PR + main CI logs |
+| Frontend build / Cloudflare build | PASS, exact main build logs and check; static bundle baseline recorded |
+| Deployed version / live six-scenario browser smoke | BLOCKED; confirm actual deployed version and matching assets, then real smoke 6/6 |
+| Production API, regional data, share / ICS / subscription | BLOCKED; reuse existing production checks, no paid AI; mocked full-app E2E and data audits passed |
+| Live cold/warm application measurements, HTTP-cache/CWV baseline | NOT MEASURED; collect smoke observations first; separate normal-browser measurements for real HTTP cache, representative page performance, LCP/INP as available |
+| Real phone / Safari and representative screen reader, long labels, both themes | NOT RUN; compact manual pass, including theme/language selector keyboard, modal opener restoration, empty/partial/stale/unavailable state and date/view/navigation. Chromium emulation is not physical device/AT verification |
+| H3 deployment/security verification and account-level provider quotas/spend protection | OPEN from H3, not closed by H4 or by successful build |
+
+No evidence of a new application defect requiring an additional functional patch in this acceptance run. Keep H4 development complete; keep H4.5 production acceptance open until the outstanding live evidence is obtained. After collecting it, update this record rather than expanding the project scope. Candidate changes are limited to the smoke script and this documentation.
