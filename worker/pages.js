@@ -7,6 +7,7 @@
 import { getCountryHolidayData, SourceUnavailable } from './holidays.js';
 import { POPULAR_COUNTRY_CODES, getCountryName } from './countries.js';
 import { isCoveredCountry } from './coverage.js';
+import { annualDiscoveryPaths, annualPath, isAnnualCountry, validSeoYear } from '../shared/seo-annual.js';
 
 const PATH_PATTERN = /^\/([a-zA-Z]{2})\/(\d{4})-(\d{2})\/?$/;
 export const SITE_ORIGIN = 'https://holidays.orangely.xyz';
@@ -16,9 +17,6 @@ export function canonicalSiteOrigin(url) {
     ? SITE_ORIGIN : url.origin;
 }
 
-function validYear(year) {
-  return year >= 2015 && year <= 2035;
-}
 // Months either side of today that the sitemap advertises.
 const SITEMAP_MONTHS_BACK = 6;
 const SITEMAP_MONTHS_AHEAD = 18;
@@ -32,14 +30,14 @@ export function matchCountryMonthPath(pathname) {
   const year = Number(rawYear);
   const month = Number(rawMonth);
 
-  if (!isCoveredCountry(code) || month < 1 || month > 12 || !validYear(year)) {
+  if (!isCoveredCountry(code) || month < 1 || month > 12 || !validSeoYear(year)) {
     return null;
   }
 
   return { code, year, month };
 }
 
-function escapeHtml(value) {
+export function escapeHtml(value) {
   return String(value ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -63,7 +61,7 @@ function serializeJsonLd(data) {
     .replace(/\u2029/g, '\\u2029');
 }
 
-function monthPath(code, year, month) {
+export function monthPath(code, year, month) {
   return `/${code.toLowerCase()}/${year}-${String(month).padStart(2, '0')}`;
 }
 
@@ -72,7 +70,7 @@ function shiftMonth(year, month, delta) {
   return { year: Math.floor(index / 12), month: (index % 12) + 1 };
 }
 
-function formatMonth(year, month, options = { month: 'long', year: 'numeric' }) {
+export function formatMonth(year, month, options = { month: 'long', year: 'numeric' }) {
   return new Date(Date.UTC(year, month - 1, 1)).toLocaleDateString('en-US', {
     ...options,
     timeZone: 'UTC'
@@ -160,7 +158,39 @@ function renderCountryMonthPage({ code, year, month, holidays, officialScope }) 
   const next = shiftMonth(year, month, 1);
   const appUrl = `/?countries=${code}&month=${year}-${String(month).padStart(2, '0')}&category=public`;
 
-  const canonical = `${SITE_ORIGIN}${monthPath(code, year, month)}`;
+  const body = `  <nav class="months" aria-label="Nearby months">
+    ${validSeoYear(previous.year) ? `<a href="${monthPath(code, previous.year, previous.month)}" rel="prev">← ${escapeHtml(formatMonth(previous.year, previous.month))}</a>` : ''}
+    ${validSeoYear(next.year) ? `<a href="${monthPath(code, next.year, next.month)}" rel="next">${escapeHtml(formatMonth(next.year, next.month))} →</a>` : ''}
+    ${isAnnualCountry(code) ? `<a href="${annualPath(code, year)}">${year} annual holiday calendar</a>` : ''}
+    <a class="cta" href="${escapeHtml(appUrl)}">Open the interactive calendar</a>
+  </nav>
+
+  <h2>${escapeHtml(label)}</h2>
+  ${publicHolidays.length > 0
+    ? `<ul>${publicHolidays.map(holiday => renderHolidayRow(holiday)).join('')}</ul>`
+    : `<p>No ${escapeHtml(label.toLowerCase())} in ${escapeHtml(countryName)} this month.</p>`}
+
+  ${otherObservances.length > 0
+    ? `<h2>Regional public holidays and other observances</h2><ul>${otherObservances.map(holiday => renderHolidayRow(holiday)).join('')}</ul>`
+    : ''}`;
+
+  return renderCalendarDocument({ code, title, description, canonical: `${SITE_ORIGIN}${monthPath(code, year, month)}`, body });
+}
+
+export function renderHolidayRow(holiday, includeScopeNote = true) {
+  return `
+        <li class="holiday">
+          <time datetime="${escapeHtml(holiday.date)}">${escapeHtml(formatDay(holiday.date))}</time>
+          <div>
+            <strong>${escapeHtml(holiday.name)}</strong>
+            ${holiday.localName && holiday.localName !== holiday.name ? `<span class="local">${escapeHtml(holiday.localName)}</span>` : ''}
+            <span class="type type-${escapeHtml(holiday.type)}">${escapeHtml(holiday.officialEvidence?.status === 'outside-reviewed-scope' ? 'Outside reviewed scope' : holiday.officialEvidence?.basis === 'federal-observed' ? 'Federal observed holiday' : holiday.officialEvidence?.basis === 'regional-bank' ? 'Regional bank holiday' : holiday.type === 'public' && !holiday.global ? 'Regional public holiday' : TYPE_LABELS[holiday.type] || 'Holiday')}</span>
+            ${includeScopeNote && holiday.officialEvidence ? `<span class="local">${escapeHtml(holiday.officialEvidence.scopeNote)}</span>` : ''}
+          </div>
+        </li>`;
+}
+
+export function renderCalendarDocument({ code, title, description, canonical, body }) {
   // A calendar entry is not an event with a venue, attendance or schedule.
   const structuredData = {
     '@context': 'https://schema.org',
@@ -170,17 +200,6 @@ function renderCountryMonthPage({ code, year, month, holidays, officialScope }) 
     url: canonical,
     inLanguage: 'en'
   };
-
-  const renderRow = holiday => `
-        <li class="holiday">
-          <time datetime="${escapeHtml(holiday.date)}">${escapeHtml(formatDay(holiday.date))}</time>
-          <div>
-            <strong>${escapeHtml(holiday.name)}</strong>
-            ${holiday.localName && holiday.localName !== holiday.name ? `<span class="local">${escapeHtml(holiday.localName)}</span>` : ''}
-            <span class="type type-${escapeHtml(holiday.type)}">${escapeHtml(holiday.officialEvidence?.status === 'outside-reviewed-scope' ? 'Outside reviewed scope' : holiday.officialEvidence?.basis === 'federal-observed' ? 'Federal observed holiday' : holiday.officialEvidence?.basis === 'regional-bank' ? 'Regional bank holiday' : holiday.type === 'public' && !holiday.global ? 'Regional public holiday' : TYPE_LABELS[holiday.type] || 'Holiday')}</span>
-            ${holiday.officialEvidence ? `<span class="local">${escapeHtml(holiday.officialEvidence.scopeNote)}</span>` : ''}
-          </div>
-        </li>`;
 
   return `<!doctype html>
 <html lang="en">
@@ -224,6 +243,10 @@ function renderCountryMonthPage({ code, year, month, holidays, officialScope }) 
   li.holiday time { flex:0 0 7.5rem; color:var(--muted); font-variant-numeric: tabular-nums; }
   .local { display:block; color:var(--muted); font-size:.9rem; }
   .type { display:inline-block; margin-top:.25rem; font-size:.75rem; padding:.1rem .5rem; border-radius:999px; border:1px solid var(--line); color:var(--muted); }
+  .quality { color: var(--muted); font-size: .9rem; }
+  .quality a { color: inherit; text-decoration: underline; }
+  nav.months a:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  @media (max-width: 420px) { li.holiday { gap: .6rem; } li.holiday time { flex-basis: 5.5rem; } }
   footer { margin-top:2.5rem; color:var(--muted); font-size:.85rem; }
   footer a { color: var(--accent); }
 </style>
@@ -233,26 +256,13 @@ function renderCountryMonthPage({ code, year, month, holidays, officialScope }) 
   <h1>${escapeHtml(title)}</h1>
   <p class="lead">${escapeHtml(description)}</p>
 
-  <nav class="months" aria-label="Nearby months">
-    ${validYear(previous.year) ? `<a href="${monthPath(code, previous.year, previous.month)}" rel="prev">← ${escapeHtml(formatMonth(previous.year, previous.month))}</a>` : ''}
-    ${validYear(next.year) ? `<a href="${monthPath(code, next.year, next.month)}" rel="next">${escapeHtml(formatMonth(next.year, next.month))} →</a>` : ''}
-    <a class="cta" href="${escapeHtml(appUrl)}">Open the interactive calendar</a>
-  </nav>
-
-  <h2>${escapeHtml(label)}</h2>
-  ${publicHolidays.length > 0
-    ? `<ul>${publicHolidays.map(renderRow).join('')}</ul>`
-    : `<p>No ${escapeHtml(label.toLowerCase())} in ${escapeHtml(countryName)} this month.</p>`}
-
-  ${otherObservances.length > 0
-    ? `<h2>Regional public holidays and other observances</h2><ul>${otherObservances.map(renderRow).join('')}</ul>`
-    : ''}
+  ${body}
 
   <footer>
     <p>
       Data derived from <a href="https://github.com/commenthol/date-holidays">date-holidays</a>
       (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, <a href="/data/ATTRIBUTION.txt">attribution</a>).
-      Subscribe in your calendar app:
+      Subscribe to the country-default calendar:
       <a href="/api/holidays.ics?country=${escapeHtml(code)}">holidays.ics</a>.
     </p>
     <p><a href="/">Global Holiday Calendar</a> — holidays, festivals and traditions worldwide.</p>
@@ -263,7 +273,7 @@ function renderCountryMonthPage({ code, year, month, holidays, officialScope }) 
 }
 
 /**
- * Sitemap covering the app plus every indexable country/month page in a
+ * Sitemap covering the app, pilot annual pages and country/month pages in a
  * rolling window around today.
  *
  * This replaces the static public/sitemap.xml — a file cannot list a window
@@ -273,12 +283,13 @@ export function handleSitemap(today = new Date()) {
   const baseYear = today.getUTCFullYear();
   const baseMonth = today.getUTCMonth() + 1;
 
-  const urls = [`${SITE_ORIGIN}/`];
+  const urls = [`${SITE_ORIGIN}/`, ...annualDiscoveryPaths(today)
+    .filter(({ code }) => isCoveredCountry(code)).map(({ path }) => `${SITE_ORIGIN}${path}`)];
 
   POPULAR_COUNTRY_CODES.filter(isCoveredCountry).forEach(code => {
     for (let offset = -SITEMAP_MONTHS_BACK; offset <= SITEMAP_MONTHS_AHEAD; offset++) {
       const { year, month } = shiftMonth(baseYear, baseMonth, offset);
-      if (validYear(year)) urls.push(`${SITE_ORIGIN}${monthPath(code, year, month)}`);
+      if (validSeoYear(year)) urls.push(`${SITE_ORIGIN}${monthPath(code, year, month)}`);
     }
   });
 
