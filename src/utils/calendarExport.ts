@@ -145,6 +145,7 @@ export function buildHolidayShareUrl(holiday: ExportableHoliday, shareUrl?: stri
     url.searchParams.delete('jurisdiction');
     url.searchParams.delete('regionMode');
     url.searchParams.delete('calendarBasis');
+    url.searchParams.delete('scope');
 
     const date = String(holiday.date || '').split('T')[0];
     url.searchParams.set('holiday', holiday.name || holiday.localName || '');

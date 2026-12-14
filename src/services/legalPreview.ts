@@ -22,6 +22,11 @@ function validDate(value: unknown, year?: number): value is string {
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value &&
     (year === undefined || date.getUTCFullYear() === year);
 }
+function shiftDate(value: string, days: number): string {
+  const date = new Date(value + 'T00:00:00Z');
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
 function text(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0;
 }
@@ -69,6 +74,12 @@ export async function fetchLegalPreview(year: number, signal?: AbortSignal): Pro
         !validDate(row.manualDate, year) || row.dateDisagreement !== (row.statuteDate !== row.manualDate) ||
         'icsUid' in row || 'id' in row || 'officialEvidence' in row) {
       throw new Error('Invalid legal evidence date');
+    }
+    const weekday = new Date(row.nominalDate + 'T00:00:00Z').getUTCDay();
+    const statuteDate = weekday === 0 ? shiftDate(row.nominalDate, 1) : row.nominalDate;
+    if (row.statuteDate !== statuteDate || (row.manualDate !== statuteDate &&
+        (weekday !== 6 || row.manualDate !== shiftDate(row.nominalDate, -1)))) {
+      throw new Error('Invalid legal observation rule');
     }
     keys.add(row.key);
     clauses.add(row.clause);

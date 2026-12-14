@@ -182,3 +182,91 @@ test('H2.6A partial region rows are visible and searchable without a national fa
   await expect(review).toHaveCount(0);
   await expect(publicHoliday.getByText('1', { exact: true })).toBeVisible();
 });
+
+
+test('Maryland reviewed basis survives reload and legal evidence stays read-only and out of calendar/search', async ({ page }) => {
+  const md = 'US/MD', basis = 'regional-state-employee';
+  const mdInventory = [...inventory, md];
+  await page.route('**/api/holidays?*', route => {
+    const params = new URL(route.request().url()).searchParams;
+    if (params.get('country') !== 'US') return route.fallback();
+    const year = params.get('year') || '2026', scope = params.get('scope') || 'public', path = params.get('jurisdiction');
+    if (!path) return route.fulfill({ json: { countryCode: 'US', year: Number(year), scope, jurisdiction: null,
+      jurisdictionInventory: mdInventory, holidays: US_HOLIDAYS, qualityByCountry: { US: { status: 'complete' } } } });
+    if (path !== md) return route.fallback();
+    if (!['2026','2027'].includes(year) || (params.has('calendarBasis') && params.get('calendarBasis') !== basis)) {
+      return route.fulfill({ status: 503, json: { error: 'Selected basis unavailable' } });
+    }
+    const officialScope = { id: 'md-' + year, path: md, basis, revision: 'test' };
+    const holiday = { ...regionRow(year), name: 'State Employee Test Day', localName: 'State Employee Test Day',
+      jurisdiction: md, jurisdictions: [md], legalNature: 'sector', verification: 'official-confirmed',
+      applicability: 'official-scope', officialEvidence: { ...officialScope, scopeId: officialScope.id,
+        status: 'official-confirmed', scopeNote: 'Reviewed employee holiday calendar', officialId: 'test-' + year,
+        officialRole: 'nominal', correctionId: null, sourceIds: ['md'],
+        references: [{ id: 'md', authority: 'Maryland', document: 'Employee calendar', url: 'https://example.test/employee' }] } };
+    return route.fulfill({ json: { countryCode: 'US', year: Number(year), scope, jurisdiction: md,
+      ...(params.has('calendarBasis') ? { calendarBasis: basis } : {}),
+      jurisdictionInventory: mdInventory, holidays: [holiday], qualityByCountry: { US: { status: 'complete', verification: 'rule-predicted', officialScope } } } });
+  });
+  let previewRequests = 0;
+  await page.route('**/api/holidays/legal-review?*', route => {
+    previewRequests++;
+    const params = new URL(route.request().url()).searchParams;
+    expect(params.get('calendarBasis')).toBe('regional-legal-definition');
+    expect(params.get('year')).toBe('2026');
+    const events = Array.from({ length: 17 }, (_, i) => {
+      const date = '2026-01-' + String(i + 1).padStart(2,'0');
+      const next = new Date(date+'T00:00:00Z');
+      if (next.getUTCDay() === 0) next.setUTCDate(next.getUTCDate()+1);
+      const observed = next.toISOString().slice(0,10);
+      return { key: 'legal-' + i, clause: i+1, name: i === 3 ? 'Legal Reference Test Day' : 'Reference ' + i,
+        nominalDate: date, statuteDate: observed, manualDate: observed, dateDisagreement: false };
+    });
+    return route.fulfill({ json: { schema: 'global-holiday-legal-preview-v1', revision: 'test', countryCode: 'US',
+      jurisdiction: md, year: 2026, calendarBasis: 'regional-legal-definition', state: 'diagnostic-only',
+      coverage: 'enumerated-only', designationStatus: 'open-review', checkedOn: '2026-12-14', events,
+      sources: ['md-general-provisions','md-manual-legal'].map(id => ({ id, authority: 'Maryland', document: id, url: 'https://example.test/legal' })) } });
+  });
+  await page.route('**/api/holidays.ics?*', route => {
+    const params = new URL(route.request().url()).searchParams;
+    if (params.get('calendarBasis') !== basis) return route.fallback();
+    const events = [2026,2027].flatMap(year => ['BEGIN:VEVENT','UID:'+year+'-employee@global-holiday-calendar',
+      'DTSTAMP:20260101T120000Z','DTSTART;VALUE=DATE:'+year+'0102','DTEND;VALUE=DATE:'+year+'0103',
+      'SUMMARY:State Employee Test Day','STATUS:CONFIRMED','X-HOLIDAY-VERIFICATION:official-confirmed',
+      'X-HOLIDAY-SCOPE:US/MD','X-HOLIDAY-BASIS:'+basis,'END:VEVENT']);
+    return route.fulfill({ contentType: 'text/calendar', body: ['BEGIN:VCALENDAR','VERSION:2.0',
+      'PRODID:-//Global Holiday Calendar//EN','X-WR-CALNAME:United States (US/MD\\, '+basis+') holidays',
+      ...events,'END:VCALENDAR',''].join('\r\n') });
+  });
+  await page.goto(JANUARY_2026);
+  await page.getByLabel('Region', { exact: true }).selectOption(md);
+  await expect(page.getByRole('button', { name: /January 2, 2026, 1 holiday/ })).toBeVisible();
+  const selection = page.getByLabel('Calendar basis', { exact: true });
+  await selection.selectOption(basis);
+  await expect(page).toHaveURL(/calendarBasis=regional-state-employee/);
+  await page.reload();
+  await expect(selection).toHaveValue(basis);
+  await expect(page.getByRole('button', { name: /January 2, 2026, 1 holiday/ })).toBeVisible();
+  expect(previewRequests).toBe(0);
+  await page.getByRole('button', { name: /State legal holiday reference/ }).click();
+  const preview = page.getByRole('region', { name: 'Legal date comparison' });
+  await expect(preview.getByText('Legal Reference Test Day', { exact: true })).toBeVisible();
+  await expect(preview.getByRole('row')).toHaveCount(18);
+  await expect(preview.getByRole('button')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /January 4, 2026, 1 holiday/ })).toHaveCount(0);
+  await page.keyboard.press('Control+k');
+  const search = page.getByRole('dialog', { name: 'Search Holidays' });
+  await search.getByRole('textbox').fill('Legal Reference');
+  await expect(search.getByRole('button', { name: /Legal Reference Test Day/ })).toHaveCount(0);
+  await search.getByRole('textbox').fill('State Employee');
+  await expect(search.getByRole('button', { name: /State Employee Test Day/ })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Subscribe to calendar' }).click();
+  await expect(page.getByLabel(/Copy this rolling two-year subscription address/)).toHaveValue(/calendarBasis=regional-state-employee/);
+  await page.goto(JANUARY_2026.replace('2026-01','2028-01') + '&jurisdiction=US%2FMD&regionMode=rule-predicted&calendarBasis=regional-state-employee');
+  await expect(selection).toHaveValue(basis);
+  await expect(page.getByText('The selected calendar basis is unavailable for this year. No other calendar is substituted.')).toBeVisible();
+  await expect(page.getByRole('button', { name: /State legal holiday reference/ })).toHaveCount(0);
+  await page.getByLabel('Region', { exact: true }).selectOption(region);
+  await expect.poll(() => new URL(page.url()).searchParams.has('calendarBasis')).toBe(false);
+});
