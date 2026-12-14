@@ -70,3 +70,75 @@ test('a multi-year region subscription never returns a successful partial calend
   assert.match(result.headers.get('Cache-Control'), /no-store/);
   assert.doesNotMatch(await result.text(), /BEGIN:VCALENDAR/);
 });
+
+test('H2.6A JSON browsing keeps exact local predictions despite unresolved aliases and ancestor gaps', async () => {
+  const path = 'US/MD';
+  const inventory = ['US', path, 'US/NY'];
+  const data = fixture('US', 2027, inventory, [
+    raw('US','2027-02-15','presidents','Washington Birthday'),
+    raw(path,'2027-02-15','presidents','Presidents Day'),
+    raw('US','2027-11-26','root-only','Root only'),
+    raw('US/NY','2027-03-01','other-state','Other state only'),
+    raw(path,'2027-03-25','state-only','Maryland Day')
+  ]).shard;
+  const env = datasetEnv([data]);
+  const regional = '&jurisdiction=US/MD&regionMode=rule-predicted&scope=public';
+  const strict = await handleHolidays(request('holidays', regional), env);
+  assert.equal(strict.status, 503);
+  const partial = await handleHolidays(request('holidays', regional + '&regionCoverage=available'), env);
+  assert.equal(partial.status, 200);
+  assert.match(partial.headers.get('Cache-Control'), /no-store/);
+  const body = await partial.json();
+  assert.equal(body.qualityByCountry.US.status, 'partial');
+  assert.equal(body.qualityByCountry.US.verification, 'rule-predicted');
+  assert.deepEqual(body.qualityByCountry.US.regionReview, { path, issueCount: 2 });
+  assert.deepEqual(body.jurisdictionInventory, inventory);
+  assert.deepEqual(body.holidays.map(row => row.name), ['New Year', 'Presidents Day', 'Maryland Day']);
+  assert.ok(body.holidays.every(row => row.jurisdiction === path && row.verification === 'rule-predicted'));
+  assert.ok(body.holidays.every(row => data.regionalLedger.records.some(record =>
+    record.paths.includes(path) && record.id === row.id && record.icsUid === row.icsUid)));
+  const batch = await handleHolidays(new Request('https://example.test/api/holidays?countries=US&year=2027' + regional + '&regionCoverage=available'), env);
+  assert.equal(batch.status, 200);
+  const batchBody = await batch.json();
+  assert.deepEqual(batchBody.countries.US, body.holidays);
+  assert.deepEqual(batchBody.jurisdictionInventoryByCountry.US, inventory);
+  // The strict search and ICS endpoints cannot opt into a partial annual feed.
+  for (const [handler, endpoint, query] of [[handleHolidaySearch,'holidays/search','&q=Maryland'], [handleIcsFeed,'holidays.ics','&years=1']]) {
+    const result = await handler(request(endpoint, regional + '&regionCoverage=available' + query), env);
+    assert.equal(result.status, 503);
+    assert.match(result.headers.get('Cache-Control'), /no-store/);
+    assert.doesNotMatch(await result.text(), /BEGIN:VCALENDAR/);
+  }
+});
+
+test('H2.6A withholds all conflicting exact-path rows and never guesses a parent record', async () => {
+  const data = fixture('US', 2027, ['US','US/CA','US/NY'], [
+    raw('US/CA','2027-02-01','rule-a','Collision'),
+    raw('US/CA','2027-02-01','rule-b','Collision'),
+    raw('US','2027-03-01','root-only','Parent only')
+  ]).shard;
+  const response = await handleHolidays(request('holidays', mode + '&regionCoverage=available&scope=all'), datasetEnv([data]));
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.deepEqual(body.holidays.map(row => row.name), ['New Year']);
+  assert.equal(body.qualityByCountry.US.status, 'partial');
+  assert.ok(body.qualityByCountry.US.issues.some(issue => issue.code === 'same-path-display-conflict'));
+});
+
+test('H2.6A does not change ready scopes or accept malformed coverage requests or corrupt data', async () => {
+  const env = datasetEnv([fixture().shard]);
+  const strict = await handleHolidays(request('holidays', mode), env);
+  const browse = await handleHolidays(request('holidays', mode + '&regionCoverage=available'), env);
+  assert.equal(browse.status, 200);
+  assert.deepEqual(await browse.json(), await strict.json());
+  for (const query of ['&regionCoverage=available', mode + '&regionCoverage=other', mode + '&regionCoverage=available&regionCoverage=available']) {
+    assert.equal((await handleHolidays(request('holidays', query), env)).status, 400);
+  }
+  const corrupt = fixture().shard;
+  corrupt.regionalLedger.recordCount++;
+  const response = await handleHolidays(request('holidays', mode + '&regionCoverage=available'), datasetEnv([corrupt]));
+  assert.equal(response.status, 503);
+  assert.equal((await response.json()).qualityByCountry.US.regionReview, undefined);
+  const unknown = await handleHolidays(request('holidays', '&jurisdiction=US/ZZ&regionMode=rule-predicted&regionCoverage=available'), env);
+  assert.equal(unknown.status, 400);
+});

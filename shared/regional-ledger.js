@@ -173,10 +173,17 @@ export function validRegionalLedger(ledger, country, year, inventory, publicRows
 
 /** Select only exact positive claims. Country-context calculations stay in the
  * country-wide view, not in a legally scoped region calendar. */
-export function selectRegionalClaims(ledger, path, scope) {
+// H2.6A: optional browsing projection; the default strict selection remains
+// unchanged for subscriptions, existing API consumers and official audits.
+// Never inherit an ancestor claim, infer a legal alias or pick a winner among
+// ambiguous exact-path rows. The latter are withheld together.
+export function selectRegionalClaims(ledger, path, scope, { allowPartial = false } = {}) {
   const issues = regionIssues(ledger, path, scope);
-  if (issues.length) return { status: 'unavailable', verification: REGION_MODE, issues, holidays: [] };
-  const holidays = ledger.records.filter(row => row.paths.includes(path) && (scope === 'all' || row.legalNature === 'statutory')).map(row => {
+  const blocked = { status: 'unavailable', verification: REGION_MODE, issues, holidays: [] };
+  if (issues.length && (!allowPartial || issues.some(issue => issue.code === 'no-exact-statutory-calendar'))) return blocked;
+  const withheld = new Set(issues.filter(issue => issue.code === 'same-path-display-conflict').flatMap(issue => issue.ids));
+  const holidays = ledger.records.filter(row => row.paths.includes(path) &&
+    (scope === 'all' || row.legalNature === 'statutory') && !withheld.has(row.id)).map(row => {
     const label = row.labels.find(entry => entry.paths.includes(path));
     const global = row.allocation === 'retained' && row.paths.includes(ledger.country);
     return { id: row.id, icsUid: row.icsUid, name: label.name, localName: label.localName, date: row.date,
@@ -187,5 +194,6 @@ export function selectRegionalClaims(ledger, path, scope) {
       sourceKey: row.sourceKey, reviewReasons: row.reviewReasons,
       identity: { status: 'adopted', holidayKey: row.holidayKey, occurrenceId: row.occurrenceId, role: row.role, slot: row.slot } };
   }).sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
-  return { status: 'complete', verification: REGION_MODE, issues: [], holidays };
+  if (issues.length && !holidays.length) return blocked;
+  return { status: issues.length ? 'partial' : 'complete', verification: REGION_MODE, issues, holidays };
 }

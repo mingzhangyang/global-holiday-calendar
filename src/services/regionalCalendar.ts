@@ -80,9 +80,16 @@ type RegionResult = { holidays: Holiday[]; quality: HolidayDataQuality };
 const pending = new Map<string, Promise<RegionResult>>();
 const unavailable = (): RegionResult => ({ holidays: [], quality: { status: 'unavailable', verification: REGION_MODE } });
 
+function validRegionReview(value: unknown, path: string): value is NonNullable<HolidayDataQuality['regionReview']> {
+  if (!value || typeof value !== 'object') return false;
+  const review = value as NonNullable<HolidayDataQuality['regionReview']>;
+  return review.path === path && Number.isSafeInteger(review.issueCount) && review.issueCount > 0;
+}
+
 export async function fetchRegionalYear(year: number, country: string, path: string, scope: RequestScope, includeDescription = true): Promise<RegionResult> {
   if (!validYear(year) || !validRegion(path, country)) return unavailable();
   const url = apiUrl('/api/holidays', country, scope, path);
+  url.searchParams.set('regionCoverage', 'available');
   url.searchParams.set('year', String(year));
   if (!includeDescription) url.searchParams.set('description', 'false');
   const key = url.toString();
@@ -91,13 +98,29 @@ export async function fetchRegionalYear(year: number, country: string, path: str
   const request = (async () => {
     try {
       const response = await fetch(url, { cache: 'no-store' });
-      if (!response.ok) return unavailable();
       const data = await response.json();
-      const quality = data.qualityByCountry?.[country];
-      if (data.countryCode !== country || data.year !== year || data.scope !== scope || data.jurisdiction !== path ||
-          quality?.status !== 'complete' || quality.verification !== REGION_MODE ||
+      const quality = data?.qualityByCountry?.[country];
+      const matchesSelection = data?.year === year && data.scope === scope && data.jurisdiction === path;
+      if (!response.ok) {
+        // Only a validated, structured review hold is distinguishable from
+        // a failed transport or a corrupt/unknown shard. Never display rows
+        // from an error response.
+        if (response.status === 503 && matchesSelection && quality?.status === 'unavailable' &&
+            quality.verification === REGION_MODE && validRegionReview(quality.regionReview, path)) {
+          return { holidays: [], quality: { status: 'unavailable', verification: REGION_MODE, regionReview: quality.regionReview } };
+        }
+        return unavailable();
+      }
+      if (!matchesSelection || data.countryCode !== country || quality?.verification !== REGION_MODE ||
+          !['complete', 'partial'].includes(quality.status) ||
           !validInventory(data.jurisdictionInventory, country) || !data.jurisdictionInventory.includes(path) ||
           !Array.isArray(data.holidays)) return unavailable();
+      // Partial coverage is explicit, nonempty, and limited to unreviewed
+      // exact-path predictions. Do not accept a purported complete calendar
+      // that simultaneously reports unresolved review issues.
+      if (quality.status === 'partial'
+        ? (!validRegionReview(quality.regionReview, path) || quality.officialScope !== undefined || !data.holidays.length)
+        : quality.regionReview !== undefined) return unavailable();
       const officialScope = quality.officialScope;
       if (officialScope !== undefined && !validOfficialRegionScope(officialScope, path)) return unavailable();
       const ids = new Set<string>(), uids = new Set<string>();

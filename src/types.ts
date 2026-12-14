@@ -88,6 +88,7 @@ export type HolidayDataStatus = 'complete' | 'partial' | 'unavailable' | 'unsupp
 export interface HolidayDataQuality {
   status: HolidayDataStatus;
   officialScope?: OfficialScope;
+  regionReview?: { path: string; issueCount: number };
   verification?: 'rule-predicted';
   updatedAt?: string;
   sources?: Record<string, string>;

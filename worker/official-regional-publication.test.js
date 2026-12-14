@@ -124,3 +124,12 @@ test('reviewed regional endpoints reject missing and forged overlays or malforme
     }
   }
 });
+
+test('H2.6A browsing cannot bypass the official regional extended-scope gate', async () => {
+  const env = datasetEnv([fixture()]);
+  const strict = await handleHolidays(request('holidays', scotland, '&scope=all'), env);
+  const browse = await handleHolidays(request('holidays', scotland, '&scope=all&regionCoverage=available'), env);
+  assert.equal(strict.status, 503);
+  assert.equal(browse.status, 503);
+  assert.deepEqual(await browse.json(), await strict.json());
+});

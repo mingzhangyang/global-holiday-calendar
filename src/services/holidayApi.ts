@@ -231,8 +231,9 @@ export async function fetchHolidays({
     }
     const code = codes[0];
     const result = await fetchRegionalYear(year, code, jurisdiction, normalizedScope, includeDescription);
-    return { byCountry: result.quality.status === 'complete' ? { [code]: result.holidays.map(row => normalizeHoliday(row, code)) } : {},
-      failedCountries: result.quality.status === 'complete' ? [] : [code], qualityByCountry: { [code]: result.quality } };
+    const available = result.quality.status === 'complete' || result.quality.status === 'partial';
+    return { byCountry: available ? { [code]: result.holidays.map(row => normalizeHoliday(row, code)) } : {},
+      failedCountries: available ? [] : [code], qualityByCountry: { [code]: result.quality } };
   }
   const byCountry: Record<string, Holiday[]> = {};
   const qualityByCountry: HolidayQualityByCountry = {};
