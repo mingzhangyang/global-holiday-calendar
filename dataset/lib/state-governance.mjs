@@ -13,14 +13,14 @@ function validateIntake(c){
  must(c?.schema==="global-holiday-state-governance-intake-v1"&&/^[A-Z]{2}$/.test(c.country)&&textValue(c.revision)&&unique(c.focusYears)&&c.focusYears.length>0&&c.focusYears.every(y=>Number.isInteger(y)&&y>=2015&&y<=2035)&&unique(c.bases)&&c.bases.length>0&&c.bases.every(b=>/^regional-[a-z-]+$/.test(b))&&unique(c.nextBatch)&&Array.isArray(c.intakes)&&c.sources&&typeof c.sources==="object"&&!Array.isArray(c.sources),"invalid intake envelope");
  const pathOk=p=>typeof p==="string"&&p.startsWith(c.country+"/")&&/^[A-Z]{2}(\/[A-Z0-9_-]+){1,2}$/.test(p);
  must(c.nextBatch.every(pathOk),"invalid batch path");
- for(const [id,s] of Object.entries(c.sources))must(/^[a-z0-9-]+$/.test(id)&&textValue(s.authority)&&textValue(s.document)&&/^https:\/\/[a-z0-9.-]+(?:\/[^\s]*)?$/i.test(s.url)&&dateOk(s.checkedOn)&&unique(s.years)&&s.years.length>0&&s.years.every(y=>Number.isInteger(y)&&y>=2015&&y<=2035),"invalid source "+id);
+ for(const [id,s] of Object.entries(c.sources))must(/^[a-z0-9-]+$/.test(id)&&textValue(s.authority)&&textValue(s.document)&&/^https:\/\/[a-z0-9.-]+(?:\/[^\s]*)?$/i.test(s.url)&&dateOk(s.checkedOn)&&["content-read","locator-only"].includes(s.retrievalStatus)&&unique(s.years)&&s.years.length>0&&s.years.every(y=>Number.isInteger(y)&&y>=2015&&y<=2035),"invalid source "+id);
  const ids=new Set(),tuples=new Set();
  for(const s of c.intakes){
   must(textValue(s.id)&&!ids.has(s.id)&&!tuples.has(scopeKey(s))&&s.country===c.country&&pathOk(s.path)&&c.focusYears.includes(s.year)&&c.bases.includes(s.basis)&&["pending-review","diagnostic-only"].includes(s.status)&&textValue(s.scopeNote)&&unique(s.sourceIds)&&s.sourceIds.every(id=>Object.hasOwn(c.sources,id)&&c.sources[id].years.includes(s.year))&&Array.isArray(s.events),"invalid intake "+s.id);
   ids.add(s.id);tuples.add(scopeKey(s));
-  must(s.status==="diagnostic-only"?s.events.length>0&&s.sourceIds.length>0:s.events.length===0,"invalid diagnostic coverage "+s.id);
+  must(s.status==="diagnostic-only"?s.events.length>0&&s.sourceIds.length>0&&s.sourceIds.every(id=>c.sources[id].retrievalStatus==="content-read"):s.events.length===0,"invalid diagnostic coverage "+s.id);
   must(unique(s.events.map(e=>e.key)),"duplicate event key "+s.id);
-  for(const e of s.events)must(textValue(e.key)&&textValue(e.name)&&dateOk(e.date)&&Number(e.date.slice(0,4))===s.year&&dateOk(e.nominalDate)&&unique(e.aliases)&&e.aliases.includes(e.name)&&e.aliases.every(textValue)&&e.role===(e.date===e.nominalDate?"nominal":"observed")&&e.engineRole===(e.date===e.nominalDate?"nominal":"substitute"),"invalid event "+s.id+"/"+e.key);
+  for(const e of s.events)must(textValue(e.key)&&textValue(e.name)&&textValue(e.sourceName)&&dateOk(e.date)&&Number(e.date.slice(0,4))===s.year&&dateOk(e.nominalDate)&&unique(e.aliases)&&e.aliases.includes(e.name)&&e.aliases.every(textValue)&&e.role===(e.date===e.nominalDate?"nominal":"observed")&&e.engineRole===(e.date===e.nominalDate?"nominal":"substitute"),"invalid event "+s.id+"/"+e.key);
  }
  return true;
 }

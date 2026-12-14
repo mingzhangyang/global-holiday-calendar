@@ -6,7 +6,7 @@ import { validateIntake,compareDiagnostic,summarizeSlots,priorityStates } from '
 const config=JSON.parse(readFileSync(new URL('../config/us-state-governance.json',import.meta.url),'utf8'));
 test('intake rejects duplicate scopes, false publication and invalid sources/dates',()=>{
  assert(validateIntake(config));
- for(const mutate of [c=>c.intakes.push(c.intakes[0]),c=>c.intakes[0].status='published',c=>c.intakes[0].sourceIds=['de-dhr-2027'],c=>c.sources['de-code'].url='http://example.com',c=>c.intakes.find(s=>s.events.length).events[0].date='2026-02-30']){
+ for(const mutate of [c=>c.intakes.push(c.intakes[0]),c=>c.intakes[0].status='published',c=>c.intakes[0].sourceIds=['de-dhr-2027'],c=>c.sources['de-code'].url='http://example.com',c=>c.sources['de-dhr-2027'].retrievalStatus='locator-only',c=>c.intakes.find(s=>s.events.length).events[0].date='2026-02-30']){
   const clone=structuredClone(config);mutate(clone);assert.throws(()=>validateIntake(clone));
  }
 });
