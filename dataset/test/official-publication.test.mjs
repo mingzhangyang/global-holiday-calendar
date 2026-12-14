@@ -31,8 +31,8 @@ const publish=shard=>{shard.officialPublication=buildOfficialPublication(shard);
 
 test('registry covers exactly the reviewed scope events and decisions',()=>{
   assert.deepEqual(validatePublicationRegistry(evidence,corrections),publicationSummary());
-  assert.equal(publicationSummary().scopes,36);assert.equal(publicationSummary().events,411);
-  assert.equal(publicationSummary().added,14);assert.equal(publicationSummary().excluded,61);
+  assert.equal(publicationSummary().scopes,38);assert.equal(publicationSummary().events,435);
+  assert.equal(publicationSummary().added,14);assert.equal(publicationSummary().excluded,65);
   assert.throws(()=>validatePublicationRegistry(evidence,corrections,'0'.repeat(64)),/revision drift/);
 });
 test('CN authoritative statutory dates and partial-citizen exclusions preserve legacy allocations',()=>{
@@ -262,4 +262,29 @@ test('California 2026 CalHR named excluded-employee dates preserve the eleven hi
  const next=publish(rootShard('US',2027));
  assert.equal(officialRegionSelection(next,path,'public',blocked,basis).status,'unavailable');
  assert.equal(availableOfficialScopes(next,path).length,0);
+});
+
+test('Delaware independently publishes both DHR years, retains all matched UIDs and excludes only shifted nominal dates',()=>{
+ const path='US/DE',basis='regional-state-employee',blocked={status:'unavailable',verification:'rule-predicted',issues:[{code:'gap'}],holidays:[]};
+ for(const year of [2026,2027]){
+  const s=rootShard('US',year),before=structuredClone(s),p=publish(s),plan=officialPlans('US',year).find(x=>x.path===path);
+  const selected=officialRegionSelection(p,path,'public',blocked,basis);
+  assert.equal(selected.status,'complete');assert.equal(selected.holidays.length,12);
+  assert.deepEqual(availableOfficialScopes(p,path).map(x=>x.basis),[basis]);
+  assert(selected.holidays.every(r=>r.legalNature==='sector'&&r.jurisdiction===path&&isOfficialRegionRow(r)));
+  assert.equal(plan.exclusions.length,year===2026?1:3);
+  for(const event of plan.events)assert(selected.holidays.some(r=>r.id===event.before.id&&r.icsUid===event.before.icsUid));
+  for(const item of plan.exclusions)assert(s.regionalLedger.records.some(r=>r.id===item.before.id&&r.icsUid===item.before.icsUid));
+  assert(!selected.holidays.some(r=>r.name==='Return Day'||r.name==='Columbus Day'||r.date===year+'-07-04'));
+  assert.equal(selected.holidays.some(r=>r.name==='Election Day'),year===2026);
+  assert.equal(selected.holidays.some(r=>r.date===year+'-12-31'),year===2027);
+  const shift=selected.holidays.find(r=>r.date===year+(year===2026?'-07-03':'-07-05'));
+  assert(shift?.substitute);
+  assert.equal(officialRegionSelection(p,path,'all',blocked),blocked);
+  assert.equal(officialRegionSelection(p,path,'public',blocked,'regional-statutory').status,'unavailable');
+  assert.equal(officialRegionSelection(p,path,'public',blocked,'regional-bank').status,'unavailable');
+  assert(!officialCountryRows(s,p).some(r=>r.officialEvidence?.path===path));
+  assert.deepEqual(s.regionalLedger,before.regionalLedger);assert.deepEqual(s.holidays,before.holidays);
+ }
+ assert(!officialPlans('US',2028).some(p=>p.path===path));
 });

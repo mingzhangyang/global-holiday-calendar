@@ -6,12 +6,12 @@ import { validateIntake,compareDiagnostic,summarizeSlots,priorityStates,legalPri
 const config=JSON.parse(readFileSync(new URL('../config/us-state-governance.json',import.meta.url),'utf8'));
 test('intake rejects duplicate scopes, false publication and invalid sources/dates',()=>{
  assert(validateIntake(config));
- for(const mutate of [c=>c.intakes.push(c.intakes[0]),c=>c.intakes[0].status='published',c=>c.intakes[0].sourceIds=['de-dhr-2027'],c=>c.sources['de-code'].url='http://example.com',c=>c.sources['de-dhr-2027'].retrievalStatus='locator-only',c=>c.intakes.find(s=>s.events.length).events[0].date='2026-02-30']){
+ for(const mutate of [c=>c.intakes.push(c.intakes[0]),c=>c.intakes[0].status='published',c=>c.intakes[0].sourceIds=['de-dhr-2027'],c=>c.sources['de-code'].url='http://example.com',c=>c.sources['de-court-2027'].retrievalStatus='locator-only',c=>c.intakes.find(s=>s.events.length).events[0].date='2026-02-30']){
   const clone=structuredClone(config);mutate(clone);assert.throws(()=>validateIntake(clone));
  }
 });
 test('Delaware pilot preserves cross-year nominal date and excludes local and floating days',()=>{
- const scopes=config.intakes.filter(s=>s.path==='US/DE'&&s.basis==='regional-state-employee');
+ const scopes=config.intakes.filter(s=>s.path==='US/DE'&&s.basis==='regional-court');
  assert.deepEqual(scopes.map(s=>s.events.length),[12,12]);
  const cross=scopes[1].events.find(e=>e.key==='new-year-next');
  assert.equal(cross.date,'2027-12-31');assert.equal(cross.nominalDate,'2028-01-01');assert.equal(cross.engineRole,'substitute');
@@ -42,15 +42,15 @@ test('priority separates local and published scopes without hiding raw holds',()
  assert.deepEqual(ranked.map(s=>s.path),['US/CA','US/NH','US/CA/LA']);assert.equal(ranked[1].historicalRawHolds,1);assert.equal(ranked[1].unpublishedFocusHolds,0);
 });
 test('observations reject unrelated dates and bind exceptions to a reviewed source and date pair',()=>{
- const cross=c=>c.intakes.find(s=>s.path==='US/DE'&&s.year===2027&&s.basis==='regional-state-employee').events.find(e=>e.key==='new-year-next');
+ const cross=c=>c.intakes.find(s=>s.path==='US/DE'&&s.year===2027&&s.basis==='regional-court').events.find(e=>e.key==='new-year-next');
  for(const nominalDate of ['2035-01-01','2028-01-08','2027-01-01','2028-01-02']){
   const clone=structuredClone(config);cross(clone).nominalDate=nominalDate;assert.throws(()=>validateIntake(clone));
  }
  const clone=structuredClone(config),event=cross(clone);
  event.date='2027-12-30';assert.throws(()=>validateIntake(clone));
- event.observationException={date:event.date,nominalDate:event.nominalDate,reason:'Synthetic exceptional rescheduling fixture',sourceId:'de-dhr-2027'};
+ event.observationException={date:event.date,nominalDate:event.nominalDate,reason:'Synthetic exceptional rescheduling fixture',sourceId:'de-court-2027'};
  assert(validateIntake(clone));
- for(const mutate of [e=>e.observationException.sourceId='de-dhr-2026',e=>e.observationException.reason='',e=>e.observationException.date='2027-12-29',e=>e.nominalDate='2035-01-01',e=>e.observationException=null]){
+ for(const mutate of [e=>e.observationException.sourceId='de-court-2026',e=>e.observationException.reason='',e=>e.observationException.date='2027-12-29',e=>e.nominalDate='2035-01-01',e=>e.observationException=null]){
   const invalid=structuredClone(clone);mutate(cross(invalid));assert.throws(()=>validateIntake(invalid));
  }
  const unrelated=structuredClone(clone);cross(unrelated).nominalDate='2035-01-01';cross(unrelated).observationException.nominalDate='2035-01-01';assert.throws(()=>validateIntake(unrelated));
@@ -88,5 +88,22 @@ test('California separates legal nominal dates, court dates, and excluded-employ
  assert.equal(e(court27,'new-year-next').nominalDate,'2028-01-01');assert.equal(e(court27,'new-year-next').date,'2027-12-31');
  assert(!e(employee27,'native'));assert(!e(employee27,'new-year-next'));assert(!e(court27,'sylvia'));
  for(const y of [2026,2027])for(const basis of ['regional-bank','regional-local','regional-special'])assert.equal(ca(y,basis).status,'pending-review');
+ assert(validateIntake(config));
+});
+
+test('Delaware legal and court diagnostics keep nominal dates separate from standard employee publication',()=>{
+ const de=(year,basis)=>config.intakes.find(s=>s.path==='US/DE'&&s.year===year&&s.basis===basis);
+ for(const year of [2026,2027]){
+  assert.equal(de(year,'regional-state-employee'),undefined);
+  const legal=de(year,'regional-statutory'),court=de(year,'regional-court');
+  assert.equal(legal.status,'diagnostic-only');assert.equal(court.status,'diagnostic-only');
+  assert.equal(legal.events.length,year===2026?13:15);assert.equal(court.events.length,12);
+  assert(legal.events.some(e=>e.date===year+'-07-04'&&e.role==='nominal'));
+  assert(!court.events.some(e=>e.date===year+'-07-04'));
+  assert.equal(legal.events.some(e=>e.key==='election'),year===2026);
+  assert([legal,court].every(s=>!s.events.some(e=>/return day|floating/i.test(e.name))));
+  for(const basis of ['regional-bank','regional-local','regional-special'])assert.equal(de(year,basis).status,'pending-review');
+ }
+ assert.equal(de(2027,'regional-statutory').events.find(e=>e.key==='new-year-next').nominalDate,'2028-01-01');
  assert(validateIntake(config));
 });
