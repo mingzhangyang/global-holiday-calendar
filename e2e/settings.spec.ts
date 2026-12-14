@@ -201,5 +201,29 @@ test('mobile preferences persist and the same settings control works on desktop'
   await page.setViewportSize({ width: 1280, height: 800 });
   await localized.click();
   await expect(panel.getByRole('button', { name: '简体中文', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await expect(panel.getByRole('button', { name: '深色', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(panel.getByRole('button', { name: '深色模式', exact: true })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('a language loading failure in a short mobile viewport leaves settings reachable', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 420 });
+  await page.route('**/assets/zh-CN-*.js', route => route.abort('failed'));
+  await page.goto(JANUARY_2026);
+  const gear = page.getByRole('button', { name: 'Settings', exact: true });
+  const panel = page.locator('#settings-panel');
+  await gear.click();
+  await panel.getByRole('button', { name: '简体中文', exact: true }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Could not load 简体中文' })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(gear).toHaveAttribute('aria-expanded', 'true');
+  await expect.poll(() => page.evaluate(() => {
+    const panel = document.querySelector('#settings-panel')!;
+    const dock = document.querySelector('nav.fixed')!;
+    return panel.getBoundingClientRect().bottom <= dock.getBoundingClientRect().top;
+  })).toBe(true);
+  const about = panel.getByRole('button', { name: 'About', exact: true });
+  await about.scrollIntoViewIfNeeded();
+  await expect(about).toBeInViewport({ ratio: 0.99 });
+  await panel.getByRole('button', { name: 'English', exact: true }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Could not load 简体中文' })).toHaveCount(0);
+  await expect(gear).toHaveAttribute('aria-expanded', 'true');
 });
