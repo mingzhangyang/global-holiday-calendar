@@ -9,7 +9,7 @@ import { parseArgs } from 'node:util';
 import { compareScope,digest,engineScopeRows,publishedScopeRows } from './lib/official-evidence.mjs';
 import { validatePublicationRegistry } from './lib/official-publication.mjs';
 import { exactReviewCandidates,rankUsReviewQueue } from './lib/us-legal-review.mjs';
-import { scopeKey,validateIntake,compareDiagnostic,summarizeSlots,priorityStates,renderChecklist } from './lib/state-governance.mjs';
+import { scopeKey,validateIntake,compareDiagnostic,summarizeSlots,priorityStates,legalPriorityStates,renderChecklist } from './lib/state-governance.mjs';
 import { validRegionalLedger,selectRegionalClaims } from '../shared/regional-ledger.js';
 import { validPublicIdentityRows } from '../shared/public-identity.js';
 import { availableOfficialScopes,officialPublicationRegistry as registry,officialRegionSelection,verifyOfficialPublication,samePublication } from '../shared/official-publication.js';
@@ -92,7 +92,7 @@ assert(config.nextBatch.every(path=>slots.some(s=>s.path===path)),'unknown next 
 const output={schema:'global-holiday-us-state-governance-v1',revision:config.revision,inputHash:report.inputHash,identitySha256:identity.evidenceSha256,intakeSha256:digest(config),officialEvidenceSha256:digest(evidence),correctionsSha256:digest(corrections),publicationRevision:registry.revision,mode:'verified-generated-ledger-and-publication-readback',focusYears:config.focusYears,nextBatch:config.nextBatch,
  coverage:{allRegions:totals,allRegionsFocus:summarizeSlots(slots.filter(focus)),states:summarizeSlots(stateSlots),statesFocus:summarizeSlots(stateSlots.filter(focus))},
  historicalAllocations:{countryRows:official.historicalCountryRows,regionalRecords:official.historicalRegionalRecords,uniqueUids:official.historicalUniqueUids},
- rawPriority,priority:priorityStates(slots,config.focusYears),slots};
+ rawPriority,priority:priorityStates(slots,config.focusYears),legalPriority:legalPriorityStates(slots,config.focusYears),slots};
 await writeFile(join(values.cache,'us-state-governance.json'),JSON.stringify(output,null,2)+'\n');
 await writeFile(join(values.cache,'us-state-governance-checklist.md'),renderChecklist(output));
 console.log('US state governance: '+JSON.stringify(output.coverage.statesFocus));

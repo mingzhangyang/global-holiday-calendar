@@ -7,6 +7,18 @@ function textValue(v){return typeof v==="string"&&v.trim()===v&&v.length>0;}
 
 function dateOk(d){return typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d+"T00:00:00Z"))&&new Date(d+"T00:00:00Z").toISOString().slice(0,10)===d;}
 
+// Standard weekend observance is adjacent; exceptional rescheduling must cite
+// the exact reviewed date pair from a content-read source in this intake.
+function validObservation(e,s,c){
+ const exception=e.observationException;
+ if(e.date===e.nominalDate)return exception===undefined;
+ if(Math.abs(Number(e.nominalDate.slice(0,4))-s.year)>1)return false;
+ const nominal=new Date(e.nominalDate+"T00:00:00Z"),delta=(Date.parse(e.date+"T00:00:00Z")-nominal.getTime())/86400000;
+ const standard=(nominal.getUTCDay()===6&&delta===-1)||(nominal.getUTCDay()===0&&delta===1);
+ if(exception===undefined)return standard;
+ return exception!==null&&typeof exception==="object"&&textValue(exception.reason)&&exception.date===e.date&&exception.nominalDate===e.nominalDate&&s.sourceIds.includes(exception.sourceId)&&c.sources[exception.sourceId].retrievalStatus==="content-read";
+}
+
 function scopeKey(s){return [s.path,s.year,s.basis].join("|");}
 
 function validateIntake(c){
@@ -20,7 +32,7 @@ function validateIntake(c){
   ids.add(s.id);tuples.add(scopeKey(s));
   must(s.status==="diagnostic-only"?s.events.length>0&&s.sourceIds.length>0&&s.sourceIds.every(id=>c.sources[id].retrievalStatus==="content-read"):s.events.length===0,"invalid diagnostic coverage "+s.id);
   must(unique(s.events.map(e=>e.key)),"duplicate event key "+s.id);
-  for(const e of s.events)must(textValue(e.key)&&textValue(e.name)&&textValue(e.sourceName)&&dateOk(e.date)&&Number(e.date.slice(0,4))===s.year&&dateOk(e.nominalDate)&&unique(e.aliases)&&e.aliases.includes(e.name)&&e.aliases.every(textValue)&&e.role===(e.date===e.nominalDate?"nominal":"observed")&&e.engineRole===(e.date===e.nominalDate?"nominal":"substitute"),"invalid event "+s.id+"/"+e.key);
+  for(const e of s.events)must(textValue(e.key)&&textValue(e.name)&&textValue(e.sourceName)&&dateOk(e.date)&&Number(e.date.slice(0,4))===s.year&&dateOk(e.nominalDate)&&validObservation(e,s,c)&&unique(e.aliases)&&e.aliases.includes(e.name)&&e.aliases.every(textValue)&&e.role===(e.date===e.nominalDate?"nominal":"observed")&&e.engineRole===(e.date===e.nominalDate?"nominal":"substitute"),"invalid event "+s.id+"/"+e.key);
  }
  return true;
 }
@@ -42,9 +54,30 @@ function priorityStates(slots,years){
  return [...groups].map(([path,g])=>{const focus=g.filter(s=>years.includes(s.year)),pending=focus.filter(s=>!s.published.length);return {path,level:path.split("/").length===2?"state-or-district":"local",unpublishedFocusYears:pending.map(s=>s.year),unpublishedFocusHolds:pending.filter(s=>!s.raw.public.ready).length,unpublishedFocusIssues:pending.reduce((n,s)=>n+s.raw.public.issues.length,0),historicalRawHolds:g.filter(s=>!s.raw.public.ready).length,diagnosticFocusBases:focus.reduce((n,s)=>n+s.diagnostics.length,0)};}).sort((a,b)=>Number(a.level==="local")-Number(b.level==="local")||b.unpublishedFocusHolds-a.unpublishedFocusHolds||b.historicalRawHolds-a.historicalRawHolds||b.unpublishedFocusIssues-a.unpublishedFocusIssues||b.unpublishedFocusYears.length-a.unpublishedFocusYears.length||(a.path<b.path?-1:a.path>b.path?1:0));
 }
 
+// Rank legal work separately from availability. Missing intake is unassessed,
+// not a determination that the basis is inapplicable.
+function legalPriorityStates(slots,years){
+ const groups=new Map();
+ for(const s of slots.filter(s=>years.includes(s.year))){
+  const entries=groups.get(s.path)??[],published=new Set(s.published.map(p=>p.basis)),bases=new Map();
+  for(const basis of s.pendingBases)bases.set(basis,"unassessed");
+  for(const i of s.intakes)if(i.status==="pending-review")bases.set(i.basis,"pending-review");
+  for(const d of s.diagnostics)bases.set(d.basis,"diagnostic-only");
+  for(const [basis,status] of bases)if(!published.has(basis))entries.push({year:s.year,basis,status});
+  groups.set(s.path,entries);
+ }
+ return [...groups].filter(([,entries])=>entries.length>0).map(([path,entries])=>{
+  entries.sort((a,b)=>a.year-b.year||(a.basis<b.basis?-1:a.basis>b.basis?1:0));
+  const count=status=>entries.filter(e=>e.status===status).length;
+  return {path,level:path.split("/").length===2?"state-or-district":"local",diagnosticFocusBases:count("diagnostic-only"),pendingReviewFocusBases:count("pending-review"),unassessedFocusBases:count("unassessed"),unresolvedFocusBases:entries.length,entries};
+ }).sort((a,b)=>Number(a.level==="local")-Number(b.level==="local")||(b.diagnosticFocusBases+b.pendingReviewFocusBases)-(a.diagnosticFocusBases+a.pendingReviewFocusBases)||b.unresolvedFocusBases-a.unresolvedFocusBases||(a.path<b.path?-1:a.path>b.path?1:0));
+}
+
 function renderChecklist(report){
  const lines=["# US state governance checklist","","Generated diagnostic report, not a legal certificate.","","Input: "+report.inputHash,"","| Path | Year | Raw public issues | Strict public | Published bases | Diagnostic bases | Pending bases |","| --- | ---: | ---: | --- | --- | --- | --- |"];
  for(const s of report.slots.filter(s=>report.focusYears.includes(s.year)))lines.push("| "+[s.path,s.year,s.raw.public.issues.length,s.served.public,s.published.map(p=>p.basis).join(", ")||"-",s.diagnostics.map(d=>d.basis).join(", ")||"-",s.pendingBases.join(", ")||"-"].join(" | ")+" |");
+ lines.push("","## Legal review priority (independent of availability)","","Unassessed bases are not established as applicable or inapplicable.","","| Path | Diagnostic | Pending review | Unassessed | Total unresolved |","| --- | ---: | ---: | ---: | ---: |");
+ for(const p of report.legalPriority)lines.push("| "+[p.path,p.diagnosticFocusBases,p.pendingReviewFocusBases,p.unassessedFocusBases,p.unresolvedFocusBases].join(" | ")+" |");
  lines.push("","## Next batch","");
  for(const path of report.nextBatch){lines.push("### "+path);for(const s of report.slots.filter(s=>s.path===path&&report.focusYears.includes(s.year))){
   for(const i of s.intakes)lines.push("- [ ] "+s.year+" "+i.basis+" — "+i.scopeNote+" Sources: "+(i.sources.map(x=>x.url).join(", ")||"not established"));
@@ -54,4 +87,4 @@ function renderChecklist(report){
  lines.push("","Hints require human adjudication. Never copy claims into the publication registry automatically.","");return lines.join("\n");
 }
 
-export {scopeKey,validateIntake,compareDiagnostic,summarizeSlots,priorityStates,renderChecklist};
+export {scopeKey,validateIntake,compareDiagnostic,summarizeSlots,priorityStates,legalPriorityStates,renderChecklist};
