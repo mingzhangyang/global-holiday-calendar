@@ -1,7 +1,7 @@
 {
   "schema": "global-holiday-official-evidence-v1",
-  "version": "h2-6b2-d3-de-2026-12-14",
-  "defaultScopes": {"US/NH/2026":"us-2026-nh-statutory","US/NH/2027":"us-2027-nh-statutory"},
+  "version": "h2-6b2-d4-al-2026-12-14",
+  "defaultScopes": {"US/NH/2026":"us-2026-nh-statutory","US/NH/2027":"us-2027-nh-statutory","US/AL/2026":"us-2026-al-enumerated-statutory"},
   "sources": {
     "jp-cao": {"authority": "Japan Cabinet Office", "url": "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html", "document": "National holidays and Article 3 holidays for 2026 and 2027", "checkedOn": "2026-12-12"},
     "us-opm": {"authority": "US Office of Personnel Management", "url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/", "document": "Federal holiday schedules; typical Monday-Friday federal employees; include next-year schedule when it observes a day in December", "checkedOn": "2026-12-12"},
@@ -99,6 +99,48 @@
       "authority": "Delaware Department of Human Resources",
       "url": "https://dhr.delaware.gov/holidays/2027.shtml",
       "document": "2027 State Holidays",
+      "checkedOn": "2026-12-14"
+    },
+    "al-hb165": {
+      "authority": "Alabama Legislature",
+      "url": "https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2025RS/HB165-enr.pdf",
+      "document": "HB165 enrolled, Act 2025-303; §1-3-8 amended effective June 1, 2025; official enrolled PDF pages 1–6",
+      "checkedOn": "2026-12-14"
+    },
+    "al-statute-2025": {
+      "authority": "Justia (reproduction of Alabama Code)",
+      "url": "https://law.justia.com/codes/alabama/title-1/chapter-3/section-1-3-8/",
+      "document": "2025 §1-3-8 including Act 2025-303, subsections (a)–(g); checked against enrolled act",
+      "checkedOn": "2026-12-14"
+    },
+    "al-personnel": {
+      "authority": "Alabama State Personnel Department",
+      "url": "https://personnel.alabama.gov/state-holidays/",
+      "document": "2026 and 2027 official state holidays",
+      "checkedOn": "2026-12-14"
+    },
+    "al-thanksgiving-2026": {
+      "authority": "Governor of Alabama",
+      "url": "https://governor.alabama.gov/wp-content/uploads/2026/11/Thanksgiving-Day-2026.pdf",
+      "document": "Signed proclamation November 25, 2026 designating November 26 Thanksgiving Day",
+      "checkedOn": "2026-12-14"
+    },
+    "al-bank-2026": {
+      "authority": "Alabama State Banking Department",
+      "url": "https://banking.alabama.gov/wp-content/uploads/2025/11/Alabama-State-Banking-Holidays-for-Year-2026.pdf",
+      "document": "Signed authorized state banking holidays 2026: thirteen statewide full-day dates, two optional noon closings, and local Mardi Gras",
+      "checkedOn": "2026-12-14"
+    },
+    "al-bank-open": {
+      "authority": "Justia (reproduction of Alabama Code)",
+      "url": "https://law.justia.com/codes/alabama/title-5/chapter-5a/section-5-5a-30/",
+      "document": "§5-5A-30: banking transactions permitted on legal holidays except Sunday",
+      "checkedOn": "2026-12-14"
+    },
+    "al-bank-discretion": {
+      "authority": "Justia (reproduction of Alabama Code)",
+      "url": "https://law.justia.com/codes/alabama/title-5/chapter-5a/section-5-5a-32/",
+      "document": "§5-5A-32: elective weekly and emergency bank closure",
       "checkedOn": "2026-12-14"
     }
   },
@@ -1493,6 +1535,327 @@
           ],
           "role": "observed",
           "engineRole": "substitute"
+        }
+      ]
+    },
+    {
+      "id": "us-2026-al-enumerated-statutory",
+      "country": "US",
+      "year": 2026,
+      "path": "US/AL",
+      "basis": "regional-statutory",
+      "verification": "official-confirmed",
+      "scopeNote": "Thirteen statewide full-day holidays enumerated by Alabama Code §1-3-8(a), using the actual substitute dates under (b) and the Governor's 2026 Thanksgiving designation. Combined birthday and October designations are one calendar day each. Excludes additional Governor-approved office closures, county-only Mardi Gras, optional local Rosa Parks Day, bank authorizations, and individual leave; state offices may operate under (f). Not a universal closure or employment entitlement.",
+      "sourceIds": [
+        "al-hb165",
+        "al-statute-2025",
+        "al-personnel",
+        "al-thanksgiving-2026"
+      ],
+      "namePolicy": "official",
+      "countryInventory": "exclude",
+      "comparisonPolicy": "reviewed",
+      "events": [
+        {
+          "key": "newyear",
+          "date": "2026-01-01",
+          "name": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "mlk",
+          "date": "2026-01-19",
+          "name": "Martin Luther King, Jr. & Robert E. Lee’s Birthday",
+          "aliases": [
+            "Martin Luther King, Jr. & Robert E. Lee’s Birthday",
+            "Robert E. Lee/Martin Luther King Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "washington",
+          "date": "2026-02-16",
+          "name": "George Washington & Thomas Jefferson’s Birthday",
+          "aliases": [
+            "George Washington & Thomas Jefferson’s Birthday",
+            "George Washington/Thomas Jefferson Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "confederate",
+          "date": "2026-04-27",
+          "name": "Confederate Memorial Day",
+          "aliases": [
+            "Confederate Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "memorial",
+          "date": "2026-05-25",
+          "name": "Memorial Day",
+          "aliases": [
+            "Memorial Day",
+            "National Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "jefferson",
+          "date": "2026-06-01",
+          "name": "Jefferson Davis’ Birthday",
+          "aliases": [
+            "Jefferson Davis’ Birthday",
+            "Jefferson Davis' birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "juneteenth",
+          "date": "2026-06-19",
+          "name": "Juneteenth",
+          "aliases": [
+            "Juneteenth"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "independence",
+          "date": "2026-07-03",
+          "name": "Independence Day",
+          "aliases": [
+            "Independence Day",
+            "Fourth of July",
+            "Independence Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute"
+        },
+        {
+          "key": "labor",
+          "date": "2026-09-07",
+          "name": "Labor Day",
+          "aliases": [
+            "Labor Day",
+            "Labour Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "columbus",
+          "date": "2026-10-12",
+          "name": "Columbus Day, Fraternal Day & American Indian Heritage Day",
+          "aliases": [
+            "Columbus Day, Fraternal Day & American Indian Heritage Day",
+            "Columbus Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "veterans",
+          "date": "2026-11-11",
+          "name": "Veterans’ Day",
+          "aliases": [
+            "Veterans’ Day",
+            "Veterans Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "thanksgiving",
+          "date": "2026-11-26",
+          "name": "Thanksgiving Day",
+          "aliases": [
+            "Thanksgiving Day",
+            "Thanksgiving"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "christmas",
+          "date": "2026-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        }
+      ]
+    },
+    {
+      "id": "us-2026-al-authorized-bank",
+      "country": "US",
+      "year": 2026,
+      "path": "US/AL",
+      "basis": "regional-bank",
+      "verification": "official-confirmed",
+      "scopeNote": "Thirteen statewide full-day dates authorized by Alabama State Banking Department for 2026. Closure is optional, not a statement that every bank closes. Excludes local Mardi Gras and optional noon closings December 24 and December 31, other institution-specific or emergency closures, and federal or employee schedules not in this notice.",
+      "sourceIds": [
+        "al-hb165",
+        "al-statute-2025",
+        "al-bank-2026",
+        "al-bank-open",
+        "al-bank-discretion"
+      ],
+      "namePolicy": "official",
+      "countryInventory": "exclude",
+      "comparisonPolicy": "reviewed",
+      "events": [
+        {
+          "key": "newyear",
+          "date": "2026-01-01",
+          "name": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "mlk",
+          "date": "2026-01-19",
+          "name": "Martin Luther King, Jr. & Robert E. Lee’s Birthday",
+          "aliases": [
+            "Martin Luther King, Jr. & Robert E. Lee’s Birthday",
+            "Robert E. Lee/Martin Luther King Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "washington",
+          "date": "2026-02-16",
+          "name": "George Washington & Thomas Jefferson’s Birthday",
+          "aliases": [
+            "George Washington & Thomas Jefferson’s Birthday",
+            "George Washington/Thomas Jefferson Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "confederate",
+          "date": "2026-04-27",
+          "name": "Confederate Memorial Day",
+          "aliases": [
+            "Confederate Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "memorial",
+          "date": "2026-05-25",
+          "name": "Memorial Day",
+          "aliases": [
+            "Memorial Day",
+            "National Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "jefferson",
+          "date": "2026-06-01",
+          "name": "Jefferson Davis’ Birthday",
+          "aliases": [
+            "Jefferson Davis’ Birthday",
+            "Jefferson Davis' birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "juneteenth",
+          "date": "2026-06-19",
+          "name": "Juneteenth",
+          "aliases": [
+            "Juneteenth"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "independence",
+          "date": "2026-07-03",
+          "name": "Independence Day",
+          "aliases": [
+            "Independence Day",
+            "Fourth of July",
+            "Independence Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute"
+        },
+        {
+          "key": "labor",
+          "date": "2026-09-07",
+          "name": "Labor Day",
+          "aliases": [
+            "Labor Day",
+            "Labour Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "columbus",
+          "date": "2026-10-12",
+          "name": "Columbus Day",
+          "aliases": [
+            "Columbus Day",
+            "Columbus Day, Fraternal Day & American Indian Heritage Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "veterans",
+          "date": "2026-11-11",
+          "name": "Veterans’ Day",
+          "aliases": [
+            "Veterans’ Day",
+            "Veterans Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "thanksgiving",
+          "date": "2026-11-26",
+          "name": "Thanksgiving Day",
+          "aliases": [
+            "Thanksgiving Day",
+            "Thanksgiving"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "christmas",
+          "date": "2026-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
         }
       ]
     }

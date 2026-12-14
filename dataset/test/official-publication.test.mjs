@@ -31,8 +31,8 @@ const publish=shard=>{shard.officialPublication=buildOfficialPublication(shard);
 
 test('registry covers exactly the reviewed scope events and decisions',()=>{
   assert.deepEqual(validatePublicationRegistry(evidence,corrections),publicationSummary());
-  assert.equal(publicationSummary().scopes,38);assert.equal(publicationSummary().events,435);
-  assert.equal(publicationSummary().added,14);assert.equal(publicationSummary().excluded,65);
+  assert.equal(publicationSummary().scopes,40);assert.equal(publicationSummary().events,461);
+  assert.equal(publicationSummary().added,14);assert.equal(publicationSummary().excluded,67);
   assert.throws(()=>validatePublicationRegistry(evidence,corrections,'0'.repeat(64)),/revision drift/);
 });
 test('CN authoritative statutory dates and partial-citizen exclusions preserve legacy allocations',()=>{
@@ -287,4 +287,29 @@ test('Delaware independently publishes both DHR years, retains all matched UIDs 
   assert.deepEqual(s.regionalLedger,before.regionalLedger);assert.deepEqual(s.holidays,before.holidays);
  }
  assert(!officialPlans('US',2028).some(p=>p.path===path));
+});
+
+test('Alabama 2026 has two reviewed bases with a statutory default, distinct official names and preserved UIDs',()=>{
+ const path='US/AL',legal='regional-statutory',bank='regional-bank',blocked={status:'unavailable',verification:'rule-predicted',issues:[{code:'gap'}],holidays:[]};
+ const s=rootShard('US',2026),before=structuredClone(s),p=publish(s);
+ assert.deepEqual(availableOfficialScopes(p,path).map(x=>x.basis),[legal,bank]);
+ const a=officialRegionSelection(p,path,'public',blocked),b=officialRegionSelection(p,path,'public',blocked,bank);
+ assert.equal(a.officialScope.basis,legal);assert.equal(b.officialScope.basis,bank);
+ assert.equal(a.holidays.length,13);assert.equal(b.holidays.length,13);
+ assert.deepEqual(a.holidays.map(r=>[r.id,r.icsUid]),b.holidays.map(r=>[r.id,r.icsUid]));
+ assert(a.holidays.every(r=>r.legalNature==='statutory'&&isOfficialRegionRow(r)));
+ assert(b.holidays.every(r=>r.legalNature==='bank'&&isOfficialRegionRow(r)));
+ assert.match(a.holidays.find(r=>r.date==='2026-10-12').name,/Fraternal Day.*American Indian Heritage Day/);
+ assert.equal(b.holidays.find(r=>r.date==='2026-10-12').name,'Columbus Day');
+ for(const result of [a,b]){
+  assert(result.holidays.some(r=>r.name==='Juneteenth'));
+  assert(result.holidays.some(r=>r.date==='2026-07-03'&&r.substitute));
+  assert(!result.holidays.some(r=>['2026-02-17','2026-07-04','2026-11-27','2026-12-01','2026-12-24','2026-12-31'].includes(r.date)));
+ }
+ assert.equal(officialRegionSelection(p,path,'public',blocked,'regional-state-employee').status,'unavailable');
+ assert.equal(officialRegionSelection(p,path,'all',blocked),blocked);
+ assert.deepEqual(s.regionalLedger,before.regionalLedger);assert.deepEqual(s.holidays,before.holidays);
+ assert(!officialCountryRows(s,p).some(r=>r.officialEvidence?.path===path));
+ const next=publish(rootShard('US',2027));
+ for(const basis of [legal,bank,'regional-state-employee'])assert.equal(officialRegionSelection(next,path,'public',blocked,basis).status,'unavailable');
 });

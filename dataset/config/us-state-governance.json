@@ -1,6 +1,6 @@
 {
   "schema": "global-holiday-state-governance-intake-v1",
-  "revision": "h2-6b2-d3-de-2026-12-14",
+  "revision": "h2-6b2-d4-al-2026-12-14",
   "country": "US",
   "focusYears": [
     2026,
@@ -397,61 +397,124 @@
         2027
       ],
       "retrievalStatus": "content-read"
+    },
+    "al-hb165": {
+      "authority": "Alabama Legislature",
+      "document": "HB165 enrolled, Act 2025-303; §1-3-8 amended effective June 1, 2025; official enrolled PDF pages 1–6",
+      "url": "https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2025RS/HB165-enr.pdf",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026,
+        2027
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "al-statute-2025": {
+      "authority": "Justia (reproduction of Alabama Code)",
+      "document": "2025 §1-3-8 including Act 2025-303, subsections (a)–(g); checked against enrolled act",
+      "url": "https://law.justia.com/codes/alabama/title-1/chapter-3/section-1-3-8/",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026,
+        2027
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "al-admin-670": {
+      "authority": "Alabama State Personnel Board",
+      "document": "Administrative Rule 670-X-12-.01: observed dates, Governor approval, essential operations and compensation; rule list predates statutory Juneteenth amendment",
+      "url": "https://admincode.alaleg.gov/administrative-code/670-X-12-.01",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026,
+        2027
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "al-thanksgiving-2026": {
+      "authority": "Governor of Alabama",
+      "document": "Signed proclamation November 25, 2026 designating November 26 Thanksgiving Day",
+      "url": "https://governor.alabama.gov/wp-content/uploads/2026/11/Thanksgiving-Day-2026.pdf",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "al-bank-2026": {
+      "authority": "Alabama State Banking Department",
+      "document": "Signed authorized state banking holidays 2026: thirteen statewide full-day dates, two optional noon closings, and local Mardi Gras",
+      "url": "https://banking.alabama.gov/wp-content/uploads/2025/11/Alabama-State-Banking-Holidays-for-Year-2026.pdf",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "al-bank-open": {
+      "authority": "Justia (reproduction of Alabama Code)",
+      "document": "§5-5A-30: banking transactions permitted on legal holidays except Sunday",
+      "url": "https://law.justia.com/codes/alabama/title-5/chapter-5a/section-5-5a-30/",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026,
+        2027
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "al-bank-discretion": {
+      "authority": "Justia (reproduction of Alabama Code)",
+      "document": "§5-5A-32: elective weekly and emergency bank closure",
+      "url": "https://law.justia.com/codes/alabama/title-5/chapter-5a/section-5-5a-32/",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026,
+        2027
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "al-court-2026": {
+      "authority": "Alabama Unified Judicial System",
+      "document": "2026 UJS annual legal holiday and pay calendar; 13 statewide full-day dates, local Mardi Gras and commemorative Rosa Parks Day",
+      "url": "https://www.alacourt.gov/docs/2026UJSCalendar.pdf?v=0.1",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "al-court-2027": {
+      "authority": "Alabama Unified Judicial System",
+      "document": "2027 UJS annual legal holiday and pay calendar; 14 statewide full-day dates including next-year New Year observed",
+      "url": "https://www.alacourt.gov/docs/2027UJSCalendar.pdf",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2027
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "al-court-traffic": {
+      "authority": "Alabama Traffic Service Center",
+      "document": "2026 holiday closings; excludes general Friday after Thanksgiving",
+      "url": "https://traffic.alacourt.gov/holidays.aspx",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "al-board-closure": {
+      "authority": "Alabama State Board of Public Accountancy",
+      "document": "Office closure November 26–27, 2026; corroborates agency-specific Friday closure, not general Governor designation",
+      "url": "https://asbpa.alabama.gov/event/thanksgiving-asbpa-office-closed/",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026
+      ],
+      "retrievalStatus": "content-read"
     }
   },
   "intakes": [
-    {
-      "id": "us-al-2026-regional-statutory",
-      "country": "US",
-      "path": "US/AL",
-      "year": 2026,
-      "basis": "regional-statutory",
-      "status": "pending-review",
-      "sourceIds": [
-        "al-code"
-      ],
-      "scopeNote": "Verify current enacted law, combined names, designation authority and local/school/bank/state-office scope.",
-      "events": []
-    },
-    {
-      "id": "us-al-2026-regional-state-employee",
-      "country": "US",
-      "path": "US/AL",
-      "year": 2026,
-      "basis": "regional-state-employee",
-      "status": "pending-review",
-      "sourceIds": [
-        "al-personnel"
-      ],
-      "scopeNote": "Distinguish local Mardi Gras, Rosa Parks commemoration, Governor designations and year-boundary observations; reconcile actual proclamations.",
-      "events": []
-    },
-    {
-      "id": "us-al-2027-regional-statutory",
-      "country": "US",
-      "path": "US/AL",
-      "year": 2027,
-      "basis": "regional-statutory",
-      "status": "pending-review",
-      "sourceIds": [
-        "al-code"
-      ],
-      "scopeNote": "Verify current enacted law, combined names, designation authority and local/school/bank/state-office scope.",
-      "events": []
-    },
-    {
-      "id": "us-al-2027-regional-state-employee",
-      "country": "US",
-      "path": "US/AL",
-      "year": 2027,
-      "basis": "regional-state-employee",
-      "status": "pending-review",
-      "sourceIds": [
-        "al-personnel"
-      ],
-      "scopeNote": "Distinguish local Mardi Gras, Rosa Parks commemoration, Governor designations and year-boundary observations; reconcile actual proclamations.",
-      "events": []
-    },
     {
       "id": "us-md-2026-regional-bank",
       "country": "US",
@@ -2371,6 +2434,1058 @@
         "de-court-closures"
       ],
       "scopeNote": "Floating leave is individually scheduled, not a common civil date. §501(d) independently addresses Veterans Day for public-school pupils and employees; Merit Rule 5.1 permits additional Governor designations; court closures may be separately designated. No general statewide all-day date inferred.",
+      "events": []
+    },
+    {
+      "id": "us-al-2026-regional-state-employee",
+      "country": "US",
+      "path": "US/AL",
+      "year": 2026,
+      "basis": "regional-state-employee",
+      "status": "diagnostic-only",
+      "sourceIds": [
+        "al-hb165",
+        "al-statute-2025",
+        "al-personnel",
+        "al-thanksgiving-2026",
+        "al-admin-670",
+        "al-board-closure"
+      ],
+      "scopeNote": "Published Personnel annual statewide full-day reference; not an unconditional leave calendar. November 27 appears on current Personnel page conditional on Governor designation, and the Accountancy Board confirms its office closure; no statewide designation was located. Earlier annual PDF and judicial/bank lists omit that day. Do not promote this basis until the conflict is adjudicated. Excludes local Mardi Gras and commemorative Rosa Parks Day, personally scheduled/compensatory leave, agency-specific schedules and essential/emergency operations.",
+      "events": [
+        {
+          "key": "newyear",
+          "date": "2026-01-01",
+          "nominalDate": "2026-01-01",
+          "name": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "New Year's Day"
+        },
+        {
+          "key": "mlk",
+          "date": "2026-01-19",
+          "nominalDate": "2026-01-19",
+          "name": "Martin Luther King, Jr. & Robert E. Lee’s Birthday",
+          "aliases": [
+            "Martin Luther King, Jr. & Robert E. Lee’s Birthday",
+            "Robert E. Lee/Martin Luther King Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Martin Luther King, Jr. & Robert E. Lee’s Birthday"
+        },
+        {
+          "key": "washington",
+          "date": "2026-02-16",
+          "nominalDate": "2026-02-16",
+          "name": "George Washington & Thomas Jefferson’s Birthday",
+          "aliases": [
+            "George Washington & Thomas Jefferson’s Birthday",
+            "George Washington/Thomas Jefferson Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "George Washington & Thomas Jefferson’s Birthday"
+        },
+        {
+          "key": "confederate",
+          "date": "2026-04-27",
+          "nominalDate": "2026-04-27",
+          "name": "Confederate Memorial Day",
+          "aliases": [
+            "Confederate Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Confederate Memorial Day"
+        },
+        {
+          "key": "memorial",
+          "date": "2026-05-25",
+          "nominalDate": "2026-05-25",
+          "name": "Memorial Day",
+          "aliases": [
+            "Memorial Day",
+            "National Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "National Memorial Day"
+        },
+        {
+          "key": "jefferson",
+          "date": "2026-06-01",
+          "nominalDate": "2026-06-01",
+          "name": "Jefferson Davis’ Birthday",
+          "aliases": [
+            "Jefferson Davis’ Birthday",
+            "Jefferson Davis' birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Jefferson Davis’ Birthday"
+        },
+        {
+          "key": "juneteenth",
+          "date": "2026-06-19",
+          "nominalDate": "2026-06-19",
+          "name": "Juneteenth",
+          "aliases": [
+            "Juneteenth"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Juneteenth"
+        },
+        {
+          "key": "independence",
+          "date": "2026-07-03",
+          "nominalDate": "2026-07-04",
+          "name": "Independence Day",
+          "aliases": [
+            "Independence Day",
+            "Fourth of July",
+            "Independence Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute",
+          "sourceName": "Fourth of July Observed"
+        },
+        {
+          "key": "labor",
+          "date": "2026-09-07",
+          "nominalDate": "2026-09-07",
+          "name": "Labor Day",
+          "aliases": [
+            "Labor Day",
+            "Labour Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Labor Day"
+        },
+        {
+          "key": "columbus",
+          "date": "2026-10-12",
+          "nominalDate": "2026-10-12",
+          "name": "Columbus Day, Fraternal Day & American Indian Heritage Day",
+          "aliases": [
+            "Columbus Day, Fraternal Day & American Indian Heritage Day",
+            "Columbus Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Columbus Day & Fraternal Day & American Indian Heritage Day"
+        },
+        {
+          "key": "veterans",
+          "date": "2026-11-11",
+          "nominalDate": "2026-11-11",
+          "name": "Veterans’ Day",
+          "aliases": [
+            "Veterans’ Day",
+            "Veterans Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Veterans’ Day"
+        },
+        {
+          "key": "thanksgiving",
+          "date": "2026-11-26",
+          "nominalDate": "2026-11-26",
+          "name": "Thanksgiving Day",
+          "aliases": [
+            "Thanksgiving Day",
+            "Thanksgiving"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Thanksgiving"
+        },
+        {
+          "key": "friday",
+          "date": "2026-11-27",
+          "nominalDate": "2026-11-27",
+          "name": "Friday after Thanksgiving",
+          "aliases": [
+            "Friday after Thanksgiving",
+            "Day after Thanksgiving Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Friday after Thanksgiving"
+        },
+        {
+          "key": "christmas",
+          "date": "2026-12-25",
+          "nominalDate": "2026-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Christmas Day"
+        }
+      ]
+    },
+    {
+      "id": "us-al-2026-regional-court",
+      "country": "US",
+      "path": "US/AL",
+      "year": 2026,
+      "basis": "regional-court",
+      "status": "diagnostic-only",
+      "sourceIds": [
+        "al-court-2026",
+        "al-court-traffic",
+        "al-hb165"
+      ],
+      "scopeNote": "Official UJS annual table, statewide full-day dates only. October names grouped into one date. Mardi Gras is county-only, Rosa Parks Day commemorative, and separate court orders may apply. November 27 not listed. Court basis is not a supported publication basis; no transfer to general or employee calendars.",
+      "events": [
+        {
+          "key": "newyear",
+          "date": "2026-01-01",
+          "nominalDate": "2026-01-01",
+          "name": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "New Year's Day"
+        },
+        {
+          "key": "mlk",
+          "date": "2026-01-19",
+          "nominalDate": "2026-01-19",
+          "name": "Martin Luther King, Jr. & Robert E. Lee’s Birthday",
+          "aliases": [
+            "Martin Luther King, Jr. & Robert E. Lee’s Birthday",
+            "Robert E. Lee/Martin Luther King Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Robert E. Lee & Martin Luther King, Jr.’s Birthday"
+        },
+        {
+          "key": "washington",
+          "date": "2026-02-16",
+          "nominalDate": "2026-02-16",
+          "name": "George Washington & Thomas Jefferson’s Birthday",
+          "aliases": [
+            "George Washington & Thomas Jefferson’s Birthday",
+            "George Washington/Thomas Jefferson Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "George Washington & Thomas Jefferson’s Birthday"
+        },
+        {
+          "key": "confederate",
+          "date": "2026-04-27",
+          "nominalDate": "2026-04-27",
+          "name": "Confederate Memorial Day",
+          "aliases": [
+            "Confederate Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Confederate Memorial Day"
+        },
+        {
+          "key": "memorial",
+          "date": "2026-05-25",
+          "nominalDate": "2026-05-25",
+          "name": "Memorial Day",
+          "aliases": [
+            "Memorial Day",
+            "National Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "National Memorial Day"
+        },
+        {
+          "key": "jefferson",
+          "date": "2026-06-01",
+          "nominalDate": "2026-06-01",
+          "name": "Jefferson Davis’ Birthday",
+          "aliases": [
+            "Jefferson Davis’ Birthday",
+            "Jefferson Davis' birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Jefferson Davis’ Birthday"
+        },
+        {
+          "key": "juneteenth",
+          "date": "2026-06-19",
+          "nominalDate": "2026-06-19",
+          "name": "Juneteenth",
+          "aliases": [
+            "Juneteenth"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Juneteenth"
+        },
+        {
+          "key": "independence",
+          "date": "2026-07-03",
+          "nominalDate": "2026-07-04",
+          "name": "Independence Day",
+          "aliases": [
+            "Independence Day",
+            "Fourth of July",
+            "Independence Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute",
+          "sourceName": "Independence Day"
+        },
+        {
+          "key": "labor",
+          "date": "2026-09-07",
+          "nominalDate": "2026-09-07",
+          "name": "Labor Day",
+          "aliases": [
+            "Labor Day",
+            "Labour Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Labor Day"
+        },
+        {
+          "key": "columbus",
+          "date": "2026-10-12",
+          "nominalDate": "2026-10-12",
+          "name": "Columbus Day, Fraternal Day & American Indian Heritage Day",
+          "aliases": [
+            "Columbus Day, Fraternal Day & American Indian Heritage Day",
+            "Columbus Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Columbus Day / Fraternal Day / American Indian Heritage Day"
+        },
+        {
+          "key": "veterans",
+          "date": "2026-11-11",
+          "nominalDate": "2026-11-11",
+          "name": "Veterans’ Day",
+          "aliases": [
+            "Veterans’ Day",
+            "Veterans Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Veterans’ Day"
+        },
+        {
+          "key": "thanksgiving",
+          "date": "2026-11-26",
+          "nominalDate": "2026-11-26",
+          "name": "Thanksgiving Day",
+          "aliases": [
+            "Thanksgiving Day",
+            "Thanksgiving"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Thanksgiving Day"
+        },
+        {
+          "key": "christmas",
+          "date": "2026-12-25",
+          "nominalDate": "2026-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Christmas Day"
+        }
+      ]
+    },
+    {
+      "id": "us-al-2026-regional-local",
+      "country": "US",
+      "path": "US/AL",
+      "year": 2026,
+      "basis": "regional-local",
+      "status": "pending-review",
+      "sourceIds": [
+        "al-hb165",
+        "al-statute-2025",
+        "al-personnel"
+      ],
+      "scopeNote": "Mardi Gras 2026-02-17 under §1-3-8(e) only Baldwin and Mobile County state offices; other employees may receive individually scheduled personal leave. Current inventory contains only US/AL, not these counties. Rosa Parks Day December 1 may be adopted by individual counties or municipalities under (g); no statewide closure. Exact local authority and jurisdiction support pending.",
+      "events": []
+    },
+    {
+      "id": "us-al-2026-regional-special",
+      "country": "US",
+      "path": "US/AL",
+      "year": 2026,
+      "basis": "regional-special",
+      "status": "pending-review",
+      "sourceIds": [
+        "al-hb165",
+        "al-statute-2025",
+        "al-personnel",
+        "al-thanksgiving-2026",
+        "al-admin-670",
+        "al-board-closure",
+        "al-bank-2026"
+      ],
+      "scopeNote": "Rosa Parks Day December 1 is commemorative statewide, not a full-day state-office holiday. Veteran and Memorial Day school/local provisions are scope-specific. Personal leave is individually scheduled, and agency opening and compensation may differ. November 27 special office closure designation unresolved; banking notice authorizes optional noon closures on December 24/31, not full days.",
+      "events": []
+    },
+    {
+      "id": "us-al-2027-regional-statutory",
+      "country": "US",
+      "path": "US/AL",
+      "year": 2027,
+      "basis": "regional-statutory",
+      "status": "diagnostic-only",
+      "sourceIds": [
+        "al-hb165",
+        "al-statute-2025",
+        "al-personnel"
+      ],
+      "scopeNote": "Named statewide §1-3-8(a),(b) observed-date projection including 2028 New Year carry-in. Thanksgiving November 25 is listed by Personnel but conditional on future Governor designation; remain diagnostic until the annual designation is verified. No nominal weekend duplication, local, special or bank dates.",
+      "events": [
+        {
+          "key": "newyear",
+          "date": "2027-01-01",
+          "nominalDate": "2027-01-01",
+          "name": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "New Year's Day"
+        },
+        {
+          "key": "mlk",
+          "date": "2027-01-18",
+          "nominalDate": "2027-01-18",
+          "name": "Martin Luther King, Jr. & Robert E. Lee’s Birthday",
+          "aliases": [
+            "Martin Luther King, Jr. & Robert E. Lee’s Birthday",
+            "Robert E. Lee/Martin Luther King Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Martin Luther King, Jr. & Robert E. Lee’s Birthday"
+        },
+        {
+          "key": "washington",
+          "date": "2027-02-15",
+          "nominalDate": "2027-02-15",
+          "name": "George Washington & Thomas Jefferson’s Birthday",
+          "aliases": [
+            "George Washington & Thomas Jefferson’s Birthday",
+            "George Washington/Thomas Jefferson Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "George Washington & Thomas Jefferson’s Birthday"
+        },
+        {
+          "key": "confederate",
+          "date": "2027-04-26",
+          "nominalDate": "2027-04-26",
+          "name": "Confederate Memorial Day",
+          "aliases": [
+            "Confederate Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Confederate Memorial Day"
+        },
+        {
+          "key": "memorial",
+          "date": "2027-05-31",
+          "nominalDate": "2027-05-31",
+          "name": "Memorial Day",
+          "aliases": [
+            "Memorial Day",
+            "National Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Memorial Day"
+        },
+        {
+          "key": "jefferson",
+          "date": "2027-06-07",
+          "nominalDate": "2027-06-07",
+          "name": "Jefferson Davis’ Birthday",
+          "aliases": [
+            "Jefferson Davis’ Birthday",
+            "Jefferson Davis' birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Jefferson Davis’ Birthday"
+        },
+        {
+          "key": "juneteenth",
+          "date": "2027-06-18",
+          "nominalDate": "2027-06-19",
+          "name": "Juneteenth",
+          "aliases": [
+            "Juneteenth",
+            "Juneteenth (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute",
+          "sourceName": "Juneteenth"
+        },
+        {
+          "key": "independence",
+          "date": "2027-07-05",
+          "nominalDate": "2027-07-04",
+          "name": "Independence Day",
+          "aliases": [
+            "Independence Day",
+            "Fourth of July",
+            "Independence Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute",
+          "sourceName": "Independence Day"
+        },
+        {
+          "key": "labor",
+          "date": "2027-09-06",
+          "nominalDate": "2027-09-06",
+          "name": "Labor Day",
+          "aliases": [
+            "Labor Day",
+            "Labour Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Labor Day"
+        },
+        {
+          "key": "columbus",
+          "date": "2027-10-11",
+          "nominalDate": "2027-10-11",
+          "name": "Columbus Day, Fraternal Day & American Indian Heritage Day",
+          "aliases": [
+            "Columbus Day, Fraternal Day & American Indian Heritage Day",
+            "Columbus Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Columbus Day, Fraternal Day & American Indian Heritage Day"
+        },
+        {
+          "key": "veterans",
+          "date": "2027-11-11",
+          "nominalDate": "2027-11-11",
+          "name": "Veterans’ Day",
+          "aliases": [
+            "Veterans’ Day",
+            "Veterans Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Veterans’ Day"
+        },
+        {
+          "key": "thanksgiving",
+          "date": "2027-11-25",
+          "nominalDate": "2027-11-25",
+          "name": "Thanksgiving Day",
+          "aliases": [
+            "Thanksgiving Day",
+            "Thanksgiving"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Thanksgiving Day"
+        },
+        {
+          "key": "christmas",
+          "date": "2027-12-24",
+          "nominalDate": "2027-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day",
+            "Christmas Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute",
+          "sourceName": "Christmas Day"
+        },
+        {
+          "key": "newyearnext",
+          "date": "2027-12-31",
+          "nominalDate": "2028-01-01",
+          "name": "New Year's Day (2028) Observed",
+          "aliases": [
+            "New Year's Day (2028) Observed",
+            "New Year's Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute",
+          "sourceName": "New Year's Day (2028) Observed"
+        }
+      ]
+    },
+    {
+      "id": "us-al-2027-regional-state-employee",
+      "country": "US",
+      "path": "US/AL",
+      "year": 2027,
+      "basis": "regional-state-employee",
+      "status": "diagnostic-only",
+      "sourceIds": [
+        "al-hb165",
+        "al-statute-2025",
+        "al-personnel",
+        "al-admin-670"
+      ],
+      "scopeNote": "Published Personnel annual statewide full-day reference; not an unconditional leave calendar. Thanksgiving November 25 requires future Governor designation; Friday November 26 is NOT listed. No inferred additional day. Excludes local Mardi Gras and commemorative Rosa Parks Day, personally scheduled/compensatory leave, agency-specific schedules and essential/emergency operations.",
+      "events": [
+        {
+          "key": "newyear",
+          "date": "2027-01-01",
+          "nominalDate": "2027-01-01",
+          "name": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "New Year's Day"
+        },
+        {
+          "key": "mlk",
+          "date": "2027-01-18",
+          "nominalDate": "2027-01-18",
+          "name": "Martin Luther King, Jr. & Robert E. Lee’s Birthday",
+          "aliases": [
+            "Martin Luther King, Jr. & Robert E. Lee’s Birthday",
+            "Robert E. Lee/Martin Luther King Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Martin Luther King, Jr. & Robert E. Lee’s Birthday"
+        },
+        {
+          "key": "washington",
+          "date": "2027-02-15",
+          "nominalDate": "2027-02-15",
+          "name": "George Washington & Thomas Jefferson’s Birthday",
+          "aliases": [
+            "George Washington & Thomas Jefferson’s Birthday",
+            "George Washington/Thomas Jefferson Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "George Washington & Thomas Jefferson’s Birthday"
+        },
+        {
+          "key": "confederate",
+          "date": "2027-04-26",
+          "nominalDate": "2027-04-26",
+          "name": "Confederate Memorial Day",
+          "aliases": [
+            "Confederate Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Confederate Memorial Day"
+        },
+        {
+          "key": "memorial",
+          "date": "2027-05-31",
+          "nominalDate": "2027-05-31",
+          "name": "Memorial Day",
+          "aliases": [
+            "Memorial Day",
+            "National Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "National Memorial Day"
+        },
+        {
+          "key": "jefferson",
+          "date": "2027-06-07",
+          "nominalDate": "2027-06-07",
+          "name": "Jefferson Davis’ Birthday",
+          "aliases": [
+            "Jefferson Davis’ Birthday",
+            "Jefferson Davis' birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Jefferson Davis’ Birthday"
+        },
+        {
+          "key": "juneteenth",
+          "date": "2027-06-18",
+          "nominalDate": "2027-06-19",
+          "name": "Juneteenth",
+          "aliases": [
+            "Juneteenth",
+            "Juneteenth (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute",
+          "sourceName": "Juneteenth Observed"
+        },
+        {
+          "key": "independence",
+          "date": "2027-07-05",
+          "nominalDate": "2027-07-04",
+          "name": "Independence Day",
+          "aliases": [
+            "Independence Day",
+            "Fourth of July",
+            "Independence Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute",
+          "sourceName": "Fourth of July Observed"
+        },
+        {
+          "key": "labor",
+          "date": "2027-09-06",
+          "nominalDate": "2027-09-06",
+          "name": "Labor Day",
+          "aliases": [
+            "Labor Day",
+            "Labour Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Labor Day"
+        },
+        {
+          "key": "columbus",
+          "date": "2027-10-11",
+          "nominalDate": "2027-10-11",
+          "name": "Columbus Day, Fraternal Day & American Indian Heritage Day",
+          "aliases": [
+            "Columbus Day, Fraternal Day & American Indian Heritage Day",
+            "Columbus Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Columbus Day & Fraternal Day & American Indian Heritage Day"
+        },
+        {
+          "key": "veterans",
+          "date": "2027-11-11",
+          "nominalDate": "2027-11-11",
+          "name": "Veterans’ Day",
+          "aliases": [
+            "Veterans’ Day",
+            "Veterans Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Veterans’ Day"
+        },
+        {
+          "key": "thanksgiving",
+          "date": "2027-11-25",
+          "nominalDate": "2027-11-25",
+          "name": "Thanksgiving Day",
+          "aliases": [
+            "Thanksgiving Day",
+            "Thanksgiving"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Thanksgiving"
+        },
+        {
+          "key": "christmas",
+          "date": "2027-12-24",
+          "nominalDate": "2027-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day",
+            "Christmas Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute",
+          "sourceName": "Christmas Day Observed"
+        },
+        {
+          "key": "newyearnext",
+          "date": "2027-12-31",
+          "nominalDate": "2028-01-01",
+          "name": "New Year's Day (2028) Observed",
+          "aliases": [
+            "New Year's Day (2028) Observed",
+            "New Year's Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute",
+          "sourceName": "New Year’s Day Observed"
+        }
+      ]
+    },
+    {
+      "id": "us-al-2027-regional-court",
+      "country": "US",
+      "path": "US/AL",
+      "year": 2027,
+      "basis": "regional-court",
+      "status": "diagnostic-only",
+      "sourceIds": [
+        "al-court-2027",
+        "al-hb165"
+      ],
+      "scopeNote": "Official UJS annual table, statewide full-day dates only. October names grouped into one date. Mardi Gras is county-only, Rosa Parks Day commemorative, and separate court orders may apply. December 31 is 2028 New Year observed. Court basis is not a supported publication basis; no transfer to general or employee calendars.",
+      "events": [
+        {
+          "key": "newyear",
+          "date": "2027-01-01",
+          "nominalDate": "2027-01-01",
+          "name": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "New Year's Day"
+        },
+        {
+          "key": "mlk",
+          "date": "2027-01-18",
+          "nominalDate": "2027-01-18",
+          "name": "Martin Luther King, Jr. & Robert E. Lee’s Birthday",
+          "aliases": [
+            "Martin Luther King, Jr. & Robert E. Lee’s Birthday",
+            "Robert E. Lee/Martin Luther King Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Robert E. Lee & Martin Luther King, Jr.’s Birthday"
+        },
+        {
+          "key": "washington",
+          "date": "2027-02-15",
+          "nominalDate": "2027-02-15",
+          "name": "George Washington & Thomas Jefferson’s Birthday",
+          "aliases": [
+            "George Washington & Thomas Jefferson’s Birthday",
+            "George Washington/Thomas Jefferson Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "George Washington & Thomas Jefferson’s Birthday"
+        },
+        {
+          "key": "confederate",
+          "date": "2027-04-26",
+          "nominalDate": "2027-04-26",
+          "name": "Confederate Memorial Day",
+          "aliases": [
+            "Confederate Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Confederate Memorial Day"
+        },
+        {
+          "key": "memorial",
+          "date": "2027-05-31",
+          "nominalDate": "2027-05-31",
+          "name": "Memorial Day",
+          "aliases": [
+            "Memorial Day",
+            "National Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "National Memorial Day"
+        },
+        {
+          "key": "jefferson",
+          "date": "2027-06-07",
+          "nominalDate": "2027-06-07",
+          "name": "Jefferson Davis’ Birthday",
+          "aliases": [
+            "Jefferson Davis’ Birthday",
+            "Jefferson Davis' birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Jefferson Davis’ Birthday"
+        },
+        {
+          "key": "juneteenth",
+          "date": "2027-06-18",
+          "nominalDate": "2027-06-19",
+          "name": "Juneteenth",
+          "aliases": [
+            "Juneteenth",
+            "Juneteenth (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute",
+          "sourceName": "Juneteenth"
+        },
+        {
+          "key": "independence",
+          "date": "2027-07-05",
+          "nominalDate": "2027-07-04",
+          "name": "Independence Day",
+          "aliases": [
+            "Independence Day",
+            "Fourth of July",
+            "Independence Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute",
+          "sourceName": "Independence Day"
+        },
+        {
+          "key": "labor",
+          "date": "2027-09-06",
+          "nominalDate": "2027-09-06",
+          "name": "Labor Day",
+          "aliases": [
+            "Labor Day",
+            "Labour Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Labor Day"
+        },
+        {
+          "key": "columbus",
+          "date": "2027-10-11",
+          "nominalDate": "2027-10-11",
+          "name": "Columbus Day, Fraternal Day & American Indian Heritage Day",
+          "aliases": [
+            "Columbus Day, Fraternal Day & American Indian Heritage Day",
+            "Columbus Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Columbus Day / Fraternal Day / American Indian Heritage Day"
+        },
+        {
+          "key": "veterans",
+          "date": "2027-11-11",
+          "nominalDate": "2027-11-11",
+          "name": "Veterans’ Day",
+          "aliases": [
+            "Veterans’ Day",
+            "Veterans Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Veterans’ Day"
+        },
+        {
+          "key": "thanksgiving",
+          "date": "2027-11-25",
+          "nominalDate": "2027-11-25",
+          "name": "Thanksgiving Day",
+          "aliases": [
+            "Thanksgiving Day",
+            "Thanksgiving"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Thanksgiving Day"
+        },
+        {
+          "key": "christmas",
+          "date": "2027-12-24",
+          "nominalDate": "2027-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day",
+            "Christmas Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute",
+          "sourceName": "Christmas Day"
+        },
+        {
+          "key": "newyearnext",
+          "date": "2027-12-31",
+          "nominalDate": "2028-01-01",
+          "name": "New Year's Day (2028) Observed",
+          "aliases": [
+            "New Year's Day (2028) Observed",
+            "New Year's Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute",
+          "sourceName": "New Year’s Day"
+        }
+      ]
+    },
+    {
+      "id": "us-al-2027-regional-bank",
+      "country": "US",
+      "path": "US/AL",
+      "year": 2027,
+      "basis": "regional-bank",
+      "status": "pending-review",
+      "sourceIds": [
+        "al-hb165",
+        "al-statute-2025",
+        "al-bank-open",
+        "al-bank-discretion"
+      ],
+      "scopeNote": "No authoritative 2027 banking authorization notice located. State statutory and federal dates do not imply bank closure. Verify dated statewide full-day list and optional local, noon and emergency closures.",
+      "events": []
+    },
+    {
+      "id": "us-al-2027-regional-local",
+      "country": "US",
+      "path": "US/AL",
+      "year": 2027,
+      "basis": "regional-local",
+      "status": "pending-review",
+      "sourceIds": [
+        "al-hb165",
+        "al-statute-2025",
+        "al-personnel"
+      ],
+      "scopeNote": "Mardi Gras 2027-02-09 under §1-3-8(e) only Baldwin and Mobile County state offices; other employees may receive individually scheduled personal leave. Current inventory contains only US/AL, not these counties. Rosa Parks Day December 1 may be adopted by individual counties or municipalities under (g); no statewide closure. Exact local authority and jurisdiction support pending.",
+      "events": []
+    },
+    {
+      "id": "us-al-2027-regional-special",
+      "country": "US",
+      "path": "US/AL",
+      "year": 2027,
+      "basis": "regional-special",
+      "status": "pending-review",
+      "sourceIds": [
+        "al-hb165",
+        "al-statute-2025",
+        "al-personnel",
+        "al-admin-670"
+      ],
+      "scopeNote": "Rosa Parks Day December 1 is commemorative statewide, not a full-day state-office holiday. Veteran and Memorial Day school/local provisions are scope-specific. Personal leave is individually scheduled, and agency opening and compensation may differ. Future Governor Thanksgiving designation and any additional special closure remain pending.",
       "events": []
     }
   ]

@@ -107,3 +107,23 @@ test('Delaware legal and court diagnostics keep nominal dates separate from stan
  assert.equal(de(2027,'regional-statutory').events.find(e=>e.key==='new-year-next').nominalDate,'2028-01-01');
  assert(validateIntake(config));
 });
+
+test('Alabama diagnostics distinguish conditional closures, county-only and commemorative dates',()=>{
+ const al=(year,basis)=>config.intakes.find(s=>s.path==='US/AL'&&s.year===year&&s.basis===basis);
+ assert.equal(al(2026,'regional-statutory'),undefined);assert.equal(al(2026,'regional-bank'),undefined);
+ for(const year of [2026,2027]){
+  const staff=al(year,'regional-state-employee'),court=al(year,'regional-court');
+  assert.equal(staff.status,'diagnostic-only');assert.equal(court.status,'diagnostic-only');
+  assert.equal(staff.events.length,14);assert.equal(court.events.length,year===2026?13:14);
+  assert([staff,court].every(s=>!s.events.some(e=>/mardi gras|rosa.*parks/i.test(e.name))));
+  assert.match(al(year,'regional-local').scopeNote,/Baldwin and Mobile/);
+  assert.equal(al(year,'regional-special').status,'pending-review');
+ }
+ assert(al(2026,'regional-state-employee').events.some(e=>e.date==='2026-11-27'));
+ assert(!al(2026,'regional-court').events.some(e=>e.date==='2026-11-27'));
+ const law=al(2027,'regional-statutory');
+ assert.equal(law.status,'diagnostic-only');assert.equal(law.events.length,14);assert.match(law.scopeNote,/Governor designation/);
+ assert.equal(law.events.find(e=>e.key==='newyearnext').nominalDate,'2028-01-01');
+ assert(!law.events.some(e=>e.date==='2027-07-04'||e.date==='2027-11-26'||e.date==='2027-12-25'));
+ assert.equal(al(2027,'regional-bank').status,'pending-review');assert(validateIntake(config));
+});
