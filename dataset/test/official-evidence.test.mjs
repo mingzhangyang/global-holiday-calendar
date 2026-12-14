@@ -21,7 +21,7 @@ test('checked-in evidence validates and covers nine countries, both target years
   assert.equal(validateEvidence(evidence,corrections),true);
   const countries = ['AU','CA','CN','DE','FR','GB','IN','JP','US'];
   for(const country of countries)for(const year of [2026,2027])assert.ok(evidence.scopes.some(s=>s.country===country&&s.year===year));
-  assert.equal(evidence.scopes.length,39);assert.equal(corrections.decisions.length,73);
+  assert.equal(evidence.scopes.length,40);assert.equal(corrections.decisions.length,75);
   assert.equal(corrections.decisions.filter(d=>d.action==='add-to-scope').length,14);
 });
 test('same-date events require independent identity matches',()=>{

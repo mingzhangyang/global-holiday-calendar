@@ -278,3 +278,30 @@ test('New Hampshire real registry exposes both choices and separates API, search
   assert.equal(national.status,200);
   assert(!(await national.json()).holidays.some(row=>row.officialEvidence?.path==='US/NH'));
 });
+
+test('California 2026 employee publication returns named dates and original UIDs without legal or court fallback',async()=>{
+ const data=nhFixture(2026),env=datasetEnv([data]);
+ const basis='regional-state-employee',base='https://example.test/api/';
+ const req=(endpoint,extra='')=>new Request(base+endpoint+'?country=US&year=2026&jurisdiction=US%2FCA&regionMode=rule-predicted'+extra);
+ const query='&calendarBasis='+basis;
+ const response=await handleHolidays(req('holidays',query),env);assert.equal(response.status,200);
+ const body=await response.json(),rows=body.holidays;
+ assert.deepEqual(body.qualityByCountry.US.officialScopes.map(s=>s.basis),[basis]);assert.equal(rows.length,11);
+ const plan=officialPlans('US',2026).find(p=>p.path==='US/CA');
+ const farm=rows.find(r=>r.name==='Farmworkers Day');assert.equal(farm.date,'2026-03-31');
+ assert.equal(farm.icsUid,plan.events.find(e=>e.key==='farmworkers').before.icsUid);
+ assert(rows.some(r=>r.date==='2026-07-04'));assert(!rows.some(r=>['2026-07-03','2026-06-19'].includes(r.date)));
+ const search=await handleHolidaySearch(req('holidays/search',query+'&q=Farmworkers'),env);
+ assert.equal(search.status,200);assert.deepEqual((await search.json()).results.map(r=>r.id),[farm.id]);
+ const ics=await handleIcsFeed(req('holidays.ics',query+'&years=1'),env);
+ assert.equal(ics.status,200);const text=unfold(await ics.text());
+ assert(text.includes('UID:'+farm.icsUid+'\r\n'));assert(text.includes('SUMMARY:Farmworkers Day'));
+ assert(text.includes('X-HOLIDAY-BASIS:'+basis+'\r\n'));assert(text.includes('DTSTART;VALUE=DATE:20260704'));
+ assert(!text.includes('DTSTART;VALUE=DATE:20260703'));
+ const unreviewed=await handleHolidays(req('holidays','&calendarBasis=regional-statutory'),env);
+ assert.equal(unreviewed.status,503);assert(!(await unreviewed.json()).holidays);
+ const feed=await handleIcsFeed(req('holidays.ics',query+'&years=2'),env);
+ assert.equal(feed.status,503);assert(!unfold(await feed.text()).includes('BEGIN:VCALENDAR'));
+ const national=await handleHolidays(new Request(base+'holidays?country=US&year=2026&scope=all'),env);
+ assert.equal(national.status,200);assert(!(await national.json()).holidays.some(r=>r.officialEvidence?.path==='US/CA'));
+});

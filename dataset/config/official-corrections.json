@@ -1,82 +1,1420 @@
 {
   "schema": "global-holiday-official-corrections-v1",
-  "evidenceVersion": "h2-6b2-c-nh-2026-12-14",
+  "evidenceVersion": "h2-6b2-d2-ca-2026-12-14",
   "engineVersion": "3.26.0",
-  "officialEvidenceSha256": "da6ca321608c417720dfdf50b91ed805aedcaeb8577ac78b3dd5aec7885cb524",
+  "officialEvidenceSha256": "5dd679c65ca55016c2d9522cc2bd1d4ccfb6376bac596c46562057808fd38d0a",
   "evidenceSha256": "dd9caf2419a1b5380efea133a379dff5fdc4cad14cf05066103c48dd46753c4e",
   "decisions": [
-    {"id": "au-2026-regional-statutory-act-add-anzac-add", "scopeId": "au-2026-regional-statutory-act", "action": "add-to-scope", "eventKey": "anzac-add", "after": {"key": "anzac-add", "date": "2026-04-27", "name": "Additional public holiday for Anzac Day", "role": "additional"}, "reason": "Official additional Anzac Day holiday in the named jurisdiction; retain the existing nominal holiday.", "sourceIds": ["au-2026", "au-act-2026-anzac"]},
-    {"id": "au-2026-regional-statutory-nsw-add-anzac-add", "scopeId": "au-2026-regional-statutory-nsw", "action": "add-to-scope", "eventKey": "anzac-add", "after": {"key": "anzac-add", "date": "2026-04-27", "name": "Additional public holiday for Anzac Day", "role": "additional"}, "reason": "Official additional Anzac Day holiday in the named jurisdiction; retain the existing nominal holiday.", "sourceIds": ["au-2026", "au-nsw"]},
-    {"id": "au-2027-regional-statutory-act-add-anzac-add", "scopeId": "au-2027-regional-statutory-act", "action": "add-to-scope", "eventKey": "anzac-add", "after": {"key": "anzac-add", "date": "2027-04-25", "name": "Additional public holiday for Anzac Day", "role": "additional"}, "reason": "Official additional Anzac Day holiday in the named jurisdiction; retain the existing nominal holiday.", "sourceIds": ["au-2027"]},
-    {"id": "au-2027-regional-statutory-nsw-add-anzac-add", "scopeId": "au-2027-regional-statutory-nsw", "action": "add-to-scope", "eventKey": "anzac-add", "after": {"key": "anzac-add", "date": "2027-04-26", "name": "Additional public holiday for Anzac Day", "role": "additional"}, "reason": "Official additional Anzac Day holiday in the named jurisdiction; retain the existing nominal holiday.", "sourceIds": ["au-2027", "au-nsw"]},
-    {"id": "cn-2024-national-statutory-add-spring-day3", "scopeId": "cn-2024-national-statutory", "action": "add-to-scope", "eventKey": "spring-day3", "after": {"key": "spring-day3", "date": "2024-02-12", "name": "Spring Festival", "role": "nominal"}, "reason": "2013 regulation gives the first three lunar days; 2024 notice starts Spring Festival rest on February 10.", "sourceIds": ["cn-law-before", "cn-notice-2024"]},
-    {"id": "cn-2024-national-statutory-exclude-02-09", "scopeId": "cn-2024-national-statutory", "action": "exclude-from-scope", "before": {"id": "ev1-a5884a2d0872daeda20df6d878aea7279ff000caabfa661a42ea6e1bb27548bb", "date": "2024-02-09", "name": "Spring Festival", "sourceKey": "chinese 01-0-00", "providerType": "public", "role": "nominal", "path": "CN"}, "reason": "2024 regulation does not designate lunar eve a statutory holiday; the notice only encouraged paid annual leave.", "sourceIds": ["cn-law-before", "cn-notice-2024"]},
-    {"id": "cn-2024-national-statutory-exclude-03-08", "scopeId": "cn-2024-national-statutory", "action": "exclude-from-scope", "before": {"id": "ev1-17f65f6d7f64c6d717e3c8e794564c41f08aa665d31e2b20964eb2655a6237dd", "date": "2024-03-08", "name": "International Women's Day", "sourceKey": "03-08 12:00", "providerType": "public", "role": "nominal", "path": "CN"}, "reason": "Article 3 is a partial-population entitlement, not an all-citizen statutory holiday; retain the underlying observance.", "sourceIds": ["cn-law-before", "cn-notice-2024"]},
-    {"id": "cn-2024-national-statutory-exclude-05-04", "scopeId": "cn-2024-national-statutory", "action": "exclude-from-scope", "before": {"id": "ev1-cff170cb67d93e05c53e839f4952967f96cf1f67ab8e9ec533ca73c1928ec21c", "date": "2024-05-04", "name": "Youth Day", "sourceKey": "05-04 12:00", "providerType": "public", "role": "nominal", "path": "CN"}, "reason": "Article 3 is a partial-population entitlement, not an all-citizen statutory holiday; retain the underlying observance.", "sourceIds": ["cn-law-before", "cn-notice-2024"]},
-    {"id": "cn-2024-national-statutory-exclude-06-01", "scopeId": "cn-2024-national-statutory", "action": "exclude-from-scope", "before": {"id": "ev1-2f86adf3385f23af4886781966dbb1ab084194185f54a7559caedae607866357", "date": "2024-06-01", "name": "Children's Day", "sourceKey": "06-01", "providerType": "public", "role": "nominal", "path": "CN"}, "reason": "Article 3 is a partial-population entitlement, not an all-citizen statutory holiday; retain the underlying observance.", "sourceIds": ["cn-law-before", "cn-notice-2024"]},
-    {"id": "cn-2024-national-statutory-exclude-08-01", "scopeId": "cn-2024-national-statutory", "action": "exclude-from-scope", "before": {"id": "ev1-fb4dfd4cc17374e121ea15bf97c0876b6e59588efc08049e8581ecd5e9b8a45b", "date": "2024-08-01", "name": "Army Day", "sourceKey": "08-01 12:00", "providerType": "public", "role": "nominal", "path": "CN"}, "reason": "Article 3 is a partial-population entitlement, not an all-citizen statutory holiday; retain the underlying observance.", "sourceIds": ["cn-law-before", "cn-notice-2024"]},
-    {"id": "cn-2026-national-statutory-add-spring-day3", "scopeId": "cn-2026-national-statutory", "action": "add-to-scope", "eventKey": "spring-day3", "after": {"key": "spring-day3", "date": "2026-02-19", "name": "Spring Festival", "role": "nominal"}, "reason": "Order 795 gives lunar eve and days 1–3 from 2025; add the missing third lunar day.", "sourceIds": ["cn-law-2025", "cn-notice-2026", "cn-statutory-2026"]},
-    {"id": "cn-2026-national-statutory-add-labor-2", "scopeId": "cn-2026-national-statutory", "action": "add-to-scope", "eventKey": "labor-2", "after": {"key": "labor-2", "date": "2026-05-02", "name": "Labour Day", "role": "nominal"}, "reason": "Order 795 adds May 2 from 2025; annual schedule confirms the dates.", "sourceIds": ["cn-law-2025", "cn-notice-2026", "cn-statutory-2026"]},
-    {"id": "cn-2026-national-statutory-exclude-03-08", "scopeId": "cn-2026-national-statutory", "action": "exclude-from-scope", "before": {"id": "ev1-1418ba10a5a7f499c33af24fecc43617dd70537e701ee27bc04dbd17ca65fd5d", "date": "2026-03-08", "name": "International Women's Day", "sourceKey": "03-08 12:00", "providerType": "public", "role": "nominal", "path": "CN"}, "reason": "Article 3 is a partial-population entitlement, not an all-citizen statutory holiday; retain the underlying observance.", "sourceIds": ["cn-law-2025", "cn-notice-2026", "cn-statutory-2026"]},
-    {"id": "cn-2026-national-statutory-exclude-05-04", "scopeId": "cn-2026-national-statutory", "action": "exclude-from-scope", "before": {"id": "ev1-fb04e278ee099388b0ea695714066b93ed8c5204cbb1c7df0436b72483417a10", "date": "2026-05-04", "name": "Youth Day", "sourceKey": "05-04 12:00", "providerType": "public", "role": "nominal", "path": "CN"}, "reason": "Article 3 is a partial-population entitlement, not an all-citizen statutory holiday; retain the underlying observance.", "sourceIds": ["cn-law-2025", "cn-notice-2026", "cn-statutory-2026"]},
-    {"id": "cn-2026-national-statutory-exclude-06-01", "scopeId": "cn-2026-national-statutory", "action": "exclude-from-scope", "before": {"id": "ev1-31099d93369a114fe30742b54e37dc657764c7d17a816ce01137ada30be0d3a2", "date": "2026-06-01", "name": "Children's Day", "sourceKey": "06-01", "providerType": "public", "role": "nominal", "path": "CN"}, "reason": "Article 3 is a partial-population entitlement, not an all-citizen statutory holiday; retain the underlying observance.", "sourceIds": ["cn-law-2025", "cn-notice-2026", "cn-statutory-2026"]},
-    {"id": "cn-2026-national-statutory-exclude-08-01", "scopeId": "cn-2026-national-statutory", "action": "exclude-from-scope", "before": {"id": "ev1-df1f35008d789763fa0ce7e7fadc04eb6dc8b7ba5ba6ae2c419e1774e5909a3e", "date": "2026-08-01", "name": "Army Day", "sourceKey": "08-01 12:00", "providerType": "public", "role": "nominal", "path": "CN"}, "reason": "Article 3 is a partial-population entitlement, not an all-citizen statutory holiday; retain the underlying observance.", "sourceIds": ["cn-law-2025", "cn-notice-2026", "cn-statutory-2026"]},
-    {"id": "cn-2027-national-statutory-add-spring-day3", "scopeId": "cn-2027-national-statutory", "action": "add-to-scope", "eventKey": "spring-day3", "after": {"key": "spring-day3", "date": "2027-02-08", "name": "Spring Festival", "role": "nominal"}, "reason": "Order 795 gives lunar eve and days 1–3 from 2025; add the missing third lunar day.", "sourceIds": ["cn-law-2025", "cn-notice-2027", "cn-hko-2027"]},
-    {"id": "cn-2027-national-statutory-add-labor-2", "scopeId": "cn-2027-national-statutory", "action": "add-to-scope", "eventKey": "labor-2", "after": {"key": "labor-2", "date": "2027-05-02", "name": "Labour Day", "role": "nominal"}, "reason": "Order 795 adds May 2 from 2025; annual schedule confirms the dates.", "sourceIds": ["cn-law-2025", "cn-notice-2027", "cn-hko-2027"]},
-    {"id": "cn-2027-national-statutory-exclude-03-08", "scopeId": "cn-2027-national-statutory", "action": "exclude-from-scope", "before": {"id": "ev1-73327ff3e4745cc53033dba411136aaf6a5bc61033ed6a612318baedc6dec0ab", "date": "2027-03-08", "name": "International Women's Day", "sourceKey": "03-08 12:00", "providerType": "public", "role": "nominal", "path": "CN"}, "reason": "Article 3 is a partial-population entitlement, not an all-citizen statutory holiday; retain the underlying observance.", "sourceIds": ["cn-law-2025", "cn-notice-2027", "cn-hko-2027"]},
-    {"id": "cn-2027-national-statutory-exclude-05-04", "scopeId": "cn-2027-national-statutory", "action": "exclude-from-scope", "before": {"id": "ev1-dad3fa4e57c94e25581cded11c1d5155cd0604a14ff1b2b9912f5229f0f39030", "date": "2027-05-04", "name": "Youth Day", "sourceKey": "05-04 12:00", "providerType": "public", "role": "nominal", "path": "CN"}, "reason": "Article 3 is a partial-population entitlement, not an all-citizen statutory holiday; retain the underlying observance.", "sourceIds": ["cn-law-2025", "cn-notice-2027", "cn-hko-2027"]},
-    {"id": "cn-2027-national-statutory-exclude-06-01", "scopeId": "cn-2027-national-statutory", "action": "exclude-from-scope", "before": {"id": "ev1-e32f5cc47ac1b33b7b60077a2e6d883f6a014484c84bd10bdda4e1dec5adbdea", "date": "2027-06-01", "name": "Children's Day", "sourceKey": "06-01", "providerType": "public", "role": "nominal", "path": "CN"}, "reason": "Article 3 is a partial-population entitlement, not an all-citizen statutory holiday; retain the underlying observance.", "sourceIds": ["cn-law-2025", "cn-notice-2027", "cn-hko-2027"]},
-    {"id": "cn-2027-national-statutory-exclude-08-01", "scopeId": "cn-2027-national-statutory", "action": "exclude-from-scope", "before": {"id": "ev1-0fe5c58c5a28818bb701706947fe0da32dba3038e21079a2c0378f4f2fa60188", "date": "2027-08-01", "name": "Army Day", "sourceKey": "08-01 12:00", "providerType": "public", "role": "nominal", "path": "CN"}, "reason": "Article 3 is a partial-population entitlement, not an all-citizen statutory holiday; retain the underlying observance.", "sourceIds": ["cn-law-2025", "cn-notice-2027", "cn-hko-2027"]},
-    {"id": "gb-2023-regional-bank-eng-exclude-01-01", "scopeId": "gb-2023-regional-bank-eng", "action": "exclude-from-scope", "before": {"id": "ev1-39addba7c1afdf0291d8e88759bbaf72901d0681aeace5c8221affcb06c235f1", "date": "2023-01-01", "name": "New Year's Day", "sourceKey": "01-01", "providerType": "public", "role": "nominal", "path": "GB/ENG"}, "reason": "Weekend nominal occasion is not in this region’s published bank holiday schedule; its substitute day is retained.", "sourceIds": ["gb-gov"]},
-    {"id": "gb-2026-regional-bank-eng-exclude-12-26", "scopeId": "gb-2026-regional-bank-eng", "action": "exclude-from-scope", "before": {"id": "ev1-454695165fc646706b62b941b609387dd4946e6e80d5561b70846d5a448d68cb", "date": "2026-12-26", "name": "Boxing Day", "sourceKey": "12-26", "providerType": "public", "role": "nominal", "path": "GB/ENG"}, "reason": "Weekend nominal occasion is not in this region’s published bank holiday schedule; its substitute day is retained.", "sourceIds": ["gb-gov"]},
-    {"id": "gb-2026-regional-bank-nir-exclude-07-12", "scopeId": "gb-2026-regional-bank-nir", "action": "exclude-from-scope", "before": {"id": "ev1-5dfbc90e96ef83f96e22ccba94f48d348d52c317a7cb60128ffffab1f5f62803", "date": "2026-07-12", "name": "Battle of the Boyne, Orangemen’s Day", "sourceKey": "07-12", "providerType": "public", "role": "nominal", "path": "GB/NIR"}, "reason": "Weekend nominal occasion is not in this region’s published bank holiday schedule; its substitute day is retained.", "sourceIds": ["gb-gov"]},
-    {"id": "gb-2026-regional-bank-nir-exclude-12-26", "scopeId": "gb-2026-regional-bank-nir", "action": "exclude-from-scope", "before": {"id": "ev1-454695165fc646706b62b941b609387dd4946e6e80d5561b70846d5a448d68cb", "date": "2026-12-26", "name": "Boxing Day", "sourceKey": "12-26", "providerType": "public", "role": "nominal", "path": "GB/NIR"}, "reason": "Weekend nominal occasion is not in this region’s published bank holiday schedule; its substitute day is retained.", "sourceIds": ["gb-gov"]},
-    {"id": "gb-2026-regional-bank-sct-add-world-cup", "scopeId": "gb-2026-regional-bank-sct", "action": "add-to-scope", "eventKey": "world-cup", "after": {"key": "world-cup", "date": "2026-06-15", "name": "World Cup bank holiday", "role": "one-off"}, "reason": "Special Scottish bank holiday by royal proclamation on 15 June 2026; not a holiday of other UK regions.", "sourceIds": ["gb-gov", "gb-scot-2026", "gb-scot-proclamation"]},
-    {"id": "gb-2026-regional-bank-sct-exclude-04-06", "scopeId": "gb-2026-regional-bank-sct", "action": "exclude-from-scope", "before": {"id": "ev1-a9a2afba48d1a4a406eb77e98b42430e6c2518157494a27b25ca4f791558257d", "date": "2026-04-06", "name": "Easter Monday", "sourceKey": "easter 1", "providerType": "public", "role": "nominal", "path": "GB/SCT"}, "reason": "Not a Scottish national bank holiday in the official schedule; do not remove local or cultural observances.", "sourceIds": ["gb-gov", "gb-scot-2026", "gb-scot-proclamation"]},
-    {"id": "gb-2026-regional-bank-sct-exclude-12-26", "scopeId": "gb-2026-regional-bank-sct", "action": "exclude-from-scope", "before": {"id": "ev1-454695165fc646706b62b941b609387dd4946e6e80d5561b70846d5a448d68cb", "date": "2026-12-26", "name": "Boxing Day", "sourceKey": "12-26", "providerType": "public", "role": "nominal", "path": "GB/SCT"}, "reason": "Weekend nominal occasion is not in this region’s published bank holiday schedule; its substitute day is retained.", "sourceIds": ["gb-gov", "gb-scot-2026", "gb-scot-proclamation"]},
-    {"id": "gb-2026-regional-bank-wls-exclude-12-26", "scopeId": "gb-2026-regional-bank-wls", "action": "exclude-from-scope", "before": {"id": "ev1-454695165fc646706b62b941b609387dd4946e6e80d5561b70846d5a448d68cb", "date": "2026-12-26", "name": "Boxing Day", "sourceKey": "12-26", "providerType": "public", "role": "nominal", "path": "GB/WLS"}, "reason": "Weekend nominal occasion is not in this region’s published bank holiday schedule; its substitute day is retained.", "sourceIds": ["gb-gov"]},
-    {"id": "gb-2027-regional-bank-eng-exclude-12-25", "scopeId": "gb-2027-regional-bank-eng", "action": "exclude-from-scope", "before": {"id": "ev1-9709d6620ef11bce78d29f6c7dd0b9478e72093c7fcc5032a27b54faba5185a9", "date": "2027-12-25", "name": "Christmas Day", "sourceKey": "12-25", "providerType": "public", "role": "nominal", "path": "GB/ENG"}, "reason": "Weekend nominal occasion is not in this region’s published bank holiday schedule; its substitute day is retained.", "sourceIds": ["gb-gov"]},
-    {"id": "gb-2027-regional-bank-eng-exclude-12-26", "scopeId": "gb-2027-regional-bank-eng", "action": "exclude-from-scope", "before": {"id": "ev1-5a172455c5163484352756f49f1d74650fed7227fc1783dc51396520b885c772", "date": "2027-12-26", "name": "Boxing Day", "sourceKey": "12-26", "providerType": "public", "role": "nominal", "path": "GB/ENG"}, "reason": "Weekend nominal occasion is not in this region’s published bank holiday schedule; its substitute day is retained.", "sourceIds": ["gb-gov"]},
-    {"id": "gb-2027-regional-bank-nir-exclude-12-25", "scopeId": "gb-2027-regional-bank-nir", "action": "exclude-from-scope", "before": {"id": "ev1-9709d6620ef11bce78d29f6c7dd0b9478e72093c7fcc5032a27b54faba5185a9", "date": "2027-12-25", "name": "Christmas Day", "sourceKey": "12-25", "providerType": "public", "role": "nominal", "path": "GB/NIR"}, "reason": "Weekend nominal occasion is not in this region’s published bank holiday schedule; its substitute day is retained.", "sourceIds": ["gb-gov"]},
-    {"id": "gb-2027-regional-bank-nir-exclude-12-26", "scopeId": "gb-2027-regional-bank-nir", "action": "exclude-from-scope", "before": {"id": "ev1-5a172455c5163484352756f49f1d74650fed7227fc1783dc51396520b885c772", "date": "2027-12-26", "name": "Boxing Day", "sourceKey": "12-26", "providerType": "public", "role": "nominal", "path": "GB/NIR"}, "reason": "Weekend nominal occasion is not in this region’s published bank holiday schedule; its substitute day is retained.", "sourceIds": ["gb-gov"]},
-    {"id": "gb-2027-regional-bank-sct-exclude-01-02", "scopeId": "gb-2027-regional-bank-sct", "action": "exclude-from-scope", "before": {"id": "ev1-f326760fc4fedb7a6a11c489ad1ba1ee2a06936209209f22e77ef36e85f02b4a", "date": "2027-01-02", "name": "January 2nd", "sourceKey": "01-02", "providerType": "public", "role": "nominal", "path": "GB/SCT"}, "reason": "Weekend nominal occasion is not in this region’s published bank holiday schedule; its substitute day is retained.", "sourceIds": ["gb-gov"]},
-    {"id": "gb-2027-regional-bank-sct-exclude-03-29", "scopeId": "gb-2027-regional-bank-sct", "action": "exclude-from-scope", "before": {"id": "ev1-a7e99232e9496e4a850ff8db122a8aa205fc48fb652fe9367c485220607443a6", "date": "2027-03-29", "name": "Easter Monday", "sourceKey": "easter 1", "providerType": "public", "role": "nominal", "path": "GB/SCT"}, "reason": "Not a Scottish national bank holiday in the official schedule; do not remove local or cultural observances.", "sourceIds": ["gb-gov"]},
-    {"id": "gb-2027-regional-bank-sct-exclude-12-25", "scopeId": "gb-2027-regional-bank-sct", "action": "exclude-from-scope", "before": {"id": "ev1-9709d6620ef11bce78d29f6c7dd0b9478e72093c7fcc5032a27b54faba5185a9", "date": "2027-12-25", "name": "Christmas Day", "sourceKey": "12-25", "providerType": "public", "role": "nominal", "path": "GB/SCT"}, "reason": "Weekend nominal occasion is not in this region’s published bank holiday schedule; its substitute day is retained.", "sourceIds": ["gb-gov"]},
-    {"id": "gb-2027-regional-bank-sct-exclude-12-26", "scopeId": "gb-2027-regional-bank-sct", "action": "exclude-from-scope", "before": {"id": "ev1-5a172455c5163484352756f49f1d74650fed7227fc1783dc51396520b885c772", "date": "2027-12-26", "name": "Boxing Day", "sourceKey": "12-26", "providerType": "public", "role": "nominal", "path": "GB/SCT"}, "reason": "Weekend nominal occasion is not in this region’s published bank holiday schedule; its substitute day is retained.", "sourceIds": ["gb-gov"]},
-    {"id": "gb-2027-regional-bank-wls-exclude-12-25", "scopeId": "gb-2027-regional-bank-wls", "action": "exclude-from-scope", "before": {"id": "ev1-9709d6620ef11bce78d29f6c7dd0b9478e72093c7fcc5032a27b54faba5185a9", "date": "2027-12-25", "name": "Christmas Day", "sourceKey": "12-25", "providerType": "public", "role": "nominal", "path": "GB/WLS"}, "reason": "Weekend nominal occasion is not in this region’s published bank holiday schedule; its substitute day is retained.", "sourceIds": ["gb-gov"]},
-    {"id": "gb-2027-regional-bank-wls-exclude-12-26", "scopeId": "gb-2027-regional-bank-wls", "action": "exclude-from-scope", "before": {"id": "ev1-5a172455c5163484352756f49f1d74650fed7227fc1783dc51396520b885c772", "date": "2027-12-26", "name": "Boxing Day", "sourceKey": "12-26", "providerType": "public", "role": "nominal", "path": "GB/WLS"}, "reason": "Weekend nominal occasion is not in this region’s published bank holiday schedule; its substitute day is retained.", "sourceIds": ["gb-gov"]},
-    {"id": "us-2020-federal-observed-exclude-07-04", "scopeId": "us-2020-federal-observed", "action": "exclude-from-scope", "before": {"id": "ev1-0818da03257e5e83493944654e654a5280332a88807413bd651b583a81d7a32c", "date": "2020-07-04", "name": "Independence Day", "sourceKey": "07-04 and if sunday then next monday if saturday then previous friday", "providerType": "public", "role": "nominal", "path": "US"}, "reason": "Weekend nominal occasion is not the OPM observed workday; retain the historical nominal occasion in the general calendar.", "sourceIds": ["us-opm"]},
-    {"id": "us-2021-federal-observed-exclude-06-19", "scopeId": "us-2021-federal-observed", "action": "exclude-from-scope", "before": {"id": "ev1-2298abd5c39cd88297bed1dec0489e215348947c7bb0178d94b5ce85499978f1", "date": "2021-06-19", "name": "Juneteenth", "sourceKey": "06-19 and if sunday then next monday if saturday then previous friday since 2021", "providerType": "public", "role": "nominal", "path": "US"}, "reason": "Weekend nominal occasion is not the OPM observed workday; retain the historical nominal occasion in the general calendar.", "sourceIds": ["us-opm"]},
-    {"id": "us-2021-federal-observed-exclude-07-04", "scopeId": "us-2021-federal-observed", "action": "exclude-from-scope", "before": {"id": "ev1-92207e19b27fccfbfbbb58e2a52ee7608e8b265efcb96460c0847e30665d9d6d", "date": "2021-07-04", "name": "Independence Day", "sourceKey": "07-04 and if sunday then next monday if saturday then previous friday", "providerType": "public", "role": "nominal", "path": "US"}, "reason": "Weekend nominal occasion is not the OPM observed workday; retain the historical nominal occasion in the general calendar.", "sourceIds": ["us-opm"]},
-    {"id": "us-2021-federal-observed-exclude-12-25", "scopeId": "us-2021-federal-observed", "action": "exclude-from-scope", "before": {"id": "ev1-527e37fd357497a8178ac32e75457e5cdfca16dff375e81f7a3e2fbd7ae501c2", "date": "2021-12-25", "name": "Christmas Day", "sourceKey": "12-25 and if sunday then next monday if saturday then previous friday", "providerType": "public", "role": "nominal", "path": "US"}, "reason": "Weekend nominal occasion is not the OPM observed workday; retain the historical nominal occasion in the general calendar.", "sourceIds": ["us-opm"]},
-    {"id": "us-2026-federal-observed-exclude-07-04", "scopeId": "us-2026-federal-observed", "action": "exclude-from-scope", "before": {"id": "ev1-754cbd43e1c0d9965770d0c156fff6caaf3ea1d5015d0e1595df39a4f6625d3f", "date": "2026-07-04", "name": "Independence Day", "sourceKey": "07-04 and if sunday then next monday if saturday then previous friday", "providerType": "public", "role": "nominal", "path": "US"}, "reason": "Weekend nominal occasion is not the OPM observed workday; retain the historical nominal occasion in the general calendar.", "sourceIds": ["us-opm"]},
-    {"id": "us-2027-federal-observed-exclude-06-19", "scopeId": "us-2027-federal-observed", "action": "exclude-from-scope", "before": {"id": "ev1-4acf8cf50cad57db0c1c7ae2f3222ba23ddf3e4eb05f5478f687a80b9cf32c92", "date": "2027-06-19", "name": "Juneteenth", "sourceKey": "06-19 and if sunday then next monday if saturday then previous friday since 2021", "providerType": "public", "role": "nominal", "path": "US"}, "reason": "Weekend nominal occasion is not the OPM observed workday; retain the historical nominal occasion in the general calendar.", "sourceIds": ["us-opm"]},
-    {"id": "us-2027-federal-observed-exclude-07-04", "scopeId": "us-2027-federal-observed", "action": "exclude-from-scope", "before": {"id": "ev1-6074b806acb20506baed31d7863afbddb8565d8894cb1082582da8ab0b42c11a", "date": "2027-07-04", "name": "Independence Day", "sourceKey": "07-04 and if sunday then next monday if saturday then previous friday", "providerType": "public", "role": "nominal", "path": "US"}, "reason": "Weekend nominal occasion is not the OPM observed workday; retain the historical nominal occasion in the general calendar.", "sourceIds": ["us-opm"]},
-    {"id": "us-2027-federal-observed-exclude-12-25", "scopeId": "us-2027-federal-observed", "action": "exclude-from-scope", "before": {"id": "ev1-9541f26982f4afca7cb34873d67f515e81cee651570fdb06dc24d9f42bc05135", "date": "2027-12-25", "name": "Christmas Day", "sourceKey": "12-25 and if sunday then next monday if saturday then previous friday", "providerType": "public", "role": "nominal", "path": "US"}, "reason": "Weekend nominal occasion is not the OPM observed workday; retain the historical nominal occasion in the general calendar.", "sourceIds": ["us-opm"]},
-    {"id": "au-2026-regional-expansion-qld-exclude-christmas-eve", "scopeId": "au-2026-regional-expansion-qld", "action": "exclude-from-scope", "before": {"id": "ev1-da0199af98c8be03e3a8bb73ef61482585578cd2542631ca08385375177998aa", "date": "2026-12-24", "name": "Christmas Eve", "sourceKey": "12-24 18:00", "providerType": "public", "role": "nominal", "path": "AU/QLD"}, "reason": "Queensland Christmas Eve is a part-day holiday from 18:00 to midnight. Exclude only from the full-day statewide calendar; retain its original identity in extended inventory.", "sourceIds": ["fwo-2026", "qld"]},
-    {"id": "au-2027-regional-expansion-qld-exclude-christmas-eve", "scopeId": "au-2027-regional-expansion-qld", "action": "exclude-from-scope", "before": {"id": "ev1-5bcdeaddd32c6934aeebc0ab610f7d7306b933b3dbbf804465dc732057082a8b", "date": "2027-12-24", "name": "Christmas Eve", "sourceKey": "12-24 18:00", "providerType": "public", "role": "nominal", "path": "AU/QLD"}, "reason": "Queensland Christmas Eve is a part-day holiday from 18:00 to midnight. Exclude only from the full-day statewide calendar; retain its original identity in extended inventory.", "sourceIds": ["fwo-2027", "qld"]},
-    {"id": "au-2027-regional-expansion-tas-add-easter-sunday", "scopeId": "au-2027-regional-expansion-tas", "action": "add-to-scope", "eventKey": "easter-sunday", "after": {"key": "easter-sunday", "date": "2027-03-28", "name": "Easter Sunday", "role": "nominal"}, "reason": "Tasmania statutory holiday law effective 9 October 2026 adds Easter Sunday; apply to 28 March 2027 only in this reviewed scope.", "sourceIds": ["fwo-2027", "tas", "tas-law"]},
-    {"id":"us-2026-md-state-employee-add-election","scopeId":"us-2026-md-state-employee","action":"add-to-scope","eventKey":"election","after":{"key":"election","date":"2026-11-03","name":"Election Day","role":"nominal"},"reason":"The official Maryland state personnel schedule and §9-201 identify statewide general election day as a state employee holiday; the exact regional engine claim is absent.","sourceIds":["md-dbm-2026","md-employee-law","md-observed-law","md-general-law"]},
-    {"id":"us-2026-md-state-employee-exclude-07-04","scopeId":"us-2026-md-state-employee","action":"exclude-from-scope","before":{"id":"ev1-754cbd43e1c0d9965770d0c156fff6caaf3ea1d5015d0e1595df39a4f6625d3f","date":"2026-07-04","name":"Independence Day","sourceKey":"07-04 and if sunday then next monday if saturday then previous friday","providerType":"public","role":"nominal","path":"US/MD"},"reason":"The official employee holiday is observed on the adjacent weekday under §9-204; the nominal date is outside the reviewed observed leave schedule, not a deleted legal holiday or retired UID.","sourceIds":["md-dbm-2026","md-employee-law","md-observed-law","md-general-law"]},
-    {"id":"us-2027-md-state-employee-exclude-06-19","scopeId":"us-2027-md-state-employee","action":"exclude-from-scope","before":{"id":"ev1-4acf8cf50cad57db0c1c7ae2f3222ba23ddf3e4eb05f5478f687a80b9cf32c92","date":"2027-06-19","name":"Juneteenth","sourceKey":"06-19 and if sunday then next monday if saturday then previous friday since 2021","providerType":"public","role":"nominal","path":"US/MD"},"reason":"The official employee holiday is observed on the adjacent weekday under §9-204; the nominal date is outside the reviewed observed leave schedule, not a deleted legal holiday or retired UID.","sourceIds":["md-dbm-2027","md-employee-law","md-observed-law","md-general-law"]},
-    {"id":"us-2027-md-state-employee-exclude-07-04","scopeId":"us-2027-md-state-employee","action":"exclude-from-scope","before":{"id":"ev1-6074b806acb20506baed31d7863afbddb8565d8894cb1082582da8ab0b42c11a","date":"2027-07-04","name":"Independence Day","sourceKey":"07-04 and if sunday then next monday if saturday then previous friday","providerType":"public","role":"nominal","path":"US/MD"},"reason":"The official employee holiday is observed on the adjacent weekday under §9-204; the nominal date is outside the reviewed observed leave schedule, not a deleted legal holiday or retired UID.","sourceIds":["md-dbm-2027","md-employee-law","md-observed-law","md-general-law"]},
-    {"id":"us-2027-md-state-employee-exclude-12-25","scopeId":"us-2027-md-state-employee","action":"exclude-from-scope","before":{"id":"ev1-9541f26982f4afca7cb34873d67f515e81cee651570fdb06dc24d9f42bc05135","date":"2027-12-25","name":"Christmas Day","sourceKey":"12-25 and if sunday then next monday if saturday then previous friday","providerType":"public","role":"nominal","path":"US/MD"},"reason":"The official employee holiday is observed on the adjacent weekday under §9-204; the nominal date is outside the reviewed observed leave schedule, not a deleted legal holiday or retired UID.","sourceIds":["md-dbm-2027","md-employee-law","md-observed-law","md-general-law"]},
-    {"id":"us-2026-nh-statutory-add-columbus","scopeId":"us-2026-nh-statutory","action":"add-to-scope","eventKey":"columbus","after":{"key":"columbus","date":"2026-10-12","name":"Columbus Day","role":"nominal"},"reason":"RSA 288:1 expressly includes Columbus Day on the second Monday in October; no exact US/NH public source claim exists. Add only this reviewed legal scope; do not borrow the national allocation.","sourceIds":["nh-legal-holidays","nh-election-law","nh-election-calendar","us-opm"]},
-    {"id":"us-2026-nh-statutory-exclude-06-19","scopeId":"us-2026-nh-statutory","action":"exclude-from-scope","before":{"id":"ev1-f574bd359494d38dc727c4bff76b5b74d126ccd5d4cabac4062a037c60536b7a","date":"2026-06-19","name":"Juneteenth","sourceKey":"06-19 and if sunday then next monday if saturday then previous friday since 2021","providerType":"public","role":"nominal","path":"US/NH"},"reason":"Outside RSA 288:1 named legal dates or RSA 288:2 Sunday observation; the original federal, sector, or other rule claim and UID remain in raw evidence.","sourceIds":["nh-legal-holidays","nh-election-law","nh-election-calendar","us-opm"]},
-    {"id":"us-2026-nh-statutory-exclude-07-03","scopeId":"us-2026-nh-statutory","action":"exclude-from-scope","before":{"id":"ev1-cc6f7eabb5afab11971b9aa66c77a53a85b2422fe0a3df2e3bacf567c9532cb9","date":"2026-07-03","name":"Independence Day (substitute day)","sourceKey":"07-04 and if sunday then next monday if saturday then previous friday","providerType":"public","role":"substitute","path":"US/NH"},"reason":"Outside RSA 288:1 named legal dates or RSA 288:2 Sunday observation; the original federal, sector, or other rule claim and UID remain in raw evidence.","sourceIds":["nh-legal-holidays","nh-election-law","nh-election-calendar","us-opm"]},
-    {"id":"us-2026-nh-statutory-exclude-11-27","scopeId":"us-2026-nh-statutory","action":"exclude-from-scope","before":{"id":"ev1-ac6d86182ba85a6fa3f5908dc725bce2d432b59bcab022ac12fa27156170e9a4","date":"2026-11-27","name":"Day after Thanksgiving","sourceKey":"friday after 4th thursday in November","providerType":"public","role":"nominal","path":"US/NH"},"reason":"Outside RSA 288:1 named legal dates or RSA 288:2 Sunday observation; the original federal, sector, or other rule claim and UID remain in raw evidence.","sourceIds":["nh-legal-holidays","nh-election-law","nh-election-calendar","us-opm"]},
-    {"id":"us-2026-nh-named-employee-exclude-06-19","scopeId":"us-2026-nh-named-employee","action":"exclude-from-scope","before":{"id":"ev1-f574bd359494d38dc727c4bff76b5b74d126ccd5d4cabac4062a037c60536b7a","date":"2026-06-19","name":"Juneteenth","sourceKey":"06-19 and if sunday then next monday if saturday then previous friday since 2021","providerType":"public","role":"nominal","path":"US/NH"},"reason":"Outside the named Per 1301.02 standard-workweek observed schedule; the original claim and UID remain in raw evidence and may apply under other legal or employer rules.","sourceIds":["nh-personnel-rules","us-opm"]},
-    {"id":"us-2026-nh-named-employee-exclude-07-04","scopeId":"us-2026-nh-named-employee","action":"exclude-from-scope","before":{"id":"ev1-754cbd43e1c0d9965770d0c156fff6caaf3ea1d5015d0e1595df39a4f6625d3f","date":"2026-07-04","name":"Independence Day","sourceKey":"07-04 and if sunday then next monday if saturday then previous friday","providerType":"public","role":"nominal","path":"US/NH"},"reason":"Outside the named Per 1301.02 standard-workweek observed schedule; the original claim and UID remain in raw evidence and may apply under other legal or employer rules.","sourceIds":["nh-personnel-rules","us-opm"]},
-    {"id":"us-2026-nh-named-employee-exclude-11-03","scopeId":"us-2026-nh-named-employee","action":"exclude-from-scope","before":{"id":"ev1-fdb0d7436cde266848dca4d59339af44c2fa3366397f6a884ba91ad05a639d2a","date":"2026-11-03","name":"Election Day","sourceKey":"tuesday after 1st monday in November in even years","providerType":"public","role":"nominal","path":"US/NH"},"reason":"Outside the named Per 1301.02 standard-workweek observed schedule; the original claim and UID remain in raw evidence and may apply under other legal or employer rules.","sourceIds":["nh-personnel-rules","us-opm"]},
-    {"id":"us-2027-nh-statutory-add-columbus","scopeId":"us-2027-nh-statutory","action":"add-to-scope","eventKey":"columbus","after":{"key":"columbus","date":"2027-10-11","name":"Columbus Day","role":"nominal"},"reason":"RSA 288:1 expressly includes Columbus Day on the second Monday in October; no exact US/NH public source claim exists. Add only this reviewed legal scope; do not borrow the national allocation.","sourceIds":["nh-legal-holidays","nh-election-law","us-opm"]},
-    {"id":"us-2027-nh-statutory-exclude-06-18","scopeId":"us-2027-nh-statutory","action":"exclude-from-scope","before":{"id":"ev1-fe85369b56f07ca8ab0064c3bd06d2e1f5d22f30e5db2711c297ffb8dfb74220","date":"2027-06-18","name":"Juneteenth (substitute day)","sourceKey":"06-19 and if sunday then next monday if saturday then previous friday since 2021","providerType":"public","role":"substitute","path":"US/NH"},"reason":"Outside RSA 288:1 named legal dates or RSA 288:2 Sunday observation; the original federal, sector, or other rule claim and UID remain in raw evidence.","sourceIds":["nh-legal-holidays","nh-election-law","us-opm"]},
-    {"id":"us-2027-nh-statutory-exclude-06-19","scopeId":"us-2027-nh-statutory","action":"exclude-from-scope","before":{"id":"ev1-4acf8cf50cad57db0c1c7ae2f3222ba23ddf3e4eb05f5478f687a80b9cf32c92","date":"2027-06-19","name":"Juneteenth","sourceKey":"06-19 and if sunday then next monday if saturday then previous friday since 2021","providerType":"public","role":"nominal","path":"US/NH"},"reason":"Outside RSA 288:1 named legal dates or RSA 288:2 Sunday observation; the original federal, sector, or other rule claim and UID remain in raw evidence.","sourceIds":["nh-legal-holidays","nh-election-law","us-opm"]},
-    {"id":"us-2027-nh-statutory-exclude-11-26","scopeId":"us-2027-nh-statutory","action":"exclude-from-scope","before":{"id":"ev1-486fe2cd2fded3e87618c274f6cb4700979b4d90a4f2d2d5141201e4942373ad","date":"2027-11-26","name":"Day after Thanksgiving","sourceKey":"friday after 4th thursday in November","providerType":"public","role":"nominal","path":"US/NH"},"reason":"Outside RSA 288:1 named legal dates or RSA 288:2 Sunday observation; the original federal, sector, or other rule claim and UID remain in raw evidence.","sourceIds":["nh-legal-holidays","nh-election-law","us-opm"]},
-    {"id":"us-2027-nh-statutory-exclude-12-24","scopeId":"us-2027-nh-statutory","action":"exclude-from-scope","before":{"id":"ev1-5c6aca02ab15f552b1295143c7bb088a1cbbc4fed8e61822d499d0c3eb0b7ced","date":"2027-12-24","name":"Christmas Day (substitute day)","sourceKey":"12-25 and if sunday then next monday if saturday then previous friday","providerType":"public","role":"substitute","path":"US/NH"},"reason":"Outside RSA 288:1 named legal dates or RSA 288:2 Sunday observation; the original federal, sector, or other rule claim and UID remain in raw evidence.","sourceIds":["nh-legal-holidays","nh-election-law","us-opm"]},
-    {"id":"us-2027-nh-statutory-exclude-12-31","scopeId":"us-2027-nh-statutory","action":"exclude-from-scope","before":{"id":"ev1-fb5a6391d32805ef3373fede37b6bc673badca8677c6edea66724afe9dcc1c94","date":"2027-12-31","name":"New Year's Day (substitute day)","sourceKey":"01-01 and if sunday then next monday if saturday then previous friday","providerType":"public","role":"substitute","path":"US/NH"},"reason":"Outside RSA 288:1 named legal dates or RSA 288:2 Sunday observation; the original federal, sector, or other rule claim and UID remain in raw evidence.","sourceIds":["nh-legal-holidays","nh-election-law","us-opm"]},
-    {"id":"us-2027-nh-named-employee-exclude-06-18","scopeId":"us-2027-nh-named-employee","action":"exclude-from-scope","before":{"id":"ev1-fe85369b56f07ca8ab0064c3bd06d2e1f5d22f30e5db2711c297ffb8dfb74220","date":"2027-06-18","name":"Juneteenth (substitute day)","sourceKey":"06-19 and if sunday then next monday if saturday then previous friday since 2021","providerType":"public","role":"substitute","path":"US/NH"},"reason":"Outside the named Per 1301.02 standard-workweek observed schedule; the original claim and UID remain in raw evidence and may apply under other legal or employer rules.","sourceIds":["nh-personnel-rules","us-opm"]},
-    {"id":"us-2027-nh-named-employee-exclude-06-19","scopeId":"us-2027-nh-named-employee","action":"exclude-from-scope","before":{"id":"ev1-4acf8cf50cad57db0c1c7ae2f3222ba23ddf3e4eb05f5478f687a80b9cf32c92","date":"2027-06-19","name":"Juneteenth","sourceKey":"06-19 and if sunday then next monday if saturday then previous friday since 2021","providerType":"public","role":"nominal","path":"US/NH"},"reason":"Outside the named Per 1301.02 standard-workweek observed schedule; the original claim and UID remain in raw evidence and may apply under other legal or employer rules.","sourceIds":["nh-personnel-rules","us-opm"]},
-    {"id":"us-2027-nh-named-employee-exclude-07-04","scopeId":"us-2027-nh-named-employee","action":"exclude-from-scope","before":{"id":"ev1-6074b806acb20506baed31d7863afbddb8565d8894cb1082582da8ab0b42c11a","date":"2027-07-04","name":"Independence Day","sourceKey":"07-04 and if sunday then next monday if saturday then previous friday","providerType":"public","role":"nominal","path":"US/NH"},"reason":"Outside the named Per 1301.02 standard-workweek observed schedule; the original claim and UID remain in raw evidence and may apply under other legal or employer rules.","sourceIds":["nh-personnel-rules","us-opm"]},
-    {"id":"us-2027-nh-named-employee-exclude-12-25","scopeId":"us-2027-nh-named-employee","action":"exclude-from-scope","before":{"id":"ev1-9541f26982f4afca7cb34873d67f515e81cee651570fdb06dc24d9f42bc05135","date":"2027-12-25","name":"Christmas Day","sourceKey":"12-25 and if sunday then next monday if saturday then previous friday","providerType":"public","role":"nominal","path":"US/NH"},"reason":"Outside the named Per 1301.02 standard-workweek observed schedule; the original claim and UID remain in raw evidence and may apply under other legal or employer rules.","sourceIds":["nh-personnel-rules","us-opm"]}
+    {
+      "id": "au-2026-regional-statutory-act-add-anzac-add",
+      "scopeId": "au-2026-regional-statutory-act",
+      "action": "add-to-scope",
+      "eventKey": "anzac-add",
+      "after": {
+        "key": "anzac-add",
+        "date": "2026-04-27",
+        "name": "Additional public holiday for Anzac Day",
+        "role": "additional"
+      },
+      "reason": "Official additional Anzac Day holiday in the named jurisdiction; retain the existing nominal holiday.",
+      "sourceIds": [
+        "au-2026",
+        "au-act-2026-anzac"
+      ]
+    },
+    {
+      "id": "au-2026-regional-statutory-nsw-add-anzac-add",
+      "scopeId": "au-2026-regional-statutory-nsw",
+      "action": "add-to-scope",
+      "eventKey": "anzac-add",
+      "after": {
+        "key": "anzac-add",
+        "date": "2026-04-27",
+        "name": "Additional public holiday for Anzac Day",
+        "role": "additional"
+      },
+      "reason": "Official additional Anzac Day holiday in the named jurisdiction; retain the existing nominal holiday.",
+      "sourceIds": [
+        "au-2026",
+        "au-nsw"
+      ]
+    },
+    {
+      "id": "au-2027-regional-statutory-act-add-anzac-add",
+      "scopeId": "au-2027-regional-statutory-act",
+      "action": "add-to-scope",
+      "eventKey": "anzac-add",
+      "after": {
+        "key": "anzac-add",
+        "date": "2027-04-25",
+        "name": "Additional public holiday for Anzac Day",
+        "role": "additional"
+      },
+      "reason": "Official additional Anzac Day holiday in the named jurisdiction; retain the existing nominal holiday.",
+      "sourceIds": [
+        "au-2027"
+      ]
+    },
+    {
+      "id": "au-2027-regional-statutory-nsw-add-anzac-add",
+      "scopeId": "au-2027-regional-statutory-nsw",
+      "action": "add-to-scope",
+      "eventKey": "anzac-add",
+      "after": {
+        "key": "anzac-add",
+        "date": "2027-04-26",
+        "name": "Additional public holiday for Anzac Day",
+        "role": "additional"
+      },
+      "reason": "Official additional Anzac Day holiday in the named jurisdiction; retain the existing nominal holiday.",
+      "sourceIds": [
+        "au-2027",
+        "au-nsw"
+      ]
+    },
+    {
+      "id": "cn-2024-national-statutory-add-spring-day3",
+      "scopeId": "cn-2024-national-statutory",
+      "action": "add-to-scope",
+      "eventKey": "spring-day3",
+      "after": {
+        "key": "spring-day3",
+        "date": "2024-02-12",
+        "name": "Spring Festival",
+        "role": "nominal"
+      },
+      "reason": "2013 regulation gives the first three lunar days; 2024 notice starts Spring Festival rest on February 10.",
+      "sourceIds": [
+        "cn-law-before",
+        "cn-notice-2024"
+      ]
+    },
+    {
+      "id": "cn-2024-national-statutory-exclude-02-09",
+      "scopeId": "cn-2024-national-statutory",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-a5884a2d0872daeda20df6d878aea7279ff000caabfa661a42ea6e1bb27548bb",
+        "date": "2024-02-09",
+        "name": "Spring Festival",
+        "sourceKey": "chinese 01-0-00",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "CN"
+      },
+      "reason": "2024 regulation does not designate lunar eve a statutory holiday; the notice only encouraged paid annual leave.",
+      "sourceIds": [
+        "cn-law-before",
+        "cn-notice-2024"
+      ]
+    },
+    {
+      "id": "cn-2024-national-statutory-exclude-03-08",
+      "scopeId": "cn-2024-national-statutory",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-17f65f6d7f64c6d717e3c8e794564c41f08aa665d31e2b20964eb2655a6237dd",
+        "date": "2024-03-08",
+        "name": "International Women's Day",
+        "sourceKey": "03-08 12:00",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "CN"
+      },
+      "reason": "Article 3 is a partial-population entitlement, not an all-citizen statutory holiday; retain the underlying observance.",
+      "sourceIds": [
+        "cn-law-before",
+        "cn-notice-2024"
+      ]
+    },
+    {
+      "id": "cn-2024-national-statutory-exclude-05-04",
+      "scopeId": "cn-2024-national-statutory",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-cff170cb67d93e05c53e839f4952967f96cf1f67ab8e9ec533ca73c1928ec21c",
+        "date": "2024-05-04",
+        "name": "Youth Day",
+        "sourceKey": "05-04 12:00",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "CN"
+      },
+      "reason": "Article 3 is a partial-population entitlement, not an all-citizen statutory holiday; retain the underlying observance.",
+      "sourceIds": [
+        "cn-law-before",
+        "cn-notice-2024"
+      ]
+    },
+    {
+      "id": "cn-2024-national-statutory-exclude-06-01",
+      "scopeId": "cn-2024-national-statutory",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-2f86adf3385f23af4886781966dbb1ab084194185f54a7559caedae607866357",
+        "date": "2024-06-01",
+        "name": "Children's Day",
+        "sourceKey": "06-01",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "CN"
+      },
+      "reason": "Article 3 is a partial-population entitlement, not an all-citizen statutory holiday; retain the underlying observance.",
+      "sourceIds": [
+        "cn-law-before",
+        "cn-notice-2024"
+      ]
+    },
+    {
+      "id": "cn-2024-national-statutory-exclude-08-01",
+      "scopeId": "cn-2024-national-statutory",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-fb4dfd4cc17374e121ea15bf97c0876b6e59588efc08049e8581ecd5e9b8a45b",
+        "date": "2024-08-01",
+        "name": "Army Day",
+        "sourceKey": "08-01 12:00",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "CN"
+      },
+      "reason": "Article 3 is a partial-population entitlement, not an all-citizen statutory holiday; retain the underlying observance.",
+      "sourceIds": [
+        "cn-law-before",
+        "cn-notice-2024"
+      ]
+    },
+    {
+      "id": "cn-2026-national-statutory-add-spring-day3",
+      "scopeId": "cn-2026-national-statutory",
+      "action": "add-to-scope",
+      "eventKey": "spring-day3",
+      "after": {
+        "key": "spring-day3",
+        "date": "2026-02-19",
+        "name": "Spring Festival",
+        "role": "nominal"
+      },
+      "reason": "Order 795 gives lunar eve and days 1–3 from 2025; add the missing third lunar day.",
+      "sourceIds": [
+        "cn-law-2025",
+        "cn-notice-2026",
+        "cn-statutory-2026"
+      ]
+    },
+    {
+      "id": "cn-2026-national-statutory-add-labor-2",
+      "scopeId": "cn-2026-national-statutory",
+      "action": "add-to-scope",
+      "eventKey": "labor-2",
+      "after": {
+        "key": "labor-2",
+        "date": "2026-05-02",
+        "name": "Labour Day",
+        "role": "nominal"
+      },
+      "reason": "Order 795 adds May 2 from 2025; annual schedule confirms the dates.",
+      "sourceIds": [
+        "cn-law-2025",
+        "cn-notice-2026",
+        "cn-statutory-2026"
+      ]
+    },
+    {
+      "id": "cn-2026-national-statutory-exclude-03-08",
+      "scopeId": "cn-2026-national-statutory",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-1418ba10a5a7f499c33af24fecc43617dd70537e701ee27bc04dbd17ca65fd5d",
+        "date": "2026-03-08",
+        "name": "International Women's Day",
+        "sourceKey": "03-08 12:00",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "CN"
+      },
+      "reason": "Article 3 is a partial-population entitlement, not an all-citizen statutory holiday; retain the underlying observance.",
+      "sourceIds": [
+        "cn-law-2025",
+        "cn-notice-2026",
+        "cn-statutory-2026"
+      ]
+    },
+    {
+      "id": "cn-2026-national-statutory-exclude-05-04",
+      "scopeId": "cn-2026-national-statutory",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-fb04e278ee099388b0ea695714066b93ed8c5204cbb1c7df0436b72483417a10",
+        "date": "2026-05-04",
+        "name": "Youth Day",
+        "sourceKey": "05-04 12:00",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "CN"
+      },
+      "reason": "Article 3 is a partial-population entitlement, not an all-citizen statutory holiday; retain the underlying observance.",
+      "sourceIds": [
+        "cn-law-2025",
+        "cn-notice-2026",
+        "cn-statutory-2026"
+      ]
+    },
+    {
+      "id": "cn-2026-national-statutory-exclude-06-01",
+      "scopeId": "cn-2026-national-statutory",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-31099d93369a114fe30742b54e37dc657764c7d17a816ce01137ada30be0d3a2",
+        "date": "2026-06-01",
+        "name": "Children's Day",
+        "sourceKey": "06-01",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "CN"
+      },
+      "reason": "Article 3 is a partial-population entitlement, not an all-citizen statutory holiday; retain the underlying observance.",
+      "sourceIds": [
+        "cn-law-2025",
+        "cn-notice-2026",
+        "cn-statutory-2026"
+      ]
+    },
+    {
+      "id": "cn-2026-national-statutory-exclude-08-01",
+      "scopeId": "cn-2026-national-statutory",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-df1f35008d789763fa0ce7e7fadc04eb6dc8b7ba5ba6ae2c419e1774e5909a3e",
+        "date": "2026-08-01",
+        "name": "Army Day",
+        "sourceKey": "08-01 12:00",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "CN"
+      },
+      "reason": "Article 3 is a partial-population entitlement, not an all-citizen statutory holiday; retain the underlying observance.",
+      "sourceIds": [
+        "cn-law-2025",
+        "cn-notice-2026",
+        "cn-statutory-2026"
+      ]
+    },
+    {
+      "id": "cn-2027-national-statutory-add-spring-day3",
+      "scopeId": "cn-2027-national-statutory",
+      "action": "add-to-scope",
+      "eventKey": "spring-day3",
+      "after": {
+        "key": "spring-day3",
+        "date": "2027-02-08",
+        "name": "Spring Festival",
+        "role": "nominal"
+      },
+      "reason": "Order 795 gives lunar eve and days 1–3 from 2025; add the missing third lunar day.",
+      "sourceIds": [
+        "cn-law-2025",
+        "cn-notice-2027",
+        "cn-hko-2027"
+      ]
+    },
+    {
+      "id": "cn-2027-national-statutory-add-labor-2",
+      "scopeId": "cn-2027-national-statutory",
+      "action": "add-to-scope",
+      "eventKey": "labor-2",
+      "after": {
+        "key": "labor-2",
+        "date": "2027-05-02",
+        "name": "Labour Day",
+        "role": "nominal"
+      },
+      "reason": "Order 795 adds May 2 from 2025; annual schedule confirms the dates.",
+      "sourceIds": [
+        "cn-law-2025",
+        "cn-notice-2027",
+        "cn-hko-2027"
+      ]
+    },
+    {
+      "id": "cn-2027-national-statutory-exclude-03-08",
+      "scopeId": "cn-2027-national-statutory",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-73327ff3e4745cc53033dba411136aaf6a5bc61033ed6a612318baedc6dec0ab",
+        "date": "2027-03-08",
+        "name": "International Women's Day",
+        "sourceKey": "03-08 12:00",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "CN"
+      },
+      "reason": "Article 3 is a partial-population entitlement, not an all-citizen statutory holiday; retain the underlying observance.",
+      "sourceIds": [
+        "cn-law-2025",
+        "cn-notice-2027",
+        "cn-hko-2027"
+      ]
+    },
+    {
+      "id": "cn-2027-national-statutory-exclude-05-04",
+      "scopeId": "cn-2027-national-statutory",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-dad3fa4e57c94e25581cded11c1d5155cd0604a14ff1b2b9912f5229f0f39030",
+        "date": "2027-05-04",
+        "name": "Youth Day",
+        "sourceKey": "05-04 12:00",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "CN"
+      },
+      "reason": "Article 3 is a partial-population entitlement, not an all-citizen statutory holiday; retain the underlying observance.",
+      "sourceIds": [
+        "cn-law-2025",
+        "cn-notice-2027",
+        "cn-hko-2027"
+      ]
+    },
+    {
+      "id": "cn-2027-national-statutory-exclude-06-01",
+      "scopeId": "cn-2027-national-statutory",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-e32f5cc47ac1b33b7b60077a2e6d883f6a014484c84bd10bdda4e1dec5adbdea",
+        "date": "2027-06-01",
+        "name": "Children's Day",
+        "sourceKey": "06-01",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "CN"
+      },
+      "reason": "Article 3 is a partial-population entitlement, not an all-citizen statutory holiday; retain the underlying observance.",
+      "sourceIds": [
+        "cn-law-2025",
+        "cn-notice-2027",
+        "cn-hko-2027"
+      ]
+    },
+    {
+      "id": "cn-2027-national-statutory-exclude-08-01",
+      "scopeId": "cn-2027-national-statutory",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-0fe5c58c5a28818bb701706947fe0da32dba3038e21079a2c0378f4f2fa60188",
+        "date": "2027-08-01",
+        "name": "Army Day",
+        "sourceKey": "08-01 12:00",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "CN"
+      },
+      "reason": "Article 3 is a partial-population entitlement, not an all-citizen statutory holiday; retain the underlying observance.",
+      "sourceIds": [
+        "cn-law-2025",
+        "cn-notice-2027",
+        "cn-hko-2027"
+      ]
+    },
+    {
+      "id": "gb-2023-regional-bank-eng-exclude-01-01",
+      "scopeId": "gb-2023-regional-bank-eng",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-39addba7c1afdf0291d8e88759bbaf72901d0681aeace5c8221affcb06c235f1",
+        "date": "2023-01-01",
+        "name": "New Year's Day",
+        "sourceKey": "01-01",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "GB/ENG"
+      },
+      "reason": "Weekend nominal occasion is not in this region’s published bank holiday schedule; its substitute day is retained.",
+      "sourceIds": [
+        "gb-gov"
+      ]
+    },
+    {
+      "id": "gb-2026-regional-bank-eng-exclude-12-26",
+      "scopeId": "gb-2026-regional-bank-eng",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-454695165fc646706b62b941b609387dd4946e6e80d5561b70846d5a448d68cb",
+        "date": "2026-12-26",
+        "name": "Boxing Day",
+        "sourceKey": "12-26",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "GB/ENG"
+      },
+      "reason": "Weekend nominal occasion is not in this region’s published bank holiday schedule; its substitute day is retained.",
+      "sourceIds": [
+        "gb-gov"
+      ]
+    },
+    {
+      "id": "gb-2026-regional-bank-nir-exclude-07-12",
+      "scopeId": "gb-2026-regional-bank-nir",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-5dfbc90e96ef83f96e22ccba94f48d348d52c317a7cb60128ffffab1f5f62803",
+        "date": "2026-07-12",
+        "name": "Battle of the Boyne, Orangemen’s Day",
+        "sourceKey": "07-12",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "GB/NIR"
+      },
+      "reason": "Weekend nominal occasion is not in this region’s published bank holiday schedule; its substitute day is retained.",
+      "sourceIds": [
+        "gb-gov"
+      ]
+    },
+    {
+      "id": "gb-2026-regional-bank-nir-exclude-12-26",
+      "scopeId": "gb-2026-regional-bank-nir",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-454695165fc646706b62b941b609387dd4946e6e80d5561b70846d5a448d68cb",
+        "date": "2026-12-26",
+        "name": "Boxing Day",
+        "sourceKey": "12-26",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "GB/NIR"
+      },
+      "reason": "Weekend nominal occasion is not in this region’s published bank holiday schedule; its substitute day is retained.",
+      "sourceIds": [
+        "gb-gov"
+      ]
+    },
+    {
+      "id": "gb-2026-regional-bank-sct-add-world-cup",
+      "scopeId": "gb-2026-regional-bank-sct",
+      "action": "add-to-scope",
+      "eventKey": "world-cup",
+      "after": {
+        "key": "world-cup",
+        "date": "2026-06-15",
+        "name": "World Cup bank holiday",
+        "role": "one-off"
+      },
+      "reason": "Special Scottish bank holiday by royal proclamation on 15 June 2026; not a holiday of other UK regions.",
+      "sourceIds": [
+        "gb-gov",
+        "gb-scot-2026",
+        "gb-scot-proclamation"
+      ]
+    },
+    {
+      "id": "gb-2026-regional-bank-sct-exclude-04-06",
+      "scopeId": "gb-2026-regional-bank-sct",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-a9a2afba48d1a4a406eb77e98b42430e6c2518157494a27b25ca4f791558257d",
+        "date": "2026-04-06",
+        "name": "Easter Monday",
+        "sourceKey": "easter 1",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "GB/SCT"
+      },
+      "reason": "Not a Scottish national bank holiday in the official schedule; do not remove local or cultural observances.",
+      "sourceIds": [
+        "gb-gov",
+        "gb-scot-2026",
+        "gb-scot-proclamation"
+      ]
+    },
+    {
+      "id": "gb-2026-regional-bank-sct-exclude-12-26",
+      "scopeId": "gb-2026-regional-bank-sct",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-454695165fc646706b62b941b609387dd4946e6e80d5561b70846d5a448d68cb",
+        "date": "2026-12-26",
+        "name": "Boxing Day",
+        "sourceKey": "12-26",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "GB/SCT"
+      },
+      "reason": "Weekend nominal occasion is not in this region’s published bank holiday schedule; its substitute day is retained.",
+      "sourceIds": [
+        "gb-gov",
+        "gb-scot-2026",
+        "gb-scot-proclamation"
+      ]
+    },
+    {
+      "id": "gb-2026-regional-bank-wls-exclude-12-26",
+      "scopeId": "gb-2026-regional-bank-wls",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-454695165fc646706b62b941b609387dd4946e6e80d5561b70846d5a448d68cb",
+        "date": "2026-12-26",
+        "name": "Boxing Day",
+        "sourceKey": "12-26",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "GB/WLS"
+      },
+      "reason": "Weekend nominal occasion is not in this region’s published bank holiday schedule; its substitute day is retained.",
+      "sourceIds": [
+        "gb-gov"
+      ]
+    },
+    {
+      "id": "gb-2027-regional-bank-eng-exclude-12-25",
+      "scopeId": "gb-2027-regional-bank-eng",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-9709d6620ef11bce78d29f6c7dd0b9478e72093c7fcc5032a27b54faba5185a9",
+        "date": "2027-12-25",
+        "name": "Christmas Day",
+        "sourceKey": "12-25",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "GB/ENG"
+      },
+      "reason": "Weekend nominal occasion is not in this region’s published bank holiday schedule; its substitute day is retained.",
+      "sourceIds": [
+        "gb-gov"
+      ]
+    },
+    {
+      "id": "gb-2027-regional-bank-eng-exclude-12-26",
+      "scopeId": "gb-2027-regional-bank-eng",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-5a172455c5163484352756f49f1d74650fed7227fc1783dc51396520b885c772",
+        "date": "2027-12-26",
+        "name": "Boxing Day",
+        "sourceKey": "12-26",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "GB/ENG"
+      },
+      "reason": "Weekend nominal occasion is not in this region’s published bank holiday schedule; its substitute day is retained.",
+      "sourceIds": [
+        "gb-gov"
+      ]
+    },
+    {
+      "id": "gb-2027-regional-bank-nir-exclude-12-25",
+      "scopeId": "gb-2027-regional-bank-nir",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-9709d6620ef11bce78d29f6c7dd0b9478e72093c7fcc5032a27b54faba5185a9",
+        "date": "2027-12-25",
+        "name": "Christmas Day",
+        "sourceKey": "12-25",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "GB/NIR"
+      },
+      "reason": "Weekend nominal occasion is not in this region’s published bank holiday schedule; its substitute day is retained.",
+      "sourceIds": [
+        "gb-gov"
+      ]
+    },
+    {
+      "id": "gb-2027-regional-bank-nir-exclude-12-26",
+      "scopeId": "gb-2027-regional-bank-nir",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-5a172455c5163484352756f49f1d74650fed7227fc1783dc51396520b885c772",
+        "date": "2027-12-26",
+        "name": "Boxing Day",
+        "sourceKey": "12-26",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "GB/NIR"
+      },
+      "reason": "Weekend nominal occasion is not in this region’s published bank holiday schedule; its substitute day is retained.",
+      "sourceIds": [
+        "gb-gov"
+      ]
+    },
+    {
+      "id": "gb-2027-regional-bank-sct-exclude-01-02",
+      "scopeId": "gb-2027-regional-bank-sct",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-f326760fc4fedb7a6a11c489ad1ba1ee2a06936209209f22e77ef36e85f02b4a",
+        "date": "2027-01-02",
+        "name": "January 2nd",
+        "sourceKey": "01-02",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "GB/SCT"
+      },
+      "reason": "Weekend nominal occasion is not in this region’s published bank holiday schedule; its substitute day is retained.",
+      "sourceIds": [
+        "gb-gov"
+      ]
+    },
+    {
+      "id": "gb-2027-regional-bank-sct-exclude-03-29",
+      "scopeId": "gb-2027-regional-bank-sct",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-a7e99232e9496e4a850ff8db122a8aa205fc48fb652fe9367c485220607443a6",
+        "date": "2027-03-29",
+        "name": "Easter Monday",
+        "sourceKey": "easter 1",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "GB/SCT"
+      },
+      "reason": "Not a Scottish national bank holiday in the official schedule; do not remove local or cultural observances.",
+      "sourceIds": [
+        "gb-gov"
+      ]
+    },
+    {
+      "id": "gb-2027-regional-bank-sct-exclude-12-25",
+      "scopeId": "gb-2027-regional-bank-sct",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-9709d6620ef11bce78d29f6c7dd0b9478e72093c7fcc5032a27b54faba5185a9",
+        "date": "2027-12-25",
+        "name": "Christmas Day",
+        "sourceKey": "12-25",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "GB/SCT"
+      },
+      "reason": "Weekend nominal occasion is not in this region’s published bank holiday schedule; its substitute day is retained.",
+      "sourceIds": [
+        "gb-gov"
+      ]
+    },
+    {
+      "id": "gb-2027-regional-bank-sct-exclude-12-26",
+      "scopeId": "gb-2027-regional-bank-sct",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-5a172455c5163484352756f49f1d74650fed7227fc1783dc51396520b885c772",
+        "date": "2027-12-26",
+        "name": "Boxing Day",
+        "sourceKey": "12-26",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "GB/SCT"
+      },
+      "reason": "Weekend nominal occasion is not in this region’s published bank holiday schedule; its substitute day is retained.",
+      "sourceIds": [
+        "gb-gov"
+      ]
+    },
+    {
+      "id": "gb-2027-regional-bank-wls-exclude-12-25",
+      "scopeId": "gb-2027-regional-bank-wls",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-9709d6620ef11bce78d29f6c7dd0b9478e72093c7fcc5032a27b54faba5185a9",
+        "date": "2027-12-25",
+        "name": "Christmas Day",
+        "sourceKey": "12-25",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "GB/WLS"
+      },
+      "reason": "Weekend nominal occasion is not in this region’s published bank holiday schedule; its substitute day is retained.",
+      "sourceIds": [
+        "gb-gov"
+      ]
+    },
+    {
+      "id": "gb-2027-regional-bank-wls-exclude-12-26",
+      "scopeId": "gb-2027-regional-bank-wls",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-5a172455c5163484352756f49f1d74650fed7227fc1783dc51396520b885c772",
+        "date": "2027-12-26",
+        "name": "Boxing Day",
+        "sourceKey": "12-26",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "GB/WLS"
+      },
+      "reason": "Weekend nominal occasion is not in this region’s published bank holiday schedule; its substitute day is retained.",
+      "sourceIds": [
+        "gb-gov"
+      ]
+    },
+    {
+      "id": "us-2020-federal-observed-exclude-07-04",
+      "scopeId": "us-2020-federal-observed",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-0818da03257e5e83493944654e654a5280332a88807413bd651b583a81d7a32c",
+        "date": "2020-07-04",
+        "name": "Independence Day",
+        "sourceKey": "07-04 and if sunday then next monday if saturday then previous friday",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "US"
+      },
+      "reason": "Weekend nominal occasion is not the OPM observed workday; retain the historical nominal occasion in the general calendar.",
+      "sourceIds": [
+        "us-opm"
+      ]
+    },
+    {
+      "id": "us-2021-federal-observed-exclude-06-19",
+      "scopeId": "us-2021-federal-observed",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-2298abd5c39cd88297bed1dec0489e215348947c7bb0178d94b5ce85499978f1",
+        "date": "2021-06-19",
+        "name": "Juneteenth",
+        "sourceKey": "06-19 and if sunday then next monday if saturday then previous friday since 2021",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "US"
+      },
+      "reason": "Weekend nominal occasion is not the OPM observed workday; retain the historical nominal occasion in the general calendar.",
+      "sourceIds": [
+        "us-opm"
+      ]
+    },
+    {
+      "id": "us-2021-federal-observed-exclude-07-04",
+      "scopeId": "us-2021-federal-observed",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-92207e19b27fccfbfbbb58e2a52ee7608e8b265efcb96460c0847e30665d9d6d",
+        "date": "2021-07-04",
+        "name": "Independence Day",
+        "sourceKey": "07-04 and if sunday then next monday if saturday then previous friday",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "US"
+      },
+      "reason": "Weekend nominal occasion is not the OPM observed workday; retain the historical nominal occasion in the general calendar.",
+      "sourceIds": [
+        "us-opm"
+      ]
+    },
+    {
+      "id": "us-2021-federal-observed-exclude-12-25",
+      "scopeId": "us-2021-federal-observed",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-527e37fd357497a8178ac32e75457e5cdfca16dff375e81f7a3e2fbd7ae501c2",
+        "date": "2021-12-25",
+        "name": "Christmas Day",
+        "sourceKey": "12-25 and if sunday then next monday if saturday then previous friday",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "US"
+      },
+      "reason": "Weekend nominal occasion is not the OPM observed workday; retain the historical nominal occasion in the general calendar.",
+      "sourceIds": [
+        "us-opm"
+      ]
+    },
+    {
+      "id": "us-2026-federal-observed-exclude-07-04",
+      "scopeId": "us-2026-federal-observed",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-754cbd43e1c0d9965770d0c156fff6caaf3ea1d5015d0e1595df39a4f6625d3f",
+        "date": "2026-07-04",
+        "name": "Independence Day",
+        "sourceKey": "07-04 and if sunday then next monday if saturday then previous friday",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "US"
+      },
+      "reason": "Weekend nominal occasion is not the OPM observed workday; retain the historical nominal occasion in the general calendar.",
+      "sourceIds": [
+        "us-opm"
+      ]
+    },
+    {
+      "id": "us-2027-federal-observed-exclude-06-19",
+      "scopeId": "us-2027-federal-observed",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-4acf8cf50cad57db0c1c7ae2f3222ba23ddf3e4eb05f5478f687a80b9cf32c92",
+        "date": "2027-06-19",
+        "name": "Juneteenth",
+        "sourceKey": "06-19 and if sunday then next monday if saturday then previous friday since 2021",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "US"
+      },
+      "reason": "Weekend nominal occasion is not the OPM observed workday; retain the historical nominal occasion in the general calendar.",
+      "sourceIds": [
+        "us-opm"
+      ]
+    },
+    {
+      "id": "us-2027-federal-observed-exclude-07-04",
+      "scopeId": "us-2027-federal-observed",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-6074b806acb20506baed31d7863afbddb8565d8894cb1082582da8ab0b42c11a",
+        "date": "2027-07-04",
+        "name": "Independence Day",
+        "sourceKey": "07-04 and if sunday then next monday if saturday then previous friday",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "US"
+      },
+      "reason": "Weekend nominal occasion is not the OPM observed workday; retain the historical nominal occasion in the general calendar.",
+      "sourceIds": [
+        "us-opm"
+      ]
+    },
+    {
+      "id": "us-2027-federal-observed-exclude-12-25",
+      "scopeId": "us-2027-federal-observed",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-9541f26982f4afca7cb34873d67f515e81cee651570fdb06dc24d9f42bc05135",
+        "date": "2027-12-25",
+        "name": "Christmas Day",
+        "sourceKey": "12-25 and if sunday then next monday if saturday then previous friday",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "US"
+      },
+      "reason": "Weekend nominal occasion is not the OPM observed workday; retain the historical nominal occasion in the general calendar.",
+      "sourceIds": [
+        "us-opm"
+      ]
+    },
+    {
+      "id": "au-2026-regional-expansion-qld-exclude-christmas-eve",
+      "scopeId": "au-2026-regional-expansion-qld",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-da0199af98c8be03e3a8bb73ef61482585578cd2542631ca08385375177998aa",
+        "date": "2026-12-24",
+        "name": "Christmas Eve",
+        "sourceKey": "12-24 18:00",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "AU/QLD"
+      },
+      "reason": "Queensland Christmas Eve is a part-day holiday from 18:00 to midnight. Exclude only from the full-day statewide calendar; retain its original identity in extended inventory.",
+      "sourceIds": [
+        "fwo-2026",
+        "qld"
+      ]
+    },
+    {
+      "id": "au-2027-regional-expansion-qld-exclude-christmas-eve",
+      "scopeId": "au-2027-regional-expansion-qld",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-5bcdeaddd32c6934aeebc0ab610f7d7306b933b3dbbf804465dc732057082a8b",
+        "date": "2027-12-24",
+        "name": "Christmas Eve",
+        "sourceKey": "12-24 18:00",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "AU/QLD"
+      },
+      "reason": "Queensland Christmas Eve is a part-day holiday from 18:00 to midnight. Exclude only from the full-day statewide calendar; retain its original identity in extended inventory.",
+      "sourceIds": [
+        "fwo-2027",
+        "qld"
+      ]
+    },
+    {
+      "id": "au-2027-regional-expansion-tas-add-easter-sunday",
+      "scopeId": "au-2027-regional-expansion-tas",
+      "action": "add-to-scope",
+      "eventKey": "easter-sunday",
+      "after": {
+        "key": "easter-sunday",
+        "date": "2027-03-28",
+        "name": "Easter Sunday",
+        "role": "nominal"
+      },
+      "reason": "Tasmania statutory holiday law effective 9 October 2026 adds Easter Sunday; apply to 28 March 2027 only in this reviewed scope.",
+      "sourceIds": [
+        "fwo-2027",
+        "tas",
+        "tas-law"
+      ]
+    },
+    {
+      "id": "us-2026-md-state-employee-add-election",
+      "scopeId": "us-2026-md-state-employee",
+      "action": "add-to-scope",
+      "eventKey": "election",
+      "after": {
+        "key": "election",
+        "date": "2026-11-03",
+        "name": "Election Day",
+        "role": "nominal"
+      },
+      "reason": "The official Maryland state personnel schedule and §9-201 identify statewide general election day as a state employee holiday; the exact regional engine claim is absent.",
+      "sourceIds": [
+        "md-dbm-2026",
+        "md-employee-law",
+        "md-observed-law",
+        "md-general-law"
+      ]
+    },
+    {
+      "id": "us-2026-md-state-employee-exclude-07-04",
+      "scopeId": "us-2026-md-state-employee",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-754cbd43e1c0d9965770d0c156fff6caaf3ea1d5015d0e1595df39a4f6625d3f",
+        "date": "2026-07-04",
+        "name": "Independence Day",
+        "sourceKey": "07-04 and if sunday then next monday if saturday then previous friday",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "US/MD"
+      },
+      "reason": "The official employee holiday is observed on the adjacent weekday under §9-204; the nominal date is outside the reviewed observed leave schedule, not a deleted legal holiday or retired UID.",
+      "sourceIds": [
+        "md-dbm-2026",
+        "md-employee-law",
+        "md-observed-law",
+        "md-general-law"
+      ]
+    },
+    {
+      "id": "us-2027-md-state-employee-exclude-06-19",
+      "scopeId": "us-2027-md-state-employee",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-4acf8cf50cad57db0c1c7ae2f3222ba23ddf3e4eb05f5478f687a80b9cf32c92",
+        "date": "2027-06-19",
+        "name": "Juneteenth",
+        "sourceKey": "06-19 and if sunday then next monday if saturday then previous friday since 2021",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "US/MD"
+      },
+      "reason": "The official employee holiday is observed on the adjacent weekday under §9-204; the nominal date is outside the reviewed observed leave schedule, not a deleted legal holiday or retired UID.",
+      "sourceIds": [
+        "md-dbm-2027",
+        "md-employee-law",
+        "md-observed-law",
+        "md-general-law"
+      ]
+    },
+    {
+      "id": "us-2027-md-state-employee-exclude-07-04",
+      "scopeId": "us-2027-md-state-employee",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-6074b806acb20506baed31d7863afbddb8565d8894cb1082582da8ab0b42c11a",
+        "date": "2027-07-04",
+        "name": "Independence Day",
+        "sourceKey": "07-04 and if sunday then next monday if saturday then previous friday",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "US/MD"
+      },
+      "reason": "The official employee holiday is observed on the adjacent weekday under §9-204; the nominal date is outside the reviewed observed leave schedule, not a deleted legal holiday or retired UID.",
+      "sourceIds": [
+        "md-dbm-2027",
+        "md-employee-law",
+        "md-observed-law",
+        "md-general-law"
+      ]
+    },
+    {
+      "id": "us-2027-md-state-employee-exclude-12-25",
+      "scopeId": "us-2027-md-state-employee",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-9541f26982f4afca7cb34873d67f515e81cee651570fdb06dc24d9f42bc05135",
+        "date": "2027-12-25",
+        "name": "Christmas Day",
+        "sourceKey": "12-25 and if sunday then next monday if saturday then previous friday",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "US/MD"
+      },
+      "reason": "The official employee holiday is observed on the adjacent weekday under §9-204; the nominal date is outside the reviewed observed leave schedule, not a deleted legal holiday or retired UID.",
+      "sourceIds": [
+        "md-dbm-2027",
+        "md-employee-law",
+        "md-observed-law",
+        "md-general-law"
+      ]
+    },
+    {
+      "id": "us-2026-nh-statutory-add-columbus",
+      "scopeId": "us-2026-nh-statutory",
+      "action": "add-to-scope",
+      "eventKey": "columbus",
+      "after": {
+        "key": "columbus",
+        "date": "2026-10-12",
+        "name": "Columbus Day",
+        "role": "nominal"
+      },
+      "reason": "RSA 288:1 expressly includes Columbus Day on the second Monday in October; no exact US/NH public source claim exists. Add only this reviewed legal scope; do not borrow the national allocation.",
+      "sourceIds": [
+        "nh-legal-holidays",
+        "nh-election-law",
+        "nh-election-calendar",
+        "us-opm"
+      ]
+    },
+    {
+      "id": "us-2026-nh-statutory-exclude-06-19",
+      "scopeId": "us-2026-nh-statutory",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-f574bd359494d38dc727c4bff76b5b74d126ccd5d4cabac4062a037c60536b7a",
+        "date": "2026-06-19",
+        "name": "Juneteenth",
+        "sourceKey": "06-19 and if sunday then next monday if saturday then previous friday since 2021",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "US/NH"
+      },
+      "reason": "Outside RSA 288:1 named legal dates or RSA 288:2 Sunday observation; the original federal, sector, or other rule claim and UID remain in raw evidence.",
+      "sourceIds": [
+        "nh-legal-holidays",
+        "nh-election-law",
+        "nh-election-calendar",
+        "us-opm"
+      ]
+    },
+    {
+      "id": "us-2026-nh-statutory-exclude-07-03",
+      "scopeId": "us-2026-nh-statutory",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-cc6f7eabb5afab11971b9aa66c77a53a85b2422fe0a3df2e3bacf567c9532cb9",
+        "date": "2026-07-03",
+        "name": "Independence Day (substitute day)",
+        "sourceKey": "07-04 and if sunday then next monday if saturday then previous friday",
+        "providerType": "public",
+        "role": "substitute",
+        "path": "US/NH"
+      },
+      "reason": "Outside RSA 288:1 named legal dates or RSA 288:2 Sunday observation; the original federal, sector, or other rule claim and UID remain in raw evidence.",
+      "sourceIds": [
+        "nh-legal-holidays",
+        "nh-election-law",
+        "nh-election-calendar",
+        "us-opm"
+      ]
+    },
+    {
+      "id": "us-2026-nh-statutory-exclude-11-27",
+      "scopeId": "us-2026-nh-statutory",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-ac6d86182ba85a6fa3f5908dc725bce2d432b59bcab022ac12fa27156170e9a4",
+        "date": "2026-11-27",
+        "name": "Day after Thanksgiving",
+        "sourceKey": "friday after 4th thursday in November",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "US/NH"
+      },
+      "reason": "Outside RSA 288:1 named legal dates or RSA 288:2 Sunday observation; the original federal, sector, or other rule claim and UID remain in raw evidence.",
+      "sourceIds": [
+        "nh-legal-holidays",
+        "nh-election-law",
+        "nh-election-calendar",
+        "us-opm"
+      ]
+    },
+    {
+      "id": "us-2026-nh-named-employee-exclude-06-19",
+      "scopeId": "us-2026-nh-named-employee",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-f574bd359494d38dc727c4bff76b5b74d126ccd5d4cabac4062a037c60536b7a",
+        "date": "2026-06-19",
+        "name": "Juneteenth",
+        "sourceKey": "06-19 and if sunday then next monday if saturday then previous friday since 2021",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "US/NH"
+      },
+      "reason": "Outside the named Per 1301.02 standard-workweek observed schedule; the original claim and UID remain in raw evidence and may apply under other legal or employer rules.",
+      "sourceIds": [
+        "nh-personnel-rules",
+        "us-opm"
+      ]
+    },
+    {
+      "id": "us-2026-nh-named-employee-exclude-07-04",
+      "scopeId": "us-2026-nh-named-employee",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-754cbd43e1c0d9965770d0c156fff6caaf3ea1d5015d0e1595df39a4f6625d3f",
+        "date": "2026-07-04",
+        "name": "Independence Day",
+        "sourceKey": "07-04 and if sunday then next monday if saturday then previous friday",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "US/NH"
+      },
+      "reason": "Outside the named Per 1301.02 standard-workweek observed schedule; the original claim and UID remain in raw evidence and may apply under other legal or employer rules.",
+      "sourceIds": [
+        "nh-personnel-rules",
+        "us-opm"
+      ]
+    },
+    {
+      "id": "us-2026-nh-named-employee-exclude-11-03",
+      "scopeId": "us-2026-nh-named-employee",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-fdb0d7436cde266848dca4d59339af44c2fa3366397f6a884ba91ad05a639d2a",
+        "date": "2026-11-03",
+        "name": "Election Day",
+        "sourceKey": "tuesday after 1st monday in November in even years",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "US/NH"
+      },
+      "reason": "Outside the named Per 1301.02 standard-workweek observed schedule; the original claim and UID remain in raw evidence and may apply under other legal or employer rules.",
+      "sourceIds": [
+        "nh-personnel-rules",
+        "us-opm"
+      ]
+    },
+    {
+      "id": "us-2027-nh-statutory-add-columbus",
+      "scopeId": "us-2027-nh-statutory",
+      "action": "add-to-scope",
+      "eventKey": "columbus",
+      "after": {
+        "key": "columbus",
+        "date": "2027-10-11",
+        "name": "Columbus Day",
+        "role": "nominal"
+      },
+      "reason": "RSA 288:1 expressly includes Columbus Day on the second Monday in October; no exact US/NH public source claim exists. Add only this reviewed legal scope; do not borrow the national allocation.",
+      "sourceIds": [
+        "nh-legal-holidays",
+        "nh-election-law",
+        "us-opm"
+      ]
+    },
+    {
+      "id": "us-2027-nh-statutory-exclude-06-18",
+      "scopeId": "us-2027-nh-statutory",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-fe85369b56f07ca8ab0064c3bd06d2e1f5d22f30e5db2711c297ffb8dfb74220",
+        "date": "2027-06-18",
+        "name": "Juneteenth (substitute day)",
+        "sourceKey": "06-19 and if sunday then next monday if saturday then previous friday since 2021",
+        "providerType": "public",
+        "role": "substitute",
+        "path": "US/NH"
+      },
+      "reason": "Outside RSA 288:1 named legal dates or RSA 288:2 Sunday observation; the original federal, sector, or other rule claim and UID remain in raw evidence.",
+      "sourceIds": [
+        "nh-legal-holidays",
+        "nh-election-law",
+        "us-opm"
+      ]
+    },
+    {
+      "id": "us-2027-nh-statutory-exclude-06-19",
+      "scopeId": "us-2027-nh-statutory",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-4acf8cf50cad57db0c1c7ae2f3222ba23ddf3e4eb05f5478f687a80b9cf32c92",
+        "date": "2027-06-19",
+        "name": "Juneteenth",
+        "sourceKey": "06-19 and if sunday then next monday if saturday then previous friday since 2021",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "US/NH"
+      },
+      "reason": "Outside RSA 288:1 named legal dates or RSA 288:2 Sunday observation; the original federal, sector, or other rule claim and UID remain in raw evidence.",
+      "sourceIds": [
+        "nh-legal-holidays",
+        "nh-election-law",
+        "us-opm"
+      ]
+    },
+    {
+      "id": "us-2027-nh-statutory-exclude-11-26",
+      "scopeId": "us-2027-nh-statutory",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-486fe2cd2fded3e87618c274f6cb4700979b4d90a4f2d2d5141201e4942373ad",
+        "date": "2027-11-26",
+        "name": "Day after Thanksgiving",
+        "sourceKey": "friday after 4th thursday in November",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "US/NH"
+      },
+      "reason": "Outside RSA 288:1 named legal dates or RSA 288:2 Sunday observation; the original federal, sector, or other rule claim and UID remain in raw evidence.",
+      "sourceIds": [
+        "nh-legal-holidays",
+        "nh-election-law",
+        "us-opm"
+      ]
+    },
+    {
+      "id": "us-2027-nh-statutory-exclude-12-24",
+      "scopeId": "us-2027-nh-statutory",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-5c6aca02ab15f552b1295143c7bb088a1cbbc4fed8e61822d499d0c3eb0b7ced",
+        "date": "2027-12-24",
+        "name": "Christmas Day (substitute day)",
+        "sourceKey": "12-25 and if sunday then next monday if saturday then previous friday",
+        "providerType": "public",
+        "role": "substitute",
+        "path": "US/NH"
+      },
+      "reason": "Outside RSA 288:1 named legal dates or RSA 288:2 Sunday observation; the original federal, sector, or other rule claim and UID remain in raw evidence.",
+      "sourceIds": [
+        "nh-legal-holidays",
+        "nh-election-law",
+        "us-opm"
+      ]
+    },
+    {
+      "id": "us-2027-nh-statutory-exclude-12-31",
+      "scopeId": "us-2027-nh-statutory",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-fb5a6391d32805ef3373fede37b6bc673badca8677c6edea66724afe9dcc1c94",
+        "date": "2027-12-31",
+        "name": "New Year's Day (substitute day)",
+        "sourceKey": "01-01 and if sunday then next monday if saturday then previous friday",
+        "providerType": "public",
+        "role": "substitute",
+        "path": "US/NH"
+      },
+      "reason": "Outside RSA 288:1 named legal dates or RSA 288:2 Sunday observation; the original federal, sector, or other rule claim and UID remain in raw evidence.",
+      "sourceIds": [
+        "nh-legal-holidays",
+        "nh-election-law",
+        "us-opm"
+      ]
+    },
+    {
+      "id": "us-2027-nh-named-employee-exclude-06-18",
+      "scopeId": "us-2027-nh-named-employee",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-fe85369b56f07ca8ab0064c3bd06d2e1f5d22f30e5db2711c297ffb8dfb74220",
+        "date": "2027-06-18",
+        "name": "Juneteenth (substitute day)",
+        "sourceKey": "06-19 and if sunday then next monday if saturday then previous friday since 2021",
+        "providerType": "public",
+        "role": "substitute",
+        "path": "US/NH"
+      },
+      "reason": "Outside the named Per 1301.02 standard-workweek observed schedule; the original claim and UID remain in raw evidence and may apply under other legal or employer rules.",
+      "sourceIds": [
+        "nh-personnel-rules",
+        "us-opm"
+      ]
+    },
+    {
+      "id": "us-2027-nh-named-employee-exclude-06-19",
+      "scopeId": "us-2027-nh-named-employee",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-4acf8cf50cad57db0c1c7ae2f3222ba23ddf3e4eb05f5478f687a80b9cf32c92",
+        "date": "2027-06-19",
+        "name": "Juneteenth",
+        "sourceKey": "06-19 and if sunday then next monday if saturday then previous friday since 2021",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "US/NH"
+      },
+      "reason": "Outside the named Per 1301.02 standard-workweek observed schedule; the original claim and UID remain in raw evidence and may apply under other legal or employer rules.",
+      "sourceIds": [
+        "nh-personnel-rules",
+        "us-opm"
+      ]
+    },
+    {
+      "id": "us-2027-nh-named-employee-exclude-07-04",
+      "scopeId": "us-2027-nh-named-employee",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-6074b806acb20506baed31d7863afbddb8565d8894cb1082582da8ab0b42c11a",
+        "date": "2027-07-04",
+        "name": "Independence Day",
+        "sourceKey": "07-04 and if sunday then next monday if saturday then previous friday",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "US/NH"
+      },
+      "reason": "Outside the named Per 1301.02 standard-workweek observed schedule; the original claim and UID remain in raw evidence and may apply under other legal or employer rules.",
+      "sourceIds": [
+        "nh-personnel-rules",
+        "us-opm"
+      ]
+    },
+    {
+      "id": "us-2027-nh-named-employee-exclude-12-25",
+      "scopeId": "us-2027-nh-named-employee",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-9541f26982f4afca7cb34873d67f515e81cee651570fdb06dc24d9f42bc05135",
+        "date": "2027-12-25",
+        "name": "Christmas Day",
+        "sourceKey": "12-25 and if sunday then next monday if saturday then previous friday",
+        "providerType": "public",
+        "role": "nominal",
+        "path": "US/NH"
+      },
+      "reason": "Outside the named Per 1301.02 standard-workweek observed schedule; the original claim and UID remain in raw evidence and may apply under other legal or employer rules.",
+      "sourceIds": [
+        "nh-personnel-rules",
+        "us-opm"
+      ]
+    },
+    {
+      "id": "us-2026-ca-excluded-employee-exclude-06-19",
+      "scopeId": "us-2026-ca-excluded-employee",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-f574bd359494d38dc727c4bff76b5b74d126ccd5d4cabac4062a037c60536b7a",
+        "date": "2026-06-19",
+        "name": "Juneteenth",
+        "role": "nominal",
+        "sourceKey": "06-19 and if sunday then next monday if saturday then previous friday since 2021",
+        "providerType": "public",
+        "path": "US/CA"
+      },
+      "reason": "Juneteenth is not in the eleven named dates in CalHR 2109; elective leave and other authorities remain distinct. Preserve the raw claim and historical UID.",
+      "sourceIds": [
+        "ca-calhr-excluded-2026"
+      ]
+    },
+    {
+      "id": "us-2026-ca-excluded-employee-exclude-07-03",
+      "scopeId": "us-2026-ca-excluded-employee",
+      "action": "exclude-from-scope",
+      "before": {
+        "id": "ev1-cc6f7eabb5afab11971b9aa66c77a53a85b2422fe0a3df2e3bacf567c9532cb9",
+        "date": "2026-07-03",
+        "name": "Independence Day (substitute day)",
+        "role": "substitute",
+        "sourceKey": "07-04 and if sunday then next monday if saturday then previous friday",
+        "providerType": "public",
+        "path": "US/CA"
+      },
+      "reason": "CalHR 2109 gives credit on Saturday July 4, not a general Friday July 3 holiday. Preserve this raw substitute-day claim and historical UID for other authorities.",
+      "sourceIds": [
+        "ca-calhr-excluded-2026"
+      ]
+    }
   ]
 }

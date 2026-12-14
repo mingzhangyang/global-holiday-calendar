@@ -31,8 +31,8 @@ const publish=shard=>{shard.officialPublication=buildOfficialPublication(shard);
 
 test('registry covers exactly the reviewed scope events and decisions',()=>{
   assert.deepEqual(validatePublicationRegistry(evidence,corrections),publicationSummary());
-  assert.equal(publicationSummary().scopes,35);assert.equal(publicationSummary().events,400);
-  assert.equal(publicationSummary().added,14);assert.equal(publicationSummary().excluded,59);
+  assert.equal(publicationSummary().scopes,36);assert.equal(publicationSummary().events,411);
+  assert.equal(publicationSummary().added,14);assert.equal(publicationSummary().excluded,61);
   assert.throws(()=>validatePublicationRegistry(evidence,corrections,'0'.repeat(64)),/revision drift/);
 });
 test('CN authoritative statutory dates and partial-citizen exclusions preserve legacy allocations',()=>{
@@ -239,4 +239,27 @@ test('multi-basis registry rejects implicit, duplicate or unrelated defaults',()
   const bad=structuredClone(evidence);
   bad.defaultScopes[key]='us-2026-nh-named-employee';
   assert.throws(()=>validatePublicationRegistry(bad,corrections),/revision|correction registry/);
+});
+
+test('California 2026 CalHR named excluded-employee dates preserve the eleven historical UID allocations',()=>{
+ const s=rootShard('US',2026),before=structuredClone(s),p=publish(s),path='US/CA',basis='regional-state-employee';
+ const plan=officialPlans('US',2026).find(p=>p.path===path),blocked={status:'unavailable',verification:'rule-predicted',issues:[{code:'gap'}],holidays:[]};
+ const selected=officialRegionSelection(p,path,'public',blocked,basis);
+ assert.equal(selected.status,'complete');assert.equal(selected.holidays.length,11);
+ assert.deepEqual(availableOfficialScopes(p,path).map(c=>c.basis),[basis]);
+ assert(selected.holidays.every(r=>r.legalNature==='sector'&&r.jurisdiction===path&&isOfficialRegionRow(r)));
+ const farm=selected.holidays.find(r=>r.date==='2026-03-31');
+ assert.equal(farm.name,'Farmworkers Day');assert.equal(farm.icsUid,plan.events.find(e=>e.key==='farmworkers').before.icsUid);
+ assert(selected.holidays.some(r=>r.date==='2026-07-04'&&!r.substitute));
+ assert(!selected.holidays.some(r=>['2026-07-03','2026-06-19'].includes(r.date)));
+ for(const e of plan.events)assert(selected.holidays.some(r=>r.id===e.before.id&&r.icsUid===e.before.icsUid));
+ assert.equal(plan.exclusions.length,2);assert.equal(plan.events.filter(e=>!e.before).length,0);
+ assert.deepEqual(s.regionalLedger,before.regionalLedger);assert.deepEqual(s.holidays,before.holidays);
+ assert(!officialCountryRows(s,p).some(r=>r.officialEvidence?.path===path));
+ assert.equal(officialRegionSelection(p,path,'all',blocked),blocked);
+ assert.equal(officialRegionSelection(p,'US/CA/LA','public',blocked,basis).status,'unavailable');
+ assert.equal(officialRegionSelection(p,path,'public',blocked,'regional-statutory').status,'unavailable');
+ const next=publish(rootShard('US',2027));
+ assert.equal(officialRegionSelection(next,path,'public',blocked,basis).status,'unavailable');
+ assert.equal(availableOfficialScopes(next,path).length,0);
 });

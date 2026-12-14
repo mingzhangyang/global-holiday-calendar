@@ -69,3 +69,24 @@ test('legal priority includes mixed published scopes, distinct unresolved bases 
  assert.equal(priorityStates(slots,[2026]).find(p=>p.path==='US/MD').unpublishedFocusHolds,0);
  assert(renderChecklist({slots,focusYears:[2026],nextBatch:[],legalPriority:legal,inputHash:'fixture'}).includes('| US/MD | 1 | 1 | 1 | 3 |'));
 });
+
+test('California separates legal nominal dates, court dates, and excluded-employee credit dates',()=>{
+ const ca=(year,basis)=>config.intakes.find(s=>s.path==='US/CA'&&s.year===year&&s.basis===basis);
+ const e=(s,key)=>s.events.find(e=>e.key===key);
+ assert.equal(ca(2026,'regional-state-employee'),undefined);
+ const legal26=ca(2026,'regional-statutory'),legal27=ca(2027,'regional-statutory'),court26=ca(2026,'regional-court'),court27=ca(2027,'regional-court'),employee27=ca(2027,'regional-state-employee');
+ assert.deepEqual([legal26,legal27,court26,court27,employee27].map(s=>s.events.length),[15,17,14,15,11]);
+ assert([legal26,legal27,court26,court27,employee27].every(s=>s.status==='diagnostic-only'));
+ assert.equal(e(legal26,'farmworkers').date,'2026-03-31');assert.equal(e(legal27,'farmworkers').date,'2027-04-10');
+ assert.equal(e(legal27,'sylvia').date,'2027-04-14');assert(!e(legal26,'sylvia'));
+ assert.equal(e(court27,'farmworkers').date,'2027-04-09');assert.equal(e(court27,'farmworkers').nominalDate,'2027-04-10');
+ assert.equal(e(employee27,'farmworkers').date,'2027-04-10');
+ assert.equal(e(court26,'independence').date,'2026-07-03');assert.equal(e(legal26,'independence').date,'2026-07-04');
+ assert.equal(e(legal27,'independence').date,'2027-07-04');assert.equal(e(legal27,'independence-observed').date,'2027-07-05');
+ assert.equal(e(employee27,'independence').date,'2027-07-05');
+ assert.equal(e(employee27,'christmas').date,'2027-12-25');assert.equal(e(court27,'christmas').date,'2027-12-24');
+ assert.equal(e(court27,'new-year-next').nominalDate,'2028-01-01');assert.equal(e(court27,'new-year-next').date,'2027-12-31');
+ assert(!e(employee27,'native'));assert(!e(employee27,'new-year-next'));assert(!e(court27,'sylvia'));
+ for(const y of [2026,2027])for(const basis of ['regional-bank','regional-local','regional-special'])assert.equal(ca(y,basis).status,'pending-review');
+ assert(validateIntake(config));
+});
