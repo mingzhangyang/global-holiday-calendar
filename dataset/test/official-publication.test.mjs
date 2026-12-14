@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { validatePublicationRegistry } from '../lib/official-publication.mjs';
 import { compareScope } from '../lib/official-evidence.mjs';
-import { officialPlans, buildOfficialPublication, verifyOfficialPublication, officialCountryRows, officialRegionSelection, publicationSummary } from '../../shared/official-publication.js';
+import { officialPlans, buildOfficialPublication, verifyOfficialPublication, officialCountryRows, officialRegionSelection, publicationSummary, officialPublicationRegistry, availableOfficialScopes, indexOfficialPlans } from '../../shared/official-publication.js';
 import { officialIcsFields, isOfficialRegionRow } from '../../shared/official-status.js';
 
 const read = name => JSON.parse(readFileSync(new URL(`../config/${name}.json`, import.meta.url), 'utf8'));
@@ -20,19 +20,19 @@ function regionalShard(country='GB',year=2026) {
   const plans=officialPlans(country,year).filter(plan=>plan.path!==country),records=new Map();
   for(const plan of plans)for(const row of beforeRows(plan)) {
     const r=records.get(row.id)??{...row,paths:[],labels:[],type:'public',legalNature:'statutory',providerType:'public',allocation:'new',source:'date-holidays',...identity(row)};
-    r.paths.push(plan.path);
+    if(!r.paths.includes(plan.path))r.paths.push(plan.path);
     const label=r.labels.find(l=>l.name===row.name);
-    if(label)label.paths.push(plan.path);else r.labels.push({name:row.name,localName:row.name,paths:[plan.path]});
+    if(label){if(!label.paths.includes(plan.path))label.paths.push(plan.path);}else r.labels.push({name:row.name,localName:row.name,paths:[plan.path]});
     records.set(row.id,r);
   }
-  return {country,year,holidays:[],jurisdictionInventory:[country,...plans.map(p=>p.path)],regionalLedger:{records:[...records.values()]}};
+  return {country,year,holidays:[],jurisdictionInventory:[...new Set([country,...plans.map(p=>p.path)])],regionalLedger:{records:[...records.values()]}};
 }
 const publish=shard=>{shard.officialPublication=buildOfficialPublication(shard);return verifyOfficialPublication(shard);};
 
 test('registry covers exactly the reviewed scope events and decisions',()=>{
   assert.deepEqual(validatePublicationRegistry(evidence,corrections),publicationSummary());
-  assert.equal(publicationSummary().scopes,31);assert.equal(publicationSummary().events,357);
-  assert.equal(publicationSummary().added,12);assert.equal(publicationSummary().excluded,44);
+  assert.equal(publicationSummary().scopes,35);assert.equal(publicationSummary().events,400);
+  assert.equal(publicationSummary().added,14);assert.equal(publicationSummary().excluded,59);
   assert.throws(()=>validatePublicationRegistry(evidence,corrections,'0'.repeat(64)),/revision drift/);
 });
 test('CN authoritative statutory dates and partial-citizen exclusions preserve legacy allocations',()=>{
@@ -165,4 +165,78 @@ test('Maryland observed employee scope is not a general statutory or federal cal
     assert(officialIcsFields(reviewed.holidays[0]).includes('X-HOLIDAY-BASIS:regional-state-employee'));
   }
   assert(!officialPlans('US',2028).some(p=>p.path==='US/MD'));
+});
+
+
+test('New Hampshire publishes two distinct official bases per exact year, with stable matched UIDs',()=>{
+  const path='US/NH', statutory='regional-statutory', employee='regional-state-employee';
+  for(const year of [2026,2027]){
+    const shard=rootShard('US',year), original=structuredClone(shard);
+    const publication=publish(shard);
+    const plans=officialPlans('US',year).filter(plan=>plan.path===path);
+    assert.equal(plans.length,2);
+    const blocked={status:'unavailable',verification:'rule-predicted',issues:[],holidays:[]};
+    const automatic=officialRegionSelection(publication,path,'public',blocked);
+    const legal=officialRegionSelection(publication,path,'public',blocked,statutory);
+    const leave=officialRegionSelection(publication,path,'public',blocked,employee);
+    assert.deepEqual(automatic,legal);
+    assert.deepEqual(availableOfficialScopes(publication,path).map(entry=>entry.basis),[statutory,employee]);
+    assert.equal(legal.holidays.length,11);
+    assert.equal(leave.holidays.length,year===2026?10:11);
+    assert(legal.holidays.every(row=>row.legalNature==='statutory'&&row.officialEvidence.basis===statutory));
+    assert(leave.holidays.every(row=>row.legalNature==='sector'&&row.officialEvidence.basis===employee));
+    assert(legal.holidays.some(row=>row.name==='Columbus Day'));
+    assert(!leave.holidays.some(row=>row.name==='Columbus Day'));
+    assert.equal(legal.holidays.some(row=>row.name==='Election Day'),year===2026);
+    assert(!leave.holidays.some(row=>row.name==='Election Day'));
+    assert(leave.holidays.some(row=>row.name==='Day after Thanksgiving'));
+    assert(!legal.holidays.some(row=>row.name==='Day after Thanksgiving'));
+    assert(!legal.holidays.some(row=>row.name.startsWith('Juneteenth')));
+    assert(!leave.holidays.some(row=>row.name.startsWith('Juneteenth')));
+    assert(legal.holidays.some(row=>row.date===year+'-07-04'));
+    assert(!leave.holidays.some(row=>row.date===year+'-07-04'));
+    assert.equal(legal.holidays.some(row=>row.date===year+'-07-05'),year===2027);
+    assert(leave.holidays.some(row=>row.date===year+(year===2026?'-07-03':'-07-05')));
+    assert.equal(leave.holidays.some(row=>row.date===year+'-12-31'),year===2027);
+    assert(!legal.holidays.some(row=>row.date===year+'-12-31'));
+    for(const plan of plans){
+      const result=plan.basis===statutory?legal:leave;
+      for(const event of plan.events.filter(event=>event.before)){
+        const row=result.holidays.find(row=>row.id===event.before.id);
+        assert.equal(row.icsUid,event.before.icsUid);
+      }
+      const officialScope=evidence.scopes.find(scope=>scope.id===plan.id);
+      const comparison=compareScope(officialScope,result.holidays.map(row=>({...row,role:row.identity.role})));
+      assert.equal(comparison.matched.length,plan.events.length);
+      assert.equal(comparison.extra.length+comparison.missing.length+comparison.ambiguous.length,0);
+    }
+    const common=legal.holidays.find(row=>row.date===year+'-01-01');
+    const shared=leave.holidays.find(row=>row.id===common.id);
+    assert.equal(shared.icsUid,common.icsUid);
+    assert.notEqual(shared.officialEvidence.officialId,common.officialEvidence.officialId);
+    const reverse=buildOfficialPublication(shard,{...officialPublicationRegistry,scopes:[...officialPublicationRegistry.scopes].reverse()});
+    assert.deepEqual(officialRegionSelection(reverse,path,'public',blocked),legal);
+    assert.equal(officialRegionSelection(publication,path,'all',blocked),blocked);
+    assert.equal(officialRegionSelection(publication,path,'all',blocked,employee).status,'unavailable');
+    assert.equal(officialRegionSelection(publication,path,'public',blocked,'regional-bank').status,'unavailable');
+    const root=officialCountryRows(shard,publication), additions=plans.flatMap(plan=>plan.events.filter(event=>event.newIdentity).map(event=>event.newIdentity.id));
+    assert(!root.some(row=>additions.includes(row.id)||row.officialEvidence?.path===path));
+    assert(root.some(row=>row.date===year+(year===2026?'-10-12':'-10-11')&&row.name==='Columbus Day'));
+    assert.deepEqual(shard.holidays,original.holidays);
+    assert.deepEqual(shard.regionalLedger,original.regionalLedger);
+  }
+  assert(!officialPlans('US',2028).some(plan=>plan.path===path));
+});
+
+test('multi-basis registry rejects implicit, duplicate or unrelated defaults',()=>{
+  const base=officialPublicationRegistry, key='US/NH/2026';
+  const plan=base.scopes.find(scope=>scope.id===base.defaultScopes[key]);
+  for(const defaults of [{}, {...base.defaultScopes,[key]:'wrong-scope'},
+      {...base.defaultScopes,'US/MD/2026':'us-2026-md-state-employee'}]){
+    assert.throws(()=>indexOfficialPlans({...base,defaultScopes:defaults}),/default official scope/);
+  }
+  assert.throws(()=>indexOfficialPlans({...base,scopes:[...base.scopes,{...plan,id:'another-id'}]}),/duplicate official publication scope/);
+  const bad=structuredClone(evidence);
+  bad.defaultScopes[key]='us-2026-nh-named-employee';
+  assert.throws(()=>validatePublicationRegistry(bad,corrections),/revision|correction registry/);
 });

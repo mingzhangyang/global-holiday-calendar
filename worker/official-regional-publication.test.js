@@ -1,5 +1,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { validateRows } from '../dataset/lib/contract.mjs';
 import { officialPlans, buildOfficialPublication } from '../shared/official-publication.js';
 import { REGIONAL_SCHEMA, validRegionalLedger, selectRegionalClaims } from '../shared/regional-ledger.js';
 import { legacySubscriptionUid, validPublicIdentityRows } from '../shared/public-identity.js';
@@ -132,4 +134,147 @@ test('H2.6A browsing cannot bypass the official regional extended-scope gate', a
   assert.equal(strict.status, 503);
   assert.equal(browse.status, 503);
   assert.deepEqual(await browse.json(), await strict.json());
+});
+
+test('explicit reviewed basis binds API, search and ICS and never falls back', async () => {
+  const env = datasetEnv([fixture()]);
+  const explicit = '&scope=public&calendarBasis=regional-bank';
+  const response = await handleHolidays(request('holidays', scotland, explicit), env);
+  assert.equal(response.status, 200);
+  const payload = await response.json();
+  const automatic = await (await handleHolidays(request('holidays', scotland), env)).json();
+  assert.equal(payload.calendarBasis, 'regional-bank');
+  assert.deepEqual(payload.holidays, automatic.holidays);
+  const found = await handleHolidaySearch(request('holidays/search', scotland, '&q=World%20Cup' + explicit), env);
+  assert.equal(found.status, 200);
+  assert.equal((await found.json()).calendarBasis, 'regional-bank');
+  const feed = await handleIcsFeed(request('holidays.ics', scotland, '&years=1' + explicit), env);
+  assert.equal(feed.status, 200);
+  assert.match(feed.headers.get('Content-Disposition'), /regional-bank\.ics/);
+  assert(unfold(await feed.text()).includes('GB/SCT\\, regional-bank) holidays'));
+  for (const [handler, endpoint, extra] of endpoints) {
+    const wrong = await handler(request(endpoint, scotland, extra + '&calendarBasis=regional-statutory'), env);
+    assert.equal(wrong.status, 503);
+    assert.match(wrong.headers.get('Cache-Control'), /no-store/);
+    const missing = await handler(new Request(request(endpoint, scotland, extra + '&calendarBasis=regional-bank').url.replace('year=2026','year=2028')), env);
+    assert.equal(missing.status, 503);
+    for (const invalid of ['&calendarBasis=regional-legal-definition','&calendarBasis=regional-bank&calendarBasis=regional-bank','&scope=all&calendarBasis=regional-bank']) {
+      const result = await handler(request(endpoint, scotland, extra + invalid), env);
+      assert.equal(result.status, 400);
+      assert.match(result.headers.get('Cache-Control'), /no-store/);
+    }
+  }
+});
+
+
+// Reconstruct a minimal valid shard from all exact reviewed before-tuples.
+// Region-only ev1 UIDs are new ledger variants, not historical public rows.
+// National dataset-* tuples retain their legacy UID with an unresolved v3
+// identity and a separate exact-path candidate, as required by the ledger.
+function nhFixture(year) {
+  const code='US', plans=officialPlans(code,year), records=new Map();
+  const inventory=[...new Set([code,...plans.map(plan=>plan.path)])].sort();
+  const rows=[],decisions=[];
+  for(const plan of plans)for(const before of [...plan.events.filter(e=>e.before).map(e=>e.before),...plan.exclusions.map(e=>e.before)]){
+    const unresolved=before.id.startsWith('dataset-');
+    if(unresolved)assert.equal(plan.path,code);
+    const id=unresolved?'ev1-'+createHash('sha256').update(before.id).digest('hex'):before.id;
+    const icsUid=unresolved?id+'@global-holiday-calendar':before.icsUid;
+    const entry=records.get(before.id)??{...before,id,icsUid,candidateId:id,
+      holidayKey:'hk1-'+id.slice(4),occurrenceId:'oc1-'+id.slice(4),slot:1,
+      source:'date-holidays',sourceVersion:'3.26.0',sourceKey:'fixture:'+before.id,localName:before.name,
+      providerType:'public',type:'public',legalNature:'statutory',verification:'rule-predicted',
+      applicability:'exact-engine-paths',allocation:icsUid===id+'@global-holiday-calendar'?'new':'retained',
+      paths:[],labels:[],reviewReasons:[],legacyIds:[]};
+    if(!entry.paths.includes(plan.path))entry.paths.push(plan.path);
+    let label=entry.labels.find(item=>item.name===before.name);
+    if(!label){label={name:before.name,localName:before.name,paths:[]};entry.labels.push(label);}
+    if(!label.paths.includes(plan.path))label.paths.push(plan.path);
+    if(unresolved&&!records.has(before.id)){
+      const legacyId=before.id, reasons=['fixture-unresolved-national-identity'];
+      entry.legacyIds.push(legacyId);
+      entry.reviewReasons.push(...reasons);
+      rows.push(holiday(before.date,before.name,{id:legacyId,legacyId,icsUid:before.icsUid,
+        global:true,scope:'public',jurisdictions:[code],providerType:'public',
+        substitute:before.role==='substitute',identity:{status:'needs-review',candidateIds:[id],reasons}}));
+      decisions.push({legacyId,publishedUid:before.icsUid,action:'retain-legacy-separate-variants',
+        variantIds:[id],candidateIds:[id],reasons});
+    }
+    records.set(before.id,entry);
+  }
+  for(const record of records.values()){
+    if(record.allocation==='new')continue;
+    const name=record.labels.find(label=>label.paths.includes(code))?.name??record.name;
+    const legacyId='dataset-'+record.date+'-'+encodeURIComponent(name)+'-'+code;
+    const global=record.paths.includes(code);
+    record.legacyIds.push(legacyId);
+    rows.push(holiday(record.date,name,{id:record.id,icsUid:record.icsUid,legacyId,global,
+      scope:global?'public':'extended',jurisdictions:global?[code]:[...record.paths],providerType:'public',
+      substitute:record.role==='substitute',identity:{status:'adopted',holidayKey:record.holidayKey,
+        occurrenceId:record.occurrenceId,role:record.role,slot:1}}));
+    decisions.push({legacyId,publishedUid:record.icsUid,action:'retain-adopted-uid',
+      variantIds:[record.id],candidateIds:[record.candidateId],reasons:[]});
+  }
+  const data=shard(code,year,rows,'United States',inventory);
+  data.regionalLedger={schema:REGIONAL_SCHEMA,country:code,year,records:[...records.values()],
+    recordCount:records.size,sourceClaims:[...records.values()].reduce((sum,row)=>sum+row.paths.length,0),
+    calculatedClaims:0,legacyDecisions:decisions,reviewedDecisions:[]};
+  validateRows(data.holidays.map(row=>({...row,countryCode:code})),code,year,inventory);
+  assert(validPublicIdentityRows(data.holidays,code));
+  assert(validRegionalLedger(data.regionalLedger,code,year,inventory,data.holidays));
+  // The real federal plan includes unresolved national rows. They must keep
+  // the historical UID and link to a separate, valid exact-path candidate.
+  const unresolvedRows=data.holidays.filter(row=>row.identity.status==='needs-review');
+  assert(unresolvedRows.length>0);
+  for(const row of unresolvedRows){
+    const candidate=data.regionalLedger.records.find(record=>record.id===row.identity.candidateIds[0]);
+    assert.equal(row.id,row.legacyId);
+    assert.equal(row.icsUid,legacySubscriptionUid({...row,countryCode:code}));
+    assert.equal(candidate?.allocation,'new');
+    assert.deepEqual(candidate?.paths,[code]);
+    assert.notEqual(candidate?.icsUid,row.icsUid);
+  }
+  data.officialPublication=buildOfficialPublication(data);
+  return data;
+}
+const nhRequest=(endpoint,extra='',year=2026)=>new Request('https://example.test/api/'+endpoint+
+  '?country=US&year='+year+'&jurisdiction=US%2FNH&regionMode=rule-predicted'+extra);
+test('New Hampshire real registry exposes both choices and separates API, search and rolling subscriptions',async()=>{
+  const env=datasetEnv([nhFixture(2026),nhFixture(2027)]);
+  const legal='regional-statutory',leave='regional-state-employee';
+  const autoResponse=await handleHolidays(nhRequest('holidays'),env);
+  assert.equal(autoResponse.status,200);
+  const auto=await autoResponse.json();
+  assert.deepEqual(auto.qualityByCountry.US.officialScopes.map(entry=>entry.basis),[legal,leave]);
+  assert.equal(auto.qualityByCountry.US.officialScope.basis,legal);
+  for(const basis of [legal,leave]){
+    const query='&calendarBasis='+basis;
+    const response=await handleHolidays(nhRequest('holidays',query),env);
+    assert.equal(response.status,200);
+    const data=await response.json();
+    assert.equal(data.qualityByCountry.US.officialScope.basis,basis);
+    assert.equal(data.holidays.length,basis===legal?11:10);
+    assert(data.holidays.every(row=>row.officialEvidence.basis===basis));
+    if(basis===legal)assert.deepEqual(data.holidays,auto.holidays);
+    const found=await handleHolidaySearch(nhRequest('holidays/search','&q=Columbus'+query),env);
+    assert.equal(found.status,200);
+    assert.equal((await found.json()).results.length,basis===legal?1:0);
+    const feed=await handleIcsFeed(nhRequest('holidays.ics','&years=2'+query),env);
+    assert.equal(feed.status,200);
+    const text=unfold(await feed.text());
+    assert.equal((text.match(/BEGIN:VEVENT/g)||[]).length,basis===legal?22:21);
+    assert(text.includes('X-HOLIDAY-BASIS:'+basis+'\r\n'));
+    assert(!text.includes('X-HOLIDAY-BASIS:'+(basis===legal?leave:legal)+'\r\n'));
+    assert.equal(text.includes('SUMMARY:Columbus Day'),basis===legal);
+    assert.equal((await handleIcsFeed(nhRequest('holidays.ics','&years=2'+query,2027),env)).status,503);
+  }
+  const unavailable=await handleHolidays(nhRequest('holidays','&calendarBasis=regional-bank'),env);
+  assert.equal(unavailable.status,503);
+  const error=await unavailable.json();
+  assert.deepEqual(error.qualityByCountry.US.officialScopes.map(entry=>entry.basis),[legal,leave]);
+  assert(!error.holidays);
+  assert.equal((await handleIcsFeed(nhRequest('holidays.ics','&years=2'),env)).status,400);
+  const national=await handleHolidays(new Request('https://example.test/api/holidays?country=US&year=2026&scope=all'),env);
+  assert.equal(national.status,200);
+  assert(!(await national.json()).holidays.some(row=>row.officialEvidence?.path==='US/NH'));
 });

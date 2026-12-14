@@ -1,11 +1,12 @@
 // Calendar Export and Share Utilities (.ics, Google Calendar, Web Share)
 
-import type { HolidayLike } from '../types';
+import type { CalendarBasis, HolidayLike } from '../types';
 import { getHolidayCountryLabel, getHolidayDisplayName } from './holidayDisplay';
 import { getHolidayContent, getHolidayExportDescription } from './holidayContent';
 import { compactDate, escapeIcsText, nextDayCompact, serializeIcsLines } from '../../shared/ics-format.js';
 import { isSafeCalendarUid } from '../../shared/public-identity.js';
 import { officialIcsFields, isOfficialRegionRow } from '../../shared/official-status.js';
+import { isCalendarBasis } from '../../shared/calendar-basis.js';
 import { setRegionParams, validRegion } from '../services/regionalCalendar';
 
 export { escapeIcsText };
@@ -143,6 +144,8 @@ export function buildHolidayShareUrl(holiday: ExportableHoliday, shareUrl?: stri
     url.searchParams.delete('country');
     url.searchParams.delete('jurisdiction');
     url.searchParams.delete('regionMode');
+    url.searchParams.delete('calendarBasis');
+    url.searchParams.delete('scope');
 
     const date = String(holiday.date || '').split('T')[0];
     url.searchParams.set('holiday', holiday.name || holiday.localName || '');
@@ -157,7 +160,9 @@ export function buildHolidayShareUrl(holiday: ExportableHoliday, shareUrl?: stri
       url.searchParams.set('country', countryCode);
       url.searchParams.set('countries', countryCode);
       if ((holiday.verification === 'rule-predicted' || isOfficialRegionRow(holiday)) && validRegion(holiday.jurisdiction, countryCode)) {
-        setRegionParams(url.searchParams, holiday.jurisdiction, countryCode);
+        const basis = holiday.officialEvidence?.basis;
+        setRegionParams(url.searchParams, holiday.jurisdiction, countryCode,
+          isOfficialRegionRow(holiday) && isCalendarBasis(basis) ? basis : null);
         url.searchParams.set('category', holiday.officialEvidence?.status !== 'outside-reviewed-scope' && (holiday.legalNature === 'statutory' || isOfficialRegionRow(holiday)) ? 'public' : 'all');
       }
     }
@@ -178,9 +183,11 @@ export function buildHolidayShareUrl(holiday: ExportableHoliday, shareUrl?: stri
 /** Canonical links resolve only the specified ID. Never open a different
  * same-name event. Legacy links still match name/date. */
 export function resolveSharedHoliday<T extends HolidayLike>(
-  holidays: T[], target: { id?: string | null; name: string; date: string; jurisdiction?: string | null }
+  holidays: T[], target: { id?: string | null; name: string; date: string; jurisdiction?: string | null; basis?: CalendarBasis | null }
 ): T | undefined {
-  const candidates = holidays.filter(row => target.jurisdiction ? row.jurisdiction === target.jurisdiction && (row.verification === 'rule-predicted' || isOfficialRegionRow(row)) : !row.jurisdiction);
+  if (target.basis && !target.jurisdiction) return undefined;
+  const candidates = holidays.filter(row => (target.jurisdiction ? row.jurisdiction === target.jurisdiction && (row.verification === 'rule-predicted' || isOfficialRegionRow(row)) : !row.jurisdiction) &&
+    (!target.basis || (isOfficialRegionRow(row) && row.officialEvidence?.basis === target.basis)));
   if (target.id !== undefined && target.id !== null) {
     if (!/^ev1-[a-f0-9]{64}$/.test(target.id)) return undefined;
     return candidates.find(row => row.identity?.status === 'adopted' && row.id === target.id);

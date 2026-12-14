@@ -52,7 +52,7 @@ const SHARED_HOLIDAY = (() => {
   }
 
   const region = readRegionSelection(params, params.has('countries') ? params.get('countries').split(',') : [country]);
-  return { name, date, country, id: params.get('holidayId'), jurisdiction: region.path,
+  return { name, date, country, id: params.get('holidayId'), jurisdiction: region.path, basis: region.basis,
     invalid: region.invalid || (region.path && !validRegion(region.path, country)),
     scope: region.path ? getScopeForCategory(params.get('category') || 'public') : 'all' };
 })();
@@ -102,6 +102,7 @@ function App() {
   const sharedCancelled = useRef(false);
   const invalidRegion = region.invalid || Boolean(region.path && (selectedCountries.length !== 1 || !validRegion(region.path, selectedCountries[0])));
   const jurisdiction = invalidRegion ? null : region.path;
+  const calendarBasis = invalidRegion ? null : (region.basis ?? null);
   const dataCountries = invalidRegion ? [] : selectedCountries;
   const changeRegion = useCallback(path => {
     sharedCancelled.current = true;
@@ -109,6 +110,14 @@ function App() {
     setActiveModalHoliday(null);
     setIsSearchOpen(false);
     setRegion({ path, invalid: false });
+  }, []);
+  const changeBasis = useCallback(basis => {
+    sharedCancelled.current = true;
+    setShareFailed(false);
+    setActiveModalHoliday(null);
+    setIsSearchOpen(false);
+    setRegion(previous => ({ path: previous.path, invalid: previous.invalid, ...(basis ? { basis } : {}) }));
+    if (basis) setSelectedCategory('public');
   }, []);
   const changeCountries = useCallback(codes => {
     changeRegion(null);
@@ -120,6 +129,9 @@ function App() {
     setActiveModalHoliday(null);
     setIsSearchOpen(false);
     setSelectedCategory(category);
+    // Extended inventory is not a single official basis. A deliberate
+    // category change returns to the automatic regional calendar.
+    if (category !== 'public') setRegion(previous => previous.basis ? { path: previous.path, invalid: previous.invalid } : previous);
   }, []);
 
   const { t, language, pendingLanguage, failedLanguage } = useTranslation();
@@ -135,13 +147,14 @@ function App() {
     month: currentDate.getMonth(),
     countries: dataCountries,
     scope,
-    jurisdiction
+    jurisdiction,
+    calendarBasis
   });
 
   const incomplete = Object.values(qualityByCountry).some(quality => quality.status !== 'complete');
   const regionReviewHold = jurisdiction && selectedCountries.length === 1 && qualityByCountry[selectedCountries[0]]?.regionReview;
   const [qualityReloadToken, setQualityReloadToken] = useState(0);
-  const upcoming = useUpcomingHolidays({ countries: dataCountries, scope, jurisdiction, limit: 3, reloadToken: qualityReloadToken });
+  const upcoming = useUpcomingHolidays({ countries: dataCountries, scope, jurisdiction, calendarBasis, limit: 3, reloadToken: qualityReloadToken });
   const retryData = useCallback(() => {
     retry();
     setQualityReloadToken(token => token + 1);
@@ -245,7 +258,7 @@ function App() {
       const holidays = await fetchHolidaysForCountry(
         Number(SHARED_HOLIDAY.date.slice(0, 4)),
         SHARED_HOLIDAY.country,
-        { scope: SHARED_HOLIDAY.scope, jurisdiction: SHARED_HOLIDAY.jurisdiction }
+        { scope: SHARED_HOLIDAY.scope, jurisdiction: SHARED_HOLIDAY.jurisdiction, calendarBasis: SHARED_HOLIDAY.basis }
       );
 
       const holiday = resolveSharedHoliday(holidays, SHARED_HOLIDAY);
@@ -313,6 +326,7 @@ function App() {
     selectedCountries,
     category: selectedCategory,
     jurisdiction,
+    calendarBasis,
     invalidRegion
   });
 
@@ -462,6 +476,8 @@ function App() {
               country={selectedCountries.length === 1 ? selectedCountries[0] : null}
               year={currentDate.getFullYear()} scope={scope} jurisdiction={jurisdiction}
               invalid={invalidRegion} onChange={changeRegion}
+              calendarBasis={calendarBasis} onBasisChange={changeBasis}
+              quality={!loading && selectedCountries.length === 1 ? qualityByCountry[selectedCountries[0]] : undefined}
             />
             {shareFailed && <p role="alert" className="surface-card rounded-xl p-3 text-sm">{t('region.shareUnavailable')}</p>}
             {!invalidRegion && <>
@@ -542,7 +558,7 @@ function App() {
       </main>
 
       <HolidaySearchModal
-        key={JSON.stringify([dataCountries, jurisdiction, scope, currentDate.getFullYear()])}
+        key={JSON.stringify([dataCountries, jurisdiction, scope, calendarBasis, currentDate.getFullYear()])}
         isOpen={isSearchOpen && !invalidRegion}
         onClose={() => setIsSearchOpen(false)}
         getFallbackFocus={getSearchFallbackFocus}
@@ -551,6 +567,7 @@ function App() {
         selectedCountries={dataCountries}
         scope={scope}
         jurisdiction={jurisdiction}
+        calendarBasis={calendarBasis}
       />
 
       {activeModalHoliday && !invalidRegion && (

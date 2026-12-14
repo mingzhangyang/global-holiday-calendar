@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { compareScope, digest } from './lib/official-evidence.mjs';
 import { validatePublicationRegistry } from './lib/official-publication.mjs';
-import { verifyOfficialPublication, officialCountryRows, officialRegionSelection, officialPublicationRegistry as registry, samePublication } from '../shared/official-publication.js';
+import { verifyOfficialPublication, officialCountryRows, officialRegionSelection, officialPublicationRegistry as registry, samePublication, chooseOfficialScope, availableOfficialScopes } from '../shared/official-publication.js';
 const assert=(v,m)=>{if(!v)throw new Error(m);};
 const {values}=parseArgs({options:{'public-data':{type:'string',default:'public/data'},cache:{type:'string',default:'.cache/dataset'}}});
 const read=async path=>JSON.parse(await readFile(path,'utf8'));
@@ -34,6 +34,12 @@ for(const country of (await readdir(dir)).sort()) for(const file of (await readd
   const all=officialCountryRows(shard,publication);
   const byId=new Map(all.map(r=>[r.id,r]));
   for(const row of shard.holidays)assert(byId.get(row.id)?.icsUid===row.icsUid,'historical country allocation lost');
+  for(const path of new Set(publication.scopes.filter(s=>s.path!==country).map(s=>s.path))) {
+    const choices=availableOfficialScopes(publication,path);
+    const selected=officialRegionSelection(publication,path,'public',{status:'unavailable',holidays:[],issues:[]});
+    assert(choices[0]?.id===chooseOfficialScope(publication.scopes,path)?.id &&
+      selected.officialScope?.id===choices[0]?.id,'default official basis drift');
+  }
   for(const scoped of publication.scopes) {
     const plan=registry.scopes.find(p=>p.id===scoped.id),scope=evidence.scopes.find(s=>s.id===scoped.id);
     assert(!seen.has(scope.id),'duplicate official publication scope');seen.add(scope.id);
@@ -42,7 +48,8 @@ for(const country of (await readdir(dir)).sort()) for(const file of (await readd
       plan.events.filter(e=>e.before).map(e=>e.before).sort((a,b)=>a.id.localeCompare(b.id)))&&
       samePublication(before.extra.sort((a,b)=>a.id.localeCompare(b.id)),plan.exclusions.map(e=>e.before).sort((a,b)=>a.id.localeCompare(b.id)))&&
       samePublication(before.missing.map(e=>e.key).sort(),plan.events.filter(e=>!e.before).map(e=>e.key).sort()),'publication registry differs from independent baseline comparison');
-    const rows=scope.path===scope.country?all.filter(r=>r.scope==='public'):officialRegionSelection(publication,scope.path,'public',{status:'unavailable',holidays:[],issues:[]}).holidays;
+    const rows=scope.path===scope.country?all.filter(r=>r.scope==='public'):officialRegionSelection(publication,scope.path,'public',{status:'unavailable',holidays:[],issues:[]},scope.basis).holidays;
+    assert(rows.every(row=>row.officialEvidence?.scopeId===scope.id && row.officialEvidence?.basis===scope.basis),'published scope mixed bases');
     const comparison=compareScope(scope,rows.map(r=>({id:r.id,date:r.date,name:r.name,role:r.substitute?'substitute':'nominal',icsUid:r.icsUid})));
     assert(!comparison.missing.length&&!comparison.extra.length&&!comparison.ambiguous.length,`published official scope mismatch: ${scope.id}`);
     for(const entry of plan.events) {

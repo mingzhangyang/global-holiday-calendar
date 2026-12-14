@@ -159,3 +159,31 @@ describe('canonical holiday share identity', () => {
     expect(resolveSharedHoliday([other], { name: 'Old', date: '2027-01-01' })).toBe(other);
   });
 });
+
+
+describe('basis-qualified sharing', () => {
+  const path = 'US/MD', basis = 'regional-state-employee' as const;
+  const official = { name: 'Observed holiday', date: '2026-01-02', countryCode: 'US',
+    jurisdiction: path, verification: 'official-confirmed' as const, legalNature: 'sector' as const,
+    officialEvidence: { path, basis, status: 'official-confirmed' as const, scopeId: 'md-2026',
+      scopeNote: 'State employee holidays', officialId: 'official-test', officialRole: 'observed',
+      revision: 'test', correctionId: null, sourceIds: ['md'], references: [{ id: 'md', authority: 'MD',
+        document: 'Calendar', url: 'https://example.test/calendar' }] } };
+  it('binds official regional shares to their basis and clears stale basis from ordinary shares', () => {
+    const url = new URL(buildHolidayShareUrl(official, 'https://example.test/?calendarBasis=regional-bank&scope=all'));
+    expect(url.searchParams.get('calendarBasis')).toBe(basis);
+    expect(url.searchParams.get('jurisdiction')).toBe(path);
+    expect(url.searchParams.get('category')).toBe('public');
+    expect(url.searchParams.has('scope')).toBe(false);
+    const national = new URL(buildHolidayShareUrl({ name: 'National', date: '2026-01-01', countryCode: 'US' }, url.toString()));
+    expect(national.searchParams.has('calendarBasis')).toBe(false);
+    expect(national.searchParams.has('jurisdiction')).toBe(false);
+  });
+  it('does not resolve another basis or prediction merely because the name and date agree', () => {
+    const predicted = { ...official, verification: 'rule-predicted' as const, officialEvidence: undefined };
+    const target = { name: official.name, date: official.date, jurisdiction: path, basis };
+    expect(resolveSharedHoliday([predicted, official], target)).toBe(official);
+    expect(resolveSharedHoliday([predicted], target)).toBeUndefined();
+    expect(resolveSharedHoliday([official], { ...target, basis: 'regional-statutory' })).toBeUndefined();
+  });
+});

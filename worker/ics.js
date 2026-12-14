@@ -8,6 +8,7 @@ import { guardReadRequest } from './http.js';
 import { getCountryName, parseCountryParams } from './countries.js';
 import { normalizeScopeParam } from '../shared/holiday-taxonomy.js';
 import { parsePublicJurisdictionSelection, selectHolidayRows } from '../shared/holiday-jurisdictions.js';
+import { parseCalendarBasis } from '../shared/calendar-basis.js';
 import { compactDate, escapeIcsText, nextDayCompact, serializeIcsLines } from '../shared/ics-format.js';
 import { subscriptionUid } from '../shared/public-identity.js';
 import { officialIcsFields } from '../shared/official-status.js';
@@ -29,6 +30,8 @@ export async function handleIcsFeed(request, env) {
   const scope = normalizeScopeParam(url.searchParams.get('scope'));
   const { jurisdiction, error: jurisdictionError, status: jurisdictionStatus } = parsePublicJurisdictionSelection(url.searchParams, countryCodes);
   if (jurisdictionError) return feedError(jurisdictionError, jurisdictionStatus);
+  const { basis: calendarBasis, error: basisError } = parseCalendarBasis(url.searchParams, jurisdiction, scope);
+  if (basisError) return feedError(basisError, 400);
   const startYear = parseYearParam(url.searchParams);
   const counts = url.searchParams.getAll('years');
   const rawCount = counts[0] ?? String(DEFAULT_YEARS);
@@ -41,7 +44,7 @@ export async function handleIcsFeed(request, env) {
 
   const collected = await Promise.all(years.flatMap(year => countryCodes.map(async code => {
     try {
-      return await getCountryHolidayData(year, code, env, { jurisdiction, scope });
+      return await getCountryHolidayData(year, code, env, { jurisdiction, scope, calendarBasis });
     } catch (error) {
       console.warn(`ICS feed skipped ${code} ${year}:`, error.message);
       return { holidays: [], quality: { status: 'unavailable' } };
@@ -50,9 +53,16 @@ export async function handleIcsFeed(request, env) {
   if (jurisdiction && collected.every(result => result.jurisdictionInventory && !result.jurisdictionInventory.includes(jurisdiction))) {
     return feedError('Unknown jurisdiction for the requested country');
   }
+  // Multi-authority public subscriptions must identify their authority. An
+  // unqualified rolling URL must not silently switch to another default.
+  if (jurisdiction && scope==='public' && !calendarBasis && collected.some(result=>result.quality.officialScopes?.length>1)) {
+    return feedError('Choose an explicit calendar basis for this subscription.',400);
+  }
   // Never send a successful but truncated subscription snapshot: a calendar
   // client may remove previously imported events that disappear from the feed.
-  if (collected.some(result => result.quality.status !== 'complete')) {
+  if (collected.some(result => result.quality.status !== 'complete' || (calendarBasis &&
+      (result.quality.officialScope?.basis !== calendarBasis || !result.holidays.length ||
+       result.holidays.some(row => row.officialEvidence?.basis !== calendarBasis || row.officialEvidence?.status !== row.verification))))) {
     return new Response('Holiday data is incomplete. Please retry later.', {
       status: 503,
       headers: { ...CORS_HEADERS, 'Content-Type': 'text/plain; charset=utf-8',
@@ -71,9 +81,9 @@ export async function handleIcsFeed(request, env) {
   const holidays = collected.flatMap(result => jurisdiction ? result.holidays : selectHolidayRows(result.holidays, scope))
     .sort((a, b) => a.date.localeCompare(b.date));
 
-  const calendarName = `${countryCodes.map(getCountryName).join(', ')}${jurisdiction ? ` (${jurisdiction}, rule-predicted)` : ''} holidays`;
+  const calendarName = `${countryCodes.map(getCountryName).join(', ')}${jurisdiction ? ` (${jurisdiction}, ${calendarBasis || 'rule-predicted'})` : ''} holidays`;
   const body = buildCalendar(holidays, calendarName);
-  const filename = `holidays-${(jurisdiction || countryCodes.join('-')).replaceAll('/', '-').toLowerCase()}.ics`;
+  const filename = `holidays-${(jurisdiction || countryCodes.join('-')).replaceAll('/', '-').toLowerCase()}${calendarBasis ? `-${calendarBasis}` : ''}.ics`;
 
   return new Response(body, {
     headers: {

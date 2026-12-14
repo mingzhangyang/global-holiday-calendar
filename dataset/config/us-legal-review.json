@@ -1,0 +1,461 @@
+{
+  "schema": "global-holiday-us-legal-review-v1",
+  "revision": "h2-6b2-2026-12-14",
+  "checkedOn": "2026-12-14",
+  "sources": {
+    "md-general-provisions": {
+      "authority": "Maryland General Assembly",
+      "url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ggp&section=1-111",
+      "document": "General Provisions §1-111",
+      "checkedOn": "2026-12-14"
+    },
+    "md-manual-legal": {
+      "authority": "Maryland State Archives",
+      "url": "https://msa.maryland.gov/msa/mdmanual/01glance/html/holidayl.html",
+      "document": "Maryland Manual legal holidays 2026 and 2027",
+      "checkedOn": "2026-12-14"
+    },
+    "md-election-law": {
+      "authority": "Maryland General Assembly",
+      "url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-301",
+      "document": "Election Law §8-301",
+      "checkedOn": "2026-12-14"
+    },
+    "md-election-2026": {
+      "authority": "Maryland State Board of Elections",
+      "url": "https://elections.maryland.gov/candidacy/ballot.html",
+      "document": "2026 primary and general election dates",
+      "checkedOn": "2026-12-14"
+    },
+    "us-federal-law": {
+      "authority": "US House Office of the Law Revision Counsel",
+      "url": "https://uscode.house.gov/us/usc/119-124/t5/s6103/",
+      "document": "5 USC §6103: federal holidays and employee leave rules",
+      "checkedOn": "2026-12-14"
+    },
+    "md-employee-law": {
+      "authority": "Maryland General Assembly",
+      "url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsp&section=9-204",
+      "document": "State Personnel and Pensions §9-204",
+      "checkedOn": "2026-12-14"
+    },
+    "md-dbm-2026": {
+      "authority": "Maryland Department of Budget and Management",
+      "url": "https://dbm.maryland.gov/employees/pages/stateholidays2026.aspx",
+      "document": "2026 state employee holiday schedule",
+      "checkedOn": "2026-12-14"
+    },
+    "md-dbm-2027": {
+      "authority": "Maryland Department of Budget and Management",
+      "url": "https://dbm.maryland.gov/employees/Pages/StateHolidays2027-a.aspx",
+      "document": "2027 state employee holiday schedule",
+      "checkedOn": "2026-12-14"
+    }
+  },
+  "scopes": [
+    {
+      "id": "us-2026-md-legal-definition",
+      "country": "US",
+      "year": 2026,
+      "path": "US/MD",
+      "basis": "regional-legal-definition",
+      "state": "diagnostic-only",
+      "coverage": "enumerated-only",
+      "scopeNote": "General Provisions §1-111(a)(1)–(17), including expressly incorporated congressional designations, and the general Sunday observation rule in subsection (b). Maryland Manual dates are an independent projection. No claim of universal leave or legal-calendar completeness.",
+      "designations": {
+        "clause": "1-111(a)(18)",
+        "status": "open-review",
+        "note": "President or Governor designations for general cessation of business and other expressly provided rules need independent applicability review; absence and future completeness are not asserted."
+      },
+      "sourceIds": [
+        "md-general-provisions",
+        "md-manual-legal",
+        "md-election-law",
+        "us-federal-law",
+        "md-employee-law",
+        "md-dbm-2026",
+        "md-election-2026"
+      ],
+      "events": [
+        {
+          "clause": 1,
+          "key": "new-year",
+          "name": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "nominalDate": "2026-01-01",
+          "manualDate": "2026-01-01"
+        },
+        {
+          "clause": 2,
+          "key": "mlk",
+          "name": "Dr. Martin Luther King, Jr.'s birthday",
+          "aliases": [
+            "Dr. Martin Luther King, Jr.'s birthday",
+            "Martin Luther King Jr. Day",
+            "Birthday of Dr. Martin Luther King, Jr."
+          ],
+          "nominalDate": "2026-01-19",
+          "manualDate": "2026-01-19"
+        },
+        {
+          "clause": 3,
+          "key": "lincoln",
+          "name": "Lincoln's birthday",
+          "aliases": [
+            "Lincoln's birthday",
+            "Lincoln's Birthday"
+          ],
+          "nominalDate": "2026-02-12",
+          "manualDate": "2026-02-12"
+        },
+        {
+          "clause": 4,
+          "key": "washington",
+          "name": "Washington's Birthday",
+          "aliases": [
+            "Washington's Birthday",
+            "President's Day",
+            "Presidents' Day"
+          ],
+          "nominalDate": "2026-02-16",
+          "manualDate": "2026-02-16"
+        },
+        {
+          "clause": 5,
+          "key": "maryland-day",
+          "name": "Maryland Day",
+          "aliases": [
+            "Maryland Day"
+          ],
+          "nominalDate": "2026-03-25",
+          "manualDate": "2026-03-25"
+        },
+        {
+          "clause": 6,
+          "key": "good-friday",
+          "name": "Good Friday",
+          "aliases": [
+            "Good Friday"
+          ],
+          "nominalDate": "2026-04-03",
+          "manualDate": "2026-04-03"
+        },
+        {
+          "clause": 7,
+          "key": "memorial",
+          "name": "Memorial Day",
+          "aliases": [
+            "Memorial Day"
+          ],
+          "nominalDate": "2026-05-25",
+          "manualDate": "2026-05-25"
+        },
+        {
+          "clause": 8,
+          "key": "juneteenth",
+          "name": "Juneteenth National Independence Day",
+          "aliases": [
+            "Juneteenth National Independence Day",
+            "Juneteenth"
+          ],
+          "nominalDate": "2026-06-19",
+          "manualDate": "2026-06-19"
+        },
+        {
+          "clause": 9,
+          "key": "independence",
+          "name": "Independence Day",
+          "aliases": [
+            "Independence Day"
+          ],
+          "nominalDate": "2026-07-04",
+          "manualDate": "2026-07-03",
+          "reviewReason": "manual-saturday-observance-differs-from-general-statute"
+        },
+        {
+          "clause": 10,
+          "key": "labor",
+          "name": "Labor Day",
+          "aliases": [
+            "Labor Day",
+            "Labour Day"
+          ],
+          "nominalDate": "2026-09-07",
+          "manualDate": "2026-09-07"
+        },
+        {
+          "clause": 11,
+          "key": "defenders",
+          "name": "Defenders' Day",
+          "aliases": [
+            "Defenders' Day",
+            "Defender's Day"
+          ],
+          "nominalDate": "2026-09-12",
+          "manualDate": "2026-09-12"
+        },
+        {
+          "clause": 12,
+          "key": "columbus",
+          "name": "Columbus Day",
+          "aliases": [
+            "Columbus Day"
+          ],
+          "nominalDate": "2026-10-12",
+          "manualDate": "2026-10-12"
+        },
+        {
+          "clause": 13,
+          "key": "veterans",
+          "name": "Veterans' Day",
+          "aliases": [
+            "Veterans' Day",
+            "Veterans Day"
+          ],
+          "nominalDate": "2026-11-11",
+          "manualDate": "2026-11-11"
+        },
+        {
+          "clause": 14,
+          "key": "thanksgiving",
+          "name": "Thanksgiving Day",
+          "aliases": [
+            "Thanksgiving Day"
+          ],
+          "nominalDate": "2026-11-26",
+          "manualDate": "2026-11-26"
+        },
+        {
+          "clause": 15,
+          "key": "heritage",
+          "name": "American Indian Heritage Day",
+          "aliases": [
+            "American Indian Heritage Day",
+            "Native American Heritage Day"
+          ],
+          "nominalDate": "2026-11-27",
+          "manualDate": "2026-11-27"
+        },
+        {
+          "clause": 16,
+          "key": "christmas",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day"
+          ],
+          "nominalDate": "2026-12-25",
+          "manualDate": "2026-12-25"
+        },
+        {
+          "clause": 17,
+          "key": "election",
+          "name": "Election Day",
+          "aliases": [
+            "Election Day"
+          ],
+          "nominalDate": "2026-11-03",
+          "manualDate": "2026-11-03"
+        }
+      ]
+    },
+    {
+      "id": "us-2027-md-legal-definition",
+      "country": "US",
+      "year": 2027,
+      "path": "US/MD",
+      "basis": "regional-legal-definition",
+      "state": "diagnostic-only",
+      "coverage": "enumerated-only",
+      "scopeNote": "General Provisions §1-111(a)(1)–(17), including expressly incorporated congressional designations, and the general Sunday observation rule in subsection (b). Maryland Manual dates are an independent projection. No claim of universal leave or legal-calendar completeness.",
+      "designations": {
+        "clause": "1-111(a)(18)",
+        "status": "open-review",
+        "note": "President or Governor designations for general cessation of business and other expressly provided rules need independent applicability review; absence and future completeness are not asserted."
+      },
+      "sourceIds": [
+        "md-general-provisions",
+        "md-manual-legal",
+        "md-election-law",
+        "us-federal-law",
+        "md-employee-law",
+        "md-dbm-2027"
+      ],
+      "events": [
+        {
+          "clause": 1,
+          "key": "new-year",
+          "name": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "nominalDate": "2027-01-01",
+          "manualDate": "2027-01-01"
+        },
+        {
+          "clause": 2,
+          "key": "mlk",
+          "name": "Dr. Martin Luther King, Jr.'s birthday",
+          "aliases": [
+            "Dr. Martin Luther King, Jr.'s birthday",
+            "Martin Luther King Jr. Day",
+            "Birthday of Dr. Martin Luther King, Jr."
+          ],
+          "nominalDate": "2027-01-18",
+          "manualDate": "2027-01-18"
+        },
+        {
+          "clause": 3,
+          "key": "lincoln",
+          "name": "Lincoln's birthday",
+          "aliases": [
+            "Lincoln's birthday",
+            "Lincoln's Birthday"
+          ],
+          "nominalDate": "2027-02-12",
+          "manualDate": "2027-02-12"
+        },
+        {
+          "clause": 4,
+          "key": "washington",
+          "name": "Washington's Birthday",
+          "aliases": [
+            "Washington's Birthday",
+            "President's Day",
+            "Presidents' Day"
+          ],
+          "nominalDate": "2027-02-15",
+          "manualDate": "2027-02-15"
+        },
+        {
+          "clause": 5,
+          "key": "maryland-day",
+          "name": "Maryland Day",
+          "aliases": [
+            "Maryland Day"
+          ],
+          "nominalDate": "2027-03-25",
+          "manualDate": "2027-03-25"
+        },
+        {
+          "clause": 6,
+          "key": "good-friday",
+          "name": "Good Friday",
+          "aliases": [
+            "Good Friday"
+          ],
+          "nominalDate": "2027-03-26",
+          "manualDate": "2027-03-26"
+        },
+        {
+          "clause": 7,
+          "key": "memorial",
+          "name": "Memorial Day",
+          "aliases": [
+            "Memorial Day"
+          ],
+          "nominalDate": "2027-05-31",
+          "manualDate": "2027-05-31"
+        },
+        {
+          "clause": 8,
+          "key": "juneteenth",
+          "name": "Juneteenth National Independence Day",
+          "aliases": [
+            "Juneteenth National Independence Day",
+            "Juneteenth"
+          ],
+          "nominalDate": "2027-06-19",
+          "manualDate": "2027-06-18",
+          "reviewReason": "manual-saturday-observance-differs-from-general-statute"
+        },
+        {
+          "clause": 9,
+          "key": "independence",
+          "name": "Independence Day",
+          "aliases": [
+            "Independence Day"
+          ],
+          "nominalDate": "2027-07-04",
+          "manualDate": "2027-07-05"
+        },
+        {
+          "clause": 10,
+          "key": "labor",
+          "name": "Labor Day",
+          "aliases": [
+            "Labor Day",
+            "Labour Day"
+          ],
+          "nominalDate": "2027-09-06",
+          "manualDate": "2027-09-06"
+        },
+        {
+          "clause": 11,
+          "key": "defenders",
+          "name": "Defenders' Day",
+          "aliases": [
+            "Defenders' Day",
+            "Defender's Day"
+          ],
+          "nominalDate": "2027-09-12",
+          "manualDate": "2027-09-13"
+        },
+        {
+          "clause": 12,
+          "key": "columbus",
+          "name": "Columbus Day",
+          "aliases": [
+            "Columbus Day"
+          ],
+          "nominalDate": "2027-10-11",
+          "manualDate": "2027-10-11"
+        },
+        {
+          "clause": 13,
+          "key": "veterans",
+          "name": "Veterans' Day",
+          "aliases": [
+            "Veterans' Day",
+            "Veterans Day"
+          ],
+          "nominalDate": "2027-11-11",
+          "manualDate": "2027-11-11"
+        },
+        {
+          "clause": 14,
+          "key": "thanksgiving",
+          "name": "Thanksgiving Day",
+          "aliases": [
+            "Thanksgiving Day"
+          ],
+          "nominalDate": "2027-11-25",
+          "manualDate": "2027-11-25"
+        },
+        {
+          "clause": 15,
+          "key": "heritage",
+          "name": "American Indian Heritage Day",
+          "aliases": [
+            "American Indian Heritage Day",
+            "Native American Heritage Day"
+          ],
+          "nominalDate": "2027-11-26",
+          "manualDate": "2027-11-26"
+        },
+        {
+          "clause": 16,
+          "key": "christmas",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day"
+          ],
+          "nominalDate": "2027-12-25",
+          "manualDate": "2027-12-24",
+          "reviewReason": "manual-saturday-observance-differs-from-general-statute"
+        }
+      ]
+    }
+  ]
+}

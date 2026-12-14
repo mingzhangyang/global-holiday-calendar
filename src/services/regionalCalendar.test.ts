@@ -287,3 +287,110 @@ test('state employee scope accepts only exact official sector records', async ()
     });
   }
 });
+
+
+test('explicit basis is serialized, isolated and cannot be attached to the wrong scope', () => {
+  const selected = new URLSearchParams('jurisdiction=US/MD&regionMode=rule-predicted&calendarBasis=regional-state-employee');
+  assert.deepEqual(readRegionSelection(selected, ['US']), { path: 'US/MD', invalid: false, basis: 'regional-state-employee' });
+  for (const query of ['calendarBasis=regional-state-employee',
+    selected + '&calendarBasis=regional-bank', selected + '&category=all',
+    selected + '&scope=all', selected + '&category=public&category=public',
+    selected.toString().replace('regional-state-employee', 'regional-legal-definition')]) {
+    assert.equal(readRegionSelection(new URLSearchParams(query), ['US']).invalid, true, query);
+  }
+  setRegionParams(selected, 'US/CA', 'US');
+  assert.equal(selected.has('calendarBasis'), false);
+  setRegionParams(selected, 'US/MD', 'US', 'regional-state-employee');
+  assert.equal(selected.get('calendarBasis'), 'regional-state-employee');
+  setRegionParams(selected, null, 'US');
+  assert.equal(selected.toString(), '');
+  assert.throws(() => setRegionParams(selected, null, 'US', 'regional-state-employee'));
+  assert.throws(() => buildSubscriptionUrl('US', 'all', 'US/MD', undefined, 'regional-state-employee'));
+});
+
+test('explicit basis requests cannot share an in-flight automatic request or accept fallback rows', async () => {
+  const basis = 'regional-bank' as const;
+  const officialScope = { id: 'reviewed-ca', path, basis, revision: 'test-revision' };
+  const evidence = { ...officialScope, scopeId: officialScope.id, status: 'official-confirmed',
+    scopeNote: 'Exact reviewed bank scope', officialId: 'official-test', officialRole: 'nominal',
+    correctionId: null, sourceIds: ['test'], references: [{ id: 'test', authority: 'Authority',
+      document: 'Reviewed calendar', url: 'https://example.test/calendar' }] };
+  const official = { ...row, legalNature: 'bank', verification: 'official-confirmed',
+    applicability: 'official-scope', officialEvidence: evidence };
+  const explicit = { ...data, calendarBasis: basis, holidays: [official],
+    qualityByCountry: { US: { ...quality, officialScope } } };
+  const requests: string[] = [];
+  await withFetch(async input => {
+    const url = new URL(String(input));
+    requests.push(url.searchParams.get('calendarBasis') || 'automatic');
+    return json(url.searchParams.has('calendarBasis') ? explicit : data);
+  }, async () => {
+    const [automatic, selected, repeated] = await Promise.all([
+      fetchRegionalYear(year, country, path, 'public'),
+      fetchRegionalYear(year, country, path, 'public', true, basis),
+      fetchRegionalYear(year, country, path, 'public', true, basis)
+    ]);
+    assert.deepEqual(automatic.holidays, [row]);
+    assert.deepEqual(selected.holidays, [official]);
+    assert.deepEqual(selected, repeated);
+    assert.deepEqual(requests.sort(), ['automatic', 'regional-bank']);
+  });
+  for (const bad of [data, { ...explicit, calendarBasis: 'regional-statutory' },
+    { ...explicit, holidays: [] }, { ...explicit, holidays: [row] },
+    { ...explicit, qualityByCountry: { US: quality } },
+    { ...explicit, qualityByCountry: { US: { ...quality, officialScope: { ...officialScope, basis: 'regional-statutory' } } } }]) {
+    await withFetch(async () => json(bad), async () => {
+      assert.equal((await fetchRegionalYear(year, country, path, 'public', true, basis)).quality.status, 'unavailable');
+    });
+  }
+});
+
+test('explicit subscriptions require the chosen basis on every event and in the calendar title', async () => {
+  const basis = 'regional-state-employee' as const, md = 'US/MD';
+  const url = buildSubscriptionUrl(country, 'public', md, 'https://example.test', basis);
+  assert.equal(new URL(url).searchParams.get('calendarBasis'), basis);
+  const first = new Date().getUTCFullYear();
+  const event = (y: number) => ['BEGIN:VEVENT','UID:'+y+'@global-holiday-calendar',
+    'DTSTAMP:20260101T120000Z','DTSTART;VALUE=DATE:'+y+'0102','DTEND;VALUE=DATE:'+y+'0103',
+    'SUMMARY:Observed employee holiday','STATUS:CONFIRMED','X-HOLIDAY-VERIFICATION:official-confirmed',
+    'X-HOLIDAY-SCOPE:US/MD','X-HOLIDAY-BASIS:'+basis,'END:VEVENT'];
+  const good = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Global Holiday Calendar//EN',
+    'X-WR-CALNAME:United States (US/MD\\, '+basis+') holidays',...event(first),...event(first+1),
+    'END:VCALENDAR',''].join('\r\n');
+  const response = (body: string) => new Response(body, { headers: { 'Content-Type': 'text/calendar' } });
+  await withFetch(async () => response(good), async () => { assert.equal(await checkSubscription(url), true); });
+  for (const bad of [good.replace('STATUS:CONFIRMED','STATUS:TENTATIVE'),
+    good.replace('X-HOLIDAY-BASIS:'+basis,'X-HOLIDAY-BASIS:regional-statutory'),
+    good.replace('US/MD\\, '+basis+')','US/MD\\, rule-predicted)'),
+    good.replace('X-HOLIDAY-SCOPE:US/MD','X-HOLIDAY-SCOPE:US/VA')]) {
+    await withFetch(async () => response(bad), async () => { assert.equal(await checkSubscription(url), false); });
+  }
+});
+
+
+test('verified alternative scopes are distinct, default-first and recoverable on a missing explicit basis',async()=>{
+  const statutory={id:'legal',path,basis:'regional-statutory',revision:'test'};
+  const employee={id:'employee',path,basis:'regional-state-employee',revision:'test'};
+  const officialScopes=[statutory,employee];
+  const official={...row,verification:'official-confirmed',applicability:'official-scope',
+    officialEvidence:{...statutory,scopeId:statutory.id,status:'official-confirmed',scopeNote:'Reviewed legal holidays',
+      officialId:'test',officialRole:'nominal',correctionId:null,sourceIds:['test'],
+      references:[{id:'test',authority:'State',document:'Law',url:'https://example.test/law'}]}};
+  const payload={...data,holidays:[official],qualityByCountry:{US:{...quality,officialScope:statutory,officialScopes}}};
+  await withFetch(async()=>json(payload),async()=>{
+    assert.deepEqual((await fetchRegionalYear(year,country,path,'public')).quality.officialScopes,officialScopes);
+  });
+  for(const choices of [[employee,statutory],[statutory,statutory],[statutory,{...employee,path:'US/NY'}],
+      [statutory,{...employee,revision:'other'}],[employee]]){
+    await withFetch(async()=>json({...payload,qualityByCountry:{US:{...quality,officialScope:statutory,officialScopes:choices}}}),async()=>{
+      assert.equal((await fetchRegionalYear(year,country,path,'public')).quality.status,'unavailable');
+    });
+  }
+  const blocked={year,scope:'public',jurisdiction:path,calendarBasis:'regional-bank',
+    qualityByCountry:{US:{status:'unavailable',verification:'rule-predicted',officialScopes}}};
+  await withFetch(async()=>json(blocked,503),async()=>{
+    const result=await fetchRegionalYear(year,country,path,'public',true,'regional-bank');
+    assert.deepEqual(result.holidays,[]);
+    assert.deepEqual(result.quality.officialScopes,officialScopes);
+  });
+});

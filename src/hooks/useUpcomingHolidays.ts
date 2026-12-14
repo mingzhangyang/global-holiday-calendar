@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getUpcomingHolidayData } from '../services/holidayApi';
 import { useStableCountries } from './useStableCountries';
-import type { Holiday, RequestScope } from '../types';
+import type { CalendarBasis, Holiday, RequestScope } from '../types';
 
 /**
  * The next holidays from today onwards, independent of the month being
@@ -12,18 +12,20 @@ export function useUpcomingHolidays({
   countries,
   scope = 'public',
   jurisdiction = null,
+  calendarBasis = null,
   limit = 3,
   reloadToken = 0
 }: {
   countries: string[];
   scope?: RequestScope;
   jurisdiction?: string | null;
+  calendarBasis?: CalendarBasis | null;
   limit?: number;
   reloadToken?: number;
 }): { holidays: Holiday[]; incomplete: boolean; loading: boolean } {
   const [state, setState] = useState<{ holidays: Holiday[]; incomplete: boolean; loading: boolean }>({ holidays: [], incomplete: false, loading: true });
   const selected = useStableCountries(countries);
-  const key = JSON.stringify([selected, scope, jurisdiction, limit, reloadToken]);
+  const key = JSON.stringify([selected, scope, jurisdiction, calendarBasis, limit, reloadToken]);
   const [stateKey, setStateKey] = useState('');
 
   useEffect(() => {
@@ -36,7 +38,7 @@ export function useUpcomingHolidays({
     let isActive = true;
 
     setState({ holidays: [], incomplete: false, loading: true });
-    getUpcomingHolidayData({ fromDate: new Date(), countries: selected, scope, jurisdiction, limit })
+    getUpcomingHolidayData({ fromDate: new Date(), countries: selected, scope, jurisdiction, calendarBasis, limit })
       .then(result => {
         if (isActive) setState({ ...result, loading: false });
       })
@@ -48,7 +50,7 @@ export function useUpcomingHolidays({
     return () => {
       isActive = false;
     };
-  }, [selected, scope, jurisdiction, limit, reloadToken, key]);
+  }, [selected, scope, jurisdiction, calendarBasis, limit, reloadToken, key]);
 
   return stateKey === key ? state : { holidays: [], incomplete: false, loading: selected.length > 0 };
 }

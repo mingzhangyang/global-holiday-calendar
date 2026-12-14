@@ -21,7 +21,7 @@ const EMPTY_COUNTRIES = [];
  * Search the countries the visitor selected. The wider search covers the
  * common-country list in shared/search-countries.js, not every country.
  */
-const HolidaySearchModal = ({ isOpen, onClose, getFallbackFocus, onSelectHoliday, currentYear, selectedCountries, scope, jurisdiction }) => {
+const HolidaySearchModal = ({ isOpen, onClose, getFallbackFocus, onSelectHoliday, currentYear, selectedCountries, scope, jurisdiction, calendarBasis }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const normalizedTerm = searchTerm.trim().toLowerCase();
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -82,7 +82,7 @@ const HolidaySearchModal = ({ isOpen, onClose, getFallbackFocus, onSelectHoliday
     setLocalQuality({});
     setLocalError(false);
 
-    fetchHolidays({ year: currentYear, countries, scope, jurisdiction })
+    fetchHolidays({ year: currentYear, countries, scope, jurisdiction, calendarBasis })
       .then(({ byCountry, qualityByCountry }) => {
         if (isActive) {
           setLocalHolidays(Object.values(byCountry).flat());
@@ -100,7 +100,7 @@ const HolidaySearchModal = ({ isOpen, onClose, getFallbackFocus, onSelectHoliday
     return () => {
       isActive = false;
     };
-  }, [isOpen, currentYear, countries, scope, jurisdiction, retryToken]);
+  }, [isOpen, currentYear, countries, scope, jurisdiction, calendarBasis, retryToken]);
 
   // Filtering a cached index is local; only the explicit global action
   // requests the server. Match the current query immediately.

@@ -9,7 +9,7 @@ import { toCountryCode, toCountryCodes } from './countryService';
 import { MAX_BATCH_COUNTRIES } from '../../shared/api-limits.js';
 import { countryDefaultScope } from '../../shared/holiday-jurisdictions.js';
 import { fetchRegionalYear, validRegion } from './regionalCalendar';
-import type { Holiday, HolidayLike, HolidaysByDate, RequestScope, HolidayDataQuality, HolidayQualityByCountry } from '../types';
+import type { CalendarBasis, Holiday, HolidayLike, HolidaysByDate, RequestScope, HolidayDataQuality, HolidayQualityByCountry } from '../types';
 
 interface CacheEntry {
   data: Holiday[];
@@ -21,6 +21,7 @@ interface FetchOptions {
   scope?: RequestScope;
   includeDescription?: boolean;
   jurisdiction?: string | null;
+  calendarBasis?: CalendarBasis | null;
 }
 
 export interface HolidayFetchResult {
@@ -221,16 +222,17 @@ export async function fetchHolidays({
   countries,
   scope = 'public',
   includeDescription = true,
-  jurisdiction = null
+  jurisdiction = null,
+  calendarBasis = null
 }: FetchOptions & { year: number; countries: unknown }): Promise<HolidayFetchResult> {
   const codes = toCountryCodes(countries);
   const normalizedScope = normalizeScope(scope);
-  if (jurisdiction !== null) {
+  if (jurisdiction !== null || calendarBasis !== null) {
     if (codes.length !== 1 || !validRegion(jurisdiction, codes[0])) {
       return { byCountry: {}, failedCountries: codes, qualityByCountry: Object.fromEntries(codes.map(code => [code, { status: 'unavailable' as const }])) };
     }
     const code = codes[0];
-    const result = await fetchRegionalYear(year, code, jurisdiction, normalizedScope, includeDescription);
+    const result = await fetchRegionalYear(year, code, jurisdiction, normalizedScope, includeDescription, calendarBasis);
     const available = result.quality.status === 'complete' || result.quality.status === 'partial';
     return { byCountry: available ? { [code]: result.holidays.map(row => normalizeHoliday(row, code)) } : {},
       failedCountries: available ? [] : [code], qualityByCountry: { [code]: result.quality } };
@@ -398,12 +400,14 @@ export async function getUpcomingHolidayData({
   countries = [],
   scope = 'public',
   jurisdiction = null,
+  calendarBasis = null,
   limit = 5
 }: {
   fromDate?: Date;
   countries?: unknown;
   scope?: RequestScope;
   jurisdiction?: string | null;
+  calendarBasis?: CalendarBasis | null;
   limit?: number;
 } = {}): Promise<{ holidays: Holiday[]; incomplete: boolean }> {
   const codes = toCountryCodes(countries);
@@ -414,7 +418,7 @@ export async function getUpcomingHolidayData({
 
   let incomplete = false;
   const collect = async (targetYear: number): Promise<Holiday[]> => {
-    const { byCountry, qualityByCountry } = await fetchHolidays({ year: targetYear, countries: codes, scope, jurisdiction });
+    const { byCountry, qualityByCountry } = await fetchHolidays({ year: targetYear, countries: codes, scope, jurisdiction, calendarBasis });
     incomplete ||= Object.values(qualityByCountry).some(quality => quality.status !== 'complete');
     return mergeAcrossCountries(Object.values(byCountry).flat());
   };

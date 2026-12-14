@@ -1,6 +1,7 @@
 // Region requests deliberately never use national or stale persistent caches.
 // Only identical in-flight requests are shared; a new request rechecks readiness.
-import type { Holiday, HolidayDataQuality, RequestScope } from '../types';
+import type { CalendarBasis, Holiday, HolidayDataQuality, OfficialScope, RequestScope } from '../types';
+import { isCalendarBasis, parseCalendarBasis } from '../../shared/calendar-basis.js';
 import { isOfficialRegionRow, isOfficialVerification } from '../../shared/official-status.js';
 import { validOfficialEvidence, validOfficialRegionScope } from '../../shared/official-evidence-shape.js';
 
@@ -16,31 +17,37 @@ export function validRegion(path: unknown, country: string): path is string {
   return typeof path === 'string' && PATH.test(path) && path.split('/')[0] === country;
 }
 
-export function readRegionSelection(params: URLSearchParams, countries: string[]) {
+export function readRegionSelection(params: URLSearchParams, countries: string[]): { path: string | null; invalid: boolean; basis?: CalendarBasis } {
   const paths = params.getAll('jurisdiction'), modes = params.getAll('regionMode');
-  if (!paths.length && !modes.length) return { path: null, invalid: false };
+  if (!paths.length && !modes.length) return { path: null, invalid: params.has('calendarBasis') };
   if (paths.length !== 1 || modes.length !== 1 || modes[0] !== REGION_MODE || countries.length !== 1 || !validRegion(paths[0], countries[0])) {
     return { path: null, invalid: true };
   }
-  return { path: paths[0], invalid: false };
+  const { basis, error } = parseCalendarBasis(params, paths[0], (params.get('category') ?? 'public') === 'public' ? 'public' : 'all');
+  if (error || (basis && params.getAll('category').length > 1)) return { path: null, invalid: true };
+  return { path: paths[0], invalid: false, ...(basis ? { basis } : {}) };
 }
 
-export function setRegionParams(params: URLSearchParams, path: string | null | undefined, country: string) {
+export function setRegionParams(params: URLSearchParams, path: string | null | undefined, country: string, basis: CalendarBasis | null = null) {
+  if (basis !== null && (!path || !isCalendarBasis(basis))) throw new Error('Invalid calendar basis');
   params.delete('jurisdiction');
   params.delete('regionMode');
+  params.delete('calendarBasis');
   if (path != null) {
     if (!validRegion(path, country)) throw new Error('Invalid region selection');
     params.set('jurisdiction', path);
     params.set('regionMode', REGION_MODE);
+    if (basis) params.set('calendarBasis', basis);
   }
 }
 
-function apiUrl(endpoint: string, country: string, scope: RequestScope, path?: string | null, origin = typeof window === 'undefined' ? 'http://localhost' : window.location.origin) {
+function apiUrl(endpoint: string, country: string, scope: RequestScope, path?: string | null, origin = typeof window === 'undefined' ? 'http://localhost' : window.location.origin, basis: CalendarBasis | null = null) {
   if (!COUNTRY.test(country) || !['public', 'all'].includes(scope)) throw new Error('Invalid calendar selection');
   const url = new URL(endpoint, origin);
   url.searchParams.set('country', country);
   url.searchParams.set('scope', scope);
-  setRegionParams(url.searchParams, path, country);
+  if (basis && scope !== 'public') throw new Error('Explicit basis requires public scope');
+  setRegionParams(url.searchParams, path, country, basis);
   return url;
 }
 
@@ -86,9 +93,16 @@ function validRegionReview(value: unknown, path: string): value is NonNullable<H
   return review.path === path && Number.isSafeInteger(review.issueCount) && review.issueCount > 0;
 }
 
-export async function fetchRegionalYear(year: number, country: string, path: string, scope: RequestScope, includeDescription = true): Promise<RegionResult> {
-  if (!validYear(year) || !validRegion(path, country)) return unavailable();
-  const url = apiUrl('/api/holidays', country, scope, path);
+function validScopeChoices(value: unknown, path: string): value is OfficialScope[] {
+  if (!Array.isArray(value) || !value.length || !value.every(scope => validOfficialRegionScope(scope,path))) return false;
+  return new Set(value.map(scope=>scope.basis)).size===value.length &&
+    new Set(value.map(scope=>scope.id)).size===value.length &&
+    value.every(scope=>scope.revision===value[0].revision);
+}
+
+export async function fetchRegionalYear(year: number, country: string, path: string, scope: RequestScope, includeDescription = true, basis: CalendarBasis | null = null): Promise<RegionResult> {
+  if (!validYear(year) || !validRegion(path, country) || (basis !== null && (!isCalendarBasis(basis) || scope !== 'public'))) return unavailable();
+  const url = apiUrl('/api/holidays', country, scope, path, undefined, basis);
   url.searchParams.set('regionCoverage', 'available');
   url.searchParams.set('year', String(year));
   if (!includeDescription) url.searchParams.set('description', 'false');
@@ -100,14 +114,21 @@ export async function fetchRegionalYear(year: number, country: string, path: str
       const response = await fetch(url, { cache: 'no-store' });
       const data = await response.json();
       const quality = data?.qualityByCountry?.[country];
-      const matchesSelection = data?.year === year && data.scope === scope && data.jurisdiction === path;
+      const matchesSelection = data?.year === year && data.scope === scope && data.jurisdiction === path &&
+        (basis ? data.calendarBasis === basis : data.calendarBasis == null);
+      const choices = quality?.officialScopes;
+      if (choices !== undefined && !validScopeChoices(choices,path)) return unavailable();
       if (!response.ok) {
         // Only a validated, structured review hold is distinguishable from
         // a failed transport or a corrupt/unknown shard. Never display rows
         // from an error response.
-        if (response.status === 503 && matchesSelection && quality?.status === 'unavailable' &&
+        if (!basis && response.status === 503 && matchesSelection && quality?.status === 'unavailable' &&
             quality.verification === REGION_MODE && validRegionReview(quality.regionReview, path)) {
           return { holidays: [], quality: { status: 'unavailable', verification: REGION_MODE, regionReview: quality.regionReview } };
+        }
+        if (basis && response.status===503 && matchesSelection && quality?.status==='unavailable' &&
+            quality.verification===REGION_MODE && choices && !choices.some((entry: OfficialScope)=>entry.basis===basis)) {
+          return {holidays:[],quality:{status:'unavailable',verification:REGION_MODE,officialScopes:choices}};
         }
         return unavailable();
       }
@@ -123,6 +144,10 @@ export async function fetchRegionalYear(year: number, country: string, path: str
         : quality.regionReview !== undefined) return unavailable();
       const officialScope = quality.officialScope;
       if (officialScope !== undefined && !validOfficialRegionScope(officialScope, path)) return unavailable();
+      if (choices && (quality.status !== 'complete' || !officialScope ||
+          !choices.some((entry: OfficialScope)=>entry.id===officialScope.id && entry.basis===officialScope.basis && entry.revision===officialScope.revision) ||
+          (!basis && choices[0].id!==officialScope.id))) return unavailable();
+      if (basis && (quality.status !== 'complete' || officialScope?.basis !== basis || !data.holidays.length)) return unavailable();
       const ids = new Set<string>(), uids = new Set<string>();
       for (const row of data.holidays) {
         const evidence = row?.officialEvidence;
@@ -155,15 +180,15 @@ export async function fetchRegionalYear(year: number, country: string, path: str
 
 // Keep the link rolling, independent of the month being browsed. Check the
 // exact subscription before offering it, since any year can be blocked.
-export function buildSubscriptionUrl(country: string, scope: RequestScope, path?: string | null, origin?: string) {
-  const url = apiUrl('/api/holidays.ics', country, scope, path, origin);
+export function buildSubscriptionUrl(country: string, scope: RequestScope, path?: string | null, origin?: string, basis: CalendarBasis | null = null) {
+  const url = apiUrl('/api/holidays.ics', country, scope, path, origin, basis);
   url.searchParams.set('years', '2');
   return url.toString();
 }
 
 // The Worker emits a flat, all-day calendar with a single exact path in its
 // escaped title. Fail closed on malformed components or incomplete year coverage.
-function validRegionalFeed(body: string, path: string, startYear: number): boolean {
+function validRegionalFeed(body: string, path: string, startYear: number, basis: CalendarBasis | null): boolean {
   const lines = body.replace(/\r\n[ \t]/g, '').split('\r\n');
   const years = new Set<number>(), uids = new Set<string>();
   const calendar = new Map<string, string>();
@@ -186,6 +211,7 @@ function validRegionalFeed(body: string, path: string, startYear: number): boole
       if (!UID.test(uid) || uids.has(uid) || !/^\d{8}T\d{6}Z$/.test(stamp) ||
           !/^\d{8}$/.test(start) || !validCalendarDate(date, year) ||
           ![startYear, startYear + 1].includes(year) || (event.get('STATUS') !== 'TENTATIVE' && !confirmed)) return false;
+      if (basis && (!confirmed || event.get('X-HOLIDAY-BASIS') !== basis)) return false;
       const next = new Date(date + 'T00:00:00Z');
       next.setUTCDate(next.getUTCDate() + 1);
       if (end !== next.toISOString().slice(0, 10).replace(/-/g, '')) return false;
@@ -204,13 +230,15 @@ function validRegionalFeed(body: string, path: string, startYear: number): boole
   }
   const title = calendar.get('X-WR-CALNAME')?.replace(/\\([\\;,nN])/g, (_, c: string) => c.toLowerCase() === 'n' ? '\n' : c);
   return !event && calendar.get('VERSION') === '2.0' && Boolean(calendar.get('PRODID')?.trim()) &&
-    Boolean(title?.endsWith(' (' + path + ', ' + REGION_MODE + ') holidays')) && years.size === 2;
+    Boolean(title?.endsWith(' (' + path + ', ' + (basis || REGION_MODE) + ') holidays')) && years.size === 2;
 }
 
 export async function checkSubscription(url: string, signal?: AbortSignal): Promise<boolean> {
   try {
     const params = new URL(url).searchParams;
     const path = params.get('jurisdiction');
+    const { basis, error } = parseCalendarBasis(params, path, params.get('scope') ?? 'public');
+    if (error || (basis && (params.getAll('jurisdiction').length !== 1 || params.getAll('country').length !== 1 || params.has('countries') || params.getAll('regionMode').length !== 1 || params.getAll('years').length !== 1))) return false;
     // The Worker uses UTC, not the user's local calendar year.
     const startYear = new Date().getUTCFullYear();
     if (path && (!validRegion(path, params.get('country') ?? '') ||
@@ -220,7 +248,7 @@ export async function checkSubscription(url: string, signal?: AbortSignal): Prom
     if (!response.ok || !/^text\/calendar\b/i.test(response.headers.get('Content-Type') ?? '')) return false;
     const body = await response.text();
     if (!body.startsWith('BEGIN:VCALENDAR\r\n') || !body.endsWith('END:VCALENDAR\r\n')) return false;
-    return path ? validRegionalFeed(body, path, startYear) : true;
+    return path ? validRegionalFeed(body, path, startYear, basis) : true;
   } catch { return false; }
 }
 

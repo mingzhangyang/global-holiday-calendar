@@ -3,6 +3,7 @@ import { handleHolidayInfo } from './holiday-info.js';
 import { handleCountries } from './country-list.js';
 import { handleHolidaySearch } from './search.js';
 import { handleIcsFeed } from './ics.js';
+import { handleLegalReview } from './legal-review.js';
 import { canonicalSiteOrigin, handleCountryMonthPage, handleSitemap, matchCountryMonthPath } from './pages.js';
 import { apiError, guardReadRequest, secureResponse } from './http.js';
 import { handleCountryYearPage, matchCountryYearPath } from './annual-pages.js';
@@ -12,6 +13,7 @@ const readRoutes = new Map([
   ['/api/holidays', handleHolidays],
   ['/api/holidays/search', handleHolidaySearch],
   ['/api/holidays.ics', handleIcsFeed],
+  ['/api/holidays/legal-review', handleLegalReview],
   ['/api/countries', handleCountries],
   ['/api/geo', request => new Response(JSON.stringify({ country: request.cf?.country ?? null }), {
     headers: {

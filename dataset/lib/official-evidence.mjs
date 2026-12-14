@@ -54,6 +54,8 @@ export function validateEvidence(evidence, corrections) {
       scope.basis === 'national-statutory' || scope.basis.startsWith('federal-') ? scope.path === scope.country : scope.path === 'IN/DL', `wrong path for scope ${scope.id}`);
     assert(!['federal-entitlement-nominal','central-delhi-offices','printing-press-delhi'].includes(scope.basis) ||
       scope.comparisonPolicy === 'diagnostic', `non-equivalent scope cannot apply engine corrections: ${scope.id}`);
+    assert(scope.namePolicy===undefined || (scope.namePolicy==='official' && scope.path!==scope.country), `invalid display name policy ${scope.id}`);
+    assert(scope.countryInventory===undefined || (scope.countryInventory==='exclude' && scope.path!==scope.country), `invalid country inventory policy ${scope.id}`);
     const events = new Set();
     assert(Array.isArray(scope.events) && scope.events.length > 0, `empty official scope ${scope.id}`);
     for (const event of scope.events) {

@@ -8,6 +8,7 @@ import { guardReadRequest } from './http.js';
 import { parseCountryParams } from './countries.js';
 import { normalizeScopeParam } from '../shared/holiday-taxonomy.js';
 import { parsePublicJurisdictionSelection, selectHolidayRows } from '../shared/holiday-jurisdictions.js';
+import { parseCalendarBasis } from '../shared/calendar-basis.js';
 
 import { SEARCH_COUNTRY_CODES } from '../shared/search-countries.js';
 
@@ -40,13 +41,15 @@ export async function handleHolidaySearch(request, env) {
   if (!requested.length) return jsonResponse({ error: 'Invalid country selection' }, 'no-store', 400);
   const { jurisdiction, error: jurisdictionError, status: jurisdictionStatus } = parsePublicJurisdictionSelection(url.searchParams, requested);
   if (jurisdictionError) return jsonResponse({ error: jurisdictionError }, 'no-store', jurisdictionStatus);
+  const { basis: calendarBasis, error: basisError } = parseCalendarBasis(url.searchParams, jurisdiction, scope);
+  if (basisError) return jsonResponse({ error: basisError }, 'no-store', 400);
   if (query.length < MIN_QUERY_LENGTH && !jurisdiction) {
     return jsonResponse({ query, results: [], total: 0, qualityByCountry: {} }, 'no-store');
   }
 
   const perCountry = await Promise.all(requested.map(async code => {
     try {
-      return { code, ...await getCountryHolidayData(year, code, env, { jurisdiction, scope }) };
+      return { code, ...await getCountryHolidayData(year, code, env, { jurisdiction, scope, calendarBasis }) };
     } catch (error) {
       console.warn(`Search skipped ${code}:`, error.message);
       return { code, holidays: [], quality: { status: 'unavailable' } };
@@ -55,7 +58,7 @@ export async function handleHolidaySearch(request, env) {
   const qualityByCountry = Object.fromEntries(perCountry.map(({ code, quality }) => [code, quality]));
   const degraded = perCountry.some(entry => entry.quality.status !== 'complete');
   if (perCountry.length && perCountry.every(entry => entry.quality.status === 'unavailable')) {
-    return jsonResponse({ error: 'Holiday search unavailable', qualityByCountry }, 'no-store', 503);
+    return jsonResponse({ error: 'Holiday search unavailable', ...(calendarBasis ? { calendarBasis } : {}), qualityByCountry }, 'no-store', 503);
   }
 
   if (jurisdiction && perCountry.some(entry => entry.quality.status === 'unsupported' ||
@@ -78,6 +81,7 @@ export async function handleHolidaySearch(request, env) {
     year,
     scope,
     jurisdiction,
+    ...(calendarBasis ? { calendarBasis } : {}),
     // This is the common-country list (or the caller's own selection), not
     // every country the calendar can show.
     searchedCountries: requested,

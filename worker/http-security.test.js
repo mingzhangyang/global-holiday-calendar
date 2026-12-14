@@ -10,7 +10,7 @@ import { datasetEnv, holiday, shard } from './test-helpers.js';
 const US = shard('US', 2024, [holiday('2024-01-01', 'New Year')], 'United States');
 const JP = shard('JP', 2024, [holiday('2024-01-01', 'New Year')], 'Japan');
 const call = (path, env, method = 'GET') => worker.fetch(new Request(`https://example.com${path}`, { method }), env, {});
-const readPaths = ['/api/holidays', '/api/holidays/search', '/api/holidays.ics', '/api/countries', '/api/geo'];
+const readPaths = ['/api/holidays', '/api/holidays/search', '/api/holidays.ics', '/api/holidays/legal-review', '/api/countries', '/api/geo'];
 
 function security(response) {
   for (const [key, value] of Object.entries(SECURITY_HEADERS)) assert.equal(response.headers.get(key), value);

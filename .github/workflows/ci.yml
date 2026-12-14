@@ -27,6 +27,8 @@ jobs:
         run: node dataset/official-evidence-audit.mjs
       - name: Verify official publication and UID allocation
         run: node dataset/official-publication-audit.mjs
+      - name: Audit US state legal definitions and review queue
+        run: node dataset/us-legal-review-audit.mjs
       - name: Verify calculated date corrections and UID preservation
         run: node dataset/calculated-date-audit.mjs
       - name: Verify real scope or public identity migration
@@ -81,6 +83,7 @@ jobs:
             .cache/dataset/report.json
             .cache/dataset/official-evidence-audit.json
             .cache/dataset/official-publication-audit.json
+            .cache/dataset/us-legal-review-audit.json
             .cache/dataset/identity-candidates.jsonl
             .cache/dataset/identity-isolation.json
             .cache/dataset/scope-migration.*
