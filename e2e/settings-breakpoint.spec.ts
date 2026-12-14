@@ -16,11 +16,24 @@ test('settings dismisses and restores focus at the browser-font-relative breakpo
       webkit: { webprefs: { default_font_size: 20 } }
     }));
     const context = await chromium.launchPersistentContext(profile, {
+      // The default headless shell does not reliably load Chrome's profile
+      // preferences. Use full Chromium in headless mode instead.
+      channel: 'chromium',
+      headless: true,
       baseURL,
-      viewport: { width: 1320, height: 800 }
+      viewport: { width: 1200, height: 800 }
     });
     try {
       const page = context.pages()[0] ?? await context.newPage();
+      // Check the browser preference before any app CSS or assertions. A
+      // misconfigured runner must fail here, not silently test at 16px.
+      await page.goto('about:blank');
+      await expect.poll(() => page.evaluate(() => ({
+        fontSize: getComputedStyle(document.documentElement).fontSize,
+        rem: matchMedia('(min-width: 64rem)').matches,
+        px: matchMedia('(min-width: 1024px)').matches
+      }))).toEqual({ fontSize: '20px', rem: false, px: true });
+      await page.setViewportSize({ width: 1320, height: 800 });
       await stubHolidayApi(page);
       await page.goto(JANUARY_2026);
       const settings = page.getByRole('button', { name: 'Settings', exact: true });
