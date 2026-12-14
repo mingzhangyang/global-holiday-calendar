@@ -185,6 +185,7 @@ export default {
 
   // 类别筛选
   'categoryFilter.title': '节日类别',
+  'navigation.settings': '设置',
   'navigation.menuOpen': '打开导航菜单',
   'navigation.menuClose': '关闭导航菜单',
   'navigation.removeCountry': '移除{country}',

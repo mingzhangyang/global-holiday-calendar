@@ -17,7 +17,9 @@ test('each month has its own postcard and the artwork follows the month across v
   }
   expect(scenes.size).toBe(12);
   const december = await artwork.innerHTML();
-  await page.getByRole('button', { name: 'List View' }).click();
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await page.locator('#settings-panel').getByRole('button', { name: 'List View' }).click();
+  await page.keyboard.press('Escape');
   expect(await artwork.innerHTML()).toBe(december);
   await next.click();
   expect(await artwork.innerHTML()).toBe([...scenes][0]);
@@ -30,7 +32,7 @@ test('night artwork, reduced motion and the classic preference on a narrow scree
   await expect(art.locator('.sunlight')).toBeHidden();
   expect(await art.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
 
-  await page.getByRole('button', { name: 'Theme', exact: true }).click();
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await page.getByRole('checkbox', { name: 'Classic world postcard' }).check();
   await page.setViewportSize({ width: 320, height: 640 });
   await page.reload();

@@ -2,12 +2,13 @@ import React from 'react';
 import { Calendar, List, Search, Compass } from 'lucide-react';
 import { useTranslation } from '../hooks/useI18n';
 
-const MobileBottomNav = ({ viewMode, onViewModeChange, onOpenSearch, onJumpToday }) => {
+const MobileBottomNav = ({ viewMode, onViewModeChange, onOpenSearch, onJumpToday, navRef, searchRef }) => {
   const { t } = useTranslation();
 
   return (
     <nav
-      className="fixed bottom-0 inset-x-0 z-30 p-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] sm:hidden pointer-events-none"
+      ref={navRef}
+      className="fixed bottom-0 inset-x-0 z-30 p-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] lg:hidden pointer-events-none"
       aria-label={t('mobileNav.calendar')}
     >
       <div className="surface-card-strong pointer-events-auto mx-auto max-w-sm rounded-full px-1.5 py-1.5 shadow-2xl border border-slate-200/90 dark:border-slate-800 flex items-center gap-1">
@@ -45,6 +46,7 @@ const MobileBottomNav = ({ viewMode, onViewModeChange, onOpenSearch, onJumpToday
 
         {/* Search Button */}
         <button
+          ref={searchRef}
           type="button"
           onClick={onOpenSearch}
           className="focus-ring flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1 text-[10px] font-bold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all"

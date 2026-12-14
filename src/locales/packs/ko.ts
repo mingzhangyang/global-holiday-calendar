@@ -183,6 +183,7 @@ export default {
 
   // 类别筛选
   'categoryFilter.title': '공휴일 카테고리',
+  'navigation.settings': '설정',
   'navigation.menuOpen': '탐색 메뉴 열기',
   'navigation.menuClose': '탐색 메뉴 닫기',
   'navigation.removeCountry': '{country} 제거',

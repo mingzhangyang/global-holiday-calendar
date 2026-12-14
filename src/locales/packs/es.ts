@@ -183,6 +183,7 @@ export default {
 
   // 类别筛选
   'categoryFilter.title': 'Categoría de festividades',
+  'navigation.settings': 'Configuración',
   'navigation.menuOpen': 'Abrir menú de navegación',
   'navigation.menuClose': 'Cerrar menú de navegación',
   'navigation.removeCountry': 'Quitar {country}',

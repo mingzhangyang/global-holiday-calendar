@@ -4,9 +4,9 @@ import { X, Globe } from 'lucide-react';
 import { useTranslation } from '../hooks/useI18n';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 
-const AboutModal = ({ isOpen, onClose }) => {
+const AboutModal = ({ isOpen, onClose, getFallbackFocus }) => {
   const { t } = useTranslation();
-  const containerRef = useFocusTrap(isOpen, onClose);
+  const containerRef = useFocusTrap(isOpen, onClose, getFallbackFocus);
 
   useEffect(() => {
     if (!isOpen) {

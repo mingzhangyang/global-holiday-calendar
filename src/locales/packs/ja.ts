@@ -183,6 +183,7 @@ export default {
 
   // 类别筛选
   'categoryFilter.title': '祝祭日のカテゴリ',
+  'navigation.settings': '設定',
   'navigation.menuOpen': 'ナビゲーションメニューを開く',
   'navigation.menuClose': 'ナビゲーションメニューを閉じる',
   'navigation.removeCountry': '{country}を削除',
