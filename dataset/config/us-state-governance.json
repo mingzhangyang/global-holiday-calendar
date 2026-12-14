@@ -1,0 +1,539 @@
+{
+  "schema": "global-holiday-state-governance-intake-v1",
+  "revision": "h2-6b2-d1-2026-12-14",
+  "country": "US",
+  "focusYears": [
+    2026,
+    2027
+  ],
+  "nextBatch": [
+    "US/CA",
+    "US/DE",
+    "US/AL"
+  ],
+  "bases": [
+    "regional-statutory",
+    "regional-state-employee",
+    "regional-bank",
+    "regional-court",
+    "regional-local",
+    "regional-special"
+  ],
+  "sources": {
+    "ca-calhr": {
+      "authority": "California Department of Human Resources",
+      "document": "2026 state holiday dates and weekend rules",
+      "url": "https://www.calhr.ca.gov/about-calhr/divisions-programs/personnel-management/leave-benefits/state-holidays/",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026
+      ]
+    },
+    "de-code": {
+      "authority": "Delaware General Assembly",
+      "document": "1 Del. C. §§501–502",
+      "url": "https://www.delcode.delaware.gov/title1/c005/index.html",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026,
+        2027
+      ]
+    },
+    "de-dhr-2026": {
+      "authority": "Delaware Department of Human Resources",
+      "document": "2026 State Holidays",
+      "url": "https://dhr.delaware.gov/holidays/2026.shtml",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026
+      ]
+    },
+    "de-dhr-2027": {
+      "authority": "Delaware Department of Human Resources",
+      "document": "2027 State Holidays",
+      "url": "https://dhr.delaware.gov/holidays/2027.shtml",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2027
+      ]
+    },
+    "de-bank": {
+      "authority": "Delaware General Assembly",
+      "document": "5 Del. C. §1302, optional bank closing",
+      "url": "https://delcode.delaware.gov/title5/c013/index.html",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026,
+        2027
+      ]
+    },
+    "al-personnel": {
+      "authority": "Alabama State Personnel Department",
+      "document": "2026 and 2027 official state holidays",
+      "url": "https://personnel.alabama.gov/state-holidays/",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026,
+        2027
+      ]
+    },
+    "al-code": {
+      "authority": "Alabama Legislature",
+      "document": "Code §1-3-8 locator; full enacted text not verified",
+      "url": "https://alaleg.gov/code-of-alabama?section=1-3-8",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026,
+        2027
+      ]
+    }
+  },
+  "intakes": [
+    {
+      "id": "us-ca-2026-regional-statutory",
+      "country": "US",
+      "path": "US/CA",
+      "year": 2026,
+      "basis": "regional-statutory",
+      "status": "pending-review",
+      "sourceIds": [],
+      "scopeNote": "Verify Government Code §§6700–6701 and incorporated/special provisions; do not infer employee dates.",
+      "events": []
+    },
+    {
+      "id": "us-ca-2026-regional-state-employee",
+      "country": "US",
+      "path": "US/CA",
+      "year": 2026,
+      "basis": "regional-state-employee",
+      "status": "pending-review",
+      "sourceIds": [
+        "ca-calhr"
+      ],
+      "scopeNote": "CalHR distinguishes Saturday credit and Sunday observance. Obtain authoritative 2027 schedule and review employment exceptions.",
+      "events": []
+    },
+    {
+      "id": "us-de-2026-regional-statutory",
+      "country": "US",
+      "path": "US/DE",
+      "year": 2026,
+      "basis": "regional-statutory",
+      "status": "pending-review",
+      "sourceIds": [
+        "de-code"
+      ],
+      "scopeNote": "Separate named dates, all Saturdays, Sunday/Friday observations, Sussex County noon-only Return Day, school rule and floating leave. Review §502.",
+      "events": []
+    },
+    {
+      "id": "us-de-2026-regional-bank",
+      "country": "US",
+      "path": "US/DE",
+      "year": 2026,
+      "basis": "regional-bank",
+      "status": "pending-review",
+      "sourceIds": [
+        "de-code",
+        "de-bank"
+      ],
+      "scopeNote": "Closing is optional under §1302; no universal bank calendar is established.",
+      "events": []
+    },
+    {
+      "id": "us-de-2026-regional-state-employee",
+      "country": "US",
+      "path": "US/DE",
+      "year": 2026,
+      "basis": "regional-state-employee",
+      "status": "diagnostic-only",
+      "sourceIds": [
+        "de-code",
+        "de-dhr-2026"
+      ],
+      "scopeNote": "Diagnostic transcription of standard dated statewide full-day DHR schedule; excludes local half-day and individual floating holidays; 24/7 facilities may observe different dates. Not independently reviewed.",
+      "events": [
+        {
+          "key": "new-year",
+          "date": "2026-01-01",
+          "nominalDate": "2026-01-01",
+          "name": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "mlk",
+          "date": "2026-01-19",
+          "nominalDate": "2026-01-19",
+          "name": "Martin Luther King Jr. Day",
+          "aliases": [
+            "Martin Luther King Jr. Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "good-friday",
+          "date": "2026-04-03",
+          "nominalDate": "2026-04-03",
+          "name": "Good Friday",
+          "aliases": [
+            "Good Friday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "memorial",
+          "date": "2026-05-25",
+          "nominalDate": "2026-05-25",
+          "name": "Memorial Day",
+          "aliases": [
+            "Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "juneteenth",
+          "date": "2026-06-19",
+          "nominalDate": "2026-06-19",
+          "name": "Juneteenth",
+          "aliases": [
+            "Juneteenth"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "independence",
+          "date": "2026-07-03",
+          "nominalDate": "2026-07-04",
+          "name": "Independence Day",
+          "aliases": [
+            "Independence Day"
+          ],
+          "role": "observed",
+          "engineRole": "substitute"
+        },
+        {
+          "key": "labor",
+          "date": "2026-09-07",
+          "nominalDate": "2026-09-07",
+          "name": "Labor Day",
+          "aliases": [
+            "Labor Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "election",
+          "date": "2026-11-03",
+          "nominalDate": "2026-11-03",
+          "name": "Election Day",
+          "aliases": [
+            "Election Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "veterans",
+          "date": "2026-11-11",
+          "nominalDate": "2026-11-11",
+          "name": "Veterans Day",
+          "aliases": [
+            "Veterans Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "thanksgiving",
+          "date": "2026-11-26",
+          "nominalDate": "2026-11-26",
+          "name": "Thanksgiving Day",
+          "aliases": [
+            "Thanksgiving Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "day-after",
+          "date": "2026-11-27",
+          "nominalDate": "2026-11-27",
+          "name": "Day After Thanksgiving",
+          "aliases": [
+            "Day After Thanksgiving"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "christmas",
+          "date": "2026-12-25",
+          "nominalDate": "2026-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        }
+      ]
+    },
+    {
+      "id": "us-al-2026-regional-statutory",
+      "country": "US",
+      "path": "US/AL",
+      "year": 2026,
+      "basis": "regional-statutory",
+      "status": "pending-review",
+      "sourceIds": [
+        "al-code"
+      ],
+      "scopeNote": "Verify current enacted law, combined names, designation authority and local/school/bank/state-office scope.",
+      "events": []
+    },
+    {
+      "id": "us-al-2026-regional-state-employee",
+      "country": "US",
+      "path": "US/AL",
+      "year": 2026,
+      "basis": "regional-state-employee",
+      "status": "pending-review",
+      "sourceIds": [
+        "al-personnel"
+      ],
+      "scopeNote": "Distinguish local Mardi Gras, Rosa Parks commemoration, Governor designations and year-boundary observations; reconcile actual proclamations.",
+      "events": []
+    },
+    {
+      "id": "us-ca-2027-regional-statutory",
+      "country": "US",
+      "path": "US/CA",
+      "year": 2027,
+      "basis": "regional-statutory",
+      "status": "pending-review",
+      "sourceIds": [],
+      "scopeNote": "Verify Government Code §§6700–6701 and incorporated/special provisions; do not infer employee dates.",
+      "events": []
+    },
+    {
+      "id": "us-ca-2027-regional-state-employee",
+      "country": "US",
+      "path": "US/CA",
+      "year": 2027,
+      "basis": "regional-state-employee",
+      "status": "pending-review",
+      "sourceIds": [],
+      "scopeNote": "CalHR distinguishes Saturday credit and Sunday observance. Obtain authoritative 2027 schedule and review employment exceptions.",
+      "events": []
+    },
+    {
+      "id": "us-de-2027-regional-statutory",
+      "country": "US",
+      "path": "US/DE",
+      "year": 2027,
+      "basis": "regional-statutory",
+      "status": "pending-review",
+      "sourceIds": [
+        "de-code"
+      ],
+      "scopeNote": "Separate named dates, all Saturdays, Sunday/Friday observations, Sussex County noon-only Return Day, school rule and floating leave. Review §502.",
+      "events": []
+    },
+    {
+      "id": "us-de-2027-regional-bank",
+      "country": "US",
+      "path": "US/DE",
+      "year": 2027,
+      "basis": "regional-bank",
+      "status": "pending-review",
+      "sourceIds": [
+        "de-code",
+        "de-bank"
+      ],
+      "scopeNote": "Closing is optional under §1302; no universal bank calendar is established.",
+      "events": []
+    },
+    {
+      "id": "us-de-2027-regional-state-employee",
+      "country": "US",
+      "path": "US/DE",
+      "year": 2027,
+      "basis": "regional-state-employee",
+      "status": "diagnostic-only",
+      "sourceIds": [
+        "de-code",
+        "de-dhr-2027"
+      ],
+      "scopeNote": "Diagnostic transcription of standard dated statewide full-day DHR schedule; excludes local half-day and individual floating holidays; 24/7 facilities may observe different dates. Not independently reviewed.",
+      "events": [
+        {
+          "key": "new-year",
+          "date": "2027-01-01",
+          "nominalDate": "2027-01-01",
+          "name": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "mlk",
+          "date": "2027-01-18",
+          "nominalDate": "2027-01-18",
+          "name": "Martin Luther King Jr. Day",
+          "aliases": [
+            "Martin Luther King Jr. Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "good-friday",
+          "date": "2027-03-26",
+          "nominalDate": "2027-03-26",
+          "name": "Good Friday",
+          "aliases": [
+            "Good Friday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "memorial",
+          "date": "2027-05-31",
+          "nominalDate": "2027-05-31",
+          "name": "Memorial Day",
+          "aliases": [
+            "Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "juneteenth",
+          "date": "2027-06-18",
+          "nominalDate": "2027-06-19",
+          "name": "Juneteenth",
+          "aliases": [
+            "Juneteenth"
+          ],
+          "role": "observed",
+          "engineRole": "substitute"
+        },
+        {
+          "key": "independence",
+          "date": "2027-07-05",
+          "nominalDate": "2027-07-04",
+          "name": "Independence Day",
+          "aliases": [
+            "Independence Day"
+          ],
+          "role": "observed",
+          "engineRole": "substitute"
+        },
+        {
+          "key": "labor",
+          "date": "2027-09-06",
+          "nominalDate": "2027-09-06",
+          "name": "Labor Day",
+          "aliases": [
+            "Labor Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "veterans",
+          "date": "2027-11-11",
+          "nominalDate": "2027-11-11",
+          "name": "Veterans Day",
+          "aliases": [
+            "Veterans Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "thanksgiving",
+          "date": "2027-11-25",
+          "nominalDate": "2027-11-25",
+          "name": "Thanksgiving Day",
+          "aliases": [
+            "Thanksgiving Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "day-after",
+          "date": "2027-11-26",
+          "nominalDate": "2027-11-26",
+          "name": "Day After Thanksgiving",
+          "aliases": [
+            "Day After Thanksgiving"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "christmas",
+          "date": "2027-12-24",
+          "nominalDate": "2027-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day"
+          ],
+          "role": "observed",
+          "engineRole": "substitute"
+        },
+        {
+          "key": "new-year-next",
+          "date": "2027-12-31",
+          "nominalDate": "2028-01-01",
+          "name": "New Year's Day (2028) Observed",
+          "aliases": [
+            "New Year's Day (2028) Observed"
+          ],
+          "role": "observed",
+          "engineRole": "substitute"
+        }
+      ]
+    },
+    {
+      "id": "us-al-2027-regional-statutory",
+      "country": "US",
+      "path": "US/AL",
+      "year": 2027,
+      "basis": "regional-statutory",
+      "status": "pending-review",
+      "sourceIds": [
+        "al-code"
+      ],
+      "scopeNote": "Verify current enacted law, combined names, designation authority and local/school/bank/state-office scope.",
+      "events": []
+    },
+    {
+      "id": "us-al-2027-regional-state-employee",
+      "country": "US",
+      "path": "US/AL",
+      "year": 2027,
+      "basis": "regional-state-employee",
+      "status": "pending-review",
+      "sourceIds": [
+        "al-personnel"
+      ],
+      "scopeNote": "Distinguish local Mardi Gras, Rosa Parks commemoration, Governor designations and year-boundary observations; reconcile actual proclamations.",
+      "events": []
+    }
+  ]
+}
