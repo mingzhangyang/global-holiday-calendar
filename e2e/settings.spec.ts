@@ -11,7 +11,7 @@ test('desktop consolidates preferences in one disclosure and preserves them acro
   await page.goto(JANUARY_2026);
   const banner = page.getByRole('banner');
   const settings = banner.getByRole('button', { name: 'Settings', exact: true });
-  const panel = page.locator('#desktop-settings-panel');
+  const panel = page.locator('#settings-panel');
   const search = banner.getByRole('button', { name: 'Search Holidays', exact: true });
   await expect(settings).toBeVisible();
   await expect(search).toBeVisible();
@@ -68,7 +68,7 @@ test('desktop consolidates preferences in one disclosure and preserves them acro
 test('keyboard, outside focus and search shortcut dismiss settings correctly', async ({ page }) => {
   await page.goto(JANUARY_2026);
   const settings = page.getByRole('button', { name: 'Settings', exact: true });
-  const panel = page.locator('#desktop-settings-panel');
+  const panel = page.locator('#settings-panel');
   const search = page.getByRole('button', { name: 'Search Holidays', exact: true });
   await settings.focus();
   await page.keyboard.press('Enter');
@@ -102,7 +102,7 @@ test('short desktop panel scrolls and does not reopen after a mobile round trip'
   await page.setViewportSize({ width: 1024, height: 360 });
   await page.goto(JANUARY_2026);
   const settings = page.getByRole('button', { name: 'Settings', exact: true });
-  const panel = page.locator('#desktop-settings-panel');
+  const panel = page.locator('#settings-panel');
   await settings.click();
   await expect(panel).toBeInViewport({ ratio: 0.99 });
   await expect.poll(() => panel.evaluate(el => el.scrollHeight > el.clientHeight)).toBe(true);
@@ -112,14 +112,94 @@ test('short desktop panel scrolls and does not reopen after a mobile round trip'
 
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(panel).toHaveCount(0);
-  const mobileMenu = page.getByRole('button', { name: 'Open navigation menu', exact: true });
-  await mobileMenu.click();
-  const mobile = page.locator('#mobile-header-menu');
-  for (const name of ['Calendar View', 'List View', 'Theme', 'Language', 'About']) {
-    await expect(mobile.getByRole('button', { name, exact: true })).toBeVisible();
-  }
+  await settings.click();
+  await expect(panel.getByRole('group', { name: 'View', exact: true })).toHaveCount(0);
+  await expect(panel.getByRole('group', { name: 'Theme', exact: true })).toBeVisible();
+  await expect(panel.getByRole('group', { name: 'Language', exact: true })).toBeVisible();
+  await expect(panel.getByRole('button', { name: 'About', exact: true })).toBeVisible();
+  await panel.getByRole('button', { name: 'Dark', exact: true }).focus();
   await page.setViewportSize({ width: 1280, height: 800 });
-  await expect(mobile).toHaveCount(0);
+  await expect(settings).toBeFocused();
   await expect(settings).toHaveAttribute('aria-expanded', 'false');
   await expect(panel).toHaveCount(0);
+});
+
+for (const width of [320, 390, 768, 1023]) {
+  test(`compact navigation has no duplicate actions at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 320 ? 420 : 844 });
+    await page.goto(JANUARY_2026);
+    const banner = page.getByRole('banner');
+    const gear = banner.getByRole('button', { name: 'Settings', exact: true });
+    const panel = page.locator('#settings-panel');
+    const dock = page.getByRole('navigation', { name: 'Calendar', exact: true });
+    await expect(gear).toBeVisible();
+    await expect(banner.getByRole('button', { name: 'Search Holidays', exact: true })).toHaveCount(0);
+    await expect(dock).toBeVisible();
+    await expect(dock.getByRole('button')).toHaveCount(4);
+    for (const name of ['Calendar', 'List', 'Search', 'Today']) {
+      await expect(dock.getByRole('button', { name, exact: true })).toBeVisible();
+    }
+    await gear.click();
+    await expect(panel).toBeInViewport({ ratio: 0.99 });
+    await expect(panel.getByRole('group', { name: 'View', exact: true })).toHaveCount(0);
+    const theme = panel.getByRole('group', { name: 'Theme', exact: true });
+    const language = panel.getByRole('group', { name: 'Language', exact: true });
+    await expect(theme.getByRole('button')).toHaveCount(3);
+    await expect(language.getByRole('button')).toHaveCount(8);
+    await expect(panel.getByRole('checkbox', { name: 'Classic world postcard' })).toBeVisible();
+    for (const button of [gear, ...await theme.getByRole('button').all(), ...await language.getByRole('button').all()]) {
+      const size = await button.boundingBox();
+      expect(size).not.toBeNull();
+      expect(size!.height).toBeGreaterThanOrEqual(44);
+      expect(size!.width).toBeGreaterThanOrEqual(44);
+    }
+    await expect.poll(() => page.evaluate(() => {
+      const panel = document.querySelector('#settings-panel')!;
+      const dock = document.querySelector('nav.fixed')!;
+      return panel.getBoundingClientRect().bottom <= dock.getBoundingClientRect().top;
+    })).toBe(true);
+    const about = panel.getByRole('button', { name: 'About', exact: true });
+    await about.scrollIntoViewIfNeeded();
+    await expect(about).toBeInViewport({ ratio: 0.99 });
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+
+    // The dock is never blocked by the disclosure.
+    await dock.getByRole('button', { name: 'List', exact: true }).click();
+    await expect(panel).toHaveCount(0);
+    await expect(dock.getByRole('button', { name: 'List', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(() => new URL(page.url()).searchParams.get('view')).toBe('list');
+    await dock.getByRole('button', { name: 'Calendar', exact: true }).click();
+    await expect.poll(() => new URL(page.url()).searchParams.get('view')).toBe('calendar');
+    await dock.getByRole('button', { name: 'Today', exact: true }).click();
+    const todayMonth = await page.evaluate(() => {
+      const date = new Date();
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+    });
+    await expect.poll(() => new URL(page.url()).searchParams.get('month')).toBe(todayMonth);
+  });
+}
+
+test('mobile preferences persist and the same settings control works on desktop', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(JANUARY_2026);
+  const panel = page.locator('#settings-panel');
+  const gear = page.getByRole('button', { name: 'Settings', exact: true });
+  await gear.click();
+  await panel.getByRole('button', { name: 'Dark', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await panel.getByRole('checkbox', { name: 'Classic world postcard' }).check();
+  await panel.getByRole('button', { name: '简体中文', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
+  const localized = page.getByRole('button', { name: '设置', exact: true });
+  await expect(localized).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Escape');
+  await expect(localized).toBeFocused();
+  await page.reload();
+  await expect(localized).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('.app-shell')).toHaveClass(/classic-postcard/);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await localized.click();
+  await expect(panel.getByRole('button', { name: '简体中文', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(panel.getByRole('button', { name: '深色', exact: true })).toHaveAttribute('aria-pressed', 'true');
 });

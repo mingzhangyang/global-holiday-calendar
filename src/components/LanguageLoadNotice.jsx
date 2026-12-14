@@ -1,6 +1,6 @@
 import { useI18n } from '../hooks/useI18n';
 
-// A single live region outside both the desktop selector and the mobile menu.
+// A single live region outside the shared responsive settings disclosure.
 // Leave it mounted so a failure can be announced even if no menu was opened.
 export default function LanguageLoadNotice() {
   const { translate: t, failedLanguage, changeLanguage, getLanguageDisplayName } = useI18n();

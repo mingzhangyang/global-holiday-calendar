@@ -10,16 +10,11 @@ for (const mobile of [false, true]) {
   test(`About traps focus and restores its opener (${mobile ? 'mobile' : 'desktop'})`, async ({ page }) => {
     await page.setViewportSize(mobile ? { width: 390, height: 844 } : { width: 1280, height: 800 });
     await page.goto(JANUARY_2026);
-    const opener = mobile ? page.getByRole('button', { name: 'Open navigation menu', exact: true }) : page.getByRole('button', { name: 'Settings', exact: true });
+    const opener = page.getByRole('button', { name: 'Settings', exact: true });
     await opener.focus();
-    if (mobile) {
-      await page.keyboard.press('Enter');
-      await page.locator('#mobile-header-menu').getByRole('button', { name: 'About', exact: true }).click();
-    } else {
-      await page.keyboard.press('Enter');
-      await page.locator('#desktop-settings-panel').getByRole('button', { name: 'About', exact: true }).focus();
-      await page.keyboard.press('Enter');
-    }
+    await page.keyboard.press('Enter');
+    await page.locator('#settings-panel').getByRole('button', { name: 'About', exact: true }).focus();
+    await page.keyboard.press('Enter');
     const dialog = page.getByRole('dialog', { name: 'About Global Holiday Calendar' });
     const close = dialog.getByRole('button', { name: 'Close', exact: true });
     await expect(close.first()).toBeFocused();
@@ -66,7 +61,7 @@ test('desktop view controls are native pressed buttons with keyboard activation'
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto(JANUARY_2026);
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
-  const group = page.locator('#desktop-settings-panel').getByRole('group', { name: 'View', exact: true });
+  const group = page.locator('#settings-panel').getByRole('group', { name: 'View', exact: true });
   const calendar = group.getByRole('button', { name: 'Calendar View', exact: true });
   const list = group.getByRole('button', { name: 'List View', exact: true });
   await expect(calendar).toHaveAttribute('aria-pressed', 'true');
@@ -125,24 +120,24 @@ test('search locks background scroll and does not steal focus after opening', as
 });
 
 for (const resize of [false, true]) {
-  test(`bottom-nav search closes the keyboard-opened menu and restores scrolling (${resize ? 'desktop resize' : 'mobile'})`, async ({ page }) => {
+  test(`bottom-nav search dismisses settings and restores scrolling (${resize ? 'desktop resize' : 'mobile'})`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(JANUARY_2026);
     const previousOverflow = resize ? '' : 'scroll';
     await page.evaluate(value => { document.body.style.overflow = value; }, previousOverflow);
-    const menuToggle = page.getByRole('button', { name: 'Open navigation menu', exact: true });
-    const menu = page.locator('#mobile-header-menu');
+    const menuToggle = page.getByRole('button', { name: 'Settings', exact: true });
+    const menu = page.locator('#settings-panel');
     await menuToggle.focus();
     await page.keyboard.press('Enter');
     await expect(menu).toBeVisible();
-    await expect.poll(() => page.evaluate(() => document.body.style.overflow)).toBe('hidden');
+    // Settings is a nonmodal disclosure and does not own a body scroll lock.
+    await expect.poll(() => page.evaluate(() => document.body.style.overflow)).toBe(previousOverflow);
 
-    // The menu does not trap focus: activate the bottom-nav button by keyboard
-    // while the menu still owns the scroll lock, rather than clicking the backdrop.
+    // Moving focus to the bottom dock dismisses the disclosure before search opens.
     const bottomSearch = page.getByRole('navigation').getByRole('button', { name: 'Search', exact: true });
     await bottomSearch.focus();
     await expect(bottomSearch).toBeFocused();
-    await expect(menu).toBeVisible();
+    await expect(menu).toHaveCount(0);
     await page.keyboard.press('Enter');
     const dialog = page.getByRole('dialog', { name: 'Search Holidays' });
     await expect(dialog.getByRole('textbox')).toBeFocused();
@@ -183,7 +178,7 @@ for (const kind of ['About', 'Search Holidays']) {
       await expect.poll(() => requested).toBe(true);
       const opener = page.getByRole('button', { name: kind === 'About' ? 'Settings' : kind, exact: true });
       await opener.click();
-      if (kind === 'About') await page.locator('#desktop-settings-panel').getByRole('button', { name: 'About', exact: true }).click();
+      if (kind === 'About') await page.locator('#settings-panel').getByRole('button', { name: 'About', exact: true }).click();
       const dialog = page.getByRole('dialog', { name: kind === 'About' ? 'About Global Holiday Calendar' : 'Search Holidays' });
       await expect(dialog).toBeVisible();
       release();

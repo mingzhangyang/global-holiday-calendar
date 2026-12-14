@@ -91,19 +91,18 @@ test('search remains within a short mobile viewport with many results and qualit
   await expect(page.getByRole('dialog').getByRole('heading', { name: 'New Year 12', exact: true })).toBeVisible();
 });
 
-for (const key of ['Control+k', 'Meta+k', 'Enter']) {
-  test(`mobile menu search restores focus to the toggle (${key})`, async ({ page }) => {
+for (const key of ['Control+k', 'Meta+k']) {
+  test(`mobile settings search shortcut restores focus to the gear (${key})`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(JANUARY_2026);
-    const toggle = page.getByRole('button', { name: 'Open navigation menu', exact: true });
-    const menu = page.locator('#mobile-header-menu');
+    const toggle = page.getByRole('button', { name: 'Settings', exact: true });
+    const menu = page.locator('#settings-panel');
     await toggle.focus();
     await page.keyboard.press('Enter');
     await expect(menu).toBeVisible();
-    // The dismiss-overlay button is first in tab order, then the search control.
+    // View and search live in the bottom dock; the first settings choice is Theme.
     await page.keyboard.press('Tab');
-    await page.keyboard.press('Tab');
-    await expect(menu.getByRole('button', { name: 'Search Holidays', exact: true })).toBeFocused();
+    await expect(menu.getByRole('button', { name: 'Light', exact: true })).toBeFocused();
     await page.keyboard.press(key);
     await expect(menu).toHaveCount(0);
     const dialog = page.getByRole('dialog', { name: 'Search Holidays' });

@@ -1,15 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react';
-import { Globe, Info, Calendar as CalendarViewIcon, List, Menu, X, Search } from 'lucide-react';
+import { Globe, Info, X, Search } from 'lucide-react';
 import Calendar from './components/Calendar';
 import HolidayListView from './components/HolidayListView';
 import CountryFilter from './components/CountryFilter';
 import RegionSelector from './components/RegionSelector';
 import Legend from './components/Legend';
-import LanguageSelector from './components/LanguageSelector';
 import LanguageLoadNotice from './components/LanguageLoadNotice';
 import { useTheme } from './hooks/useTheme';
-import ThemeSelector from './components/ThemeSelector';
-import DesktopSettingsMenu from './components/DesktopSettingsMenu';
+import SettingsMenu from './components/SettingsMenu';
 import CategoryFilter from './components/CategoryFilter';
 import HolidaySearchModal from './components/HolidaySearchModal';
 import DataQualityNotice from './components/DataQualityNotice';
@@ -86,11 +84,11 @@ function App() {
   } = useAppInitialization();
   const { currentView, changeView, currentDate, setCurrentDate } = useViewState();
   const [showAboutModal, setShowAboutModal] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isDesktopSettingsOpen, setIsDesktopSettingsOpen] = useState(false);
-  const mobileMenuToggleRef = useRef(null);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const settingsRef = useRef(null);
   const desktopSearchRef = useRef(null);
-  const desktopSettingsRef = useRef(null);
+  const mobileSearchRef = useRef(null);
+  const bottomNavRef = useRef(null);
   const [countryFilterFocusRequest, setCountryFilterFocusRequest] = useState(0);
   const [selectedCategory, setSelectedCategory] = useState(() => {
     if (typeof window === 'undefined') return 'public';
@@ -148,19 +146,6 @@ function App() {
     setQualityReloadToken(token => token + 1);
   }, [retry]);
 
-  useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth >= 1024) {
-        setIsMobileMenuOpen(false);
-      } else {
-        setIsDesktopSettingsOpen(false);
-      }
-    };
-
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
   // Explicit navigation/selection supersedes the one-shot shared-link lookup.
   // The automatic shared open uses the underlying setter, not these handlers.
   const cancelSharedHoliday = useCallback(() => {
@@ -168,30 +153,31 @@ function App() {
     setShareFailed(false);
   }, []);
 
-  const handleOpenSearch = useCallback((restoreMenuFocus = false) => {
-    // Do not stack search above a detail or About dialog.
-    if (activeModalHoliday || showAboutModal) return;
-    // Menu controls unmount on close; the bottom-nav opener stays mounted.
-    if (restoreMenuFocus && isMobileMenuOpen) mobileMenuToggleRef.current?.focus();
-    // A keyboard shortcut can open search while a settings control has focus.
-    if (isDesktopSettingsOpen) desktopSearchRef.current?.focus();
-    setIsDesktopSettingsOpen(false);
-    cancelSharedHoliday();
-    // Release the menu's scroll lock before the search dialog acquires its own.
-    setIsMobileMenuOpen(false);
-    setIsSearchOpen(true);
-  }, [activeModalHoliday, showAboutModal, isMobileMenuOpen, isDesktopSettingsOpen, cancelSharedHoliday]);
-
   const getSearchFallbackFocus = useCallback(() => {
     // A responsive layout change may hide the original search opener.
     const desktopSearch = desktopSearchRef.current;
-    return desktopSearch?.getClientRects().length ? desktopSearch : mobileMenuToggleRef.current;
+    return desktopSearch?.getClientRects().length ? desktopSearch : mobileSearchRef.current;
   }, []);
 
-  const getAboutFallbackFocus = useCallback(() => {
-    const desktopSettings = desktopSettingsRef.current;
-    return desktopSettings?.getClientRects().length ? desktopSettings : mobileMenuToggleRef.current;
-  }, []);
+  const getAboutFallbackFocus = useCallback(() => settingsRef.current, []);
+
+  const handleOpenSearch = useCallback((fromShortcut = false) => {
+    // Do not stack search above a detail or About dialog.
+    if (activeModalHoliday || showAboutModal) return;
+    // A shortcut from the disclosure must not leave focus on a control
+    // that is about to unmount. A direct search activation restores its
+    // own visible button; on mobile a settings shortcut restores the gear.
+    if (!fromShortcut) {
+      getSearchFallbackFocus()?.focus({ preventScroll: true });
+    } else if (isSettingsOpen) {
+      const desktopSearch = desktopSearchRef.current;
+      const returnTarget = desktopSearch?.getClientRects().length ? desktopSearch : settingsRef.current;
+      returnTarget?.focus({ preventScroll: true });
+    }
+    setIsSettingsOpen(false);
+    cancelSharedHoliday();
+    setIsSearchOpen(true);
+  }, [activeModalHoliday, showAboutModal, isSettingsOpen, cancelSharedHoliday, getSearchFallbackFocus]);
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -200,35 +186,32 @@ function App() {
         if (activeModalHoliday || showAboutModal) return;
         if (isSearchOpen) setIsSearchOpen(false);
         else handleOpenSearch(true);
-      } else if (event.key === 'Escape' && isMobileMenuOpen) {
-        mobileMenuToggleRef.current?.focus();
-        setIsMobileMenuOpen(false);
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activeModalHoliday, showAboutModal, isMobileMenuOpen, isSearchOpen, handleOpenSearch]);
-
-  useEffect(() => {
-    if (!isMobileMenuOpen) return undefined;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = previousOverflow; };
-  }, [isMobileMenuOpen]);
+  }, [activeModalHoliday, showAboutModal, isSearchOpen, handleOpenSearch]);
 
   // Opening the picker is explicit navigation intent, even if no month is selected.
   const prepareMonthPicker = useCallback(() => {
-    if (activeModalHoliday || showAboutModal || isSearchOpen || isMobileMenuOpen) return false;
+    if (activeModalHoliday || showAboutModal || isSearchOpen) return false;
+    setIsSettingsOpen(false);
     cancelSharedHoliday();
     return true;
-  }, [activeModalHoliday, showAboutModal, isSearchOpen, isMobileMenuOpen, cancelSharedHoliday]);
+  }, [activeModalHoliday, showAboutModal, isSearchOpen, cancelSharedHoliday]);
   const navigateDate = useCallback(value => {
+    setIsSettingsOpen(false);
     cancelSharedHoliday();
     setCurrentDate(value);
   }, [cancelSharedHoliday, setCurrentDate]);
   const openResolvedHoliday = useCallback(({ holiday, date }) => {
-    setIsDesktopSettingsOpen(false);
+    // A late shared-link response can open a detail while settings has focus.
+    // Preserve a mounted return target before removing the disclosure.
+    if (settingsRef.current?.parentElement?.contains(document.activeElement)) {
+      settingsRef.current.focus({ preventScroll: true });
+    }
+    setIsSettingsOpen(false);
     setCurrentDate(date);
     setActiveModalHoliday({ date, holidays: [holiday] });
   }, [setCurrentDate]);
@@ -238,7 +221,7 @@ function App() {
   }, [cancelSharedHoliday, openResolvedHoliday]);
 
   const handleSelectDay = useCallback(({ date, holidays }) => {
-    setIsDesktopSettingsOpen(false);
+    setIsSettingsOpen(false);
     cancelSharedHoliday();
     setActiveModalHoliday({ date, holidays });
   }, [cancelSharedHoliday]);
@@ -285,20 +268,17 @@ function App() {
     };
   }, [openResolvedHoliday]);
 
-  const handleViewChange = (view) => {
-    if (isMobileMenuOpen) mobileMenuToggleRef.current?.focus();
+  const handleBottomViewChange = view => {
+    setIsSettingsOpen(false);
     changeView(view);
-    setIsMobileMenuOpen(false);
   };
 
   const handleOpenAboutModal = () => {
     // Opening About is explicit intent; a late shared-link response must
     // not open a second dialog over it.
     cancelSharedHoliday();
-    if (isMobileMenuOpen) mobileMenuToggleRef.current?.focus();
     setShowAboutModal(true);
-    setIsMobileMenuOpen(false);
-    setIsDesktopSettingsOpen(false);
+    setIsSettingsOpen(false);
   };
 
   // Counted after the category filter, because the legend explains the grid:
@@ -345,98 +325,9 @@ function App() {
 
   useSeo(language);
 
-  const renderHeaderControls = (isMobile = false) => (
-    <div className={isMobile ? 'flex flex-col gap-3' : 'flex items-center gap-2.5 w-full sm:w-auto'}>
-      <button
-        ref={isMobile ? null : desktopSearchRef}
-        type="button"
-        onClick={() => handleOpenSearch(isMobile)}
-        className={`focus-ring flex items-center justify-between gap-2 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-800/80 px-3 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 transition-all ${
-          isMobile ? 'w-full' : ''
-        }`}
-        aria-label={t('search.searchHolidays')}
-      >
-        <span className="flex items-center gap-2">
-          <Search size={16} className="text-teal-600 dark:text-teal-400" aria-hidden="true" />
-          <span className={isMobile ? 'inline' : 'hidden xl:inline'}>{t('search.button')}</span>
-        </span>
-        <kbd className="hidden sm:inline-block rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-0.5 text-[10px] text-slate-500 font-mono">
-          ⌘K
-        </kbd>
-      </button>
-
-      {isMobile ? (
-        <>
-          <div
-            className="flex items-center rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-800/80 p-1"
-            role="group"
-            aria-label={t('listView.viewToggle')}
-          >
-            {[
-              { id: 'calendar', icon: CalendarViewIcon, labelKey: 'listView.calendarView' },
-              { id: 'list', icon: List, labelKey: 'listView.listView' }
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => handleViewChange(tab.id)}
-                className={`focus-ring flex items-center justify-center space-x-1.5 rounded-lg transition-colors duration-200 text-xs sm:text-sm whitespace-nowrap flex-1 px-3 py-2 ${
-                  currentView === tab.id
-                    ? 'bg-teal-800 dark:bg-teal-700 text-white shadow-sm font-semibold'
-                    : 'text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700/60'
-                }`}
-                aria-label={t(tab.labelKey)}
-                aria-pressed={currentView === tab.id}
-                aria-controls="main-view"
-              >
-                <tab.icon size={15} aria-hidden="true" />
-                <span>{t(tab.labelKey)}</span>
-              </button>
-            ))}
-          </div>
-    
-          <div className="w-full">
-            <ThemeSelector
-              fullWidth
-              appearance={appearance}
-              classicPostcard={classicPostcard}
-              onPostcardChange={changePostcard}
-            />
-          </div>
-    
-          <div className="w-full">
-            <LanguageSelector fullWidth />
-          </div>
-    
-          <button
-            type="button"
-            onClick={handleOpenAboutModal}
-            className="focus-ring flex items-center justify-center space-x-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 shadow-sm transition-colors duration-200 text-sm hover:bg-slate-50 dark:hover:bg-slate-700/80 w-full px-4 py-2.5"
-            aria-label={t('about.button')}
-          >
-            <Info size={16} aria-hidden="true" />
-            <span>{t('about.button')}</span>
-          </button>
-        </>
-      ) : (
-        <DesktopSettingsMenu
-          isOpen={isDesktopSettingsOpen}
-          onOpenChange={setIsDesktopSettingsOpen}
-          triggerRef={desktopSettingsRef}
-          currentView={currentView}
-          onViewChange={handleViewChange}
-          appearance={appearance}
-          classicPostcard={classicPostcard}
-          onPostcardChange={changePostcard}
-          onOpenAbout={handleOpenAboutModal}
-        />
-      )}
-    </div>
-  );
-
   return (
     <div className={`app-shell min-h-screen text-slate-900 dark:text-slate-100 ${classicPostcard ? 'classic-postcard' : ''}`}>
-      {/* Header — trimmed on mobile to the logo and one menu button */}
+      {/* One settings disclosure at every width; search moves to the bottom nav below lg. */}
       <header
         className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/92 dark:bg-slate-950/90 px-3 py-1.5 text-slate-900 dark:text-slate-100 backdrop-blur-xl sm:px-6 sm:py-2 md:px-8"
         role="banner"
@@ -455,41 +346,35 @@ function App() {
             />
           </div>
 
-          <div className="hidden lg:flex lg:items-center lg:justify-end py-1">
-            {renderHeaderControls(false)}
+          <div className="flex shrink-0 items-center gap-2.5 py-1">
+            <button
+              ref={desktopSearchRef}
+              type="button"
+              onClick={() => handleOpenSearch()}
+              className="focus-ring hidden lg:flex items-center justify-between gap-2 rounded-xl border border-slate-200/90 bg-slate-50/90 px-3 py-2 text-sm text-slate-700 transition-all hover:bg-white dark:border-slate-800 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:bg-slate-800"
+              aria-label={t('search.searchHolidays')}
+            >
+              <span className="flex items-center gap-2">
+                <Search size={16} className="text-teal-600 dark:text-teal-400" aria-hidden="true" />
+                <span className="hidden xl:inline">{t('search.button')}</span>
+              </span>
+              <kbd className="rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-mono text-slate-500 dark:border-slate-700 dark:bg-slate-900">
+                ⌘K
+              </kbd>
+            </button>
+            <SettingsMenu
+              isOpen={isSettingsOpen}
+              onOpenChange={setIsSettingsOpen}
+              triggerRef={settingsRef}
+              bottomNavRef={bottomNavRef}
+              currentView={currentView}
+              onViewChange={changeView}
+              appearance={appearance}
+              classicPostcard={classicPostcard}
+              onPostcardChange={changePostcard}
+              onOpenAbout={handleOpenAboutModal}
+            />
           </div>
-
-          <button
-            ref={mobileMenuToggleRef}
-            type="button"
-            onClick={() => setIsMobileMenuOpen(open => !open)}
-            className="focus-ring lg:hidden inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 text-slate-700 dark:text-slate-200 shadow-sm transition-colors duration-200 hover:bg-slate-50 dark:hover:bg-slate-800"
-            aria-label={t(isMobileMenuOpen ? 'navigation.menuClose' : 'navigation.menuOpen')}
-            aria-expanded={isMobileMenuOpen}
-            aria-controls="mobile-header-menu"
-          >
-            {isMobileMenuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
-          </button>
-
-          {isMobileMenuOpen && (
-            <>
-              <button
-                type="button"
-                className="lg:hidden fixed inset-0 top-[52px] -z-10 bg-slate-950/20 backdrop-blur-sm"
-                aria-label={t('navigation.menuClose')}
-                onClick={() => {
-                  mobileMenuToggleRef.current?.focus();
-                  setIsMobileMenuOpen(false);
-                }}
-              />
-              <div
-                id="mobile-header-menu"
-                className="lg:hidden absolute left-0 right-0 top-full mt-2 rounded-[24px] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xl"
-              >
-                {renderHeaderControls(true)}
-              </div>
-            </>
-          )}
         </div>
       </header>
 
@@ -500,7 +385,7 @@ function App() {
       )}
 
       {/* Main Content — bottom padding clears the mobile thumb-zone nav */}
-      <main className="relative z-10 mx-auto max-w-7xl px-3 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-4 sm:px-6 sm:pb-8 sm:pt-6 lg:px-8">
+      <main className="relative z-10 mx-auto max-w-7xl px-3 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-4 sm:px-6 sm:pt-6 lg:px-8 lg:pb-8">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2 sm:mb-5">
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -679,14 +564,16 @@ function App() {
 
       <MobileBottomNav
         viewMode={currentView}
-        onViewModeChange={handleViewChange}
+        onViewModeChange={handleBottomViewChange}
+        navRef={bottomNavRef}
+        searchRef={mobileSearchRef}
         onOpenSearch={() => handleOpenSearch()}
         onJumpToday={() => navigateDate(new Date())}
       />
 
       {/* Footer */}
       <footer
-        className="relative mt-10 overflow-hidden border-t border-white/20 pb-[calc(4.5rem+env(safe-area-inset-bottom))] sm:mt-16 sm:pb-0"
+        className="relative mt-10 overflow-hidden border-t border-white/20 pb-[calc(4.5rem+env(safe-area-inset-bottom))] sm:mt-16 lg:pb-0"
         role="contentinfo"
       >
         <div className="absolute inset-0 hero-gradient opacity-95" aria-hidden="true" />

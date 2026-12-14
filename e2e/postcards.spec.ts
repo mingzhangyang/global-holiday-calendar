@@ -18,7 +18,7 @@ test('each month has its own postcard and the artwork follows the month across v
   expect(scenes.size).toBe(12);
   const december = await artwork.innerHTML();
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
-  await page.locator('#desktop-settings-panel').getByRole('button', { name: 'List View' }).click();
+  await page.locator('#settings-panel').getByRole('button', { name: 'List View' }).click();
   await page.keyboard.press('Escape');
   expect(await artwork.innerHTML()).toBe(december);
   await next.click();
