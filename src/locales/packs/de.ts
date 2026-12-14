@@ -183,6 +183,7 @@ export default {
 
   // 类别筛选
   'categoryFilter.title': 'Feiertagskategorie',
+  'navigation.settings': 'Einstellungen',
   'navigation.menuOpen': 'Navigationsmenü öffnen',
   'navigation.menuClose': 'Navigationsmenü schließen',
   'navigation.removeCountry': '{country} entfernen',

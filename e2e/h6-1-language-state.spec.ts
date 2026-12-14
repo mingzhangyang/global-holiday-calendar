@@ -37,8 +37,10 @@ async function assertLocale(page: Page, code: string, pack: TranslationPack) {
 }
 
 async function selectLanguage(page: Page, from: TranslationPack, name: string) {
-  await page.getByRole('button', { name: String(from['language.selector']), exact: true }).click();
-  await page.getByRole('option', { name: new RegExp('^' + name) }).click();
+  const settings = page.getByRole('button', { name: String(from['navigation.settings']), exact: true });
+  const panel = page.locator('#desktop-settings-panel');
+  if (!(await panel.isVisible())) await settings.click();
+  await panel.getByRole('group', { name: String(from['language.selector']), exact: true }).getByRole('button', { name, exact: true }).click();
 }
 
 test.beforeEach(async ({ page }) => {
@@ -107,7 +109,7 @@ test('a slow Chinese request cannot overwrite a newer Japanese choice', async ({
     await page.goto(JANUARY_2026);
     await selectLanguage(page, en, '简体中文');
     await expect.poll(() => requested).toBe(true);
-    await page.getByRole('option', { name: '日本語' }).click();
+    await page.locator('#desktop-settings-panel').getByRole('button', { name: '日本語', exact: true }).click();
     await assertLocale(page, 'ja', ja);
   } finally {
     release();
@@ -162,7 +164,7 @@ for (const source of ['stored', 'url'] as const) {
         : JANUARY_2026.replace('lang=en', 'lang=zh-CN');
       await page.goto(url);
       const banner = page.getByRole('banner');
-      const menu = banner.getByRole('button', { name: mobile ? String(en['navigation.menuOpen']) : String(en['language.selector']), exact: true });
+      const menu = banner.getByRole('button', { name: mobile ? String(en['navigation.menuOpen']) : String(en['navigation.settings']), exact: true });
       const status = banner.getByRole('status').filter({ hasText: 'Could not load 简体中文' });
       const retry = banner.getByRole('button', { name: String(en['errors.retry']), exact: true });
       const reload = banner.getByRole('button', { name: String(en['language.reload']), exact: true });

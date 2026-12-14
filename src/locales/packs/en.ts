@@ -194,6 +194,7 @@ export default {
 
   // 类别筛选
   'categoryFilter.title': 'Holiday category',
+  'navigation.settings': 'Settings',
   'navigation.menuOpen': 'Open navigation menu',
   'navigation.menuClose': 'Close navigation menu',
   'navigation.removeCountry': 'Remove {country}',

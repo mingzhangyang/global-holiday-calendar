@@ -10,12 +10,16 @@ for (const mobile of [false, true]) {
   test(`About traps focus and restores its opener (${mobile ? 'mobile' : 'desktop'})`, async ({ page }) => {
     await page.setViewportSize(mobile ? { width: 390, height: 844 } : { width: 1280, height: 800 });
     await page.goto(JANUARY_2026);
-    const opener = mobile ? page.getByRole('button', { name: 'Open navigation menu', exact: true }) : page.getByRole('button', { name: 'About', exact: true });
+    const opener = mobile ? page.getByRole('button', { name: 'Open navigation menu', exact: true }) : page.getByRole('button', { name: 'Settings', exact: true });
     await opener.focus();
     if (mobile) {
       await page.keyboard.press('Enter');
       await page.locator('#mobile-header-menu').getByRole('button', { name: 'About', exact: true }).click();
-    } else await page.keyboard.press('Enter');
+    } else {
+      await page.keyboard.press('Enter');
+      await page.locator('#desktop-settings-panel').getByRole('button', { name: 'About', exact: true }).focus();
+      await page.keyboard.press('Enter');
+    }
     const dialog = page.getByRole('dialog', { name: 'About Global Holiday Calendar' });
     const close = dialog.getByRole('button', { name: 'Close', exact: true });
     await expect(close.first()).toBeFocused();
@@ -61,7 +65,8 @@ test('category radio keyboard selection follows focus, wraps and persists in URL
 test('desktop view controls are native pressed buttons with keyboard activation', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto(JANUARY_2026);
-  const group = page.getByRole('group', { name: 'View', exact: true });
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  const group = page.locator('#desktop-settings-panel').getByRole('group', { name: 'View', exact: true });
   const calendar = group.getByRole('button', { name: 'Calendar View', exact: true });
   const list = group.getByRole('button', { name: 'List View', exact: true });
   await expect(calendar).toHaveAttribute('aria-pressed', 'true');
@@ -176,8 +181,9 @@ for (const kind of ['About', 'Search Holidays']) {
       const shared = new URLSearchParams({ holiday: US_HOLIDAYS[2].name, date: US_HOLIDAYS[2].date, country: 'US' });
       await page.goto(`${JANUARY_2026}&${shared}`);
       await expect.poll(() => requested).toBe(true);
-      const opener = page.getByRole('button', { name: kind, exact: true });
+      const opener = page.getByRole('button', { name: kind === 'About' ? 'Settings' : kind, exact: true });
       await opener.click();
+      if (kind === 'About') await page.locator('#desktop-settings-panel').getByRole('button', { name: 'About', exact: true }).click();
       const dialog = page.getByRole('dialog', { name: kind === 'About' ? 'About Global Holiday Calendar' : 'Search Holidays' });
       await expect(dialog).toBeVisible();
       release();

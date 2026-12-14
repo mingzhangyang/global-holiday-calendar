@@ -183,6 +183,7 @@ export default {
 
   // 类别筛选
   'categoryFilter.title': '節日類別',
+  'navigation.settings': '設定',
   'navigation.menuOpen': '開啟導覽選單',
   'navigation.menuClose': '關閉導覽選單',
   'navigation.removeCountry': '移除{country}',

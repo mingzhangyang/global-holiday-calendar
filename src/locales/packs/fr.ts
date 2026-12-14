@@ -185,6 +185,7 @@ export default {
 
   // 类别筛选
   'categoryFilter.title': 'Catégorie de fête',
+  'navigation.settings': 'Paramètres',
   'navigation.menuOpen': 'Ouvrir le menu de navigation',
   'navigation.menuClose': 'Fermer le menu de navigation',
   'navigation.removeCountry': 'Retirer {country}',

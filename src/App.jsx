@@ -9,6 +9,7 @@ import LanguageSelector from './components/LanguageSelector';
 import LanguageLoadNotice from './components/LanguageLoadNotice';
 import { useTheme } from './hooks/useTheme';
 import ThemeSelector from './components/ThemeSelector';
+import DesktopSettingsMenu from './components/DesktopSettingsMenu';
 import CategoryFilter from './components/CategoryFilter';
 import HolidaySearchModal from './components/HolidaySearchModal';
 import DataQualityNotice from './components/DataQualityNotice';
@@ -86,8 +87,10 @@ function App() {
   const { currentView, changeView, currentDate, setCurrentDate } = useViewState();
   const [showAboutModal, setShowAboutModal] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isDesktopSettingsOpen, setIsDesktopSettingsOpen] = useState(false);
   const mobileMenuToggleRef = useRef(null);
   const desktopSearchRef = useRef(null);
+  const desktopSettingsRef = useRef(null);
   const [countryFilterFocusRequest, setCountryFilterFocusRequest] = useState(0);
   const [selectedCategory, setSelectedCategory] = useState(() => {
     if (typeof window === 'undefined') return 'public';
@@ -149,6 +152,8 @@ function App() {
     const handleResize = () => {
       if (window.innerWidth >= 1024) {
         setIsMobileMenuOpen(false);
+      } else {
+        setIsDesktopSettingsOpen(false);
       }
     };
 
@@ -168,16 +173,24 @@ function App() {
     if (activeModalHoliday || showAboutModal) return;
     // Menu controls unmount on close; the bottom-nav opener stays mounted.
     if (restoreMenuFocus && isMobileMenuOpen) mobileMenuToggleRef.current?.focus();
+    // A keyboard shortcut can open search while a settings control has focus.
+    if (isDesktopSettingsOpen) desktopSearchRef.current?.focus();
+    setIsDesktopSettingsOpen(false);
     cancelSharedHoliday();
     // Release the menu's scroll lock before the search dialog acquires its own.
     setIsMobileMenuOpen(false);
     setIsSearchOpen(true);
-  }, [activeModalHoliday, showAboutModal, isMobileMenuOpen, cancelSharedHoliday]);
+  }, [activeModalHoliday, showAboutModal, isMobileMenuOpen, isDesktopSettingsOpen, cancelSharedHoliday]);
 
   const getSearchFallbackFocus = useCallback(() => {
     // A responsive layout change may hide the original search opener.
     const desktopSearch = desktopSearchRef.current;
     return desktopSearch?.getClientRects().length ? desktopSearch : mobileMenuToggleRef.current;
+  }, []);
+
+  const getAboutFallbackFocus = useCallback(() => {
+    const desktopSettings = desktopSettingsRef.current;
+    return desktopSettings?.getClientRects().length ? desktopSettings : mobileMenuToggleRef.current;
   }, []);
 
   useEffect(() => {
@@ -215,6 +228,7 @@ function App() {
     setCurrentDate(value);
   }, [cancelSharedHoliday, setCurrentDate]);
   const openResolvedHoliday = useCallback(({ holiday, date }) => {
+    setIsDesktopSettingsOpen(false);
     setCurrentDate(date);
     setActiveModalHoliday({ date, holidays: [holiday] });
   }, [setCurrentDate]);
@@ -224,6 +238,7 @@ function App() {
   }, [cancelSharedHoliday, openResolvedHoliday]);
 
   const handleSelectDay = useCallback(({ date, holidays }) => {
+    setIsDesktopSettingsOpen(false);
     cancelSharedHoliday();
     setActiveModalHoliday({ date, holidays });
   }, [cancelSharedHoliday]);
@@ -283,6 +298,7 @@ function App() {
     if (isMobileMenuOpen) mobileMenuToggleRef.current?.focus();
     setShowAboutModal(true);
     setIsMobileMenuOpen(false);
+    setIsDesktopSettingsOpen(false);
   };
 
   // Counted after the category filter, because the legend explains the grid:
@@ -349,60 +365,72 @@ function App() {
         </kbd>
       </button>
 
-      <div
-        className="flex items-center rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-800/80 p-1"
-        role="group"
-        aria-label={t('listView.viewToggle')}
-      >
-        {[
-          { id: 'calendar', icon: CalendarViewIcon, labelKey: 'listView.calendarView' },
-          { id: 'list', icon: List, labelKey: 'listView.listView' }
-        ].map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => handleViewChange(tab.id)}
-            className={`focus-ring flex items-center justify-center space-x-1.5 rounded-lg transition-colors duration-200 text-xs sm:text-sm whitespace-nowrap ${
-              isMobile ? 'flex-1 px-3 py-2' : 'px-2.5 py-1.5'
-            } ${
-              currentView === tab.id
-                ? 'bg-teal-800 dark:bg-teal-700 text-white shadow-sm font-semibold'
-                : 'text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700/60'
-            }`}
-            aria-label={t(tab.labelKey)}
-            aria-pressed={currentView === tab.id}
-            aria-controls="main-view"
+      {isMobile ? (
+        <>
+          <div
+            className="flex items-center rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-800/80 p-1"
+            role="group"
+            aria-label={t('listView.viewToggle')}
           >
-            <tab.icon size={15} aria-hidden="true" />
-            <span className={isMobile ? 'inline' : 'hidden sm:inline'}>{t(tab.labelKey)}</span>
+            {[
+              { id: 'calendar', icon: CalendarViewIcon, labelKey: 'listView.calendarView' },
+              { id: 'list', icon: List, labelKey: 'listView.listView' }
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => handleViewChange(tab.id)}
+                className={`focus-ring flex items-center justify-center space-x-1.5 rounded-lg transition-colors duration-200 text-xs sm:text-sm whitespace-nowrap flex-1 px-3 py-2 ${
+                  currentView === tab.id
+                    ? 'bg-teal-800 dark:bg-teal-700 text-white shadow-sm font-semibold'
+                    : 'text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700/60'
+                }`}
+                aria-label={t(tab.labelKey)}
+                aria-pressed={currentView === tab.id}
+                aria-controls="main-view"
+              >
+                <tab.icon size={15} aria-hidden="true" />
+                <span>{t(tab.labelKey)}</span>
+              </button>
+            ))}
+          </div>
+    
+          <div className="w-full">
+            <ThemeSelector
+              fullWidth
+              appearance={appearance}
+              classicPostcard={classicPostcard}
+              onPostcardChange={changePostcard}
+            />
+          </div>
+    
+          <div className="w-full">
+            <LanguageSelector fullWidth />
+          </div>
+    
+          <button
+            type="button"
+            onClick={handleOpenAboutModal}
+            className="focus-ring flex items-center justify-center space-x-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 shadow-sm transition-colors duration-200 text-sm hover:bg-slate-50 dark:hover:bg-slate-700/80 w-full px-4 py-2.5"
+            aria-label={t('about.button')}
+          >
+            <Info size={16} aria-hidden="true" />
+            <span>{t('about.button')}</span>
           </button>
-        ))}
-      </div>
-
-      <div className={isMobile ? 'w-full' : ''}>
-        <ThemeSelector
-          fullWidth={isMobile}
+        </>
+      ) : (
+        <DesktopSettingsMenu
+          isOpen={isDesktopSettingsOpen}
+          onOpenChange={setIsDesktopSettingsOpen}
+          triggerRef={desktopSettingsRef}
+          currentView={currentView}
+          onViewChange={handleViewChange}
           appearance={appearance}
           classicPostcard={classicPostcard}
           onPostcardChange={changePostcard}
+          onOpenAbout={handleOpenAboutModal}
         />
-      </div>
-
-      <div className={isMobile ? 'w-full' : ''}>
-        <LanguageSelector fullWidth={isMobile} />
-      </div>
-
-      <button
-        type="button"
-        onClick={handleOpenAboutModal}
-        className={`focus-ring flex items-center justify-center space-x-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 shadow-sm transition-colors duration-200 text-sm hover:bg-slate-50 dark:hover:bg-slate-700/80 ${
-          isMobile ? 'w-full px-4 py-2.5' : 'px-3 py-2'
-        }`}
-        aria-label={t('about.button')}
-      >
-        <Info size={16} aria-hidden="true" />
-        <span className={isMobile ? 'inline' : 'hidden xl:inline'}>{t('about.button')}</span>
-      </button>
+      )}
     </div>
   );
 
@@ -467,7 +495,7 @@ function App() {
 
       {showAboutModal && (
         <Suspense fallback={null}>
-          <AboutModal isOpen={showAboutModal} onClose={() => setShowAboutModal(false)} />
+          <AboutModal isOpen={showAboutModal} onClose={() => setShowAboutModal(false)} getFallbackFocus={getAboutFallbackFocus} />
         </Suspense>
       )}
 
