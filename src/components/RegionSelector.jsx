@@ -14,7 +14,10 @@ export default function RegionSelector({ country, year, scope, jurisdiction, inv
   const controller = useRef(null);
   const key = `${country}:${year}:${retry}`;
   const current = inventory.key === key ? inventory : { paths: [], status: 'loading' };
-  const feed = country && !invalid ? buildSubscriptionUrl(country, scope, jurisdiction, undefined, calendarBasis) : '';
+  // Pin even the automatic choice when multiple reviewed authorities exist.
+  const feedBasis = calendarBasis || (scope === 'public' && quality?.officialScopes?.length > 1 &&
+    isCalendarBasis(quality.officialScope?.basis) ? quality.officialScope.basis : null);
+  const feed = country && !invalid ? buildSubscriptionUrl(country, scope, jurisdiction, undefined, feedBasis) : '';
   const status = subscription.url === feed ? subscription.status : 'idle';
 
   useEffect(() => {

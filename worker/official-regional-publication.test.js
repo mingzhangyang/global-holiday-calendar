@@ -163,3 +163,87 @@ test('explicit reviewed basis binds API, search and ICS and never falls back', a
     }
   }
 });
+
+
+// Reconstruct a minimal valid shard from all exact reviewed before-tuples.
+// A region-only ev1 UID is a new ledger variant, not a historical public row.
+function nhFixture(year) {
+  const code='US', plans=officialPlans(code,year), records=new Map();
+  const inventory=[...new Set([code,...plans.map(plan=>plan.path)])].sort();
+  for(const plan of plans)for(const before of [...plan.events.filter(e=>e.before).map(e=>e.before),...plan.exclusions.map(e=>e.before)]){
+    const entry=records.get(before.id)??{...before,candidateId:before.id,
+      holidayKey:'hk1-'+before.id.slice(4),occurrenceId:'oc1-'+before.id.slice(4),slot:1,
+      source:'date-holidays',sourceVersion:'3.26.0',sourceKey:'fixture:'+before.id,localName:before.name,
+      providerType:'public',type:'public',legalNature:'statutory',verification:'rule-predicted',
+      applicability:'exact-engine-paths',allocation:before.icsUid===before.id+'@global-holiday-calendar'?'new':'retained',
+      paths:[],labels:[],reviewReasons:[],legacyIds:[]};
+    if(!entry.paths.includes(plan.path))entry.paths.push(plan.path);
+    let label=entry.labels.find(item=>item.name===before.name);
+    if(!label){label={name:before.name,localName:before.name,paths:[]};entry.labels.push(label);}
+    if(!label.paths.includes(plan.path))label.paths.push(plan.path);
+    records.set(before.id,entry);
+  }
+  const rows=[],decisions=[];
+  for(const record of records.values()){
+    if(record.allocation==='new')continue;
+    const name=record.labels.find(label=>label.paths.includes(code))?.name??record.name;
+    const legacyId='dataset-'+record.date+'-'+encodeURIComponent(name)+'-'+code;
+    const global=record.paths.includes(code);
+    record.legacyIds.push(legacyId);
+    rows.push(holiday(record.date,name,{id:record.id,icsUid:record.icsUid,legacyId,global,
+      scope:global?'public':'extended',jurisdictions:[...record.paths],providerType:'public',
+      substitute:record.role==='substitute',identity:{status:'adopted',holidayKey:record.holidayKey,
+        occurrenceId:record.occurrenceId,role:record.role,slot:1}}));
+    decisions.push({legacyId,publishedUid:record.icsUid,action:'retain-adopted-uid',
+      variantIds:[record.id],candidateIds:[record.candidateId],reasons:[]});
+  }
+  const data=shard(code,year,rows,'United States',inventory);
+  data.regionalLedger={schema:REGIONAL_SCHEMA,country:code,year,records:[...records.values()],
+    recordCount:records.size,sourceClaims:[...records.values()].reduce((sum,row)=>sum+row.paths.length,0),
+    calculatedClaims:0,legacyDecisions:decisions,reviewedDecisions:[]};
+  assert(validPublicIdentityRows(data.holidays,code));
+  assert(validRegionalLedger(data.regionalLedger,code,year,inventory,data.holidays));
+  data.officialPublication=buildOfficialPublication(data);
+  return data;
+}
+const nhRequest=(endpoint,extra='',year=2026)=>new Request('https://example.test/api/'+endpoint+
+  '?country=US&year='+year+'&jurisdiction=US%2FNH&regionMode=rule-predicted'+extra);
+test('New Hampshire real registry exposes both choices and separates API, search and rolling subscriptions',async()=>{
+  const env=datasetEnv([nhFixture(2026),nhFixture(2027)]);
+  const legal='regional-statutory',leave='regional-state-employee';
+  const autoResponse=await handleHolidays(nhRequest('holidays'),env);
+  assert.equal(autoResponse.status,200);
+  const auto=await autoResponse.json();
+  assert.deepEqual(auto.qualityByCountry.US.officialScopes.map(entry=>entry.basis),[legal,leave]);
+  assert.equal(auto.qualityByCountry.US.officialScope.basis,legal);
+  for(const basis of [legal,leave]){
+    const query='&calendarBasis='+basis;
+    const response=await handleHolidays(nhRequest('holidays',query),env);
+    assert.equal(response.status,200);
+    const data=await response.json();
+    assert.equal(data.qualityByCountry.US.officialScope.basis,basis);
+    assert.equal(data.holidays.length,basis===legal?11:10);
+    assert(data.holidays.every(row=>row.officialEvidence.basis===basis));
+    if(basis===legal)assert.deepEqual(data.holidays,auto.holidays);
+    const found=await handleHolidaySearch(nhRequest('holidays/search','&q=Columbus'+query),env);
+    assert.equal(found.status,200);
+    assert.equal((await found.json()).results.length,basis===legal?1:0);
+    const feed=await handleIcsFeed(nhRequest('holidays.ics','&years=2'+query),env);
+    assert.equal(feed.status,200);
+    const text=unfold(await feed.text());
+    assert.equal((text.match(/BEGIN:VEVENT/g)||[]).length,basis===legal?22:21);
+    assert(text.includes('X-HOLIDAY-BASIS:'+basis+'\r\n'));
+    assert(!text.includes('X-HOLIDAY-BASIS:'+(basis===legal?leave:legal)+'\r\n'));
+    assert.equal(text.includes('SUMMARY:Columbus Day'),basis===legal);
+    assert.equal((await handleIcsFeed(nhRequest('holidays.ics','&years=2'+query,2027),env)).status,503);
+  }
+  const unavailable=await handleHolidays(nhRequest('holidays','&calendarBasis=regional-bank'),env);
+  assert.equal(unavailable.status,503);
+  const error=await unavailable.json();
+  assert.deepEqual(error.qualityByCountry.US.officialScopes.map(entry=>entry.basis),[legal,leave]);
+  assert(!error.holidays);
+  assert.equal((await handleIcsFeed(nhRequest('holidays.ics','&years=2'),env)).status,400);
+  const national=await handleHolidays(new Request('https://example.test/api/holidays?country=US&year=2026&scope=all'),env);
+  assert.equal(national.status,200);
+  assert(!(await national.json()).holidays.some(row=>row.officialEvidence?.path==='US/NH'));
+});

@@ -22,6 +22,7 @@ export function indexOfficialPlans(source) {
     const plans = index.get(key) ?? [], group = groups.get(groupKey) ?? [];
     assert(!ids.has(plan.id) && !group.some(p => p.basis === plan.basis), `duplicate official publication scope: ${plan.id}`);
     assert(plan.countryInventory === undefined || (plan.countryInventory === 'exclude' && plan.path !== plan.country), 'invalid country inventory policy');
+    assert(plan.namePolicy === undefined || (plan.namePolicy === 'official' && plan.path !== plan.country), 'invalid official display name policy');
     ids.add(plan.id); plans.push(plan); index.set(key,plans);
     group.push(plan); groups.set(groupKey,group);
   }
@@ -107,7 +108,7 @@ function publishedRow(source,plan,event,raw) {
   const officialName = employee || plan.namePolicy === 'official';
   return { ...row, ...(plan.basis==='regional-bank'?{legalNature:'bank'}:{}),
     ...(officialName ? {name:event.name,localName:event.name}:{}),
-    ...(employee ? { name:event.name, localName:event.name, legalNature:'sector',
+    ...(employee ? { legalNature:'sector',
       scope:'extended', global:false, jurisdictions:[plan.path] } : {}), officialEvidence,
     verification:plan.verification, ...(regional?{applicability:'official-scope'}:{}),
     description:`${officialName ? event.name : row.name}. ${plan.scopeNote} Official evidence: ${officialEvidence.references.map(r=>r.authority).join('; ')}.` };
@@ -179,8 +180,8 @@ export function officialCountryRows(shard,publication) {
   const root=publication.scopes.find(s=>s.path===shard.country);
   const rows=root?replaceRows(shard.holidays,root):[...shard.holidays];
   // New regional-only statutory/bank events are visible in country-wide
-  // extended inventory, never in the country default. Employee-sector
-  // additions belong only to the exact regional employee calendar.
+  // extended inventory, never in the country default. Employee-sector,
+  // nondefault and explicitly region-only additions never enter that inventory.
   for (const scope of publication.scopes.filter(s=>s.path!==shard.country &&
       s.basis!=='regional-state-employee' && s.countryInventory!=='exclude' &&
       chooseOfficialScope(publication.scopes,s.path)===s)) {

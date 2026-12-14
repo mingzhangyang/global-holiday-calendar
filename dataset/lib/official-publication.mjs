@@ -10,6 +10,7 @@ export function validatePublicationRegistry(evidence,corrections,identityDigest=
     registry.evidenceSha256===identityDigest && identityDigest===corrections.evidenceSha256,
     'official publication evidence revision drift');
   indexOfficialPlans(registry);
+  assert(samePublication(registry.defaultScopes??{},evidence.defaultScopes??{}),'official default scope evidence drift');
   const reviewed=evidence.scopes.filter(s=>s.comparisonPolicy==='reviewed');
   assert(reviewed.length===registry.scopes.length,'official publication scope coverage drift');
   const used=new Set(), scopeIds=new Set(), newIds=new Set();

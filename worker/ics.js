@@ -53,6 +53,11 @@ export async function handleIcsFeed(request, env) {
   if (jurisdiction && collected.every(result => result.jurisdictionInventory && !result.jurisdictionInventory.includes(jurisdiction))) {
     return feedError('Unknown jurisdiction for the requested country');
   }
+  // Multi-authority public subscriptions must identify their authority. An
+  // unqualified rolling URL must not silently switch to another default.
+  if (jurisdiction && scope==='public' && !calendarBasis && collected.some(result=>result.quality.officialScopes?.length>1)) {
+    return feedError('Choose an explicit calendar basis for this subscription.',400);
+  }
   // Never send a successful but truncated subscription snapshot: a calendar
   // client may remove previously imported events that disappear from the feed.
   if (collected.some(result => result.quality.status !== 'complete' || (calendarBasis &&

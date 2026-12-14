@@ -366,3 +366,31 @@ test('explicit subscriptions require the chosen basis on every event and in the 
     await withFetch(async () => response(bad), async () => { assert.equal(await checkSubscription(url), false); });
   }
 });
+
+
+test('verified alternative scopes are distinct, default-first and recoverable on a missing explicit basis',async()=>{
+  const statutory={id:'legal',path,basis:'regional-statutory',revision:'test'};
+  const employee={id:'employee',path,basis:'regional-state-employee',revision:'test'};
+  const officialScopes=[statutory,employee];
+  const official={...row,verification:'official-confirmed',applicability:'official-scope',
+    officialEvidence:{...statutory,scopeId:statutory.id,status:'official-confirmed',scopeNote:'Reviewed legal holidays',
+      officialId:'test',officialRole:'nominal',correctionId:null,sourceIds:['test'],
+      references:[{id:'test',authority:'State',document:'Law',url:'https://example.test/law'}]}};
+  const payload={...data,holidays:[official],qualityByCountry:{US:{...quality,officialScope:statutory,officialScopes}}};
+  await withFetch(async()=>json(payload),async()=>{
+    assert.deepEqual((await fetchRegionalYear(year,country,path,'public')).quality.officialScopes,officialScopes);
+  });
+  for(const choices of [[employee,statutory],[statutory,statutory],[statutory,{...employee,path:'US/NY'}],
+      [statutory,{...employee,revision:'other'}],[employee]]){
+    await withFetch(async()=>json({...payload,qualityByCountry:{US:{...quality,officialScope:statutory,officialScopes:choices}}}),async()=>{
+      assert.equal((await fetchRegionalYear(year,country,path,'public')).quality.status,'unavailable');
+    });
+  }
+  const blocked={year,scope:'public',jurisdiction:path,calendarBasis:'regional-bank',
+    qualityByCountry:{US:{status:'unavailable',verification:'rule-predicted',officialScopes}}};
+  await withFetch(async()=>json(blocked,503),async()=>{
+    const result=await fetchRegionalYear(year,country,path,'public',true,'regional-bank');
+    assert.deepEqual(result.holidays,[]);
+    assert.deepEqual(result.quality.officialScopes,officialScopes);
+  });
+});
