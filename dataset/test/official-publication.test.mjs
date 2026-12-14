@@ -13,10 +13,11 @@ const identity=row=>({status:'adopted',holidayKey:'hk1-'+'a'.repeat(64),occurren
 function rootShard(country='CN',year=2026) {
   const plan=officialPlans(country,year).find(p=>p.path===country);
   const holidays=beforeRows(plan).map(({role,...row})=>({...row,localName:row.name,type:'public',legalNature:'statutory',scope:'public',global:true,jurisdictions:[country],substitute:role==='substitute',identity:identity({role})}));
-  return {country,year,holidays,jurisdictionInventory:[country],regionalLedger:{records:[]}};
+  const regional = regionalShard(country,year);
+  return {...regional,holidays};
 }
 function regionalShard(country='GB',year=2026) {
-  const plans=officialPlans(country,year),records=new Map();
+  const plans=officialPlans(country,year).filter(plan=>plan.path!==country),records=new Map();
   for(const plan of plans)for(const row of beforeRows(plan)) {
     const r=records.get(row.id)??{...row,paths:[],labels:[],type:'public',legalNature:'statutory',providerType:'public',allocation:'new',source:'date-holidays',...identity(row)};
     r.paths.push(plan.path);
@@ -30,8 +31,8 @@ const publish=shard=>{shard.officialPublication=buildOfficialPublication(shard);
 
 test('registry covers exactly the reviewed scope events and decisions',()=>{
   assert.deepEqual(validatePublicationRegistry(evidence,corrections),publicationSummary());
-  assert.equal(publicationSummary().scopes,29);assert.equal(publicationSummary().events,331);
-  assert.equal(publicationSummary().added,11);assert.equal(publicationSummary().excluded,40);
+  assert.equal(publicationSummary().scopes,31);assert.equal(publicationSummary().events,357);
+  assert.equal(publicationSummary().added,12);assert.equal(publicationSummary().excluded,44);
   assert.throws(()=>validatePublicationRegistry(evidence,corrections,'0'.repeat(64)),/revision drift/);
 });
 test('CN authoritative statutory dates and partial-citizen exclusions preserve legacy allocations',()=>{
@@ -127,4 +128,41 @@ test('Tasmanian Easter Sunday is added only for reviewed 2027 without replacing 
   const countryRows=officialCountryRows(shard,p);
   assert(countryRows.some(r=>r.id===easter.id&&r.scope==='extended'&&!r.global&&r.jurisdiction==='AU/TAS'));
   assert(!countryRows.some(r=>r.id===easter.id&&r.scope==='public'));
+});
+
+test('Maryland observed employee scope is not a general statutory or federal calendar',()=>{
+  for(const year of [2026,2027]) {
+    const shard=rootShard('US',year),before=structuredClone(shard),publication=publish(shard);
+    const scope=publication.scopes.find(s=>s.path==='US/MD'),plan=officialPlans('US',year).find(s=>s.path==='US/MD');
+    const blocked={status:'unavailable',verification:'rule-predicted',issues:[{code:'gap'}],holidays:[]};
+    const reviewed=officialRegionSelection(publication,'US/MD','public',blocked);
+    assert.equal(reviewed.status,'complete');
+    assert.equal(reviewed.holidays.length,13);
+    assert.equal(reviewed.officialScope.basis,'regional-state-employee');
+    assert(reviewed.holidays.every(row=>row.legalNature==='sector'&&row.jurisdiction==='US/MD'&&
+      row.scope==='extended'&&!row.global&&isOfficialRegionRow(row)));
+    assert(reviewed.holidays.some(row=>row.name==="Presidents' Day"));
+    assert(reviewed.holidays.some(row=>row.name==='American Indian Heritage Day'));
+    assert.equal(reviewed.holidays.some(row=>row.name==='Election Day'),year===2026);
+    assert.equal(reviewed.holidays.some(row=>row.date==='2027-12-31'),year===2027);
+    assert(!reviewed.holidays.some(row=>row.date===year+'-07-04'));
+    assert.equal(reviewed.holidays.some(row=>row.date===year+'-12-25'),year===2026);
+    for(const event of plan.events.filter(e=>e.before)) {
+      const row=reviewed.holidays.find(r=>r.id===event.before.id);
+      assert.equal(row.icsUid,event.before.icsUid);
+      assert.equal(row.name,event.name);
+    }
+    assert(scope.excludedRows.every(row=>row.officialEvidence.status==='outside-reviewed-scope'&&row.legalNature==='statutory'));
+    const extended=officialRegionSelection(publication,'US/MD','all',{status:'complete',issues:[],holidays:[...scope.publicRows.filter(r=>!scope.additions.includes(r.id)),...scope.excludedRows]});
+    assert.equal(extended.status,'complete');
+    for(const row of scope.excludedRows)assert(extended.holidays.some(r=>r.id===row.id&&r.icsUid===row.icsUid));
+    assert.equal(officialRegionSelection(publication,'US/MD','all',blocked),blocked);
+    assert.equal(officialRegionSelection(publication,'US/VA','public',blocked),blocked);
+    const federal=officialCountryRows(shard,publication);
+    assert(!federal.some(row=>row.officialEvidence?.basis==='regional-state-employee'||scope.additions.includes(row.id)));
+    assert.deepEqual(shard.holidays,before.holidays);
+    assert.deepEqual(shard.regionalLedger,before.regionalLedger);
+    assert(officialIcsFields(reviewed.holidays[0]).includes('X-HOLIDAY-BASIS:regional-state-employee'));
+  }
+  assert(!officialPlans('US',2028).some(p=>p.path==='US/MD'));
 });

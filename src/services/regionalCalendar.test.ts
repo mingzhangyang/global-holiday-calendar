@@ -264,3 +264,26 @@ test('H2.6A preserves a validated review hold but never treats a transport failu
   }
   assert.equal(new URL(buildSubscriptionUrl(country, 'public', path)).searchParams.has('regionCoverage'), false);
 });
+
+test('state employee scope accepts only exact official sector records', async () => {
+  const md = 'US/MD';
+  const officialScope = { id: 'us-2027-md-state-employee', path: md, basis: 'regional-state-employee', revision: 'test-revision' };
+  const evidence = { ...officialScope, scopeId: officialScope.id, status: 'official-rule-derived',
+    scopeNote: 'Observed state employee leave only', officialId: 'official-test', officialRole: 'observed',
+    correctionId: null, sourceIds: ['md'], references: [{ id: 'md', authority: 'Maryland', document: 'Employee calendar',
+      url: 'https://example.test/md' }] };
+  const observed = { ...row, jurisdiction: md, name: 'State employee holiday', legalNature: 'sector',
+    verification: 'official-rule-derived', applicability: 'official-scope', officialEvidence: evidence };
+  const payload = { ...data, jurisdiction: md, jurisdictionInventory: [...inventory,md],
+    qualityByCountry: { US: { ...quality, officialScope } }, holidays: [observed] };
+  await withFetch(async () => json(payload), async () => {
+    assert.deepEqual((await fetchRegionalYear(year,country,md,'public')).holidays,[observed]);
+  });
+  for(const wrong of [{ ...observed, legalNature:'statutory' },{ ...observed, jurisdiction:'US/CA' },
+    { ...observed, legalNature:'bank' },{ ...observed, officialEvidence:undefined },
+    { ...observed, officialEvidence:{...evidence,basis:'regional-bank'} }]) {
+    await withFetch(async () => json({...payload,holidays:[wrong]}), async () => {
+      assert.equal((await fetchRegionalYear(year,country,md,'public')).quality.status,'unavailable');
+    });
+  }
+});

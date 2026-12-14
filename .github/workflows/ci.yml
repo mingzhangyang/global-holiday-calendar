@@ -54,20 +54,21 @@ jobs:
             if [[ "$generated_schema" == global-holiday-dataset-v2 ]]; then
               node dataset/diff.mjs "$base_dir/public/data" public/data --identity-migration \
                 > .cache/dataset/identity-isolation.json
+              node --input-type=module -e '
+                import { readFileSync } from "node:fs";
+                const diff = JSON.parse(readFileSync(process.argv[1], "utf8"));
+                const c = diff.counts;
+                if (c.rowsBefore !== c.rowsAfter || c.added || c.removed || c.changed ||
+                    Object.values(diff.coverage).some(entries => entries.length)) {
+                  throw new Error("Identity migration failed: legacy projection changed");
+                }
+                console.log("Identity migration verified: " + c.rowsAfter + " legacy public rows unchanged");
+              ' .cache/dataset/identity-isolation.json
             else
-              node dataset/diff.mjs "$base_dir/public/data" public/data \
+              node dataset/diff.mjs "$base_dir/public/data" public/data --regional-review-migration \
+                "$base_dir/dataset/config/regional-reviews.json" dataset/config/regional-reviews.json \
                 > .cache/dataset/identity-isolation.json
             fi
-            node --input-type=module -e '
-              import { readFileSync } from "node:fs";
-              const diff = JSON.parse(readFileSync(process.argv[1], "utf8"));
-              const c = diff.counts;
-              if (c.rowsBefore !== c.rowsAfter || c.added || c.removed || c.changed ||
-                  Object.values(diff.coverage).some(entries => entries.length)) {
-                throw new Error("Identity migration failed: legacy projection changed");
-              }
-              console.log("Identity migration verified: " + c.rowsAfter + " legacy public rows unchanged");
-            ' .cache/dataset/identity-isolation.json
           else
             echo "Unsupported base schema: $base_schema" >&2
             exit 1

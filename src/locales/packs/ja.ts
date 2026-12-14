@@ -7,6 +7,7 @@ export default {
   "official.federal-observed": "連邦政府の実際の休日（州の休日ではない）",
   "official.regional-bank": "地域の銀行休業日",
   "official.regional-statutory": "地域の法定祝日",
+  "official.regional-state-employee": "州職員の振替・休暇日",
   "region.label": "地域",
   "region.countryDefault": "国の既定カレンダー",
   "region.loading": "地域を読み込み中…",

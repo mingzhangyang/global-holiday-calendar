@@ -7,6 +7,7 @@ export default {
   "official.federal-observed": "Federal observed workdays (not state holidays)",
   "official.regional-bank": "Regional bank holidays",
   "official.regional-statutory": "Regional statutory holidays",
+  "official.regional-state-employee": "State employee observed holidays (not universal paid leave)",
   "region.label": "Region",
   "region.countryDefault": "Country default",
   "region.loading": "Loading regions…",
