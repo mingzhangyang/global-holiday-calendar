@@ -1,11 +1,11 @@
 {
   "schema": "global-holiday-official-publication-v1",
-  "revision": "h2-3-c-final-2026-12-12",
-  "baselineCommit": "e9fcfb6587b9b878526ed0bd8c9c5de77dfe48a3",
-  "baselineRun": 49003509641,
-  "baselineArtifact": 16629292306,
-  "officialEvidenceSha256": "cab98668a106a7b6396ceb602f3ea97faa8e12622941e9e5aa643e9a093c0b7b",
-  "correctionsSha256": "0f4e0a28ca9da8c160f2a1ad0c561bf2b690637f508b9729b23647833d6f3a6b",
+  "revision": "h2-6b1-maryland-2026-12-14",
+  "baselineCommit": "6f8ba2bb8e390524c8ddd662ac194c4879be1d65",
+  "baselineRun": 49152134194,
+  "baselineArtifact": 16691774004,
+  "officialEvidenceSha256": "abfd63d61d991afe9c4035584acd0b5acc0e0bed8d88f7c5242e207ad5b0cb6d",
+  "correctionsSha256": "ce4eade49537672660291d166f8bd7fd5c3da18a15d7eac3209e452d7d29fe65",
   "evidenceSha256": "dd9caf2419a1b5380efea133a379dff5fdc4cad14cf05066103c48dd46753c4e",
   "sources": {
     "jp-cao": {
@@ -132,7 +132,12 @@
       "authority": "Tasmanian Legislation Online",
       "url": "https://www.legislation.tas.gov.au/view/whole/html/inforce/current/act-2000-096",
       "document": "Statutory Holidays Act 2000 section 4; Easter Sunday amendment effective 2026-10-09"
-    }
+    },
+    "md-dbm-2026": {"authority":"Maryland Department of Budget and Management","url":"https://dbm.maryland.gov/employees/pages/stateholidays2026.aspx","document":"State Personnel Management System: 2026 holiday schedule"},
+    "md-dbm-2027": {"authority":"Maryland Department of Budget and Management","url":"https://dbm.maryland.gov/employees/Pages/StateHolidays2027-a.aspx","document":"State Personnel Management System: 2027 holiday schedule"},
+    "md-employee-law": {"authority":"Maryland General Assembly","url":"https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsp&enactments=false&section=9-201","document":"State Personnel and Pensions §9-201: employee holidays"},
+    "md-observed-law": {"authority":"Maryland General Assembly","url":"https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsp&enactments=false&section=9-204","document":"State Personnel and Pensions §9-204: weekend holiday leave"},
+    "md-general-law": {"authority":"Maryland General Assembly","url":"https://mgaleg.maryland.gov/mgawebsite/laws/StatuteText?article=ggp&enactments=false&section=1-111","document":"General Provisions §1-111: distinct legal holiday definition"}
   },
   "scopes": [
     {"id":"au-2026-regional-statutory-act","country":"AU","year":2026,"path":"AU/ACT","basis":"regional-statutory","verification":"official-confirmed","scopeNote":"Fair Work Ombudsman guide: state/territory-wide full-day entries, not a complete municipality-specific legal calendar.","sourceIds":["au-2026","au-act-2026-anzac"],
@@ -678,6 +683,64 @@
         {"key":"boxing-substitute","officialId":"of1-c13e1d4359115b16dcac90724340589a7f1012231917e2c49c9dbccbdb678303","name":"Boxing Day (substitute day)","date":"2027-12-28","role":"substitute","before":{"id":"ev1-16f4fe3cee2b9ad4226308c26f924ee1e9106a4a764aea83c95cb1c029cf9619","date":"2027-12-28","name":"Boxing Day","role":"nominal","icsUid":"ev1-16f4fe3cee2b9ad4226308c26f924ee1e9106a4a764aea83c95cb1c029cf9619@global-holiday-calendar"},"correctionId":null}
       ],
       "exclusions": [
+      ]
+    },
+    {
+      "id": "us-2026-md-state-employee",
+      "country": "US",
+      "year": 2026,
+      "path": "US/MD",
+      "basis": "regional-state-employee",
+      "verification": "official-confirmed",
+      "scopeNote": "Maryland State Personnel Management System observed employee holiday leave under State Personnel and Pensions §§9-201 and 9-204; not the separate General Provisions §1-111 legal-holiday list, court, school, bank, private-employer or universal paid-leave calendar. Weekend nominal dates remain outside this observed scope; exceptions and separately designated closures may differ. The 13 dates match the 2026 DBM notice.",
+      "sourceIds": ["md-dbm-2026","md-employee-law","md-observed-law","md-general-law"],
+      "events": [
+        {"key":"new-year","officialId":"of1-1991d2ea71b383b3d832e67c26fd82a927ea1a0cf77dd70e895063b3109df3f4","name":"New Year's Day","date":"2026-01-01","role":"nominal","before":{"id":"ev1-76523f2898414b8c79de797ff585cd999f2da6f44e9042358c8c4afb76c70577","date":"2026-01-01","name":"New Year's Day","role":"nominal","icsUid":"20260101-New%20Year's%20Day-US@global-holiday-calendar"},"correctionId":null},
+        {"key":"mlk","officialId":"of1-6d0fb5471b53b69967bd7fa33c48af61601bae25d3cc097cef0050e8b6083c60","name":"Birthday of Dr. Martin Luther King, Jr.","date":"2026-01-19","role":"nominal","before":{"id":"ev1-4781549c31d65e47b26452016ad63ca5f9dedfd57040ea5adf94772137718099","date":"2026-01-19","name":"Martin Luther King Jr. Day","role":"nominal","icsUid":"ev1-4781549c31d65e47b26452016ad63ca5f9dedfd57040ea5adf94772137718099@global-holiday-calendar"},"correctionId":null},
+        {"key":"presidents","officialId":"of1-f58770c8e8dff3f47716b0f98aec511b836f5d8aa8c0be2c98707b296daccead","name":"Presidents' Day","date":"2026-02-16","role":"nominal","before":{"id":"ev1-ad858b1725ac964cc415aff08508a1de7fe4506ae772711144d50971d198e48b","date":"2026-02-16","name":"President's Day","role":"nominal","icsUid":"ev1-ad858b1725ac964cc415aff08508a1de7fe4506ae772711144d50971d198e48b@global-holiday-calendar"},"correctionId":null},
+        {"key":"memorial","officialId":"of1-59d9d0f0deefe48fcd42e038f65e49ffecc7b7a93c74cba4750207c1b38b8d48","name":"Memorial Day","date":"2026-05-25","role":"nominal","before":{"id":"ev1-15c2fb2e500f12b2a1978bd59ddf57dfd0b2c6f2f87a792f1ff743fdd92a4459","date":"2026-05-25","name":"Memorial Day","role":"nominal","icsUid":"20260525-Memorial%20Day-US@global-holiday-calendar"},"correctionId":null},
+        {"key":"juneteenth","officialId":"of1-be89a95c988c74bc7823248bfbe7902e4c2d1f6ae68c0ed173137d5736c05451","name":"Juneteenth","date":"2026-06-19","role":"nominal","before":{"id":"ev1-f574bd359494d38dc727c4bff76b5b74d126ccd5d4cabac4062a037c60536b7a","date":"2026-06-19","name":"Juneteenth","role":"nominal","icsUid":"20260619-Juneteenth-US@global-holiday-calendar"},"correctionId":null},
+        {"key":"independence","officialId":"of1-e41180d8cf9c64dc01323750c0d00346b3cc85c7c56bc502019732ca764ebc03","name":"Independence Day (observed)","date":"2026-07-03","role":"observed","before":{"id":"ev1-cc6f7eabb5afab11971b9aa66c77a53a85b2422fe0a3df2e3bacf567c9532cb9","date":"2026-07-03","name":"Independence Day (substitute day)","role":"substitute","icsUid":"20260703-Independence%20Day%20(substitute%20day)-US@global-holiday-calendar"},"correctionId":null},
+        {"key":"labor","officialId":"of1-9b65547f5fc3545bb488e0ebe9e6103d2e867e6f31ecc36e54c9bb0b2d5c6f03","name":"Labor Day","date":"2026-09-07","role":"nominal","before":{"id":"ev1-4fb09c829903327a6912168d5bfbfb11c331c3fd57147dbeba2ba99d14356f9a","date":"2026-09-07","name":"Labour Day","role":"nominal","icsUid":"20260907-Labour%20Day-US@global-holiday-calendar"},"correctionId":null},
+        {"key":"columbus","officialId":"of1-03ea61e8162ad73299e12a81e7d35ed792d2ea6dd5e2498798593ae6765b8d29","name":"Columbus Day","date":"2026-10-12","role":"nominal","before":{"id":"ev1-ab32c50aa2eed94e8f835df94b70be8e29ef412f17b53d38aa1c0f96eeaaed8c","date":"2026-10-12","name":"Columbus Day","role":"nominal","icsUid":"ev1-ab32c50aa2eed94e8f835df94b70be8e29ef412f17b53d38aa1c0f96eeaaed8c@global-holiday-calendar"},"correctionId":null},
+        {"key":"election","officialId":"of1-f873ea057c93991bb6491d9c65601e2a12031fba2b4cc1828dd9bbd20c1c29ad","name":"Election Day","date":"2026-11-03","role":"nominal","before":null,"correctionId":"us-2026-md-state-employee-add-election","newIdentity":{"id":"ev1-f873ea057c93991bb6491d9c65601e2a12031fba2b4cc1828dd9bbd20c1c29ad","holidayKey":"hk1-4b2338de093daa985fb9b9fca0703c2966ad1e63d6c69779a62a98f37104b272","occurrenceId":"oc1-3c34d43456dd5e9df6e8029b311237e7de48061692ffbd07880dfccb249d744c","role":"nominal","slot":1}},
+        {"key":"veterans","officialId":"of1-36a2d1f1916408935a2f13a4d3ad82a36914ad5c43bdd1bae693dbff551d33c1","name":"Veterans Day","date":"2026-11-11","role":"nominal","before":{"id":"ev1-bdfdf2bf45b5ba3133eaccf346f77d72b683964265db929b6826df2a2815331b","date":"2026-11-11","name":"Veterans Day","role":"nominal","icsUid":"20261111-Veterans%20Day-US@global-holiday-calendar"},"correctionId":null},
+        {"key":"thanksgiving","officialId":"of1-a9bf8ebb05a6585d821576016096070f4d0856820ffdc41c1543e14eca30e24a","name":"Thanksgiving Day","date":"2026-11-26","role":"nominal","before":{"id":"ev1-4b9d861117898ce0d63792b331e8c28f9bcbcfbe0e5a68162b5e2af82ae2b95c","date":"2026-11-26","name":"Thanksgiving Day","role":"nominal","icsUid":"20261126-Thanksgiving%20Day-US@global-holiday-calendar"},"correctionId":null},
+        {"key":"heritage","officialId":"of1-bdf6f0d253349e7d8e86df8785f2c056a2326c2981db5d3d19dc4d670958d4f3","name":"American Indian Heritage Day","date":"2026-11-27","role":"nominal","before":{"id":"ev1-d1804424c901c6a9fcc0318871be8bdab142fc6589b81fa6021727a0359697a1","date":"2026-11-27","name":"Native American Heritage Day","role":"nominal","icsUid":"ev1-d1804424c901c6a9fcc0318871be8bdab142fc6589b81fa6021727a0359697a1@global-holiday-calendar"},"correctionId":null},
+        {"key":"christmas","officialId":"of1-edc90c6249414467044ccee08f19f71377ad9d03b03619cbf4aff6bab5584f01","name":"Christmas Day","date":"2026-12-25","role":"nominal","before":{"id":"ev1-512409e81f24e7f2a954b52d11e40e31c94953d1511e9f3aaccc05a8d9066536","date":"2026-12-25","name":"Christmas Day","role":"nominal","icsUid":"20261225-Christmas%20Day-US@global-holiday-calendar"},"correctionId":null}
+      ],
+      "exclusions": [
+        {"before":{"id":"ev1-754cbd43e1c0d9965770d0c156fff6caaf3ea1d5015d0e1595df39a4f6625d3f","date":"2026-07-04","name":"Independence Day","role":"nominal","icsUid":"20260704-Independence%20Day-US@global-holiday-calendar"},"correctionId":"us-2026-md-state-employee-exclude-07-04","reason":"The official employee holiday is observed on the adjacent weekday under §9-204; the nominal date is outside the reviewed observed leave schedule, not a deleted legal holiday or retired UID."}
+      ]
+    },
+    {
+      "id": "us-2027-md-state-employee",
+      "country": "US",
+      "year": 2027,
+      "path": "US/MD",
+      "basis": "regional-state-employee",
+      "verification": "official-rule-derived",
+      "scopeNote": "Maryland State Personnel Management System observed employee holiday leave under State Personnel and Pensions §§9-201 and 9-204; not the separate General Provisions §1-111 legal-holiday list, court, school, bank, private-employer or universal paid-leave calendar. Weekend nominal dates remain outside this observed scope; exceptions and separately designated closures may differ. The 12 published 2027 dates plus 2027-12-31 (2028 New Year's Day observed, derived from the Saturday rule; not listed in the 2027 DBM notice) form the civil-year projection.",
+      "sourceIds": ["md-dbm-2027","md-employee-law","md-observed-law","md-general-law"],
+      "events": [
+        {"key":"new-year","officialId":"of1-8121245debe48ce56f6f0ad7513c4d9d1d4cdf56390d38e8b6ff0e5025440823","name":"New Year's Day","date":"2027-01-01","role":"nominal","before":{"id":"ev1-05b9bbf41530939e8edba9bdc0623d925df058015c6211b48ecff970a6759b26","date":"2027-01-01","name":"New Year's Day","role":"nominal","icsUid":"20270101-New%20Year's%20Day-US@global-holiday-calendar"},"correctionId":null},
+        {"key":"mlk","officialId":"of1-1ac6db7c80d9c00329ee175ab2212bf13b9429b6fd9c339199b70de3d390c9b5","name":"Birthday of Dr. Martin Luther King, Jr.","date":"2027-01-18","role":"nominal","before":{"id":"ev1-40196c618540bba058fe6097bf863a8bc8b63323f4c28b47b023b3ff53330247","date":"2027-01-18","name":"Martin Luther King Jr. Day","role":"nominal","icsUid":"ev1-40196c618540bba058fe6097bf863a8bc8b63323f4c28b47b023b3ff53330247@global-holiday-calendar"},"correctionId":null},
+        {"key":"presidents","officialId":"of1-2d6df3d904573c61f3e08d7a7c963b04c768267aef46d442e1271cc6845765a9","name":"Presidents' Day","date":"2027-02-15","role":"nominal","before":{"id":"ev1-ff8c277ee97d49260b7048f8ee01edb2a3e4c4e2d40aaaf2f4a1da62342609d4","date":"2027-02-15","name":"President's Day","role":"nominal","icsUid":"ev1-ff8c277ee97d49260b7048f8ee01edb2a3e4c4e2d40aaaf2f4a1da62342609d4@global-holiday-calendar"},"correctionId":null},
+        {"key":"memorial","officialId":"of1-82ceef44f0aa358bb2b19a3c53e427354bd224334c6f521f3f454d5e3ed4b20a","name":"Memorial Day","date":"2027-05-31","role":"nominal","before":{"id":"ev1-0d065937be25f0ee06df85de9bdcdcf665f11df4eb5e64c005b811bbd7cf4e96","date":"2027-05-31","name":"Memorial Day","role":"nominal","icsUid":"20270531-Memorial%20Day-US@global-holiday-calendar"},"correctionId":null},
+        {"key":"juneteenth","officialId":"of1-f20e006be596f2bb9472e314793cbe60f18c4ad019917e235c28fcda49452dad","name":"Juneteenth (observed)","date":"2027-06-18","role":"observed","before":{"id":"ev1-fe85369b56f07ca8ab0064c3bd06d2e1f5d22f30e5db2711c297ffb8dfb74220","date":"2027-06-18","name":"Juneteenth (substitute day)","role":"substitute","icsUid":"20270618-Juneteenth%20(substitute%20day)-US@global-holiday-calendar"},"correctionId":null},
+        {"key":"independence","officialId":"of1-a19b85699b5d3b00a15ae0bb6630b9ea2e82092112086f41f23a2f5e0acbe5f6","name":"Independence Day (observed)","date":"2027-07-05","role":"observed","before":{"id":"ev1-8336a60c5906f625ccb39cbb7c50d96ce7b98abe7bc181d82f5c63c8428b4859","date":"2027-07-05","name":"Independence Day (substitute day)","role":"substitute","icsUid":"20270705-Independence%20Day%20(substitute%20day)-US@global-holiday-calendar"},"correctionId":null},
+        {"key":"labor","officialId":"of1-976a399cb57944c89e02b173ef6f7ad494b854bf2182375d2dc84fea8162ef37","name":"Labor Day","date":"2027-09-06","role":"nominal","before":{"id":"ev1-b4b2fe277a7f7cb7989184d09db6db81c13c9f51600f2dabd37198b5dcc72cdf","date":"2027-09-06","name":"Labour Day","role":"nominal","icsUid":"20270906-Labour%20Day-US@global-holiday-calendar"},"correctionId":null},
+        {"key":"columbus","officialId":"of1-ebd7e12aff3f0f36f8737aa6813945d2aa57a5642b7245d14503fa847d1c9279","name":"Columbus Day","date":"2027-10-11","role":"nominal","before":{"id":"ev1-6fb7b03f9aad732da38043999b07b0fc9a8c20654428ba9c3b93384d21ffb476","date":"2027-10-11","name":"Columbus Day","role":"nominal","icsUid":"ev1-6fb7b03f9aad732da38043999b07b0fc9a8c20654428ba9c3b93384d21ffb476@global-holiday-calendar"},"correctionId":null},
+        {"key":"veterans","officialId":"of1-64ceabeea1dc34eac8131838b3320c2cb635446bc8a19f82dee87609474eca9a","name":"Veterans Day","date":"2027-11-11","role":"nominal","before":{"id":"ev1-dae26284d42d5e3178b76e8a8a7eaa3a14ac02b53638c24307a9198826e8f333","date":"2027-11-11","name":"Veterans Day","role":"nominal","icsUid":"20271111-Veterans%20Day-US@global-holiday-calendar"},"correctionId":null},
+        {"key":"thanksgiving","officialId":"of1-8ef9d45261320fd342022dcb8b27a8bd5b3f8784f960c6e672926e91d2337665","name":"Thanksgiving Day","date":"2027-11-25","role":"nominal","before":{"id":"ev1-4575d2cc589528167b5167ed5561dfaaa8c6a5423e5cdf216c4859029656fd4f","date":"2027-11-25","name":"Thanksgiving Day","role":"nominal","icsUid":"20271125-Thanksgiving%20Day-US@global-holiday-calendar"},"correctionId":null},
+        {"key":"heritage","officialId":"of1-ba9ee313d87ce76a0b7601a7ba46bc89f7ccf33a60b39abb552349fb6f87a3bb","name":"American Indian Heritage Day","date":"2027-11-26","role":"nominal","before":{"id":"ev1-9f7018c4d70996a4d320f9427bd91a59728737073d28ac3d084a1666f3e396fd","date":"2027-11-26","name":"Native American Heritage Day","role":"nominal","icsUid":"ev1-9f7018c4d70996a4d320f9427bd91a59728737073d28ac3d084a1666f3e396fd@global-holiday-calendar"},"correctionId":null},
+        {"key":"christmas","officialId":"of1-fb3243051b3c821bd9ecf50ddaf1a7a7ed0e336788d53ff0eeb37de1869e1b35","name":"Christmas Day (observed)","date":"2027-12-24","role":"observed","before":{"id":"ev1-5c6aca02ab15f552b1295143c7bb088a1cbbc4fed8e61822d499d0c3eb0b7ced","date":"2027-12-24","name":"Christmas Day (substitute day)","role":"substitute","icsUid":"20271224-Christmas%20Day%20(substitute%20day)-US@global-holiday-calendar"},"correctionId":null},
+        {"key":"new-year-2028-observed","officialId":"of1-cb18a565e711e7a4a31d7d981dd61d0569a8cfd608de6cfdf8d43a74377d4583","name":"New Year's Day 2028 (observed)","date":"2027-12-31","role":"observed","before":{"id":"ev1-fb5a6391d32805ef3373fede37b6bc673badca8677c6edea66724afe9dcc1c94","date":"2027-12-31","name":"New Year's Day (substitute day)","role":"substitute","icsUid":"20271231-New%20Year's%20Day%20(substitute%20day)-US@global-holiday-calendar"},"correctionId":null}
+      ],
+      "exclusions": [
+        {"before":{"id":"ev1-4acf8cf50cad57db0c1c7ae2f3222ba23ddf3e4eb05f5478f687a80b9cf32c92","date":"2027-06-19","name":"Juneteenth","role":"nominal","icsUid":"20270619-Juneteenth-US@global-holiday-calendar"},"correctionId":"us-2027-md-state-employee-exclude-06-19","reason":"The official employee holiday is observed on the adjacent weekday under §9-204; the nominal date is outside the reviewed observed leave schedule, not a deleted legal holiday or retired UID."},
+        {"before":{"id":"ev1-6074b806acb20506baed31d7863afbddb8565d8894cb1082582da8ab0b42c11a","date":"2027-07-04","name":"Independence Day","role":"nominal","icsUid":"20270704-Independence%20Day-US@global-holiday-calendar"},"correctionId":"us-2027-md-state-employee-exclude-07-04","reason":"The official employee holiday is observed on the adjacent weekday under §9-204; the nominal date is outside the reviewed observed leave schedule, not a deleted legal holiday or retired UID."},
+        {"before":{"id":"ev1-9541f26982f4afca7cb34873d67f515e81cee651570fdb06dc24d9f42bc05135","date":"2027-12-25","name":"Christmas Day","role":"nominal","icsUid":"20271225-Christmas%20Day-US@global-holiday-calendar"},"correctionId":"us-2027-md-state-employee-exclude-12-25","reason":"The official employee holiday is observed on the adjacent weekday under §9-204; the nominal date is outside the reviewed observed leave schedule, not a deleted legal holiday or retired UID."}
       ]
     }
   ]

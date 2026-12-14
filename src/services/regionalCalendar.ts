@@ -138,7 +138,9 @@ export async function fetchRegionalYear(year: number, country: string, path: str
             !validCalendarDate(row.date, year) ||
             typeof row.name !== 'string' || !row.name.trim() ||
             (scope === 'public' && (row.officialEvidence?.status === 'outside-reviewed-scope' ||
-              (row.legalNature !== 'statutory' && !(official && row.legalNature === 'bank' && row.officialEvidence?.basis === 'regional-bank')) ||
+              (row.legalNature !== 'statutory' && !(official && ((row.legalNature === 'bank' && row.officialEvidence?.basis === 'regional-bank') ||
+                (row.legalNature === 'sector' && row.officialEvidence?.basis === 'regional-state-employee')))) ||
+              (quality.officialScope?.basis === 'regional-state-employee' && row.legalNature !== 'sector') ||
               (quality.officialScope && !official)))) return unavailable();
         ids.add(row.id); uids.add(row.icsUid);
       }
@@ -180,7 +182,7 @@ function validRegionalFeed(body: string, path: string, startYear: number): boole
       const start = event.get('DTSTART;VALUE=DATE')!, end = event.get('DTEND;VALUE=DATE')!;
       const year = Number(start.slice(0, 4)), date = dateKey(start);
       const confirmed = event.get('STATUS') === 'CONFIRMED' && event.get('X-HOLIDAY-SCOPE') === path &&
-        isOfficialVerification(event.get('X-HOLIDAY-VERIFICATION')) && ['regional-bank','regional-statutory'].includes(event.get('X-HOLIDAY-BASIS') || '');
+        isOfficialVerification(event.get('X-HOLIDAY-VERIFICATION')) && ['regional-bank','regional-statutory','regional-state-employee'].includes(event.get('X-HOLIDAY-BASIS') || '');
       if (!UID.test(uid) || uids.has(uid) || !/^\d{8}T\d{6}Z$/.test(stamp) ||
           !/^\d{8}$/.test(start) || !validCalendarDate(date, year) ||
           ![startYear, startYear + 1].includes(year) || (event.get('STATUS') !== 'TENTATIVE' && !confirmed)) return false;

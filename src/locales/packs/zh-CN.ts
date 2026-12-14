@@ -7,6 +7,7 @@ export default {
   "official.federal-observed": "联邦实际休假日（非州级假日）",
   "official.regional-bank": "地区银行假日",
   "official.regional-statutory": "地区法定假日",
+  "official.regional-state-employee": "州政府雇员实际休假日（非普遍带薪假日）",
   "region.label": "地区",
   "region.countryDefault": "国家默认日历",
   "region.loading": "正在加载地区…",

@@ -7,6 +7,7 @@ export default {
   "official.federal-observed": "Días de descanso federales observados (no festivos estatales)",
   "official.regional-bank": "Festivos bancarios regionales",
   "official.regional-statutory": "Festivos legales regionales",
+  "official.regional-state-employee": "Festivos observados del personal estatal",
   "region.label": "Región",
   "region.countryDefault": "Calendario nacional predeterminado",
   "region.loading": "Cargando regiones…",

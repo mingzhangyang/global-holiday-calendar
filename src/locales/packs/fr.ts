@@ -7,6 +7,7 @@ export default {
   "official.federal-observed": "Jours chômés fédéraux observés (hors jours fériés des États)",
   "official.regional-bank": "Jours fériés bancaires régionaux",
   "official.regional-statutory": "Jours fériés légaux régionaux",
+  "official.regional-state-employee": "Jours fériés observés des employés de l’État",
   "region.label": "Région",
   "region.countryDefault": "Calendrier national par défaut",
   "region.loading": "Chargement des régions…",

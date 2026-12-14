@@ -1,6 +1,6 @@
 // Runtime validation for provenance received from API responses or caches.
 const text = value => typeof value === 'string' && value.trim().length > 0;
-const bases = ['national-statutory', 'federal-observed', 'regional-bank', 'regional-statutory'];
+const bases = ['national-statutory', 'federal-observed', 'regional-bank', 'regional-statutory', 'regional-state-employee'];
 const statuses = ['official-confirmed', 'official-rule-derived', 'official-announced'];
 const nullableText = value => value === null || text(value);
 const secureUrl = value => {
@@ -11,7 +11,7 @@ const secureUrl = value => {
 /** @param {any} scope @param {string} path */
 export function validOfficialRegionScope(scope, path) {
   return !!scope && scope.path === path && text(scope.id) && text(scope.revision) &&
-    ['regional-bank', 'regional-statutory'].includes(scope.basis);
+    ['regional-bank', 'regional-statutory', 'regional-state-employee'].includes(scope.basis);
 }
 
 /** @param {any} evidence */

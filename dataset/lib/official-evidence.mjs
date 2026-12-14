@@ -21,7 +21,7 @@ const canonical = value => JSON.stringify(value, (_, v) => v && typeof v === 'ob
   ? Object.fromEntries(Object.keys(v).sort().map(k => [k, v[k]])) : v);
 export const digest = v => createHash('sha256').update(typeof v === 'string' ? v : canonical(v)).digest('hex');
 const idFor = (scope, event) => `of1-${digest([scope.country, scope.path, scope.basis, scope.year, event.key])}`;
-const BASIS = new Set(['national-statutory', 'regional-bank', 'regional-statutory', 'federal-observed',
+const BASIS = new Set(['national-statutory', 'regional-bank', 'regional-statutory', 'regional-state-employee', 'federal-observed',
   'federal-entitlement-nominal', 'central-delhi-offices', 'printing-press-delhi']);
 const ROLES = new Set(['nominal', 'observed', 'substitute', 'additional', 'citizens-holiday', 'one-off', 'announced']);
 const CONFIRMATION = new Set(['official-confirmed', 'official-rule-derived', 'official-announced']);

@@ -7,6 +7,7 @@ export default {
   "official.federal-observed": "Beobachtete Bundesfeiertage (keine Feiertage der Bundesstaaten)",
   "official.regional-bank": "Regionale Bankfeiertage",
   "official.regional-statutory": "Regionale gesetzliche Feiertage",
+  "official.regional-state-employee": "Beobachtete Feiertage für Beschäftigte des Bundesstaates",
   "region.label": "Region",
   "region.countryDefault": "Landesstandard",
   "region.loading": "Regionen werden geladen…",

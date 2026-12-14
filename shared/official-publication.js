@@ -61,15 +61,21 @@ function publishedRow(plan,event,raw) {
       source:'official-evidence',sourceVersion:registry.revision,identity:{status:'adopted',...identity},
       ...(regional?{jurisdiction:plan.path,verification:'rule-predicted',applicability:'exact-engine-path'}:{}) };
   }
-  return { ...row, ...(plan.basis==='regional-bank'?{legalNature:'bank'}:{}), officialEvidence,
+  // Observed state-employee leave is an explicitly bounded sector schedule,
+  // not a claim of statutory entitlement for everyone in the jurisdiction.
+  // Display the authority's name while retaining the matched raw ID and UID.
+  const employee = plan.basis === 'regional-state-employee';
+  return { ...row, ...(plan.basis==='regional-bank'?{legalNature:'bank'}:{}),
+    ...(employee ? { name:event.name, localName:event.name, legalNature:'sector',
+      scope:'extended', global:false, jurisdictions:[plan.path] } : {}), officialEvidence,
     verification:plan.verification, ...(regional?{applicability:'official-scope'}:{}),
-    description:`${row.name}. ${plan.scopeNote} Official evidence: ${officialEvidence.references.map(r=>r.authority).join('; ')}.` };
+    description:`${employee ? event.name : row.name}. ${plan.scopeNote} Official evidence: ${officialEvidence.references.map(r=>r.authority).join('; ')}.` };
 }
 function outsideRow(plan,decision,raw) {
   // A nominal US holiday remains a federal statutory date, even when it is
   // not the observed day off. Other exclusions do not assert the raw legal
   // classification in this reviewed scope (partial-citizen or local rules).
-  const nominal=plan.basis==='federal-observed';
+  const nominal=plan.basis==='federal-observed' || plan.basis==='regional-state-employee';
   return { ...raw, scope:'extended', verification:'rule-predicted', ...(nominal?{}:{type:'observance',legalNature:'unknown'}),
     officialEvidence:metadata(plan,decision,true), description:decision.reason };
 }
@@ -128,9 +134,10 @@ export function officialCountryRows(shard,publication) {
   if (!publication) return shard.holidays;
   const root=publication.scopes.find(s=>s.path===shard.country);
   const rows=root?replaceRows(shard.holidays,root):[...shard.holidays];
-  // New regional-only events are visible in country-wide extended inventory,
-  // never in the default country statutory calendar. Keep their exact path.
-  for (const scope of publication.scopes.filter(s=>s.path!==shard.country)) {
+  // New regional-only statutory/bank events are visible in country-wide
+  // extended inventory, never in the country default. Employee-sector
+  // additions belong only to the exact regional employee calendar.
+  for (const scope of publication.scopes.filter(s=>s.path!==shard.country && s.basis!=='regional-state-employee')) {
     rows.push(...scope.publicRows.filter(r=>scope.additions.includes(r.id)));
   }
   return uniqueRows(rows,`${shard.country}/${shard.year}`).sort(order);

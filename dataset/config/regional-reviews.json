@@ -1,4 +1,63 @@
 {
   "schema": "global-holiday-regional-reviews-v1",
-  "decisions": []
+  "decisions": [
+    {
+      "country": "US",
+      "year": 2026,
+      "path": "US/MD",
+      "ancestor": "US",
+      "authority": "Maryland General Assembly",
+      "reference": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsp&enactments=false&section=9-201",
+      "reviewedOn": "2026-12-14",
+      "candidateId": "ev1-942c2601effb40d10c40ffb29e643287f8b987c1264a7ae8febe47e452d87bc5",
+      "expectedDate": "2026-02-16",
+      "expectedName": "Washington's Birthday",
+      "action": "accept-exact-local-alias",
+      "replacementId": "ev1-ad858b1725ac964cc415aff08508a1de7fe4506ae772711144d50971d198e48b",
+      "reason": "Maryland §9-201 calls the same third Monday in February Presidents' Day (exact local engine spelling President's Day); General Provisions §1-111 uses Washington's birthday. Accept only this existing candidate and exact path; do not merge identities or generalize to other years/states."
+    },
+    {
+      "country": "US",
+      "year": 2026,
+      "path": "US/MD",
+      "ancestor": "US",
+      "authority": "Maryland General Assembly",
+      "reference": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsp&enactments=false&section=9-201",
+      "reviewedOn": "2026-12-14",
+      "candidateId": "ev1-27ddf85d854d947bc6f35e575b0a3c4cdfc7704287cd94e62a9bcbd0f52b80db",
+      "expectedDate": "2026-11-27",
+      "expectedName": "Day after Thanksgiving Day",
+      "action": "exclude-ancestor-claim",
+      "reason": "Maryland §9-201 and General Provisions §1-111 identify the Friday after Thanksgiving as American Indian Heritage Day, represented by a separate exact Maryland public claim (engine label Native American Heritage Day). Do not synthesize an additional generic ancestor observance on the same date. This is an exact-path projection decision, not a statement that the broader US observance is invalid."
+    },
+    {
+      "country": "US",
+      "year": 2027,
+      "path": "US/MD",
+      "ancestor": "US",
+      "authority": "Maryland General Assembly",
+      "reference": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsp&enactments=false&section=9-201",
+      "reviewedOn": "2026-12-14",
+      "candidateId": "ev1-4162531928d8f818c05b1f6301ca26c2e8b3d5c6bfd2412bc76e9973766df60c",
+      "expectedDate": "2027-02-15",
+      "expectedName": "Washington's Birthday",
+      "action": "accept-exact-local-alias",
+      "replacementId": "ev1-ff8c277ee97d49260b7048f8ee01edb2a3e4c4e2d40aaaf2f4a1da62342609d4",
+      "reason": "Maryland §9-201 calls the same third Monday in February Presidents' Day (exact local engine spelling President's Day); General Provisions §1-111 uses Washington's birthday. Accept only this existing candidate and exact path; do not merge identities or generalize to other years/states."
+    },
+    {
+      "country": "US",
+      "year": 2027,
+      "path": "US/MD",
+      "ancestor": "US",
+      "authority": "Maryland General Assembly",
+      "reference": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsp&enactments=false&section=9-201",
+      "reviewedOn": "2026-12-14",
+      "candidateId": "ev1-161ddafd4651b95488380a0623e67109ff329bdd91c1871041c43819d9dd4072",
+      "expectedDate": "2027-11-26",
+      "expectedName": "Day after Thanksgiving Day",
+      "action": "exclude-ancestor-claim",
+      "reason": "Maryland §9-201 and General Provisions §1-111 identify the Friday after Thanksgiving as American Indian Heritage Day, represented by a separate exact Maryland public claim (engine label Native American Heritage Day). Do not synthesize an additional generic ancestor observance on the same date. This is an exact-path projection decision, not a statement that the broader US observance is invalid."
+    }
+  ]
 }

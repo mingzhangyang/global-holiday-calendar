@@ -7,6 +7,7 @@ export default {
   "official.federal-observed": "연방 정부의 실제 휴일(주 공휴일 제외)",
   "official.regional-bank": "지역 은행 휴일",
   "official.regional-statutory": "지역 법정 공휴일",
+  "official.regional-state-employee": "주정부 공무원 휴무일(일반 유급휴일 아님)",
   "region.label": "지역",
   "region.countryDefault": "국가 기본 달력",
   "region.loading": "지역 불러오는 중…",
