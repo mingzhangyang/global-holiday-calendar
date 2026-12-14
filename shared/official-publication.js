@@ -142,8 +142,9 @@ export function officialCountryRows(shard,publication) {
   }
   return uniqueRows(rows,`${shard.country}/${shard.year}`).sort(order);
 }
-export function officialRegionSelection(publication,path,scope,raw) {
-  const reviewed=publication?.scopes.find(s=>s.path===path);
+export function officialRegionSelection(publication,path,scope,raw,calendarBasis=null) {
+  const reviewed=publication?.scopes.find(s=>s.path===path && (!calendarBasis || s.basis===calendarBasis));
+  if (calendarBasis && (!reviewed || scope!=='public')) return {status:'unavailable',verification:'rule-predicted',issues:[],holidays:[]};
   if (!reviewed) return raw;
   // The authority list is complete for this public scope. It does not certify
   // the extended ledger; the latter retains the original fail-closed gate.

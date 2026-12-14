@@ -25,7 +25,8 @@ export interface CulturalInfo {
 }
 
 export type OfficialVerification = 'official-confirmed' | 'official-rule-derived' | 'official-announced';
-export type OfficialBasis = 'national-statutory' | 'federal-observed' | 'regional-bank' | 'regional-statutory' | 'regional-state-employee';
+export type CalendarBasis = 'regional-bank' | 'regional-statutory' | 'regional-state-employee';
+export type OfficialBasis = 'national-statutory' | 'federal-observed' | CalendarBasis;
 export interface OfficialScope { id: string; path: string; basis: OfficialBasis; revision: string }
 export interface OfficialEvidence {
   revision: string; scopeId: string; path: string; basis: OfficialBasis;

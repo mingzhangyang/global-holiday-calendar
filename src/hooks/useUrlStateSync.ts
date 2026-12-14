@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo } from 'react';
 import { setRegionParams } from '../services/regionalCalendar';
+import type { CalendarBasis } from '../types';
 
 interface UrlState {
   language: string | null;
@@ -9,10 +10,11 @@ interface UrlState {
   selectedCountries: string[];
   category?: string;
   jurisdiction?: string | null;
+  calendarBasis?: CalendarBasis | null;
   invalidRegion?: boolean;
 }
 
-function createStateSearchParams({ language, currentView, currentMonthKey, selectedCountries, category, jurisdiction }: UrlState): URLSearchParams {
+function createStateSearchParams({ language, currentView, currentMonthKey, selectedCountries, category, jurisdiction, calendarBasis }: UrlState): URLSearchParams {
   const params = new URLSearchParams();
   if (language) params.set('lang', language);
   params.set('view', currentView);
@@ -26,7 +28,7 @@ function createStateSearchParams({ language, currentView, currentMonthKey, selec
     params.set('category', category);
   }
 
-  setRegionParams(params, jurisdiction, selectedCountries[0] ?? '');
+  setRegionParams(params, jurisdiction, selectedCountries[0] ?? '', calendarBasis);
   return params;
 }
 
@@ -34,7 +36,7 @@ function createStateSearchParams({ language, currentView, currentMonthKey, selec
  * Keep the address bar in step with what is on screen, and construct state
  * URLs for sharing. These are not SEO canonical or hreflang URLs.
  */
-export function useUrlStateSync({ language, languageUnsettled = false, currentView, currentMonthKey, selectedCountries, category, jurisdiction, invalidRegion }: UrlState) {
+export function useUrlStateSync({ language, languageUnsettled = false, currentView, currentMonthKey, selectedCountries, category, jurisdiction, calendarBasis, invalidRegion }: UrlState) {
   useEffect(() => {
     if (typeof window === 'undefined' || invalidRegion) return;
 
@@ -46,11 +48,12 @@ export function useUrlStateSync({ language, languageUnsettled = false, currentVi
       currentMonthKey,
       selectedCountries,
       category,
-      jurisdiction
+      jurisdiction,
+      calendarBasis
     });
 
     window.history.replaceState({}, '', `${window.location.pathname}?${params.toString()}`);
-  }, [category, currentMonthKey, currentView, language, languageUnsettled, selectedCountries, jurisdiction, invalidRegion]);
+  }, [category, currentMonthKey, currentView, language, languageUnsettled, selectedCountries, jurisdiction, calendarBasis, invalidRegion]);
 
   const origin = typeof window !== 'undefined' ? window.location.origin : 'https://holidays.orangely.xyz';
 
@@ -66,11 +69,12 @@ export function useUrlStateSync({ language, languageUnsettled = false, currentVi
       currentMonthKey,
       selectedCountries,
       category,
-      jurisdiction
+      jurisdiction,
+      calendarBasis
     });
 
     return `${origin}/?${params.toString()}`;
-  }, [category, currentMonthKey, currentView, origin, selectedCountries, jurisdiction]);
+  }, [category, currentMonthKey, currentView, origin, selectedCountries, jurisdiction, calendarBasis]);
 
   return {
     canonicalUrl,

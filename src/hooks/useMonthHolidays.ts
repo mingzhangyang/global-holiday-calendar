@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getHolidaysForMonth } from '../services/holidayApi';
 import { useStableCountries } from './useStableCountries';
-import type { HolidaysByDate, RequestScope, HolidayQualityByCountry } from '../types';
+import type { CalendarBasis, HolidaysByDate, RequestScope, HolidayQualityByCountry } from '../types';
 
 interface MonthHolidaysState {
   holidaysByDate: HolidaysByDate;
@@ -23,13 +23,15 @@ export function useMonthHolidays({
   month,
   countries,
   scope = 'public',
-  jurisdiction = null
+  jurisdiction = null,
+  calendarBasis = null
 }: {
   year: number;
   month: number;
   countries: string[];
   scope?: RequestScope;
   jurisdiction?: string | null;
+  calendarBasis?: CalendarBasis | null;
 }) {
   const [state, setState] = useState<MonthHolidaysState>({
     holidaysByDate: {},
@@ -42,7 +44,7 @@ export function useMonthHolidays({
   const requestIdRef = useRef(0);
 
   const selected = useStableCountries(countries);
-  const key = JSON.stringify([year, month, selected, scope, jurisdiction, reloadToken]);
+  const key = JSON.stringify([year, month, selected, scope, jurisdiction, calendarBasis, reloadToken]);
   const [stateKey, setStateKey] = useState('');
 
   useEffect(() => {
@@ -57,7 +59,7 @@ export function useMonthHolidays({
 
     setState({ holidaysByDate: {}, failedCountries: [], qualityByCountry: {}, loading: true, error: null });
 
-    getHolidaysForMonth(year, month, selected, { scope, jurisdiction })
+    getHolidaysForMonth(year, month, selected, { scope, jurisdiction, calendarBasis })
       .then(({ holidaysByDate, failedCountries, qualityByCountry }) => {
         if (!isActive || requestId !== requestIdRef.current) return;
 
@@ -87,7 +89,7 @@ export function useMonthHolidays({
     return () => {
       isActive = false;
     };
-  }, [year, month, selected, scope, jurisdiction, reloadToken, key]);
+  }, [year, month, selected, scope, jurisdiction, calendarBasis, reloadToken, key]);
 
   const retry = useCallback(() => {
     setReloadToken(token => token + 1);

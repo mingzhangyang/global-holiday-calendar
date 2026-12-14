@@ -133,3 +133,33 @@ test('H2.6A browsing cannot bypass the official regional extended-scope gate', a
   assert.equal(browse.status, 503);
   assert.deepEqual(await browse.json(), await strict.json());
 });
+
+test('explicit reviewed basis binds API, search and ICS and never falls back', async () => {
+  const env = datasetEnv([fixture()]);
+  const explicit = '&scope=public&calendarBasis=regional-bank';
+  const response = await handleHolidays(request('holidays', scotland, explicit), env);
+  assert.equal(response.status, 200);
+  const payload = await response.json();
+  const automatic = await (await handleHolidays(request('holidays', scotland), env)).json();
+  assert.equal(payload.calendarBasis, 'regional-bank');
+  assert.deepEqual(payload.holidays, automatic.holidays);
+  const found = await handleHolidaySearch(request('holidays/search', scotland, '&q=World%20Cup' + explicit), env);
+  assert.equal(found.status, 200);
+  assert.equal((await found.json()).calendarBasis, 'regional-bank');
+  const feed = await handleIcsFeed(request('holidays.ics', scotland, '&years=1' + explicit), env);
+  assert.equal(feed.status, 200);
+  assert.match(feed.headers.get('Content-Disposition'), /regional-bank\.ics/);
+  assert(unfold(await feed.text()).includes('GB/SCT\\, regional-bank) holidays'));
+  for (const [handler, endpoint, extra] of endpoints) {
+    const wrong = await handler(request(endpoint, scotland, extra + '&calendarBasis=regional-statutory'), env);
+    assert.equal(wrong.status, 503);
+    assert.match(wrong.headers.get('Cache-Control'), /no-store/);
+    const missing = await handler(new Request(request(endpoint, scotland, extra + '&calendarBasis=regional-bank').url.replace('year=2026','year=2028')), env);
+    assert.equal(missing.status, 503);
+    for (const invalid of ['&calendarBasis=regional-legal-definition','&calendarBasis=regional-bank&calendarBasis=regional-bank','&scope=all&calendarBasis=regional-bank']) {
+      const result = await handler(request(endpoint, scotland, extra + invalid), env);
+      assert.equal(result.status, 400);
+      assert.match(result.headers.get('Cache-Control'), /no-store/);
+    }
+  }
+});
