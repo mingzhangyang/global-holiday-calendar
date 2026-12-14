@@ -443,7 +443,7 @@ function App() {
               locationDetected={locationDetected}
             />
 
-            <Legend typeCounts={typeCounts} />
+            <Legend typeCounts={incomplete ? null : typeCounts} />
           </aside>
 
           <section

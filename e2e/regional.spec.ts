@@ -163,6 +163,10 @@ test('H2.6A partial region rows are visible and searchable without a national fa
   await expect(page.getByRole('button', { name: /January 2, 2026, 1 holiday/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /January 19, 2026, 1 holiday/ })).toHaveCount(0);
   await expect(page.getByText('Some holiday data may be missing.', { exact: true })).toHaveCount(0);
+  const legend = page.getByRole('button', { name: 'Legend', exact: true }).locator('..');
+  const publicHoliday = legend.getByRole('listitem').filter({ hasText: 'Public Holiday' });
+  await expect(publicHoliday).toBeVisible();
+  await expect(legend.getByText(/^\d+$/)).toHaveCount(0);
   await page.keyboard.press('Control+k');
   const search = page.getByRole('dialog', { name: 'Search Holidays' });
   await search.getByRole('textbox').fill('Maryland');
@@ -176,4 +180,5 @@ test('H2.6A partial region rows are visible and searchable without a national fa
   await page.reload();
   await expect(page.getByRole('button', { name: /January 2, 2026, 1 holiday/ })).toBeVisible();
   await expect(review).toHaveCount(0);
+  await expect(publicHoliday.getByText('1', { exact: true })).toBeVisible();
 });
