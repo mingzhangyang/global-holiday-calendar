@@ -72,8 +72,8 @@ export default function SettingsMenu({
     };
 
     // The same opener survives a responsive transition, but the View
-    // group does not. Close at the CSS breakpoint and restore focus.
-    const desktopMedia = window.matchMedia('(min-width: 1024px)');
+    // group does not. Match Tailwind's lg (64rem), including browser font preferences.
+    const desktopMedia = window.matchMedia('(min-width: 64rem)');
     const handleBreakpointChange = () => {
       if (rootRef.current?.contains(document.activeElement) || document.activeElement === document.body) {
         triggerRef.current?.focus({ preventScroll: true });
