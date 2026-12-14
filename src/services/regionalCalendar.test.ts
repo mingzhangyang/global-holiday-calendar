@@ -217,3 +217,50 @@ test('confirmed region subscription events carry exact official scope markers', 
   await withFetch(async () => new Response(good, { headers: { 'Content-Type': 'text/calendar' } }), async () => { assert.equal(await checkSubscription(url), true); });
   await withFetch(async () => new Response(good.replace('X-HOLIDAY-SCOPE:US/CA','X-HOLIDAY-SCOPE:US/NY'), { headers: { 'Content-Type': 'text/calendar' } }), async () => { assert.equal(await checkSubscription(url), false); });
 });
+
+test('H2.6A explicitly opts into nonempty, validated partial regional browsing without persistent cache', async () => {
+  const partialQuality = { status: 'partial', verification: 'rule-predicted', regionReview: { path, issueCount: 2 } };
+  const partial = { ...data, qualityByCountry: { US: partialQuality } };
+  let calls = 0;
+  await withFetch(async (input, init) => {
+    calls++;
+    assert.equal(new URL(String(input)).searchParams.get('regionCoverage'), 'available');
+    assert.equal(init?.cache, 'no-store');
+    return json(partial);
+  }, async () => {
+    assert.deepEqual(await fetchRegionalYear(year, country, path, 'public'), { holidays: [row], quality: partialQuality });
+    assert.deepEqual(await fetchRegionalYear(year, country, path, 'public'), { holidays: [row], quality: partialQuality });
+    assert.equal(calls, 2);
+  });
+  for (const payload of [
+    { ...partial, holidays: [] },
+    { ...partial, holidays: [{ ...row, jurisdiction: 'US/NY' }] },
+    { ...partial, qualityByCountry: { US: { ...partialQuality, regionReview: { path: 'US/NY', issueCount: 2 } } } },
+    { ...partial, qualityByCountry: { US: { ...partialQuality, regionReview: { path, issueCount: 0 } } } },
+    { ...partial, qualityByCountry: { US: { ...partialQuality, status: 'complete' } } },
+    { ...partial, qualityByCountry: { US: { ...partialQuality, officialScope: {} } } }
+  ]) {
+    await withFetch(async () => json(payload), async () => {
+      const result = await fetchRegionalYear(year, country, path, 'public');
+      assert.equal(result.quality.status, 'unavailable');
+      assert.deepEqual(result.holidays, []);
+    });
+  }
+});
+
+test('H2.6A preserves a validated review hold but never treats a transport failure as review evidence', async () => {
+  const review = { path, issueCount: 1 };
+  const hold = { year, scope: 'public', jurisdiction: path, holidays: [row],
+    qualityByCountry: { US: { status: 'unavailable', verification: 'rule-predicted', regionReview: review } } };
+  await withFetch(async () => json(hold, 503), async () => {
+    assert.deepEqual(await fetchRegionalYear(year, country, path, 'public'), {
+      holidays: [], quality: { status: 'unavailable', verification: 'rule-predicted', regionReview: review }
+    });
+  });
+  for (const [payload, status] of [[{ ...hold, year: 2026 }, 503], [hold, 502], [{ error: 'network' }, 503]] as const) {
+    await withFetch(async () => json(payload, status), async () => {
+      assert.equal((await fetchRegionalYear(year, country, path, 'public')).quality.regionReview, undefined);
+    });
+  }
+  assert.equal(new URL(buildSubscriptionUrl(country, 'public', path)).searchParams.has('regionCoverage'), false);
+});

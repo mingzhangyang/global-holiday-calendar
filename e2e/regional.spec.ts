@@ -134,3 +134,46 @@ test('a delayed shared holiday cannot override newer month navigation', async ({
   await expect(page).toHaveURL(/month=2026-02/);
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
+
+test('H2.6A partial region rows are visible and searchable without a national fallback or partial subscription', async ({ page }) => {
+  const maryland = 'US/MD';
+  const mdInventory = [...inventory, maryland];
+  let recover = false;
+  await page.route('**/api/holidays?*', route => {
+    const params = new URL(route.request().url()).searchParams;
+    if (params.get('country') !== 'US') return route.fallback();
+    const year = params.get('year') || '2026', scope = params.get('scope') || 'public';
+    const path = params.get('jurisdiction');
+    if (!path) return route.fulfill({ json: { countryCode: 'US', year: Number(year), scope, jurisdiction: null,
+      jurisdictionInventory: mdInventory, holidays: US_HOLIDAYS, qualityByCountry: { US: { status: 'complete' } } } });
+    if (path !== maryland || params.get('regionCoverage') !== 'available') return route.fallback();
+    const holiday = { ...regionRow(year), name: 'Maryland Test Holiday', localName: 'Maryland Test Holiday',
+      jurisdiction: maryland, jurisdictions: [maryland] };
+    const quality = recover ? { status: 'complete', verification: 'rule-predicted' } :
+      { status: 'partial', verification: 'rule-predicted', regionReview: { path: maryland, issueCount: 1 } };
+    return route.fulfill({ headers: { 'Cache-Control': 'no-store' }, json: { countryCode: 'US', year: Number(year),
+      scope, jurisdiction: path, jurisdictionInventory: mdInventory, holidays: [holiday], qualityByCountry: { US: quality } } });
+  });
+  await page.goto(JANUARY_2026);
+  await page.getByLabel('Region', { exact: true }).selectOption(maryland);
+  const review = page.getByRole('status').filter({ hasText: 'Regional calendar requires review.' });
+  await expect(review).toBeVisible();
+  await expect(review).toContainText('Maryland (US/MD)');
+  await expect(review).toContainText('Unresolved rule issues: 1');
+  await expect(page.getByRole('button', { name: /January 2, 2026, 1 holiday/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /January 19, 2026, 1 holiday/ })).toHaveCount(0);
+  await expect(page.getByText('Some holiday data may be missing.', { exact: true })).toHaveCount(0);
+  await page.keyboard.press('Control+k');
+  const search = page.getByRole('dialog', { name: 'Search Holidays' });
+  await search.getByRole('textbox').fill('Maryland');
+  await expect(search.getByRole('button', { name: /Maryland Test Holiday/ })).toBeVisible();
+  await expect(search.getByRole('status').filter({ hasText: 'Regional calendar requires review.' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Subscribe to calendar' }).click();
+  await expect(page.getByText(/The next two years are not fully available/)).toBeVisible();
+  await expect(page.getByLabel(/Copy this rolling two-year subscription address/)).toHaveCount(0);
+  recover = true;
+  await page.reload();
+  await expect(page.getByRole('button', { name: /January 2, 2026, 1 holiday/ })).toBeVisible();
+  await expect(review).toHaveCount(0);
+});

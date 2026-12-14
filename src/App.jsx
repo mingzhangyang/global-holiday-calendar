@@ -139,6 +139,7 @@ function App() {
   });
 
   const incomplete = Object.values(qualityByCountry).some(quality => quality.status !== 'complete');
+  const regionReviewHold = jurisdiction && selectedCountries.length === 1 && qualityByCountry[selectedCountries[0]]?.regionReview;
   const [qualityReloadToken, setQualityReloadToken] = useState(0);
   const upcoming = useUpcomingHolidays({ countries: dataCountries, scope, jurisdiction, limit: 3, reloadToken: qualityReloadToken });
   const retryData = useCallback(() => {
@@ -464,7 +465,7 @@ function App() {
             />
             {shareFailed && <p role="alert" className="surface-card rounded-xl p-3 text-sm">{t('region.shareUnavailable')}</p>}
             {!invalidRegion && <>
-            {jurisdiction && !loading && error && <p role="alert" className="surface-card rounded-xl p-3 text-sm text-amber-800 dark:text-amber-200">{t('region.unavailable')}</p>}
+            {jurisdiction && !loading && error && !regionReviewHold && <p role="alert" className="surface-card rounded-xl p-3 text-sm text-amber-800 dark:text-amber-200">{t('region.unavailable')}</p>}
             {incomplete && qualityNotice}
             {currentView === 'calendar' ? (
               <Calendar
@@ -473,7 +474,7 @@ function App() {
                 onBeforeMonthPickerOpen={prepareMonthPicker}
                 monthHolidays={holidaysByDate}
                 loading={loading}
-                error={error}
+                error={regionReviewHold ? null : error}
                 onRetry={retryData}
                 selectedCategory={selectedCategory}
                 onSelectDay={handleSelectDay}
@@ -485,7 +486,7 @@ function App() {
                 onBeforeMonthPickerOpen={prepareMonthPicker}
                 monthHolidays={holidaysByDate}
                 loading={loading}
-                error={error}
+                error={regionReviewHold ? null : error}
                 onRetry={retryData}
                 hasSelection={selectedCountries.length > 0}
                 incomplete={incomplete}

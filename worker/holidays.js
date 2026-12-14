@@ -6,7 +6,8 @@
 //
 // `scope=public` without a jurisdiction is the country-default root calendar.
 // `scope=all` includes the complete country-wide inventory.
-// Region queries require explicit rule-predicted mode and a complete exact-path ledger.
+// Region queries require explicit rule-predicted mode; strict completeness is
+// the default. The JSON calendar can opt into incomplete exact-path browsing.
 //
 // The data is the build-time dataset (dataset/build.mjs), served by this
 // Worker's own ASSETS binding: no third-party API is called at request time.
@@ -77,6 +78,11 @@ export async function handleHolidays(request, env) {
     const scope = normalizeScopeParam(url.searchParams.get('scope'));
     const { jurisdiction, error: jurisdictionError, status: jurisdictionStatus } = parsePublicJurisdictionSelection(url.searchParams, countryCodes);
     if (jurisdictionError) return errorResponse(jurisdictionError, jurisdictionStatus);
+    const coverage = url.searchParams.getAll('regionCoverage');
+    if (coverage.length && (coverage.length !== 1 || coverage[0] !== 'available' || !jurisdiction)) {
+      return errorResponse('Invalid regional coverage selection', 400);
+    }
+    const allowPartial = coverage.length === 1;
     // `description=false` trims prose from the payload; the search index uses it.
     const includeDescription = url.searchParams.get('description') !== 'false';
 
@@ -85,7 +91,7 @@ export async function handleHolidays(request, env) {
     // `countries`, so the client can tell "no data" from "no holidays".
     const results = await Promise.all(countryCodes.map(async code => {
       try {
-        return { code, ...await getCountryHolidayData(year, code, env, { jurisdiction, scope }) };
+        return { code, ...await getCountryHolidayData(year, code, env, { jurisdiction, scope, allowPartial }) };
       } catch (error) {
         console.error(`Holiday lookup failed for ${code} ${year}:`, error.message);
         return { code, holidays: [], quality: { status: 'unavailable' } };
@@ -106,7 +112,7 @@ export async function handleHolidays(request, env) {
       if (jurisdiction && (quality.status === 'unsupported' || !jurisdictionInventory?.includes(jurisdiction))) {
         return errorResponse('Unknown jurisdiction for the requested country', 400);
       }
-      if (quality.status === 'complete') jurisdictionInventoryByCountry[code] = jurisdictionInventory;
+      if (quality.status === 'complete' || (jurisdiction && quality.status === 'partial')) jurisdictionInventoryByCountry[code] = jurisdictionInventory;
       const shaped = shapeHolidays(holidays, scope, includeDescription, jurisdiction);
       byCountry[code] = shaped;
       total += shaped.length;
@@ -114,7 +120,7 @@ export async function handleHolidays(request, env) {
     const complete = results.every(result => result.quality.status === 'complete');
     const responseOptions = complete ? undefined : { cacheControl: 'no-store' };
     if (failed.length === countryCodes.length) {
-      return jsonResponse({ error: 'Holiday lookup failed', year, scope, qualityByCountry, failed },
+      return jsonResponse({ error: 'Holiday lookup failed', year, scope, ...(jurisdiction ? { jurisdiction } : {}), qualityByCountry, failed },
         { status: jurisdiction ? 503 : 502, cacheControl: 'no-store' });
     }
     if (isBatch || countryCodes.length > 1) {
@@ -192,7 +198,7 @@ export function isValidShard(shard, code, year) {
  * whose shard is missing, unreadable or invalid is `unavailable`, never an
  * empty year.
  */
-export async function getCountryHolidayData(year, countryCode, env, { jurisdiction = null, scope = 'all' } = {}) {
+export async function getCountryHolidayData(year, countryCode, env, { jurisdiction = null, scope = 'all', allowPartial = false } = {}) {
   const code = getCountryCode(countryCode);
   // Coverage comes from the pinned inventory, never from whether an asset
   // happens to be readable: a covered country's missing shard is unavailable.
@@ -232,11 +238,15 @@ export async function getCountryHolidayData(year, countryCode, env, { jurisdicti
     if (!validRegionalLedger(shard.regionalLedger, code, year, shard.jurisdictionInventory, shard.holidays)) {
       return unavailable('regional ledger missing or malformed');
     }
+    // Do not bypass an existing official publication overlay, including its
+    // reviewed exclusions. Extended reviewed scopes keep the strict gate.
+    const reviewed = officialPublication?.scopes.some(entry => entry.path === jurisdiction);
     const selected = officialRegionSelection(officialPublication, jurisdiction, scope,
-      selectRegionalClaims(shard.regionalLedger, jurisdiction, scope));
+      selectRegionalClaims(shard.regionalLedger, jurisdiction, scope, { allowPartial: allowPartial && !reviewed }));
     const quality = { status: selected.status, verification: REGION_MODE,
       ...(selected.officialScope ? { officialScope: selected.officialScope } : {}),
-      ...(selected.issues.length ? { reason: 'regional rule claims require review', issues: selected.issues } : {}),
+      ...(selected.issues.length ? { reason: 'regional rule claims require review', issues: selected.issues,
+        regionReview: { path: jurisdiction, issueCount: selected.issues.length } } : {}),
       sources: { dataset: 'ok' }, dataset: `${shard.source}@${shard.sourceVersion}` };
     const holidays = selected.holidays.map(row => withCulturalInfo({ ...row, countryCode: code,
       country: countryName, description: row.description || `Rule-predicted calendar entry for ${jurisdiction}; not officially confirmed.` }, countryName));
