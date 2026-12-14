@@ -48,8 +48,10 @@ export default function RegionSelector({ country, year, scope, jurisdiction, inv
   if (!country) return null;
   const paths = current.paths;
   const knownBasis = quality?.officialScope?.basis;
-  const basisOptions = [...new Set([calendarBasis, isCalendarBasis(knownBasis) ? knownBasis : null,
-    jurisdiction === 'US/MD' ? 'regional-state-employee' : null].filter(isCalendarBasis))];
+  // A verified path/year advertises its available authorities, default first.
+  // Retain an explicit unavailable selection so users can deliberately switch.
+  const basisOptions = [...new Set([...(quality?.officialScopes ?? []).map(scope => scope.basis),
+    knownBasis, calendarBasis].filter(isCalendarBasis))];
   return <div className="surface-card rounded-2xl px-3 py-2 sm:px-4 text-sm space-y-2">
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
       <label className="inline-flex items-center gap-1.5 font-medium" htmlFor="holiday-region"><MapPin size={16} aria-hidden="true" />{t('region.label')}</label>

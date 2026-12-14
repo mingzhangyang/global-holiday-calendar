@@ -1,6 +1,7 @@
 {
   "schema": "global-holiday-official-evidence-v1",
-  "version": "h2-6b1-maryland-2026-12-14",
+  "version": "h2-6b2-c-nh-2026-12-14",
+  "defaultScopes": {"US/NH/2026":"us-2026-nh-statutory","US/NH/2027":"us-2027-nh-statutory"},
   "sources": {
     "jp-cao": {"authority": "Japan Cabinet Office", "url": "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html", "document": "National holidays and Article 3 holidays for 2026 and 2027", "checkedOn": "2026-12-12"},
     "us-opm": {"authority": "US Office of Personnel Management", "url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/", "document": "Federal holiday schedules; typical Monday-Friday federal employees; include next-year schedule when it observes a day in December", "checkedOn": "2026-12-12"},
@@ -35,7 +36,11 @@
     "md-dbm-2027": {"authority":"Maryland Department of Budget and Management","url":"https://dbm.maryland.gov/employees/Pages/StateHolidays2027-a.aspx","document":"State Personnel Management System: 2027 holiday schedule","checkedOn":"2026-12-14"},
     "md-employee-law": {"authority":"Maryland General Assembly","url":"https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsp&enactments=false&section=9-201","document":"State Personnel and Pensions §9-201: employee holidays","checkedOn":"2026-12-14"},
     "md-observed-law": {"authority":"Maryland General Assembly","url":"https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsp&enactments=false&section=9-204","document":"State Personnel and Pensions §9-204: weekend holiday leave","checkedOn":"2026-12-14"},
-    "md-general-law": {"authority":"Maryland General Assembly","url":"https://mgaleg.maryland.gov/mgawebsite/laws/StatuteText?article=ggp&enactments=false&section=1-111","document":"General Provisions §1-111: distinct legal holiday definition","checkedOn":"2026-12-14"}
+    "md-general-law": {"authority":"Maryland General Assembly","url":"https://mgaleg.maryland.gov/mgawebsite/laws/StatuteText?article=ggp&enactments=false&section=1-111","document":"General Provisions §1-111: distinct legal holiday definition","checkedOn":"2026-12-14"},
+    "nh-legal-holidays": {"authority":"New Hampshire General Court","url":"https://gc.nh.gov/rsa/html/XXV/288/288-mrg.htm","document":"RSA 288:1–2: named legal holidays and Sunday observation","checkedOn":"2026-12-14"},
+    "nh-election-law": {"authority":"New Hampshire General Court","url":"https://www.gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm","document":"RSA 653:7: biennial statewide general election","checkedOn":"2026-12-14"},
+    "nh-election-calendar": {"authority":"New Hampshire Secretary of State","url":"https://www.sos.nh.gov/elections/2026-2027-political-calendar","document":"2026–2027 political calendar: November 3, 2026 general election","checkedOn":"2026-12-14"},
+    "nh-personnel-rules": {"authority":"New Hampshire General Court","url":"https://gc.nh.gov/rules/state_agencies/per100-1500.html","document":"Division of Personnel Per 1301.01–1301.02, 1302.01 and 1303.01: named calendar holidays, standard work period and floating leave (effective December 1, 2025)","checkedOn":"2026-12-14"}
   },
   "scopes": [
     {
@@ -902,6 +907,109 @@
         {"key":"heritage","date":"2027-11-26","name":"American Indian Heritage Day","aliases":["American Indian Heritage Day","Native American Heritage Day"],"role":"nominal","engineRole":"nominal"},
         {"key":"christmas","date":"2027-12-24","name":"Christmas Day (observed)","aliases":["Christmas Day (observed)","Christmas Day (substitute day)"],"role":"observed","engineRole":"substitute"},
         {"key":"new-year-2028-observed","date":"2027-12-31","name":"New Year's Day 2028 (observed)","aliases":["New Year's Day 2028 (observed)","New Year's Day (substitute day)"],"role":"observed","engineRole":"substitute"}
+      ]
+    },
+    {
+      "id": "us-2026-nh-statutory",
+      "country": "US",
+      "year": 2026,
+      "path": "US/NH",
+      "basis": "regional-statutory",
+      "verification": "official-rule-derived",
+      "scopeNote": "New Hampshire RSA 288:1 named legal dates and the additional Sunday observation under RSA 288:2; not a state employee, court or private-employer leave schedule. Biennial election under RSA 653:7. Thanksgiving uses the federal annual date; future appointment changes require review. Saturday nominal dates are retained; Friday employee substitutes do not enter this legal scope.",
+      "sourceIds": ["nh-legal-holidays","nh-election-law","nh-election-calendar","us-opm"],
+      "namePolicy": "official",
+      "countryInventory": "exclude",
+      "comparisonPolicy": "reviewed",
+      "events": [
+        {"key":"new-year","date":"2026-01-01","name":"New Year's Day","aliases":["New Year's Day"],"role":"nominal","engineRole":"nominal"},
+        {"key":"mlk","date":"2026-01-19","name":"Martin Luther King, Jr. Civil Rights Day","aliases":["Martin Luther King, Jr. Civil Rights Day","Martin Luther King, Jr./ Civil Rights Day"],"role":"nominal","engineRole":"nominal"},
+        {"key":"washington","date":"2026-02-16","name":"Washington's Birthday","aliases":["Washington's Birthday","President's Day"],"role":"nominal","engineRole":"nominal"},
+        {"key":"memorial","date":"2026-05-25","name":"Memorial Day","aliases":["Memorial Day"],"role":"nominal","engineRole":"nominal"},
+        {"key":"independence","date":"2026-07-04","name":"Independence Day","aliases":["Independence Day"],"role":"nominal","engineRole":"nominal"},
+        {"key":"labor","date":"2026-09-07","name":"Labor Day","aliases":["Labor Day","Labour Day"],"role":"nominal","engineRole":"nominal"},
+        {"key":"columbus","date":"2026-10-12","name":"Columbus Day","aliases":["Columbus Day"],"role":"nominal","engineRole":"nominal"},
+        {"key":"election","date":"2026-11-03","name":"Election Day","aliases":["Election Day"],"role":"nominal","engineRole":"nominal"},
+        {"key":"veterans","date":"2026-11-11","name":"Veterans Day","aliases":["Veterans Day"],"role":"nominal","engineRole":"nominal"},
+        {"key":"thanksgiving","date":"2026-11-26","name":"Thanksgiving Day","aliases":["Thanksgiving Day"],"role":"nominal","engineRole":"nominal"},
+        {"key":"christmas","date":"2026-12-25","name":"Christmas Day","aliases":["Christmas Day"],"role":"nominal","engineRole":"nominal"}
+      ]
+    },
+    {
+      "id": "us-2026-nh-named-employee",
+      "country": "US",
+      "year": 2026,
+      "path": "US/NH",
+      "basis": "regional-state-employee",
+      "verification": "official-rule-derived",
+      "scopeNote": "Named calendar holidays under New Hampshire Per 1301.02, projected for full-time Monday–Friday employees under Per 1302.01. Thanksgiving uses the federal annual date; 2027-12-31 is the rule-derived observation of 2028 New Year's Day. Excludes individual floating holidays, additional executive designations, alternate shifts, bargaining agreements, courts and other employers. This is the named rule schedule, not a promise of paid leave or all closures.",
+      "sourceIds": ["nh-personnel-rules","us-opm"],
+      "namePolicy": "official",
+      "countryInventory": "exclude",
+      "comparisonPolicy": "reviewed",
+      "events": [
+        {"key":"new-year","date":"2026-01-01","name":"New Year's Day","aliases":["New Year's Day"],"role":"nominal","engineRole":"nominal"},
+        {"key":"mlk","date":"2026-01-19","name":"Martin Luther King, Jr. Civil Rights Day","aliases":["Martin Luther King, Jr. Civil Rights Day","Martin Luther King, Jr./ Civil Rights Day"],"role":"nominal","engineRole":"nominal"},
+        {"key":"washington","date":"2026-02-16","name":"President's Day","aliases":["President's Day"],"role":"nominal","engineRole":"nominal"},
+        {"key":"memorial","date":"2026-05-25","name":"Memorial Day","aliases":["Memorial Day"],"role":"nominal","engineRole":"nominal"},
+        {"key":"independence-observed","date":"2026-07-03","name":"Independence Day","aliases":["Independence Day","Independence Day (substitute day)"],"role":"observed","engineRole":"substitute"},
+        {"key":"labor","date":"2026-09-07","name":"Labor Day","aliases":["Labor Day","Labour Day"],"role":"nominal","engineRole":"nominal"},
+        {"key":"veterans","date":"2026-11-11","name":"Veterans Day","aliases":["Veterans Day"],"role":"nominal","engineRole":"nominal"},
+        {"key":"thanksgiving","date":"2026-11-26","name":"Thanksgiving Day","aliases":["Thanksgiving Day"],"role":"nominal","engineRole":"nominal"},
+        {"key":"thanksgiving-after","date":"2026-11-27","name":"Day after Thanksgiving","aliases":["Day after Thanksgiving"],"role":"nominal","engineRole":"nominal"},
+        {"key":"christmas","date":"2026-12-25","name":"Christmas Day","aliases":["Christmas Day"],"role":"nominal","engineRole":"nominal"}
+      ]
+    },
+    {
+      "id": "us-2027-nh-statutory",
+      "country": "US",
+      "year": 2027,
+      "path": "US/NH",
+      "basis": "regional-statutory",
+      "verification": "official-rule-derived",
+      "scopeNote": "New Hampshire RSA 288:1 named legal dates and the additional Sunday observation under RSA 288:2; not a state employee, court or private-employer leave schedule. Biennial election under RSA 653:7. Thanksgiving uses the federal annual date; future appointment changes require review. Saturday nominal dates are retained; Friday employee substitutes do not enter this legal scope.",
+      "sourceIds": ["nh-legal-holidays","nh-election-law","us-opm"],
+      "namePolicy": "official",
+      "countryInventory": "exclude",
+      "comparisonPolicy": "reviewed",
+      "events": [
+        {"key":"new-year","date":"2027-01-01","name":"New Year's Day","aliases":["New Year's Day"],"role":"nominal","engineRole":"nominal"},
+        {"key":"mlk","date":"2027-01-18","name":"Martin Luther King, Jr. Civil Rights Day","aliases":["Martin Luther King, Jr. Civil Rights Day","Martin Luther King, Jr./ Civil Rights Day"],"role":"nominal","engineRole":"nominal"},
+        {"key":"washington","date":"2027-02-15","name":"Washington's Birthday","aliases":["Washington's Birthday","President's Day"],"role":"nominal","engineRole":"nominal"},
+        {"key":"memorial","date":"2027-05-31","name":"Memorial Day","aliases":["Memorial Day"],"role":"nominal","engineRole":"nominal"},
+        {"key":"independence","date":"2027-07-04","name":"Independence Day","aliases":["Independence Day"],"role":"nominal","engineRole":"nominal"},
+        {"key":"independence-observed","date":"2027-07-05","name":"Independence Day (observed)","aliases":["Independence Day (observed)","Independence Day (substitute day)"],"role":"substitute","engineRole":"substitute"},
+        {"key":"labor","date":"2027-09-06","name":"Labor Day","aliases":["Labor Day","Labour Day"],"role":"nominal","engineRole":"nominal"},
+        {"key":"columbus","date":"2027-10-11","name":"Columbus Day","aliases":["Columbus Day"],"role":"nominal","engineRole":"nominal"},
+        {"key":"veterans","date":"2027-11-11","name":"Veterans Day","aliases":["Veterans Day"],"role":"nominal","engineRole":"nominal"},
+        {"key":"thanksgiving","date":"2027-11-25","name":"Thanksgiving Day","aliases":["Thanksgiving Day"],"role":"nominal","engineRole":"nominal"},
+        {"key":"christmas","date":"2027-12-25","name":"Christmas Day","aliases":["Christmas Day"],"role":"nominal","engineRole":"nominal"}
+      ]
+    },
+    {
+      "id": "us-2027-nh-named-employee",
+      "country": "US",
+      "year": 2027,
+      "path": "US/NH",
+      "basis": "regional-state-employee",
+      "verification": "official-rule-derived",
+      "scopeNote": "Named calendar holidays under New Hampshire Per 1301.02, projected for full-time Monday–Friday employees under Per 1302.01. Thanksgiving uses the federal annual date; 2027-12-31 is the rule-derived observation of 2028 New Year's Day. Excludes individual floating holidays, additional executive designations, alternate shifts, bargaining agreements, courts and other employers. This is the named rule schedule, not a promise of paid leave or all closures.",
+      "sourceIds": ["nh-personnel-rules","us-opm"],
+      "namePolicy": "official",
+      "countryInventory": "exclude",
+      "comparisonPolicy": "reviewed",
+      "events": [
+        {"key":"new-year","date":"2027-01-01","name":"New Year's Day","aliases":["New Year's Day"],"role":"nominal","engineRole":"nominal"},
+        {"key":"mlk","date":"2027-01-18","name":"Martin Luther King, Jr. Civil Rights Day","aliases":["Martin Luther King, Jr. Civil Rights Day","Martin Luther King, Jr./ Civil Rights Day"],"role":"nominal","engineRole":"nominal"},
+        {"key":"washington","date":"2027-02-15","name":"President's Day","aliases":["President's Day"],"role":"nominal","engineRole":"nominal"},
+        {"key":"memorial","date":"2027-05-31","name":"Memorial Day","aliases":["Memorial Day"],"role":"nominal","engineRole":"nominal"},
+        {"key":"independence-observed","date":"2027-07-05","name":"Independence Day","aliases":["Independence Day","Independence Day (substitute day)"],"role":"observed","engineRole":"substitute"},
+        {"key":"labor","date":"2027-09-06","name":"Labor Day","aliases":["Labor Day","Labour Day"],"role":"nominal","engineRole":"nominal"},
+        {"key":"veterans","date":"2027-11-11","name":"Veterans Day","aliases":["Veterans Day"],"role":"nominal","engineRole":"nominal"},
+        {"key":"thanksgiving","date":"2027-11-25","name":"Thanksgiving Day","aliases":["Thanksgiving Day"],"role":"nominal","engineRole":"nominal"},
+        {"key":"thanksgiving-after","date":"2027-11-26","name":"Day after Thanksgiving","aliases":["Day after Thanksgiving"],"role":"nominal","engineRole":"nominal"},
+        {"key":"christmas","date":"2027-12-24","name":"Christmas Day","aliases":["Christmas Day","Christmas Day (substitute day)"],"role":"observed","engineRole":"substitute"},
+        {"key":"next-new-year","date":"2027-12-31","name":"New Year's Day (observed)","aliases":["New Year's Day (observed)","New Year's Day (substitute day)"],"role":"observed","engineRole":"substitute"}
       ]
     }
   ],

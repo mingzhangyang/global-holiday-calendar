@@ -20,19 +20,19 @@ function regionalShard(country='GB',year=2026) {
   const plans=officialPlans(country,year).filter(plan=>plan.path!==country),records=new Map();
   for(const plan of plans)for(const row of beforeRows(plan)) {
     const r=records.get(row.id)??{...row,paths:[],labels:[],type:'public',legalNature:'statutory',providerType:'public',allocation:'new',source:'date-holidays',...identity(row)};
-    r.paths.push(plan.path);
+    if(!r.paths.includes(plan.path))r.paths.push(plan.path);
     const label=r.labels.find(l=>l.name===row.name);
-    if(label)label.paths.push(plan.path);else r.labels.push({name:row.name,localName:row.name,paths:[plan.path]});
+    if(label){if(!label.paths.includes(plan.path))label.paths.push(plan.path);}else r.labels.push({name:row.name,localName:row.name,paths:[plan.path]});
     records.set(row.id,r);
   }
-  return {country,year,holidays:[],jurisdictionInventory:[country,...plans.map(p=>p.path)],regionalLedger:{records:[...records.values()]}};
+  return {country,year,holidays:[],jurisdictionInventory:[...new Set([country,...plans.map(p=>p.path)])],regionalLedger:{records:[...records.values()]}};
 }
 const publish=shard=>{shard.officialPublication=buildOfficialPublication(shard);return verifyOfficialPublication(shard);};
 
 test('registry covers exactly the reviewed scope events and decisions',()=>{
   assert.deepEqual(validatePublicationRegistry(evidence,corrections),publicationSummary());
-  assert.equal(publicationSummary().scopes,31);assert.equal(publicationSummary().events,357);
-  assert.equal(publicationSummary().added,12);assert.equal(publicationSummary().excluded,44);
+  assert.equal(publicationSummary().scopes,35);assert.equal(publicationSummary().events,400);
+  assert.equal(publicationSummary().added,14);assert.equal(publicationSummary().excluded,59);
   assert.throws(()=>validatePublicationRegistry(evidence,corrections,'0'.repeat(64)),/revision drift/);
 });
 test('CN authoritative statutory dates and partial-citizen exclusions preserve legacy allocations',()=>{

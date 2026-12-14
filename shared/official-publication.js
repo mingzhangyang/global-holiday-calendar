@@ -10,12 +10,51 @@ const canonical = value => JSON.stringify(value, (_, v) => v && typeof v === 'ob
   ? Object.fromEntries(Object.keys(v).sort().map(k => [k, v[k]])) : v);
 export const samePublication = (a,b) => canonical(a) === canonical(b);
 const order = (a,b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id);
-const scopePlans = new Map();
-for (const plan of registry.scopes) {
-  const key = `${plan.country}/${plan.year}`;
-  const plans = scopePlans.get(key) ?? [];
-  assert(!plans.some(p => p.path === plan.path), `duplicate official publication scope: ${plan.id}`);
-  plans.push(plan); scopePlans.set(key,plans);
+// Publication keys include basis, not just path/year. A multi-basis regional
+// group MUST nominate a default; registry order must never decide a calendar.
+// National publication remains a single authority and never gains alternatives.
+export function indexOfficialPlans(source) {
+  const index = new Map(), groups = new Map(), ids = new Set();
+  const defaults = source.defaultScopes ?? {};
+  assert(defaults && typeof defaults === 'object' && !Array.isArray(defaults), 'invalid default scopes');
+  for (const plan of source.scopes) {
+    const key = `${plan.country}/${plan.year}`, groupKey = `${plan.path}/${plan.year}`;
+    const plans = index.get(key) ?? [], group = groups.get(groupKey) ?? [];
+    assert(!ids.has(plan.id) && !group.some(p => p.basis === plan.basis), `duplicate official publication scope: ${plan.id}`);
+    assert(plan.countryInventory === undefined || (plan.countryInventory === 'exclude' && plan.path !== plan.country), 'invalid country inventory policy');
+    ids.add(plan.id); plans.push(plan); index.set(key,plans);
+    group.push(plan); groups.set(groupKey,group);
+  }
+  const used = new Set();
+  for (const [key,group] of groups) {
+    if (group.length === 1) continue;
+    assert(group.every(p => p.path !== p.country) && Object.hasOwn(defaults,key) &&
+      group.some(p => p.id === defaults[key]), `missing/invalid default official scope: ${key}`);
+    used.add(key);
+  }
+  assert(used.size === Object.keys(defaults).length, 'unused default official scope');
+  return index;
+}
+const scopePlans = indexOfficialPlans(registry);
+
+/** Select the explicit basis or the nominated default, never the first alternative. */
+export function chooseOfficialScope(scopes, path, basis = null) {
+  const group = (scopes ?? []).filter(scope => scope.path === path);
+  if (basis) return group.find(scope => scope.basis === basis);
+  if (group.length <= 1) return group[0];
+  const defaults = group.filter(scope => scope.defaultForPath === true);
+  assert(defaults.length === 1, `invalid published default official scope: ${path}`);
+  return defaults[0];
+}
+
+/** Metadata only, from the verified overlay. No diagnostic scopes or rows. */
+export function availableOfficialScopes(publication, path) {
+  const group = (publication?.scopes ?? []).filter(scope => scope.path === path);
+  if (!group.length) return [];
+  const primary = chooseOfficialScope(group,path);
+  return [primary,...group.filter(scope => scope !== primary)].map(scope => ({
+    id:scope.id,path:scope.path,basis:scope.basis,revision:publication.revision
+  }));
 }
 export function officialPlans(country,year) { return scopePlans.get(`${country}/${year}`) ?? []; }
 export function publicationSummary() {
@@ -40,17 +79,17 @@ function rawRegionalRows(shard, path) {
       reviewReasons:row.reviewReasons, identity:{status:'adopted',holidayKey:row.holidayKey,occurrenceId:row.occurrenceId,role:row.role,slot:row.slot} };
   });
 }
-function metadata(plan,event,excluded) {
-  return { revision:registry.revision, scopeId:plan.id, path:plan.path, basis:plan.basis,
+function metadata(source,plan,event,excluded) {
+  return { revision:source.revision, scopeId:plan.id, path:plan.path, basis:plan.basis,
     scopeNote:plan.scopeNote, status:excluded?'outside-reviewed-scope':plan.verification,
     officialId:excluded?null:event.officialId, officialRole:excluded?null:event.role,
     correctionId:event.correctionId, sourceIds:plan.sourceIds,
-    references:plan.sourceIds.map(id=>({id,...registry.sources[id]})),
+    references:plan.sourceIds.map(id=>({id,...source.sources[id]})),
     ...(excluded?{reason:event.reason}:{}) };
 }
-function publishedRow(plan,event,raw) {
+function publishedRow(source,plan,event,raw) {
   const regional=plan.path!==plan.country;
-  const officialEvidence=metadata(plan,event,false);
+  const officialEvidence=metadata(source,plan,event,false);
   let row=raw;
   if (!row) {
     const { id,...identity }=event.newIdentity;
@@ -58,34 +97,36 @@ function publishedRow(plan,event,raw) {
       localName:plan.country==='CN'?(event.key.startsWith('spring-')?'春节':event.key.startsWith('labor-')?'劳动节':event.name):event.name,
       date:event.date, type:'public', legalNature:'statutory', scope:regional?'extended':'public',
       global:!regional, jurisdictions:[plan.path], subdivisionCodes:[], substitute:identity.role==='substitute',
-      source:'official-evidence',sourceVersion:registry.revision,identity:{status:'adopted',...identity},
+      source:'official-evidence',sourceVersion:source.revision,identity:{status:'adopted',...identity},
       ...(regional?{jurisdiction:plan.path,verification:'rule-predicted',applicability:'exact-engine-path'}:{}) };
   }
   // Observed state-employee leave is an explicitly bounded sector schedule,
   // not a claim of statutory entitlement for everyone in the jurisdiction.
   // Display the authority's name while retaining the matched raw ID and UID.
   const employee = plan.basis === 'regional-state-employee';
+  const officialName = employee || plan.namePolicy === 'official';
   return { ...row, ...(plan.basis==='regional-bank'?{legalNature:'bank'}:{}),
+    ...(officialName ? {name:event.name,localName:event.name}:{}),
     ...(employee ? { name:event.name, localName:event.name, legalNature:'sector',
       scope:'extended', global:false, jurisdictions:[plan.path] } : {}), officialEvidence,
     verification:plan.verification, ...(regional?{applicability:'official-scope'}:{}),
-    description:`${employee ? event.name : row.name}. ${plan.scopeNote} Official evidence: ${officialEvidence.references.map(r=>r.authority).join('; ')}.` };
+    description:`${officialName ? event.name : row.name}. ${plan.scopeNote} Official evidence: ${officialEvidence.references.map(r=>r.authority).join('; ')}.` };
 }
-function outsideRow(plan,decision,raw) {
+function outsideRow(source,plan,decision,raw) {
   // A nominal US holiday remains a federal statutory date, even when it is
   // not the observed day off. Other exclusions do not assert the raw legal
   // classification in this reviewed scope (partial-citizen or local rules).
   const nominal=plan.basis==='federal-observed' || plan.basis==='regional-state-employee';
   return { ...raw, scope:'extended', verification:'rule-predicted', ...(nominal?{}:{type:'observance',legalNature:'unknown'}),
-    officialEvidence:metadata(plan,decision,true), description:decision.reason };
+    officialEvidence:metadata(source,plan,decision,true), description:decision.reason };
 }
 function uniqueRows(rows, scope) {
   assert(new Set(rows.map(r=>r.id)).size===rows.length && new Set(rows.map(r=>r.icsUid)).size===rows.length,
     `duplicate official event identity/UID: ${scope}`);
   return rows;
 }
-export function buildOfficialPublication(shard) {
-  const plans=officialPlans(shard.country,shard.year);
+export function buildOfficialPublication(shard, source=registry) {
+  const plans=(source===registry?scopePlans:indexOfficialPlans(source)).get(`${shard.country}/${shard.year}`)??[];
   if (!plans.length) return null;
   const scopes=[];
   const existingIds=new Set(shard.holidays.map(r=>r.id));
@@ -104,19 +145,22 @@ export function buildOfficialPublication(shard) {
       assert(row && samePublication(tuple(row,root?undefined:row.identity.role),before),`official before tuple drift: ${plan.id}/${before.id}`);
     }
     const publicRows=plan.events.map(e=>{
-      const row=publishedRow(plan,e,e.before?byId.get(e.before.id):null);
+      const row=publishedRow(source,plan,e,e.before?byId.get(e.before.id):null);
       if (!e.before) {
         assert(!existingIds.has(row.id)&&!existingUids.has(row.icsUid),`new official allocation collides: ${plan.id}/${e.key}`);
         existingIds.add(row.id);existingUids.add(row.icsUid);
       }
       return row;
     }).sort(order);
-    const excludedRows=plan.exclusions.map(e=>outsideRow(plan,e,byId.get(e.before.id))).sort(order);
+    const excludedRows=plan.exclusions.map(e=>outsideRow(source,plan,e,byId.get(e.before.id))).sort(order);
     uniqueRows([...publicRows,...excludedRows],plan.id);
+    const defaultId=source.defaultScopes?.[`${plan.path}/${plan.year}`];
     scopes.push({id:plan.id,path:plan.path,basis:plan.basis,publicRows,excludedRows,
+      ...(defaultId?{defaultForPath:defaultId===plan.id}:{}),
+      ...(plan.countryInventory==='exclude'?{countryInventory:'exclude'}:{}),
       additions:plan.events.filter(e=>!e.before).map(e=>e.newIdentity.id)});
   }
-  return {revision:registry.revision,scopes};
+  return {revision:source.revision,scopes};
 }
 
 // Missing overlay for a reviewed shard is an error, not a raw-data fallback.
@@ -137,19 +181,21 @@ export function officialCountryRows(shard,publication) {
   // New regional-only statutory/bank events are visible in country-wide
   // extended inventory, never in the country default. Employee-sector
   // additions belong only to the exact regional employee calendar.
-  for (const scope of publication.scopes.filter(s=>s.path!==shard.country && s.basis!=='regional-state-employee')) {
+  for (const scope of publication.scopes.filter(s=>s.path!==shard.country &&
+      s.basis!=='regional-state-employee' && s.countryInventory!=='exclude' &&
+      chooseOfficialScope(publication.scopes,s.path)===s)) {
     rows.push(...scope.publicRows.filter(r=>scope.additions.includes(r.id)));
   }
   return uniqueRows(rows,`${shard.country}/${shard.year}`).sort(order);
 }
 export function officialRegionSelection(publication,path,scope,raw,calendarBasis=null) {
-  const reviewed=publication?.scopes.find(s=>s.path===path && (!calendarBasis || s.basis===calendarBasis));
+  const reviewed=chooseOfficialScope(publication?.scopes,path,calendarBasis);
   if (calendarBasis && (!reviewed || scope!=='public')) return {status:'unavailable',verification:'rule-predicted',issues:[],holidays:[]};
   if (!reviewed) return raw;
   // The authority list is complete for this public scope. It does not certify
   // the extended ledger; the latter retains the original fail-closed gate.
   if (scope==='public') return {status:'complete',verification:'rule-predicted',issues:[],holidays:reviewed.publicRows,
-    officialScope:{id:reviewed.id,path:reviewed.path,basis:reviewed.basis,revision:registry.revision}};
+    officialScope:{id:reviewed.id,path:reviewed.path,basis:reviewed.basis,revision:publication.revision}};
   if (raw.status!=='complete') return raw;
-  return {...raw,holidays:replaceRows(raw.holidays,reviewed),officialScope:{id:reviewed.id,path:reviewed.path,basis:reviewed.basis,revision:registry.revision}};
+  return {...raw,holidays:replaceRows(raw.holidays,reviewed),officialScope:{id:reviewed.id,path:reviewed.path,basis:reviewed.basis,revision:publication.revision}};
 }

@@ -22,7 +22,7 @@ import { validateRows } from '../dataset/lib/contract.mjs';
 import { PUBLIC_SCHEMA, IDENTITY_REGISTRY, validPublicIdentityRows } from '../shared/public-identity.js';
 import { REGION_MODE, selectRegionalClaims, validRegionalLedger } from '../shared/regional-ledger.js';
 import { isCoveredCountry } from './coverage.js';
-import { officialPlans, verifyOfficialPublication, officialCountryRows, officialRegionSelection } from '../shared/official-publication.js';
+import { officialPlans, verifyOfficialPublication, officialCountryRows, officialRegionSelection, availableOfficialScopes } from '../shared/official-publication.js';
 import { applyCalculatedDateCorrections } from '../shared/calculated-date-corrections.js';
 import { applyTraditionalFestivalAdditions } from '../shared/traditional-festival-additions.js';
 
@@ -246,15 +246,19 @@ export async function getCountryHolidayData(year, countryCode, env, { jurisdicti
     }
     // Do not bypass an existing official publication overlay, including its
     // reviewed exclusions. Extended reviewed scopes keep the strict gate.
-    const reviewed = officialPublication?.scopes.some(entry => entry.path === jurisdiction);
+    const officialScopes = availableOfficialScopes(officialPublication, jurisdiction);
+    const reviewed = officialScopes.length > 0;
     // Never downgrade an explicit basis to another authority or raw claims.
     if (calendarBasis && !officialPublication?.scopes.some(entry => entry.path === jurisdiction && entry.basis === calendarBasis)) {
-      return { ...unavailable('selected reviewed calendar basis unavailable'), jurisdictionInventory: shard.jurisdictionInventory };
+      const missing = unavailable('selected reviewed calendar basis unavailable');
+      return { ...missing, quality: { ...missing.quality, verification: REGION_MODE,
+        ...(officialScopes.length ? { officialScopes } : {}) }, jurisdictionInventory: shard.jurisdictionInventory };
     }
     const selected = officialRegionSelection(officialPublication, jurisdiction, scope,
       selectRegionalClaims(shard.regionalLedger, jurisdiction, scope, { allowPartial: allowPartial && !reviewed && !calendarBasis }), calendarBasis);
     const quality = { status: selected.status, verification: REGION_MODE,
       ...(selected.officialScope ? { officialScope: selected.officialScope } : {}),
+      ...(selected.status==='complete' && selected.officialScope && officialScopes.length ? { officialScopes } : {}),
       ...(selected.issues.length ? { reason: 'regional rule claims require review', issues: selected.issues,
         regionReview: { path: jurisdiction, issueCount: selected.issues.length } } : {}),
       sources: { dataset: 'ok' }, dataset: `${shard.source}@${shard.sourceVersion}` };

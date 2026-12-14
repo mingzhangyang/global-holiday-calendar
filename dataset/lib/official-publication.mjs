@@ -1,6 +1,6 @@
 // Independently bind the publication decisions to the reviewed A evidence.
 import { validateEvidence, digest } from './official-evidence.mjs';
-import { officialPublicationRegistry as registry, samePublication, publicationSummary } from '../../shared/official-publication.js';
+import { officialPublicationRegistry as registry, samePublication, publicationSummary, indexOfficialPlans } from '../../shared/official-publication.js';
 const assert = (v,message) => {if (!v) throw new Error(message);};
 const hash = (prefix,parts) => `${prefix}-${digest(parts)}`;
 export function validatePublicationRegistry(evidence,corrections,identityDigest=corrections.evidenceSha256) {
@@ -9,6 +9,7 @@ export function validatePublicationRegistry(evidence,corrections,identityDigest=
     registry.officialEvidenceSha256===digest(evidence) && registry.correctionsSha256===digest(corrections) &&
     registry.evidenceSha256===identityDigest && identityDigest===corrections.evidenceSha256,
     'official publication evidence revision drift');
+  indexOfficialPlans(registry);
   const reviewed=evidence.scopes.filter(s=>s.comparisonPolicy==='reviewed');
   assert(reviewed.length===registry.scopes.length,'official publication scope coverage drift');
   const used=new Set(), scopeIds=new Set(), newIds=new Set();
@@ -16,7 +17,7 @@ export function validatePublicationRegistry(evidence,corrections,identityDigest=
   for (const plan of registry.scopes) {
     const scope=reviewed.find(s=>s.id===plan.id);
     assert(scope&&!scopeIds.has(plan.id),'unknown/duplicate publication scope'); scopeIds.add(plan.id);
-    for(const field of ['country','year','path','basis','verification','scopeNote','sourceIds']) assert(samePublication(plan[field],scope[field]),`publication scope mismatch: ${plan.id}/${field}`);
+    for(const field of ['country','year','path','basis','verification','scopeNote','sourceIds','namePolicy','countryInventory']) assert(samePublication(plan[field],scope[field]),`publication scope mismatch: ${plan.id}/${field}`);
     for(const id of plan.sourceIds) {
       catalogIds.add(id);
       const {authority,url,document}=evidence.sources[id];

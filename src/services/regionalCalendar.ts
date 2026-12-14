@@ -1,6 +1,6 @@
 // Region requests deliberately never use national or stale persistent caches.
 // Only identical in-flight requests are shared; a new request rechecks readiness.
-import type { CalendarBasis, Holiday, HolidayDataQuality, RequestScope } from '../types';
+import type { CalendarBasis, Holiday, HolidayDataQuality, OfficialScope, RequestScope } from '../types';
 import { isCalendarBasis, parseCalendarBasis } from '../../shared/calendar-basis.js';
 import { isOfficialRegionRow, isOfficialVerification } from '../../shared/official-status.js';
 import { validOfficialEvidence, validOfficialRegionScope } from '../../shared/official-evidence-shape.js';
@@ -93,6 +93,13 @@ function validRegionReview(value: unknown, path: string): value is NonNullable<H
   return review.path === path && Number.isSafeInteger(review.issueCount) && review.issueCount > 0;
 }
 
+function validScopeChoices(value: unknown, path: string): value is OfficialScope[] {
+  if (!Array.isArray(value) || !value.length || !value.every(scope => validOfficialRegionScope(scope,path))) return false;
+  return new Set(value.map(scope=>scope.basis)).size===value.length &&
+    new Set(value.map(scope=>scope.id)).size===value.length &&
+    value.every(scope=>scope.revision===value[0].revision);
+}
+
 export async function fetchRegionalYear(year: number, country: string, path: string, scope: RequestScope, includeDescription = true, basis: CalendarBasis | null = null): Promise<RegionResult> {
   if (!validYear(year) || !validRegion(path, country) || (basis !== null && (!isCalendarBasis(basis) || scope !== 'public'))) return unavailable();
   const url = apiUrl('/api/holidays', country, scope, path, undefined, basis);
@@ -109,6 +116,8 @@ export async function fetchRegionalYear(year: number, country: string, path: str
       const quality = data?.qualityByCountry?.[country];
       const matchesSelection = data?.year === year && data.scope === scope && data.jurisdiction === path &&
         (basis ? data.calendarBasis === basis : data.calendarBasis == null);
+      const choices = quality?.officialScopes;
+      if (choices !== undefined && !validScopeChoices(choices,path)) return unavailable();
       if (!response.ok) {
         // Only a validated, structured review hold is distinguishable from
         // a failed transport or a corrupt/unknown shard. Never display rows
@@ -116,6 +125,10 @@ export async function fetchRegionalYear(year: number, country: string, path: str
         if (!basis && response.status === 503 && matchesSelection && quality?.status === 'unavailable' &&
             quality.verification === REGION_MODE && validRegionReview(quality.regionReview, path)) {
           return { holidays: [], quality: { status: 'unavailable', verification: REGION_MODE, regionReview: quality.regionReview } };
+        }
+        if (basis && response.status===503 && matchesSelection && quality?.status==='unavailable' &&
+            quality.verification===REGION_MODE && choices && !choices.some((entry: OfficialScope)=>entry.basis===basis)) {
+          return {holidays:[],quality:{status:'unavailable',verification:REGION_MODE,officialScopes:choices}};
         }
         return unavailable();
       }
@@ -131,6 +144,9 @@ export async function fetchRegionalYear(year: number, country: string, path: str
         : quality.regionReview !== undefined) return unavailable();
       const officialScope = quality.officialScope;
       if (officialScope !== undefined && !validOfficialRegionScope(officialScope, path)) return unavailable();
+      if (choices && (quality.status !== 'complete' || !officialScope ||
+          !choices.some((entry: OfficialScope)=>entry.id===officialScope.id && entry.basis===officialScope.basis && entry.revision===officialScope.revision) ||
+          (!basis && choices[0].id!==officialScope.id))) return unavailable();
       if (basis && (quality.status !== 'complete' || officialScope?.basis !== basis || !data.holidays.length)) return unavailable();
       const ids = new Set<string>(), uids = new Set<string>();
       for (const row of data.holidays) {
