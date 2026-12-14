@@ -1,5 +1,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { validateRows } from '../dataset/lib/contract.mjs';
 import { officialPlans, buildOfficialPublication } from '../shared/official-publication.js';
 import { REGIONAL_SCHEMA, validRegionalLedger, selectRegionalClaims } from '../shared/regional-ledger.js';
 import { legacySubscriptionUid, validPublicIdentityRows } from '../shared/public-identity.js';
@@ -166,24 +168,40 @@ test('explicit reviewed basis binds API, search and ICS and never falls back', a
 
 
 // Reconstruct a minimal valid shard from all exact reviewed before-tuples.
-// A region-only ev1 UID is a new ledger variant, not a historical public row.
+// Region-only ev1 UIDs are new ledger variants, not historical public rows.
+// National dataset-* tuples retain their legacy UID with an unresolved v3
+// identity and a separate exact-path candidate, as required by the ledger.
 function nhFixture(year) {
   const code='US', plans=officialPlans(code,year), records=new Map();
   const inventory=[...new Set([code,...plans.map(plan=>plan.path)])].sort();
+  const rows=[],decisions=[];
   for(const plan of plans)for(const before of [...plan.events.filter(e=>e.before).map(e=>e.before),...plan.exclusions.map(e=>e.before)]){
-    const entry=records.get(before.id)??{...before,candidateId:before.id,
-      holidayKey:'hk1-'+before.id.slice(4),occurrenceId:'oc1-'+before.id.slice(4),slot:1,
+    const unresolved=before.id.startsWith('dataset-');
+    if(unresolved)assert.equal(plan.path,code);
+    const id=unresolved?'ev1-'+createHash('sha256').update(before.id).digest('hex'):before.id;
+    const icsUid=unresolved?id+'@global-holiday-calendar':before.icsUid;
+    const entry=records.get(before.id)??{...before,id,icsUid,candidateId:id,
+      holidayKey:'hk1-'+id.slice(4),occurrenceId:'oc1-'+id.slice(4),slot:1,
       source:'date-holidays',sourceVersion:'3.26.0',sourceKey:'fixture:'+before.id,localName:before.name,
       providerType:'public',type:'public',legalNature:'statutory',verification:'rule-predicted',
-      applicability:'exact-engine-paths',allocation:before.icsUid===before.id+'@global-holiday-calendar'?'new':'retained',
+      applicability:'exact-engine-paths',allocation:icsUid===id+'@global-holiday-calendar'?'new':'retained',
       paths:[],labels:[],reviewReasons:[],legacyIds:[]};
     if(!entry.paths.includes(plan.path))entry.paths.push(plan.path);
     let label=entry.labels.find(item=>item.name===before.name);
     if(!label){label={name:before.name,localName:before.name,paths:[]};entry.labels.push(label);}
     if(!label.paths.includes(plan.path))label.paths.push(plan.path);
+    if(unresolved&&!records.has(before.id)){
+      const legacyId=before.id, reasons=['fixture-unresolved-national-identity'];
+      entry.legacyIds.push(legacyId);
+      entry.reviewReasons.push(...reasons);
+      rows.push(holiday(before.date,before.name,{id:legacyId,legacyId,icsUid:before.icsUid,
+        global:true,scope:'public',jurisdictions:[code],providerType:'public',
+        substitute:before.role==='substitute',identity:{status:'needs-review',candidateIds:[id],reasons}}));
+      decisions.push({legacyId,publishedUid:before.icsUid,action:'retain-legacy-separate-variants',
+        variantIds:[id],candidateIds:[id],reasons});
+    }
     records.set(before.id,entry);
   }
-  const rows=[],decisions=[];
   for(const record of records.values()){
     if(record.allocation==='new')continue;
     const name=record.labels.find(label=>label.paths.includes(code))?.name??record.name;
@@ -191,7 +209,7 @@ function nhFixture(year) {
     const global=record.paths.includes(code);
     record.legacyIds.push(legacyId);
     rows.push(holiday(record.date,name,{id:record.id,icsUid:record.icsUid,legacyId,global,
-      scope:global?'public':'extended',jurisdictions:[...record.paths],providerType:'public',
+      scope:global?'public':'extended',jurisdictions:global?[code]:[...record.paths],providerType:'public',
       substitute:record.role==='substitute',identity:{status:'adopted',holidayKey:record.holidayKey,
         occurrenceId:record.occurrenceId,role:record.role,slot:1}}));
     decisions.push({legacyId,publishedUid:record.icsUid,action:'retain-adopted-uid',
@@ -201,8 +219,21 @@ function nhFixture(year) {
   data.regionalLedger={schema:REGIONAL_SCHEMA,country:code,year,records:[...records.values()],
     recordCount:records.size,sourceClaims:[...records.values()].reduce((sum,row)=>sum+row.paths.length,0),
     calculatedClaims:0,legacyDecisions:decisions,reviewedDecisions:[]};
+  validateRows(data.holidays.map(row=>({...row,countryCode:code})),code,year,inventory);
   assert(validPublicIdentityRows(data.holidays,code));
   assert(validRegionalLedger(data.regionalLedger,code,year,inventory,data.holidays));
+  // The real federal plan includes unresolved national rows. They must keep
+  // the historical UID and link to a separate, valid exact-path candidate.
+  const unresolvedRows=data.holidays.filter(row=>row.identity.status==='needs-review');
+  assert(unresolvedRows.length>0);
+  for(const row of unresolvedRows){
+    const candidate=data.regionalLedger.records.find(record=>record.id===row.identity.candidateIds[0]);
+    assert.equal(row.id,row.legacyId);
+    assert.equal(row.icsUid,legacySubscriptionUid({...row,countryCode:code}));
+    assert.equal(candidate?.allocation,'new');
+    assert.deepEqual(candidate?.paths,[code]);
+    assert.notEqual(candidate?.icsUid,row.icsUid);
+  }
   data.officialPublication=buildOfficialPublication(data);
   return data;
 }
