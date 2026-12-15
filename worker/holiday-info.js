@@ -65,11 +65,13 @@ function validBackground(content) {
 
 // The deadline covers both response headers and the response body. A single
 // attempt per provider, with no automatic retry or redirected credentials.
+// Workers reject redirect: 'error' with a TypeError before any request is
+// sent, so use 'manual': a 3xx is not ok and fails below without following.
 async function fetchProviderJson(url, options) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), PROVIDER_TIMEOUT_MS);
   try {
-    const response = await fetch(url, { ...options, signal: controller.signal, redirect: 'error' });
+    const response = await fetch(url, { ...options, signal: controller.signal, redirect: 'manual' });
     if (!response.ok) {
       if (response.body) void response.body.cancel().catch(() => {});
       throw new ProviderFailure('http', response.status);

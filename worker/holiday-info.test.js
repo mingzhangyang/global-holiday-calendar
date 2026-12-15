@@ -64,6 +64,13 @@ describe('handleHolidayInfo provider models', () => {
     vi.unstubAllGlobals();
   });
 
+  it('does not follow a provider redirect', async () => {
+    fetchMock.mockImplementation(async () => new Response(null, { status: 302, headers: { Location: 'https://elsewhere.example/' } }));
+    const response = await handleHolidayInfo(makeRequest(), envWith({ GEMINI_API_KEY: 'test-key' }), { waitUntil() {} });
+    expect(response.status).toBe(502);
+    expect(fetchMock.mock.calls.filter(([url]) => String(url).includes('elsewhere'))).toHaveLength(0);
+  });
+
   it('uses the supported Gemini default and accepts a model override', async () => {
     const response = await handleHolidayInfo(makeRequest(), envWith({ GEMINI_API_KEY: 'test-key' }), { waitUntil() {} });
     expect(response.status).toBe(200);
@@ -76,7 +83,8 @@ describe('handleHolidayInfo provider models', () => {
       .toEqual({ thinkingConfig: { thinkingLevel: 'minimal' }, maxOutputTokens: 4096 });
     expect(geminiCall[0]).not.toContain('test-key');
     expect(geminiCall[1].headers['x-goog-api-key']).toBe('test-key');
-    expect(geminiCall[1].redirect).toBe('error');
+    // Workers accept only 'follow' or 'manual'; 'error' throws before sending.
+    expect(geminiCall[1].redirect).toBe('manual');
 
     fetchMock.mockClear();
     await handleHolidayInfo(
