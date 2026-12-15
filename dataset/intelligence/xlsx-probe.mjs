@@ -3,6 +3,7 @@
 import { validateCandidate } from './registry.mjs';
 import { downloadJson, sha256, MAX_BYTES } from './collector.mjs';
 import { inspectXlsx } from './documents.mjs';
+const robotsFailureReasons=new Set(['path-denied','unsupported-policy','rate-restricted','invalid-encoding','policy-too-large','policy-unavailable']);
 export async function probeWorkbookCandidate(source,{acquire=downloadJson,inspect=inspectXlsx,now=()=>new Date().toISOString()}={}){
   validateCandidate(source);
   if(source.status!=='approved-for-acquisition'||source.format!=='xlsx'||source.review.inspectionOnly!==true||source.review.retention?.mode!=='metadata-only')throw Error('candidate lacks structural inspection approval');
@@ -15,7 +16,8 @@ export async function probeWorkbookCandidate(source,{acquire=downloadJson,inspec
     result.httpStatus=Number.isInteger(error?.httpStatus)&&error.httpStatus>=100&&error.httpStatus<=599?error.httpStatus:null;
     if(error?.acquisitionStage==='robots'){
       const p=error.robotsPolicy;
-      result.robotsPolicy={status:result.httpStatus,sha256:/^[a-f0-9]{64}$/.test(p?.sha256??'')?p.sha256:null,decision:p?.decision==='denied'?'denied':'unverifiable'};
+      const reason=error.robotsTransportFailed===true&&p?.reason==='policy-unavailable'?'transport-or-response-failed':robotsFailureReasons.has(p?.reason)?p.reason:'policy-unavailable';
+      result.robotsPolicy={status:result.httpStatus,sha256:typeof p?.sha256==='string'&&/^[a-f0-9]{64}$/.test(p.sha256)?p.sha256:null,decision:p?.decision==='denied'?'denied':'unverifiable',reason};
     }
     return result;
   }

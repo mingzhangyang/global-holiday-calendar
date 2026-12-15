@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, readFile, readdir, writeFile, rm, symlink, chmod, lstat } from 'node:fs/promises';
+import fs,{ mkdtemp, mkdir, readFile, readdir, writeFile, rm, symlink, chmod, lstat } from 'node:fs/promises';
+import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { capture, sha256 } from './collector.mjs';
+import { capture, downloadJson, sha256 } from './collector.mjs';
 import { archiveDirectory, archiveCapture, archiveFailure, verifyArchive, verifyFailure } from './evidence-archive.mjs';
 import { archiveQuota, auditArchive, copyArchive, newArchiveTarget, withArchiveLock } from './archive-operations.mjs';
 import { inspectXlsx, readXlsx } from './documents.mjs';
@@ -92,6 +93,39 @@ test('audit rejects corruption, orphan objects, missing current permission and u
   await assert.rejects(newArchiveTarget(join(s.repo,'copy'),s.repo),/outside repository/);
   await chmod(entry,0o644);await assert.rejects(auditArchive(s.store,s.options),/invalid private archive file/);
 });
+test('audit and copy never read orphaned or currently unauthorized raw payloads',async t=>{
+  const s=await populate(t),prefix=join(s.store,'objects')+'/',reads=[];
+  const expected=new Set(Object.values(s.rawReceipt.receipt.objects));
+  const originalReadFile=fs.readFile;
+  const spy=t.mock.method(fs,'readFile',async(path,...args)=>{
+    if(typeof path==='string'&&path.startsWith(prefix))reads.push(path.slice(prefix.length));
+    return originalReadFile(path,...args);
+  });
+  syncBuiltinESMExports();
+  try{
+    const before=await auditArchive(s.store,s.options);
+    assert.ok(before.ok);assert.deepEqual(new Set(reads),expected);
+    reads.length=0;
+    const orphan=Buffer.from('unreferenced secret'),orphanId=sha256(orphan);
+    await writeFile(join(prefix,orphanId),orphan,{mode:0o600});
+    const a=await auditArchive(s.store,s.options);
+    assert.equal(a.ok,false);assert.ok(a.issues.some(i=>i.file==='objects/'+orphanId&&i.code==='unreferenced-or-unverifiable-object'));
+    assert.deepEqual(new Set(reads),expected);
+    await rm(join(prefix,orphanId));reads.length=0;
+    s.raw.source.review.retention.mode='metadata-only';
+    assert.equal((await auditArchive(s.store,s.options)).ok,false);
+    await assert.rejects(copyArchive(s.store,join(s.root,'revoked-backup'),s.options),/audit failed/);
+    await assert.rejects(copyArchive(s.store,join(s.root,'revoked-restore'),s.options,{expectedManifest:before.manifestSha256}),/audit failed/);
+    assert.deepEqual(reads,[]);
+    s.raw.source.review.retention.mode='raw-permitted';
+    const approval=s.raw.source.review;
+    s.raw.source.status='rejected';s.raw.source.review='Approval revoked';
+    assert.equal((await auditArchive(s.store,s.options)).ok,false);assert.deepEqual(reads,[]);
+    s.raw.source.status='approved-for-acquisition';s.raw.source.review=approval;
+    s.raw.scope.ref='official-evidence:other';
+    assert.equal((await auditArchive(s.store,s.options)).ok,false);assert.deepEqual(reads,[]);
+  }finally{spy.mock.restore();syncBuiltinESMExports();}
+});
 test('one maintenance lock serializes writers and operators and is released on failure',async t=>{
   const s=await setup(t);await acquire(s.raw,s.cache);
   await withArchiveLock(s.store,async()=>{
@@ -132,4 +166,34 @@ test('candidate probe is metadata-only; blocked/malformed response stays held an
   const cx=context();cx.source=c;cx.profile={...cx.profile,sourceRef:'candidate:'+c.id,mode:'live-xlsx',format:'xlsx'};
   assert.throws(()=>validateRegistry({schema:'holiday-intelligence-sources-v1',candidates:[c],profiles:[cx.profile]},{sources:[],scopes:[cx.scope]}),/inspection-only/);
   const s=await setup(t);await assert.rejects(capture(cx,s.cache,{kind:'live-http',requestJson:async()=>{throw Error('must not acquire');}}),/inspection-only/);
+});
+test('XLSX probe retains only bounded robots failure reasons and never fetches a rejected workbook',async()=>{
+  const c=candidate();
+  const run=async transport=>{
+    let calls=0;
+    const result=await probeWorkbookCandidate(c,{acquire:(cx,previous)=>downloadJson(cx,previous,async(url,...args)=>{
+      calls++;assert.equal(url.pathname,'/robots.txt');assert.equal(args[0],'text/plain');
+      return transport();
+    }),inspect:()=>assert.fail('must not inspect a rejected workbook')});
+    assert.equal(calls,1);assert.equal(result.status,'held');assert.equal(result.reason,'access-policy-not-approved');
+    assert.equal(result.bytes,null);assert.equal(result.snapshotSha256,null);assert.equal(result.structure,null);
+    return result;
+  };
+  for(const [body,reason,decision] of [
+    [Buffer.from('User-agent: *\nDisallow: /workbook.xlsx'),'path-denied','denied'],
+    [Buffer.from('not a policy: private response text'),'unsupported-policy','unverifiable'],
+    [Buffer.from('User-agent: *\nCrawl-delay: 2'),'rate-restricted','unverifiable'],
+    [Buffer.from([0xff]),'invalid-encoding','unverifiable'],
+    [Buffer.alloc(128001,65),'policy-too-large','unverifiable']
+  ]){
+    const result=await run(async()=>({status:200,body}));
+    assert.deepEqual(result.robotsPolicy,{status:200,sha256:sha256(body),decision,reason});
+    assert.ok(!JSON.stringify(result).includes('private response text'));
+  }
+  const rejected=await run(async()=>{throw Object.assign(Error('private transport detail'),{httpStatus:200});});
+  assert.deepEqual(rejected.robotsPolicy,{status:200,sha256:null,decision:'unverifiable',reason:'transport-or-response-failed'});
+  assert.ok(!JSON.stringify(rejected).includes('private transport detail'));
+  const unknown=await probeWorkbookCandidate(c,{acquire:async()=>{throw Object.assign(Error('private'),{acquisitionStage:'robots',robotsPolicy:{decision:'unverifiable',reason:'private remote text',sha256:'invalid'}});}});
+  assert.deepEqual(unknown.robotsPolicy,{status:null,sha256:null,decision:'unverifiable',reason:'policy-unavailable'});
+  assert.ok(!JSON.stringify(unknown).includes('private remote text'));
 });

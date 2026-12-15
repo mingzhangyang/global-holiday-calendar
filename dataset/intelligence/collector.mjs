@@ -93,11 +93,13 @@ export async function downloadJson(context,previous=null,transport=download){
   const url=liveUrl(context),format=liveFormat(context.profile);
   let robotsPolicy=null;
   if(format!=='json'){
-    let status=null,digest=null,reason='policy-unavailable';
+    let status=null,digest=null,reason='policy-unavailable',transportFailed=false;
     try{
       const robotsUrl=new URL('/robots.txt',url);
       check(context.source.review.robotsEvidence===robotsUrl.href,'robots evidence must match source origin');
+      transportFailed=true;
       const policy=await transport(robotsUrl,'text/plain',null,{robots:true});
+      transportFailed=false;
       status=policy.status;
       if(policy.status===200){
         reason='unsupported-policy';
@@ -114,6 +116,9 @@ export async function downloadJson(context,previous=null,transport=download){
     }catch(error){
       if(error&&typeof error==='object'){
         error.acquisitionStage='robots';
+        // Extra bounded diagnostic for structure probes; the failure receipt
+        // reason vocabulary and access decision remain unchanged.
+        error.robotsTransportFailed=transportFailed;
         if(Number.isInteger(status)&&status>=100&&status<=599)error.httpStatus=status;
         error.robotsPolicy={sha256:digest,decision:reason==='path-denied'?'denied':'unverifiable',reason};
       }

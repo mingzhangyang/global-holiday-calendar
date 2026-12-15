@@ -131,9 +131,14 @@ export async function verifyArchive(c,root,id,{replay=false}={}){
   }
   check(receipt.retention==='raw-permitted'&&mode(c)==='raw-permitted','current source retention does not permit raw access');
   const refs=receipt.objects;check(refs&&refs.raw===receipt.snapshotSha256&&refs.report===receipt.reportSha256&&refs.context===receipt.configSha256,'archive reference mismatch');
-  const raw=await readChecked(join(root,'objects',hash(refs.raw)),MAX_BYTES,refs.raw);
-  const reportBytes=await readChecked(join(root,'objects',hash(refs.report)),MAX_OBJECT,refs.report);
-  const contextBytes=await readChecked(join(root,'objects',hash(refs.context)),MAX_OBJECT,refs.context);
+  // Only authorized, receipt-bound reads may report an object integrity failure.
+  const readObject=async(objectHash,limit)=>{
+    try{return await readChecked(join(root,'objects',hash(objectHash)),limit,objectHash);}
+    catch(error){throw Object.assign(error,{archiveObjectSha256:objectHash});}
+  };
+  const raw=await readObject(refs.raw,MAX_BYTES);
+  const reportBytes=await readObject(refs.report,MAX_OBJECT);
+  const contextBytes=await readObject(refs.context,MAX_OBJECT);
   const historical=JSON.parse(contextBytes.toString('utf8'));
   const stored=JSON.parse(reportBytes.toString('utf8'));
   checkContext(historical);

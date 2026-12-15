@@ -103,9 +103,11 @@ async function auditUnlocked(root,{contextFor,verifySuccess,verifyFailure,quota=
   const issues=[],referenced=new Set(),rawObjects=new Set(files.filter(f=>f.dir==='objects').map(f=>f.name));
   let rawReceipts=0,metadataReceipts=0,failureReceipts=0;
   for(const f of files){
+    // The inventory contains only stat metadata. Raw objects are read exclusively
+    // by verifySuccess, after it checks receipt bindings and current permission.
+    if(f.dir==='objects')continue;
     try{
       const bytes=await readEntry(root,f);
-      if(f.dir==='objects')continue;
       const receipt=JSON.parse(bytes.toString('utf8'));
       check(receipt&&typeof receipt.profileId==='string'&&idPattern.test(receipt.profileId),'invalid receipt profile');
       const c=contextFor(receipt.profileId);
@@ -126,9 +128,12 @@ async function auditUnlocked(root,{contextFor,verifySuccess,verifyFailure,quota=
           metadataReceipts++;
         }
       }
-    }catch{
+    }catch(error){
+      // The authoritative verifier identifies an object only after authorization.
+      // Never open an unreferenced object to diagnose why verification failed.
+      if(rawObjects.has(error?.archiveObjectSha256))issues.push({file:'objects/'+error.archiveObjectSha256,code:'object-integrity-failed'});
       // No remote strings or error bodies in an operator audit summary.
-      issues.push({file:f.dir+'/'+f.name,code:f.dir==='objects'?'object-integrity-failed':'receipt-verification-failed'});
+      issues.push({file:f.dir+'/'+f.name,code:'receipt-verification-failed'});
     }
   }
   for(const name of rawObjects)if(!referenced.has(name))issues.push({file:'objects/'+name,code:'unreferenced-or-unverifiable-object'});
