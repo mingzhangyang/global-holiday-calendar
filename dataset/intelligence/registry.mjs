@@ -54,14 +54,22 @@ export function validateCandidate(c){
     validPath(c.path)&&isKey(c.basis)&&unique(c.years)&&c.years.length>0&&c.years.every(validYear)&&
     ["pending","approved-for-acquisition","rejected"].includes(c.status)&&isText(c.discovery)&&isText(c.limitations),"invalid candidate source");
   if(c.status==="approved-for-acquisition"){
-    check(exact(c.review,["checkedOn","authorityEvidence","accessEvidence","license","attribution","robotsEvidence","decision"])&&civilDate(c.review.checkedOn)&&
+    check(exact(c.review,["checkedOn","authorityEvidence","accessEvidence","license","attribution","robotsEvidence","decision"],["retention","retryPolicy"])&&civilDate(c.review.checkedOn)&&
       [c.review.authorityEvidence,c.review.accessEvidence,c.review.robotsEvidence].every(validUrl)&&isText(c.review.license)&&isText(c.review.attribution)&&isText(c.review.decision),"missing explicit acquisition review");
+    if(Object.hasOwn(c.review,"retention"))check(exact(c.review.retention,["mode","reason"])&&["metadata-only","raw-permitted"].includes(c.review.retention.mode)&&isText(c.review.retention.reason),"invalid evidence retention review");
+    if(Object.hasOwn(c.review,"retryPolicy"))check(exact(c.review.retryPolicy,["maxRetries","delayMs"])&&Number.isInteger(c.review.retryPolicy.maxRetries)&&c.review.retryPolicy.maxRetries>=0&&c.review.retryPolicy.maxRetries<=2&&Number.isInteger(c.review.retryPolicy.delayMs)&&c.review.retryPolicy.delayMs>=1000&&c.review.retryPolicy.delayMs<=5000,"invalid retry policy");
   }else check(!Object.hasOwn(c,"review")||c.status==="rejected"&&isText(c.review),"unreviewed candidate cannot carry approval");
   return c;
 }
 
 export function validateParser(p,kind){
-  if(kind==="html-table-v1"){
+  if(kind==="xlsx-rows-v1"){
+    check(exact(p,["kind","sheet","dateSystem","dateEncoding","header","nameColumn","dateColumn","notesColumn","scopeColumn","scopeValue"])&&p.kind===kind&&isText(p.sheet)&&p.sheet.length<=31&&!/[\x00-\x1f]/u.test(p.sheet)&&["1900","1904"].includes(p.dateSystem)&&["iso-date","excel-serial"].includes(p.dateEncoding),"invalid XLSX parser configuration");
+    const {sheet,dateSystem,dateEncoding,...table}=p;validateParser({...table,kind:"csv-rows-v1"},"csv-rows-v1");
+  }else if(kind==="pdf-layout-v1"){
+    check(exact(p,["kind","pageCount","page","requiredTokens","startAfter","endBefore","rowCount","maxContinuationLines","exceptionEndBefore","exceptionBlockSha256","exceptions"])&&p.kind===kind&&Number.isInteger(p.pageCount)&&p.pageCount===1&&p.page===1&&unique(p.requiredTokens)&&p.requiredTokens.length>=2&&p.requiredTokens.length<=12&&p.requiredTokens.every(isText)&&isText(p.startAfter)&&isText(p.endBefore)&&isText(p.exceptionEndBefore)&&typeof p.exceptionBlockSha256==="string"&&/^[a-f0-9]{64}$/.test(p.exceptionBlockSha256)&&Number.isInteger(p.rowCount)&&p.rowCount>=1&&p.rowCount<=500&&Number.isInteger(p.maxContinuationLines)&&p.maxContinuationLines>=0&&p.maxContinuationLines<=3&&Array.isArray(p.exceptions)&&p.exceptions.length<=20,"invalid PDF parser configuration");
+    check(p.exceptions.every(e=>exact(e,["id","name","printedDate","anchor","kind","note"])&&isKey(e.id)&&isText(e.name)&&isText(e.printedDate)&&isText(e.anchor)&&e.anchor.length<=1000&&e.anchor.includes(e.printedDate)&&isText(e.note)&&e.note.length<=1000&&["part-day-local","part-day-conditional","full-day-local","unknown"].includes(e.kind))&&unique(p.exceptions.map(e=>e.id)),"invalid PDF exceptions");
+  }else if(kind==="html-table-v1"){
     check(exact(p,["kind","nameColumn","dateColumn","weekdayColumn","markers","columns","header","pageTokens","footnotes"])&&p.kind===kind&&
       (p.header===null||Array.isArray(p.header)&&p.header.length===p.columns&&p.header.every(isText))&&
       unique(p.pageTokens)&&p.pageTokens.length>=2&&p.pageTokens.length<=12&&p.pageTokens.every(isText),"invalid HTML parser configuration");
@@ -85,7 +93,7 @@ export function validateParser(p,kind){
   }
 }
 
-const liveKinds=Object.freeze({json:"json-rows-v1",html:"html-table-v1",csv:"csv-rows-v1",ics:"ics-events-v1"});
+const liveKinds=Object.freeze({json:"json-rows-v1",html:"html-table-v1",csv:"csv-rows-v1",ics:"ics-events-v1",xlsx:"xlsx-rows-v1","pdf-text":"pdf-layout-v1"});
 export function liveFormat(profile){
   return Object.hasOwn(liveKinds,profile.format)&&profile.mode==="live-"+profile.format?profile.format:null;
 }
@@ -119,7 +127,7 @@ export function validateRegistry(config,catalog){
       }
       validateParser(p.parser,liveKinds[format]);
     }else{
-      check(p.mode==="replay-only"&&!Object.hasOwn(p,"acquisitionReview")&&["rendered-table","json-projection","html","csv","ics"].includes(p.format),"invalid replay mode");
+      check(p.mode==="replay-only"&&!Object.hasOwn(p,"acquisitionReview")&&["rendered-table","json-projection","html","csv","ics","xlsx","pdf-text"].includes(p.format),"invalid replay mode");
       validateParser(p.parser,p.format==="rendered-table"?"rendered-table-v1":p.format==="json-projection"?"json-rows-v1":liveKinds[p.format]);
     }
   }

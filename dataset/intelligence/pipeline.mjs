@@ -1,4 +1,5 @@
 import { extractHtml, readCsv, readIcs } from "./formats.mjs";
+import { binaryFormat, readXlsx, readPdf } from "./documents.mjs";
 // H2.7B minimum: pure parsers and reciprocal diagnostic comparison.
 const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 const weekdays = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
@@ -49,14 +50,19 @@ function parseJson(text,context){
   check(found.length>0,"requested year absent in source");return found;
 }
 
+export function parseBody(body,context){
+  check(Buffer.isBuffer(body),"body bytes required");
+  return parseInput(binaryFormat(context.profile.parser)?body:new TextDecoder("utf-8",{fatal:true}).decode(body),context);
+}
+
 export function parseInput(text,context){
   const p=context.profile.parser;
   if(p.kind==="rendered-table-v1")return parseTable(text,context);
   if(p.kind==="json-rows-v1")return parseJson(text,context);
   if(p.kind==="html-table-v1")return extractHtml(text,p).map(({cells,locator})=>tableRow(cells,context,locator));
-  const read=p.kind==="csv-rows-v1"?readCsv:p.kind==="ics-events-v1"?readIcs:null;
+  const read=p.kind==="csv-rows-v1"?readCsv:p.kind==="ics-events-v1"?readIcs:p.kind==="xlsx-rows-v1"?readXlsx:p.kind==="pdf-layout-v1"?readPdf:null;
   check(read,"unsupported parser");
-  return read(text,p,context.scope.year).map(r=>makeRow(context,r.name,r.date,r.locator,"full-day-claim",r.note));
+  return read(text,p,context.scope.year).map(r=>makeRow(context,r.name,r.date,r.locator,r.kind??"full-day-claim",r.note));
 }
 
 export function reconcile(rows,context){

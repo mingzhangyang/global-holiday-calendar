@@ -12,6 +12,7 @@ import { robotsAllowed } from './robots.mjs';
 import { validateParser, validateCandidate, validateRegistry, resolveProfile } from './registry.mjs';
 import { verifyLive } from './verification.mjs';
 import { replayFixtures } from './replay.mjs';
+import { pilotSourceRetention } from './evidence-archive.mjs';
 
 const csvParser={kind:'csv-rows-v1',header:['Name','Date','Note','Region'],nameColumn:0,dateColumn:1,notesColumn:2,scopeColumn:3,scopeValue:'GB/ENG'};
 const icsParser={kind:'ics-events-v1',calendarNameField:'X-WR-CALNAME',calendarName:'Example England 2026'};
@@ -96,14 +97,44 @@ test('new replay-only CSV profile uses the same validated registry-to-replay pat
   await assert.rejects(run({...manifest,fixtures:[]}));
   await assert.rejects(run({...manifest,fixtures:[fixture,fixture]}));
 });
-test('live pilot retains approved raw failure evidence without uploading restricted HTML',async()=>{
+test('pilot source retention is checked independently of parsing and fails closed on revoked or missing permission',()=>{
+  const c=context('csv');
+  assert.equal(pilotSourceRetention(c,'metadata-only').archiveMode,'metadata-only');
+  assert.throws(()=>pilotSourceRetention(c,'raw'),/source retention/);
+  c.source.review.retention={mode:'raw-permitted',reason:'Reviewed synthetic test reuse'};
+  const p=pilotSourceRetention(c,'raw');
+  assert.equal(p.archiveMode,'raw');
+  assert.equal(p.disposition,'unverified-failure-evidence');
+  assert.equal(p.sourceUrl,c.source.url);
+  assert.equal(p.attribution,c.source.review.attribution);
+  assert.match(p.configSha256,/^[a-f0-9]{64}$/);
+  assert.throws(()=>pilotSourceRetention(c,'metadata-only'),/source retention/);
+  c.source.review.retention.mode='metadata-only';
+  assert.throws(()=>pilotSourceRetention(c,'raw'),/source retention/);
+  assert.equal(pilotSourceRetention(c,'metadata-only').archiveMode,'metadata-only');
+  c.source.status='pending';delete c.source.review;
+  assert.throws(()=>pilotSourceRetention(c,'raw'),/source not approved/);
+});
+test('live pilot retains approved raw failure evidence separately without uploading restricted HTML',async()=>{
   const workflow=await readFile(new URL('../../.github/workflows/intelligence-pilot.yml',import.meta.url),'utf8');
   const uploads=workflow.split('- uses: actions/upload-artifact@v4').slice(1);
-  assert.equal(uploads.length,2);
-  assert.match(uploads[0],/if: always\(\) && matrix\.archive == 'raw'/);
-  assert.match(uploads[0],/if-no-files-found: warn/);
-  assert.match(uploads[1],/if: matrix\.archive == 'metadata-only' && success\(\)/);
-  assert.match(uploads[1],/path: .*\/verification\.json\n/);
+  assert.equal(uploads.length,3);
+  const preflight=workflow.indexOf('id: retention'),acquisition=workflow.indexOf('id: acquisition'),evidence=workflow.indexOf('id: evidence');
+  assert.ok(preflight>=0&&preflight<acquisition&&acquisition<evidence);
+  assert.match(workflow.slice(preflight,acquisition),/if \[ -L \.cache \] \|\| \[ -e \.cache\/intelligence \] \|\| \[ -L \.cache\/intelligence \]; then\n\s+echo[^\n]+\n\s+exit 1/);
+  assert.match(workflow.slice(preflight,acquisition),/run\.mjs pilot-retention "\$PROFILE" "\$EXPECTED_ARCHIVE"/);
+  assert.match(workflow.slice(evidence),/EXPECTED_ARCHIVE: \$\{\{ steps\.retention\.outputs\.archive_mode \}\}/);
+  assert.match(uploads[0],/if: success\(\) && steps\.evidence\.outputs\.archive_mode == 'raw'/);
+  assert.match(uploads[1],/if: success\(\) && steps\.evidence\.outputs\.archive_mode == 'metadata-only'/);
+  assert.match(uploads[1],/\/verification\.json\n/);
+  assert.match(uploads[1],/\/evidence-receipt\.json\n/);
+  assert.doesNotMatch(uploads[1],/\/raw\/|\/reports\//);
+  assert.match(uploads[2],/if: failure\(\) && steps\.retention\.outcome == 'success' && steps\.retention\.outputs\.archive_mode == 'raw' && steps\.acquisition\.outcome == 'failure' && hashFiles\(/);
+  assert.match(uploads[2],/-unverified-failure\n/);
+  assert.match(uploads[2],/\/raw\/\*\.bin\n/);
+  assert.match(uploads[2],/\/pilot-retention\.json\n/);
+  assert.doesNotMatch(uploads[2],/\/reports\/|last\.json|evidence-receipt\.json|verification\.json/);
+  assert.ok(uploads.every(upload=>!upload.includes("matrix.archive ==")));
 });
 test('robots preflight is conservative for wildcard/anchored paths, unknown directives and rate restrictions',()=>{
   assert.equal(robotsAllowed('User-agent: *\nDisallow: /private\n','/calendar'),true);

@@ -22,7 +22,11 @@
         "license": "Open Government Licence; retain attribution and check exceptions",
         "attribution": "Contains public sector information licensed under the Open Government Licence v3.0 (GOV.UK Bank Holidays API).",
         "robotsEvidence": "https://www.gov.uk/robots.txt",
-        "decision": "Manual H2.7A review of API Catalogue, reuse policy, and robots.txt; diagnostic collection only; one request per manual run."
+        "decision": "Manual H2.7A review of API Catalogue, reuse policy, and robots.txt; diagnostic collection only; one request per manual run.",
+        "retention": {
+          "mode": "raw-permitted",
+          "reason": "Reviewed GOV.UK Open Government Licence; retain source attribution and check exceptions."
+        }
       }
     },
     {
@@ -132,7 +136,11 @@
         "license": "Public factual calendar comparison only; full-page redistribution permission not established. Do not publish raw HTML.",
         "attribution": "Maryland Department of Budget and Management, State Holidays for 2026",
         "robotsEvidence": "https://dbm.maryland.gov/robots.txt",
-        "decision": "Conditional single diagnostic acquisition; require fresh same-origin robots preflight, no redirects, no retries or scheduling; respect denials. No permission to redistribute full body."
+        "decision": "Conditional single diagnostic acquisition; require fresh same-origin robots preflight, no redirects, no retries or scheduling; respect denials. No permission to redistribute full body.",
+        "retention": {
+          "mode": "metadata-only",
+          "reason": "No full-page redistribution or durable raw retention approval established."
+        }
       }
     },
     {
@@ -182,7 +190,73 @@
         "license": "Public factual calendar comparison only; full-page redistribution permission not established. Do not publish raw HTML.",
         "attribution": "Delaware Department of Human Resources, 2026 State Holidays",
         "robotsEvidence": "https://dhr.delaware.gov/robots.txt",
-        "decision": "Conditional single diagnostic acquisition; require fresh same-origin robots preflight, no redirects, no retries or scheduling; respect denials. No permission to redistribute full body."
+        "decision": "Conditional single diagnostic acquisition; require fresh same-origin robots preflight, no redirects, no retries or scheduling; respect denials. No permission to redistribute full body.",
+        "retention": {
+          "mode": "metadata-only",
+          "reason": "No full-page redistribution or durable raw retention approval established."
+        }
+      }
+    },
+    {
+      "id": "al-2026-bank-pdf",
+      "sourceRef": "official-evidence:al-bank-2026",
+      "scopeRef": "official-evidence:us-2026-al-authorized-bank",
+      "mode": "live-pdf-text",
+      "format": "pdf-text",
+      "parser": {
+        "kind": "pdf-layout-v1",
+        "pageCount": 1,
+        "page": 1,
+        "requiredTokens": [
+          "AUTHORIZED STATE BANKING HOLIDAYS FOR YEAR 2026",
+          "Section 1-3-8"
+        ],
+        "startAfter": "holidays:",
+        "endBefore": "* Banks are also authorized",
+        "rowCount": 13,
+        "maxContinuationLines": 1,
+        "exceptionEndBefore": "Mike Hill",
+        "exceptionBlockSha256": "d4f7793dcc8a6d968725213130ff9078da88445c28e2b84856e6ecf59fe5a019",
+        "exceptions": [
+          {
+            "id": "christmas-eve-noon",
+            "name": "Christmas Eve noon closing",
+            "printedDate": "Thursday, December 24, 2026",
+            "anchor": "Thursday, December 24, 2026",
+            "kind": "part-day-conditional",
+            "note": "Authorized optional bank closure beginning at noon; not a full-day statewide holiday."
+          },
+          {
+            "id": "new-years-eve-noon",
+            "name": "New Year's Eve noon closing",
+            "printedDate": "Thursday, December 31, 2026",
+            "anchor": "Thursday, December 31, 2026",
+            "kind": "part-day-conditional",
+            "note": "Authorized optional bank closure beginning at noon; not a full-day statewide holiday."
+          },
+          {
+            "id": "mardi-gras-local",
+            "name": "Mardi Gras Day",
+            "printedDate": "Tuesday, February 17, 2026",
+            "anchor": "Tuesday, February 17, 2026",
+            "kind": "full-day-local",
+            "note": "Optional closure for state banks and their branches in Baldwin and Mobile Counties only."
+          }
+        ]
+      },
+      "limitations": "2026 authorized bank dates only; optional noon/local closures are separate diagnostic exceptions. One-page text layout, no OCR. Full-body durable retention or redistribution not approved.",
+      "acquisitionReview": {
+        "checkedOn": "2026-12-15",
+        "authorityEvidence": "https://banking.alabama.gov/wp-content/uploads/2025/11/Alabama-State-Banking-Holidays-for-Year-2026.pdf",
+        "accessEvidence": "https://banking.alabama.gov/wp-content/uploads/2025/11/Alabama-State-Banking-Holidays-for-Year-2026.pdf",
+        "license": "Public official factual schedule comparison; durable original-body retention and redistribution rights not established.",
+        "attribution": "Alabama State Banking Department, Authorized State Banking Holidays for Year 2026",
+        "robotsEvidence": "https://banking.alabama.gov/robots.txt",
+        "decision": "Single diagnostic request only if same-origin robots policy permits; compare against existing authorized banking scope. No legal promotion.",
+        "retention": {
+          "mode": "metadata-only",
+          "reason": "No durable raw retention or redistribution approval established."
+        }
       }
     }
   ]
