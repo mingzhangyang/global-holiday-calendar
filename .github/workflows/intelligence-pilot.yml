@@ -1,0 +1,38 @@
+name: Holiday intelligence live pilot
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'dataset/intelligence/**'
+      - 'dataset/config/intelligence-sources.json'
+      - '.github/workflows/intelligence-pilot.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  live-pilot:
+    # Only the authorized first-party pilot branch, or a manual main run.
+    if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'h2.7/official-source-intelligence') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Single approved HTTPS acquisition and offline read-back
+        run: |
+          node dataset/intelligence/run.mjs live gb-2026-eng-bank
+          TZ=Pacific/Niue node dataset/intelligence/run.mjs verify-live gb-2026-eng-bank
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: holiday-intelligence-live-pilot
+          path: .cache/intelligence/live-http/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 14
