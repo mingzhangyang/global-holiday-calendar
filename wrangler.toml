@@ -31,6 +31,15 @@ run_worker_first = ["/", "/index.html", "/robots.txt"]
 [ai]
 binding = "AI"
 
+# Durable, global store for generated holiday backgrounds: each holiday,
+# date and language is generated once, then served from KV everywhere.
+# Create with: npx wrangler kv namespace create HOLIDAY_INFO_KV
+# and paste the returned id below. Without this binding the Worker still runs
+# (edge cache only).
+[[kv_namespaces]]
+binding = "HOLIDAY_INFO_KV"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
 # Per-IP and aggregate provider-attempt limit for /api/holiday-info.
 # Cache API also provides a soft per-location daily counter and short
 # provider cooldowns. Neither is a hard global quota; configure account-level

@@ -319,13 +319,131 @@ describe('H3 AI security regression', () => {
     expect(ai.run).toHaveBeenCalledTimes(1);
   });
 
-  it('gives up on a stalled model at the deadline and tries the fallback', async () => {
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  it('gives the primary up to 20s, the fallback the rest of the 30s budget, and no cooldown for a timeout', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
     const ai = makeAi(async model => model === PRIMARY ? new Promise(() => {}) : native('fallback'));
-    const pending = handleHolidayInfo(makeRequest(), envWith({ AI: ai }));
-    await vi.advanceTimersByTimeAsync(15000);
+    const env = envWith({ AI: ai });
+    const pending = handleHolidayInfo(makeRequest(), env);
+    await until(() => ai.run.mock.calls.length === 1);
+    await vi.advanceTimersByTimeAsync(19999);
+    expect(ai.run).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1);
+    await until(() => ai.run.mock.calls.length === 2);
     const response = await pending;
     expect(await response.json()).toEqual({ background: 'fallback' });
     expect(ai.run.mock.calls.map(([model]) => model)).toEqual([PRIMARY, FALLBACK]);
+    expect(cache.put.mock.calls.filter(([request]) => request.url.includes('ai-cooldown'))).toHaveLength(0);
+  });
+
+  it('fails within the total deadline when both models stall', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    const ai = makeAi(async () => new Promise(() => {}));
+    const pending = handleHolidayInfo(makeRequest(), envWith({ AI: ai }));
+    await until(() => ai.run.mock.calls.length === 1);
+    await vi.advanceTimersByTimeAsync(20000);
+    await until(() => ai.run.mock.calls.length === 2);
+    await vi.advanceTimersByTimeAsync(10000);
+    const response = await pending;
+    expect(response.status).toBe(502);
+    expect(ai.run).toHaveBeenCalledTimes(2);
+  });
+});
+
+// Real async work (dataset read, hashing) is not driven by fake timers.
+async function until(check) {
+  for (let i = 0; i < 500 && !check(); i++) await new Promise(resolve => globalThis.setImmediate(resolve));
+}
+
+function makeKv(initial = {}) {
+  const entries = new Map(Object.entries(initial));
+  return {
+    entries,
+    get: vi.fn(async (key, options) => {
+      const value = entries.get(key);
+      return value === undefined ? null : options?.type === 'json' ? JSON.parse(value) : value;
+    }),
+    put: vi.fn(async (key, value) => { entries.set(key, value); })
+  };
+}
+
+describe('durable KV store', () => {
+  let cache;
+
+  beforeEach(() => {
+    cache = installMemoryCache();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it('stores a generated background in KV and serves it without the model in another location', async () => {
+    const kv = makeKv();
+    const env = envWith({ HOLIDAY_INFO_KV: kv });
+    expect(await (await handleHolidayInfo(makeRequest(), env)).json()).toEqual({ background: 'background' });
+    expect(kv.put).toHaveBeenCalledTimes(1);
+    const [key, value, options] = kv.put.mock.calls[0];
+    expect(key).toMatch(/^holiday-info:v3:IN:2026:en:[0-9a-f]{64}$/);
+    expect(JSON.parse(value)).toMatchObject({ background: 'background', model: PRIMARY });
+    expect(options).toEqual({ expirationTtl: 400 * 24 * 60 * 60 });
+
+    // A different data center: empty edge cache, same KV.
+    cache = installMemoryCache();
+    const elsewhere = await handleHolidayInfo(makeRequest(), env);
+    expect(elsewhere.headers.get('X-Cache-Hit')).toBe('kv');
+    expect(await elsewhere.json()).toEqual({ background: 'background' });
+    expect(env.AI.run).toHaveBeenCalledTimes(1);
+    // The KV hit warms the local edge cache.
+    const local = await handleHolidayInfo(makeRequest(), env);
+    expect(local.headers.get('X-Cache-Hit')).toBe('true');
+    expect(kv.get).toHaveBeenCalledTimes(2);
+  });
+
+  it('serves KV even while every model is cooling and spends no budget', async () => {
+    const kv = makeKv();
+    const seed = envWith({ HOLIDAY_INFO_KV: kv });
+    await handleHolidayInfo(makeRequest(), seed);
+    cache = installMemoryCache();
+    const failing = makeAi(async () => { throw new Error('3040: Capacity temporarily exceeded'); });
+    const env = envWith({ HOLIDAY_INFO_KV: kv, AI: failing });
+    const response = await handleHolidayInfo(makeRequest(), env);
+    expect(response.status).toBe(200);
+    expect(failing.run).not.toHaveBeenCalled();
+    expect(cache.put.mock.calls.filter(([request]) => request.url.includes('ai-budget'))).toHaveLength(0);
+  });
+
+  it('keeps languages, dates and regional sets apart', async () => {
+    const kv = makeKv();
+    const env = envWith({ HOLIDAY_INFO_KV: kv });
+    await handleHolidayInfo(makeRequest(), env);
+    await handleHolidayInfo(makeRequest({ language: 'zh-CN' }), env);
+    expect(new Set(kv.put.mock.calls.map(([key]) => key)).size).toBe(2);
+    expect(env.AI.run).toHaveBeenCalledTimes(2);
+  });
+
+  it('falls through to the model when KV fails or holds an invalid value, and never stores a failure', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const broken = { get: vi.fn(async () => { throw new Error('kv down'); }), put: vi.fn(async () => { throw new Error('kv down'); }) };
+    const env = envWith({ HOLIDAY_INFO_KV: broken });
+    expect((await handleHolidayInfo(makeRequest(), env)).status).toBe(200);
+    expect(JSON.stringify(warn.mock.calls)).toContain('ai_kv_read_failed');
+    expect(JSON.stringify(warn.mock.calls)).toContain('ai_kv_write_failed');
+
+    cache = installMemoryCache();
+    const junk = makeKv();
+    junk.get.mockResolvedValue({ background: '' });
+    const failing = makeAi(async () => chat('partial', 'length'));
+    const second = envWith({ HOLIDAY_INFO_KV: junk, AI: failing, WORKERS_AI_FALLBACK_MODEL: '' });
+    expect((await handleHolidayInfo(makeRequest(), second)).status).toBe(502);
+    expect(failing.run).toHaveBeenCalledTimes(1);
+    expect(junk.put).not.toHaveBeenCalled();
+  });
+
+  it('does not touch KV for a request that fails validation', async () => {
+    const kv = makeKv();
+    const env = envWith({ HOLIDAY_INFO_KV: kv });
+    expect((await handleHolidayInfo(makeRequest({ holiday: 'Not a holiday' }), env)).status).toBe(404);
+    expect(kv.get).not.toHaveBeenCalled();
   });
 });

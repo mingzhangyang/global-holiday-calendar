@@ -72,6 +72,13 @@ Live: [https://holidays.orangely.xyz](https://holidays.orangely.xyz)
    (an empty fallback disables it). Workers AI has no local simulation: `wrangler dev` calls it
    remotely and is billed.
 
+   Generated backgrounds are kept in Workers KV, so each holiday, date and language is generated
+   once and then served from KV everywhere. Create the namespace once and put its id in
+   `wrangler.toml` (`HOLIDAY_INFO_KV`):
+   ```bash
+   npx wrangler kv namespace create HOLIDAY_INFO_KV
+   ```
+
 4. **Start the development server**
    ```bash
    npm run dev
@@ -129,6 +136,7 @@ official sample date is missing, and writes review signals to `.cache/dataset/re
 - **Cloudflare Workers** - Serverless runtime hosting both static assets and API routes
 - **Cloudflare Workers AI** (GLM-4.7-Flash, Llama 3.3 70B fallback) - Detailed holiday backgrounds through the `AI` binding
 - **Workers static assets** - The generated holiday dataset, read through the `ASSETS` binding
+- **Workers KV** - Durable, global store for generated AI answers (generated once per holiday, date and language)
 - **Cloudflare Cache API** - Edge caching for AI answers
 
 ### Development Tools

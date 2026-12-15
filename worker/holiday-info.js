@@ -22,8 +22,12 @@ const MAX_PROVIDER_BYTES = 128 * 1024;
 // below, so a cap close to normal answer length fails most requests.
 const MAX_OUTPUT_TOKENS = 4096;
 const MAX_BACKGROUND_LENGTH = 24000;
-// Per attempt; two attempts stay inside the browser's 35s request deadline.
-const PROVIDER_TIMEOUT_MS = 15000;
+// One deadline for all model attempts, inside the browser's 35s request
+// deadline. A long answer in Korean or German can take well over 10s, so the
+// primary gets most of it; the fallback gets what is left, if enough is.
+const AI_TOTAL_DEADLINE_MS = 30000;
+const PRIMARY_MAX_MS = 20000;
+const MIN_ATTEMPT_MS = 5000;
 const MAX_PROMPT_REGIONS = 60;
 
 class BodyTooLarge extends Error {}
@@ -118,10 +122,10 @@ export function extractBackground(result) {
   return content.trim();
 }
 
-async function runWorkersAi(ai, model, prompt) {
+async function runWorkersAi(ai, model, prompt, timeoutMs) {
   let timer;
   const deadline = new Promise((_, reject) => {
-    timer = setTimeout(() => reject(new ProviderFailure('timeout')), PROVIDER_TIMEOUT_MS);
+    timer = setTimeout(() => reject(new ProviderFailure('timeout')), timeoutMs);
   });
   let result;
   try {
@@ -204,10 +208,11 @@ function cooldownKey(provider) {
   return new Request(url.toString(), { method: 'GET' });
 }
 
+// A slow answer is not a model outage: a timeout does not cool the model for
+// every other visitor, only capacity and service errors do.
 function cooldownSeconds(failure) {
   if (failure.kind === 'http' && failure.status === 429) return 60;
-  if ((failure.kind === 'http' && failure.status >= 500) ||
-      failure.kind === 'timeout' || failure.kind === 'provider-error') return 30;
+  if ((failure.kind === 'http' && failure.status >= 500) || failure.kind === 'provider-error') return 30;
   return 0;
 }
 
@@ -304,6 +309,59 @@ function buildInfoCacheKey(requestUrl, known, language) {
   return new Request(cacheUrl.toString(), { method: 'GET' });
 }
 
+// ── Durable store (Workers KV) ────────────────────────────────────────────────
+// The edge Cache API is per data center and may evict early; KV keeps every
+// generated background globally, so a holiday/language pair is generated once.
+// KV is optional: without the binding, or when it fails, the edge cache and
+// the model still work.
+const KV_TTL_SECONDS = 400 * 24 * 60 * 60; // keys carry the year; bounds storage
+const KV_VERSION = 'v3'; // bump with the edge cache version when the prompt changes
+
+async function sha256Hex(text) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+// KV keys are limited to 512 bytes; a regional entry may list dozens of
+// subdivisions, so the full identity is hashed behind a readable prefix.
+export async function buildKvKey(known, language) {
+  const identity = JSON.stringify([known.holidayName, known.code, known.year, known.date, language, known.regions ?? []]);
+  return `holiday-info:${KV_VERSION}:${known.code}:${known.year}:${language}:${await sha256Hex(identity)}`;
+}
+
+async function readStoredBackground(kv, key) {
+  if (!kv) return null;
+  try {
+    const stored = await kv.get(key, { type: 'json' });
+    return validBackground(stored?.background) ? stored.background : null;
+  } catch {
+    console.warn(JSON.stringify({ event: 'ai_kv_read_failed' }));
+    return null;
+  }
+}
+
+async function storeBackground(kv, key, background, model) {
+  if (!kv) return;
+  try {
+    await kv.put(key, JSON.stringify({ background, model, createdAt: new Date().toISOString() }),
+      { expirationTtl: KV_TTL_SECONDS });
+  } catch {
+    console.warn(JSON.stringify({ event: 'ai_kv_write_failed' }));
+  }
+}
+
+async function putEdgeCache(cache, cacheKey, background) {
+  // Keep public cache headers internal: POST responses cannot be safely
+  // shared based only on their URL.
+  try {
+    await cache.put(cacheKey, jsonResponse({ background }, 200, {
+      'Cache-Control': `public, max-age=${INFO_CACHE_TTL_SECONDS}`
+    }));
+  } catch {
+    console.warn(JSON.stringify({ event: 'ai_cache_write_failed' }));
+  }
+}
+
 function jsonResponse(body, status = 200, extra = {}) {
   return new Response(JSON.stringify(body), {
     status,
@@ -397,6 +455,13 @@ export async function handleHolidayInfo(request, env) {
     return errorResponse('Holiday background is temporarily unavailable.', 503);
   }
 
+  const kvKey = await buildKvKey(known, language);
+  const stored = await readStoredBackground(env.HOLIDAY_INFO_KV, kvKey);
+  if (stored) {
+    await putEdgeCache(cache, cacheKey, stored);
+    return jsonResponse({ background: stored }, 200, { 'X-Cache-Hit': 'kv' });
+  }
+
   if (!env.AI || typeof env.AI.run !== 'function') {
     console.warn(JSON.stringify({ event: 'ai_binding_missing' }));
     return errorResponse('Holiday background is temporarily unavailable.', 503);
@@ -409,17 +474,21 @@ export async function handleHolidayInfo(request, env) {
   const providers = [...new Set([primary, fallback].filter(Boolean))]
     .map(model => ({ name: 'workers-ai', model }));
   let retryAfter = Infinity;
-  for (const provider of providers) {
+  const started = Date.now();
+  for (const [index, provider] of providers.entries()) {
     const cooling = await remainingCooldown(cache, provider);
     if (cooling > 0) {
       retryAfter = Math.min(retryAfter, cooling);
       continue;
     }
+    const remaining = AI_TOTAL_DEADLINE_MS - (Date.now() - started);
+    const timeoutMs = index === providers.length - 1 ? remaining : Math.min(PRIMARY_MAX_MS, remaining);
+    if (timeoutMs < MIN_ATTEMPT_MS) break;
     const denied = await checkProviderBudget(env, cache);
     if (denied) return denied;
     let content;
     try {
-      content = await runWorkersAi(env.AI, provider.model, prompt);
+      content = await runWorkersAi(env.AI, provider.model, prompt, timeoutMs);
     } catch (error) {
       const failure = error instanceof ProviderFailure ? error : new ProviderFailure('configuration-or-request');
       console.warn(JSON.stringify({ event: 'ai_provider_failed', provider: provider.name, model: provider.model, kind: failure.kind, status: failure.status, code: failure.code }));
@@ -428,15 +497,11 @@ export async function handleHolidayInfo(request, env) {
       await markCooldown(cache, provider, failure);
       continue;
     }
-    // Cache only a successful, bounded background. Keep public cache headers
-    // internal: POST responses cannot be safely shared based only on their URL.
-    try {
-      await cache.put(cacheKey, jsonResponse({ background: content }, 200, {
-        'Cache-Control': `public, max-age=${INFO_CACHE_TTL_SECONDS}`
-      }));
-    } catch {
-      console.warn(JSON.stringify({ event: 'ai_cache_write_failed' }));
-    }
+    // Store only a successful, complete, bounded background.
+    await Promise.all([
+      storeBackground(env.HOLIDAY_INFO_KV, kvKey, content, provider.model),
+      putEdgeCache(cache, cacheKey, content)
+    ]);
     return jsonResponse({ background: content });
   }
   return Number.isFinite(retryAfter)
