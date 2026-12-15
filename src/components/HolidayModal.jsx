@@ -71,7 +71,11 @@ const HolidayModal = ({ date, holidays, onClose }) => {
     if (loadingInfo[index] || (holiday.jurisdiction && holiday.verification === 'rule-predicted') || holiday.officialEvidence) return;
 
     const isRefresh = Boolean(detailedInfo[index]);
-    const countryKey = holiday.countryCode || holiday.country;
+    // A regional-only row (Georgia's 24 December Washington's Birthday) must not
+    // reuse the cached background of the national day with the same name.
+    const regionalPaths = holiday.global === false && !holiday.jurisdiction
+      ? (holiday.jurisdictions ?? []).filter(path => path.includes('/')) : [];
+    const countryKey = [holiday.countryCode || holiday.country, ...[...regionalPaths].sort()].join('|');
 
     if (!isRefresh) {
       const cached = readCachedHolidayInfo(holiday.name, countryKey, language, holiday.date);

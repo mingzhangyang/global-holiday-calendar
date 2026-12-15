@@ -309,7 +309,7 @@ describe('H3 AI security regression', () => {
     expect(JSON.stringify(warn.mock.calls)).not.toContain('secret-key-fragment');
     // Exercise output bounds independently of the provider's 5xx cooldown.
     cache = installMemoryCache();
-    fetchMock.mockImplementation(async () => jsonResponse({ candidates: [{ content: { parts: [{ text: 'x'.repeat(12001) }] } }] }));
+    fetchMock.mockImplementation(async () => jsonResponse({ candidates: [{ content: { parts: [{ text: 'x'.repeat(24001) }] } }] }));
     expect((await handleHolidayInfo(makeRequest(), env)).status).toBe(502);
     fetchMock.mockImplementation(async () => new Response('x'.repeat(132000)));
     expect((await handleHolidayInfo(makeRequest(), env)).status).toBe(502);

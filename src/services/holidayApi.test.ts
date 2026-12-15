@@ -63,7 +63,7 @@ describe('holidayApi - AI info caching', () => {
     expect(readCachedHolidayInfo('Test Holiday', 'US', 'en', '2026-01-01')).toBeNull();
     globalThis.localStorage.setItem(`${key}-timestamp`, 'NaN');
     expect(readCachedHolidayInfo('Test Holiday', 'US', 'en', '2026-01-01')).toBeNull();
-    writeCachedHolidayInfo('Oversized', 'US', 'en', 'x'.repeat(12001), '2026-01-01');
+    writeCachedHolidayInfo('Oversized', 'US', 'en', 'x'.repeat(24001), '2026-01-01');
     expect(readCachedHolidayInfo('Oversized', 'US', 'en', '2026-01-01')).toBeNull();
   });
 });

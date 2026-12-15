@@ -534,7 +534,7 @@ async function requestHolidayInfo(
 }
 
 const INFO_CACHE_DURATION = 7 * 24 * 60 * 60 * 1000; // 7 days
-const MAX_INFO_LENGTH = 12000;
+const MAX_INFO_LENGTH = 24000; // matches the Worker's MAX_BACKGROUND_LENGTH
 
 function isValidHolidayInfo(info: unknown): info is string {
   return typeof info === 'string' && info.trim().length > 0 && info.length <= MAX_INFO_LENGTH;
