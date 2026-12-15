@@ -22,7 +22,7 @@ function makeEnv(run, extra = {}) {
 
 describe('AI token limit regression', () => {
   let cache;
-  const backgroundWrites = () => cache.put.mock.calls.filter(([key]) => key.url.includes('/cache-v3'));
+  const backgroundWrites = () => cache.put.mock.calls.filter(([key]) => key.url.includes('/cache-v4'));
   const budgetWrites = () => cache.put.mock.calls.filter(([key]) => key.url.includes('/ai-budget'));
 
   beforeEach(() => {

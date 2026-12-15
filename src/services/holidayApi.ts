@@ -541,11 +541,11 @@ function isValidHolidayInfo(info: unknown): info is string {
 }
 
 // Discard legacy entries whose identity was not validated by the Worker.
-// v3 keys use the full date: the background is generated for that date, and
-// two rows can share a name in one year.
+// Keys use the full date: the background is generated for that date, and two
+// rows can share a name in one year. v4: fixed output format.
 function getInfoCacheKey(holidayName: string, country: string, language: string, date?: string): string {
   const day = date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : String(new Date().getUTCFullYear());
-  return `holiday-info-v3:${JSON.stringify([holidayName, country, language, day])}`;
+  return `holiday-info-v4:${JSON.stringify([holidayName, country, language, day])}`;
 }
 
 /**
@@ -583,14 +583,14 @@ export function readCachedHolidayInfo(holidayName: string, country: string, lang
   }
 }
 
-// Year-keyed v2 entries can never be read again; free their space. Writes are
+// Older v2/v3 entries can never be read again; free their space. Writes are
 // rare (one per generated background), so the scan is cheap.
 function pruneLegacyHolidayInfo(): void {
   const storage = window.localStorage;
   const legacy: string[] = [];
   for (let index = 0; index < storage.length; index += 1) {
     const key = storage.key(index);
-    if (key?.startsWith('holiday-info-v2:')) legacy.push(key);
+    if (key?.startsWith('holiday-info-v2:') || key?.startsWith('holiday-info-v3:')) legacy.push(key);
   }
   legacy.forEach(key => storage.removeItem(key));
 }

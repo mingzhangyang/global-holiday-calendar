@@ -88,7 +88,7 @@ test('modal restores date- and region-specific backgrounds on open and after fet
       ['US', '2026-01-02', 'Incorrect unqualified background'],
       ['US|US/GA', '2026-01-02', 'Georgia cached background']
     ]) {
-      const key = `holiday-info-v3:${JSON.stringify(['Example observance', country, 'en', date])}`;
+      const key = `holiday-info-v4:${JSON.stringify(['Example observance', country, 'en', date])}`;
       localStorage.setItem(key, text);
       localStorage.setItem(`${key}-timestamp`, String(Date.now()));
     }

@@ -44,7 +44,7 @@ function setup() {
     AI,
     HOLIDAY_INFO_RATE_LIMITER: { limit: async () => ({ success: true }) }
   } });
-  const infoKeys = () => [...entries.keys()].filter(url => url.includes('/api/holiday-info/cache-v3'));
+  const infoKeys = () => [...entries.keys()].filter(url => url.includes('/api/holiday-info/cache-v4'));
   return { env, prompts, infoKeys };
 }
 

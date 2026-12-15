@@ -38,7 +38,7 @@ describe('holidayApi - AI info caching', () => {
   });
 
   it('returns null for expired AI info cache entries', () => {
-    const cacheKey = `holiday-info-v3:${JSON.stringify(['Old Holiday', 'US', 'en', String(new Date().getUTCFullYear())])}`;
+    const cacheKey = `holiday-info-v4:${JSON.stringify(['Old Holiday', 'US', 'en', String(new Date().getUTCFullYear())])}`;
     globalThis.localStorage.setItem(cacheKey, 'Old cached info');
     globalThis.localStorage.setItem(
       `${cacheKey}-timestamp`,
@@ -54,6 +54,10 @@ describe('holidayApi - AI info caching', () => {
     const v2 = `holiday-info-v2:${JSON.stringify(['Test Holiday', 'US', 'en', '2026'])}`;
     globalThis.localStorage.setItem(v2, 'Year-keyed background');
     globalThis.localStorage.setItem(`${v2}-timestamp`, String(Date.now()));
+    // v3 entries used the free-form format before the fixed sections.
+    const v3 = `holiday-info-v3:${JSON.stringify(['Test Holiday', 'US', 'en', '2026-01-01'])}`;
+    globalThis.localStorage.setItem(v3, 'Free-form background');
+    globalThis.localStorage.setItem(`${v3}-timestamp`, String(Date.now()));
     expect(readCachedHolidayInfo('Test Holiday', 'US', 'en', '2026-01-01')).toBeNull();
     writeCachedHolidayInfo('Test Holiday', 'US', 'en', 'US on 1 January', '2026-01-01');
     expect(readCachedHolidayInfo('Test Holiday', 'US', 'en', '2026-01-01')).toBe('US on 1 January');
@@ -61,6 +65,7 @@ describe('holidayApi - AI info caching', () => {
     expect(readCachedHolidayInfo('Test Holiday', 'US', 'en', '2027-01-01')).toBeNull();
     expect(readCachedHolidayInfo('Test Holiday', 'GB', 'en', '2026-01-01')).toBeNull();
     expect(globalThis.localStorage.getItem(v2)).toBeNull();
+    expect(globalThis.localStorage.getItem(v3)).toBeNull();
   });
 
   it('keeps one background per date when a name repeats in a year', () => {
@@ -96,7 +101,7 @@ describe('holidayApi - AI info caching', () => {
   });
 
   it('rejects missing and invalid timestamps and oversized backgrounds', () => {
-    const key = `holiday-info-v3:${JSON.stringify(['Test Holiday', 'US', 'en', '2026-01-01'])}`;
+    const key = `holiday-info-v4:${JSON.stringify(['Test Holiday', 'US', 'en', '2026-01-01'])}`;
     globalThis.localStorage.setItem(key, 'cached');
     expect(readCachedHolidayInfo('Test Holiday', 'US', 'en', '2026-01-01')).toBeNull();
     globalThis.localStorage.setItem(`${key}-timestamp`, 'NaN');

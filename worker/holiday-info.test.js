@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { buildModelInputs, extractBackground, handleHolidayInfo } from './holiday-info.js';
+import { buildModelInputs, buildPrompt, extractBackground, handleHolidayInfo } from './holiday-info.js';
 import { datasetEnv, holiday, shard } from './test-helpers.js';
 
 const PRIMARY = '@cf/zai-org/glm-4.7-flash';
@@ -132,6 +132,31 @@ describe('handleHolidayInfo Workers AI models', () => {
     const response = await handleHolidayInfo(makeRequest(), env);
     expect(response.status).toBe(429);
     expect(env.AI.run).not.toHaveBeenCalled();
+  });
+});
+
+describe('output format in the prompt', () => {
+  const headings = prompt => [...prompt.matchAll(/^\s*## (.+)$/gm)].map(match => match[1].trim());
+
+  it('asks for the same four localized sections in order', () => {
+    expect(headings(buildPrompt('Diwali', 'India', 'en', 2026))).toEqual([
+      'Historical Origin & Statutory Status', 'Cultural Significance', 'Customs & Traditions', 'Modern Observance'
+    ]);
+    expect(headings(buildPrompt('Diwali', 'India', 'zh-CN', 2026))).toEqual(['历史起源与法定地位', '文化意义', '传统习俗', '现代庆祝方式']);
+    expect(headings(buildPrompt('Diwali', 'India', 'fr', 2026))[3]).toBe("Célébration aujourd'hui");
+    // Every supported language has its own four titles.
+    for (const language of ['zh-TW', 'ja', 'ko', 'de', 'es']) {
+      const titles = headings(buildPrompt('Diwali', 'India', language, 2026));
+      expect(titles).toHaveLength(4);
+      expect(titles[0]).not.toBe('Historical Origin & Statutory Status');
+    }
+  });
+
+  it('asks for a lead sentence, a customs list and no other markup', () => {
+    const prompt = buildPrompt('Diwali', 'India', 'en', 2026);
+    expect(prompt).toContain('Start with one plain sentence (no heading)');
+    expect(prompt).toContain('A bulleted list ("- ") of 3 to 5 genuine customs');
+    expect(prompt).toContain('No tables, code blocks, block quotes, images, links or HTML.');
   });
 });
 
@@ -294,7 +319,7 @@ describe('H3 AI security regression', () => {
     const response = await handleHolidayInfo(makeRequest(), envWith({ AI: ai }));
     expect(response.status).toBe(429);
     expect(ai.run).toHaveBeenCalledTimes(1);
-    expect(cache.put.mock.calls.filter(([request]) => request.url.includes('cache-v3'))).toHaveLength(0);
+    expect(cache.put.mock.calls.filter(([request]) => request.url.includes('cache-v4'))).toHaveLength(0);
   });
 
   it('logs only the error code, never model error text, and rejects oversized output', async () => {
@@ -309,7 +334,7 @@ describe('H3 AI security regression', () => {
     cache = installMemoryCache();
     const big = makeAi(async () => chat('x'.repeat(24001)));
     expect((await handleHolidayInfo(makeRequest(), envWith({ AI: big }))).status).toBe(502);
-    expect(cache.put.mock.calls.filter(([request]) => request.url.includes('cache-v3'))).toHaveLength(0);
+    expect(cache.put.mock.calls.filter(([request]) => request.url.includes('cache-v4'))).toHaveLength(0);
   });
 
   it('does not bypass content filtering with the fallback', async () => {
@@ -384,7 +409,7 @@ describe('durable KV store', () => {
     expect(await (await handleHolidayInfo(makeRequest(), env)).json()).toEqual({ background: 'background' });
     expect(kv.put).toHaveBeenCalledTimes(1);
     const [key, value, options] = kv.put.mock.calls[0];
-    expect(key).toMatch(/^holiday-info:v3:IN:2026:en:[0-9a-f]{64}$/);
+    expect(key).toMatch(/^holiday-info:v4:IN:2026:en:[0-9a-f]{64}$/);
     expect(JSON.parse(value)).toMatchObject({ background: 'background', model: PRIMARY });
     expect(options).toEqual({ expirationTtl: 400 * 24 * 60 * 60 });
 
