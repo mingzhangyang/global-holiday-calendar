@@ -1,3 +1,4 @@
+import { SECTION_TITLES } from './holiday-info.js';
 import { vi } from 'vitest';
 import { PUBLIC_SCHEMA, IDENTITY_REGISTRY, legacySubscriptionUid } from '../shared/public-identity.js';
 import { countryDefaultScope, legalNatureFor } from '../shared/holiday-jurisdictions.js';
@@ -81,4 +82,30 @@ export function datasetEnv(shards = [], { countries, failing = [], throwing = []
 /** A shard for every year in [from, to] built by `rows(year)`. */
 export function shardsFor(country, rows, { from = 2015, to = 2035, countryName } = {}) {
   return Array.from({ length: to - from + 1 }, (_, offset) => shard(country, from + offset, rows(from + offset), countryName));
+}
+
+// A model answer in the fixed format the holiday-info prompt asks for, as the
+// Worker normalizes it: `lead` identifies it in assertions.
+export function aiText(lead = 'background', language = 'en') {
+  const titles = SECTION_TITLES[language];
+  return [
+    lead,
+    `## ${titles[0]}\n\nOrigin.`,
+    `## ${titles[1]}\n\nMeaning.`,
+    `## ${titles[2]}\n\n- First custom.\n- Second custom.\n- Third custom.`,
+    `## ${titles[3]}\n\nToday.`
+  ].join('\n\n');
+}
+
+// Mocks answer in English; give the answer the headings the prompt asked for,
+// as a model following the prompt would.
+export function inPromptLanguage(result, inputs) {
+  const asked = [...String(inputs?.messages?.[0]?.content ?? '').matchAll(/^\s*## (.+)$/gm)].map(match => match[1].trim());
+  if (asked.length !== 4) return result;
+  const swap = text => typeof text === 'string'
+    ? SECTION_TITLES.en.reduce((out, title, i) => out.replace(`## ${title}`, `## ${asked[i]}`), text) : text;
+  if (Array.isArray(result?.choices)) {
+    return { ...result, choices: result.choices.map(choice => ({ ...choice, message: { ...choice.message, content: swap(choice.message?.content) } })) };
+  }
+  return result && typeof result === 'object' && 'response' in result ? { ...result, response: swap(result.response) } : result;
 }
