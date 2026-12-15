@@ -1,7 +1,7 @@
 // How a holiday is named and attributed on screen.
 
 import { getCountryDisplayName } from '../services/countryService';
-import { regionPathLabel } from '../services/regionalCalendar';
+import { regionPathLabel, regionPathName } from '../services/regionalCalendar';
 import { getSolarTermLocalizedName } from './holidayContent';
 import type { HolidayLike } from '../types';
 
@@ -81,6 +81,28 @@ export function getHolidayCountryLabel(holiday: NamedHoliday, language = 'en'): 
   if (names.length <= 2) return names.join(', ');
 
   return `${names.slice(0, 2).join(', ')} +${names.length - 2}`;
+}
+
+/**
+ * Subdivisions of a regional-only holiday in the country-wide view (for
+ * example "Georgia" for its 24 December Washington's Birthday), or '' for a
+ * nationwide holiday, a merged multi-country entry or a selected region.
+ */
+export function getHolidayRegionLabel(holiday: NamedHoliday): string {
+  if (!holiday || holiday.global !== false || holiday.jurisdiction) return '';
+  const codes = holiday.countryCodes?.length ? holiday.countryCodes : [holiday.countryCode];
+  if (codes.filter(Boolean).length !== 1) return '';
+  const regions = (holiday.jurisdictions ?? []).filter(path => path.includes('/')).map(regionPathName);
+  if (regions.length === 0) return '';
+  if (regions.length <= 2) return regions.join(', ');
+  return `${regions.slice(0, 2).join(', ')} +${regions.length - 2}`;
+}
+
+/** Country label plus the subdivisions of a regional-only holiday. */
+export function getHolidayPlaceLabel(holiday: NamedHoliday, language = 'en'): string {
+  const country = getHolidayCountryLabel(holiday, language);
+  const regions = getHolidayRegionLabel(holiday);
+  return regions && country ? `${country} · ${regions}` : country || regions;
 }
 
 /**

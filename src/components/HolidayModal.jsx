@@ -9,6 +9,7 @@ import { getHolidayContent } from '../utils/holidayContent';
 import { getHolidayColor } from '../utils/holidayColors';
 import {
   getHolidayCountryLabel,
+  getHolidayPlaceLabel,
   getHolidayDisplayName,
   getHolidaySecondaryName,
   getHolidayTypeLabel
@@ -170,7 +171,7 @@ const HolidayModal = ({ date, holidays, onClose }) => {
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-600 dark:text-slate-400">
                     <span className="flex items-center gap-1.5">
                       <MapPin size={16} aria-hidden="true" />
-                      <span className="font-medium">{getHolidayCountryLabel(holiday, language)}</span>
+                      <span className="font-medium">{getHolidayPlaceLabel(holiday, language)}</span>
                     </span>
                     <span className="flex items-center gap-1.5">
                       <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: color }} aria-hidden="true" />

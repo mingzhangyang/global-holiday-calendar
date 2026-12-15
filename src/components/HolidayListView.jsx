@@ -6,7 +6,7 @@ import { parseDateKey } from '../utils/dateUtils';
 import { matchesCategory } from '../utils/categoryUtils';
 import { getHolidayContent } from '../utils/holidayContent';
 import { getHolidayColor } from '../utils/holidayColors';
-import { getHolidayCountryLabel, getHolidayDisplayName, getHolidayTypeLabel } from '../utils/holidayDisplay';
+import { getHolidayDisplayName, getHolidayPlaceLabel, getHolidayTypeLabel } from '../utils/holidayDisplay';
 import { useDelayedLoading } from '../hooks/useDelayedLoading';
 import { useMonthNavigation } from '../hooks/useMonthNavigation';
 import HolidayFetchError from './HolidayFetchError';
@@ -187,7 +187,7 @@ const HolidayListView = ({
                             <div className="flex flex-col gap-1 text-sm text-slate-600 dark:text-slate-400 sm:flex-row sm:items-center sm:space-x-4">
                               <span className="flex items-center space-x-1">
                                 <MapPin className="w-4 h-4" />
-                                <span>{getHolidayCountryLabel(holiday, language)}</span>
+                                <span>{getHolidayPlaceLabel(holiday, language)}</span>
                               </span>
                               <span className="flex items-center space-x-1">
                                 <Clock className="w-4 h-4" />

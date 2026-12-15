@@ -73,7 +73,7 @@ describe('handleHolidayInfo provider models', () => {
     const body = JSON.parse(geminiCall[1].body);
     expect(body.contents[0].parts[0].text).toContain('"Diwali (Deepavali)"');
     expect(body.generationConfig)
-      .toEqual({ thinkingConfig: { thinkingLevel: 'minimal' }, maxOutputTokens: 1600 });
+      .toEqual({ thinkingConfig: { thinkingLevel: 'minimal' }, maxOutputTokens: 4096 });
     expect(geminiCall[0]).not.toContain('test-key');
     expect(geminiCall[1].headers['x-goog-api-key']).toBe('test-key');
     expect(geminiCall[1].redirect).toBe('error');
@@ -107,7 +107,7 @@ describe('handleHolidayInfo provider models', () => {
     const body = JSON.parse(zhipuCall[1].body);
     expect(body.model).toBe('glm-4.7-flash');
     expect(body.thinking).toEqual({ type: 'disabled' });
-    expect(body.max_tokens).toBe(1600);
+    expect(body.max_tokens).toBe(4096);
   });
 
   it('refuses a holiday that is not in the dataset and does not call a model', async () => {

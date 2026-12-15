@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import {
   getHolidayCountryLabel,
   getHolidayDisplayName,
+  getHolidayPlaceLabel,
+  getHolidayRegionLabel,
   getHolidaySecondaryName
 } from './holidayDisplay';
 
@@ -33,5 +35,24 @@ describe('holiday naming', () => {
     expect(getHolidayCountryLabel({ countryCodes: ['US', 'GB'] }, 'en')).toBe('United States, United Kingdom');
     expect(getHolidayCountryLabel({ countryCodes: ['US', 'GB', 'FR', 'DE'] }, 'en'))
       .toBe('United States, United Kingdom +2');
+  });
+});
+
+describe('regional holidays in the country-wide view', () => {
+  const georgia = { name: "Washington's Birthday", date: '2026-12-24', countryCode: 'US', countryCodes: ['US'], global: false, jurisdictions: ['US/GA'] };
+
+  it('names the subdivision beside the country', () => {
+    expect(getHolidayRegionLabel(georgia)).toBe('Georgia');
+    expect(getHolidayPlaceLabel(georgia, 'en')).toBe('United States · Georgia');
+  });
+
+  it('shortens a long subdivision list', () => {
+    expect(getHolidayRegionLabel({ ...georgia, jurisdictions: ['US/AL', 'US/GA', 'US/TX'] })).toBe('Alabama, Georgia +1');
+  });
+
+  it('adds nothing for a nationwide holiday, a selected region or a merged entry', () => {
+    expect(getHolidayPlaceLabel({ ...georgia, global: true, jurisdictions: ['US'] }, 'en')).toBe('United States');
+    expect(getHolidayRegionLabel({ ...georgia, jurisdiction: 'US/GA' })).toBe('');
+    expect(getHolidayRegionLabel({ ...georgia, countryCodes: ['US', 'CA'] })).toBe('');
   });
 });
