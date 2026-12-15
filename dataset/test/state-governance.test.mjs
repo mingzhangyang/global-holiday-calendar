@@ -2,7 +2,7 @@ import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { compareScope } from '../lib/official-evidence.mjs';
-import { validateIntake,compareDiagnostic,summarizeSlots,priorityStates,legalPriorityStates,renderChecklist } from '../lib/state-governance.mjs';
+import { validateIntake,compareDiagnostic,summarizeSlots,priorityStates,legalPriorityStates,recommendNextStateBatch,renderChecklist } from '../lib/state-governance.mjs';
 const config=JSON.parse(readFileSync(new URL('../config/us-state-governance.json',import.meta.url),'utf8'));
 test('intake rejects duplicate scopes, false publication and invalid sources/dates',()=>{
  assert(validateIntake(config));
@@ -156,4 +156,27 @@ test('checklist exposes legal date conflicts and designation review sources with
  assert(text.includes('2026-12-24 designation federal-executive'));
  assert(text.includes('https://example.test/law'));
  assert.equal(summarizeSlots([s]).officiallyPublishedPathYears,0);
+});
+
+test('new-state recommendations are deterministic and preserve the separate follow-up cohort',()=>{
+ const years=[2026,2027],active=['US/CA'];
+ const slots=[
+  ...years.flatMap(year=>['US/AK','US/AR','US/AZ','US/CO','US/CA','US/MD','US/DC','US/CA/LA'].map(path=>
+   slot(path,year,{issues:path==='US/DC'||path.endsWith('/LA')?8:2,
+    ...(path==='US/MD'?{diagnostics:[{basis:'regional-statutory'}]}:{})}))),
+  slot('US/OR',2026,{intakes:[{status:'pending-review',basis:'regional-bank'}],issues:9}),
+  slot('US/NH',2026,{published:[{basis:'regional-statutory'}]}),
+  slot('US/WA',2026,{ready:true})
+ ];
+ const expected=['US/AK','US/AR','US/AZ'];
+ assert.deepEqual(recommendNextStateBatch(slots,years,active).map(p=>p.path),expected);
+ assert.deepEqual(recommendNextStateBatch([...slots].reverse(),years,active).map(p=>p.path),expected);
+ assert.deepEqual(recommendNextStateBatch(slots,years,active,4).map(p=>p.path),[...expected,'US/CO']);
+ assert.deepEqual(recommendNextStateBatch(slots,years,active,0),[]);
+ assert.throws(()=>recommendNextStateBatch(slots,years,active,-1));
+ const rec=recommendNextStateBatch(slots,years,active);
+ const checklist=renderChecklist({slots,focusYears:years,nextBatch:active,legalPriority:[],recommendedNextBatch:rec,inputHash:'fixture'});
+ assert(checklist.includes('## Recommended next new-state batch'));
+ assert(checklist.includes('| US/AK | 2 | 2 | 4 |'));
+ assert(checklist.includes('## Current cohort follow-up\n\n### US/CA'));
 });
