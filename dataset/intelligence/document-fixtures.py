@@ -21,6 +21,22 @@ def workbook(variant):
         date=f'<c r="B2"><v>{value}</v></c>'
     if variant=="formula":
         date='<c r="B2"><f>DATE(2026,1,1)</f><v>46023</v></c>'
+    shared = {}
+    if variant.startswith("shared-"):
+        date='<c r="B2" t="s"><v>0</v></c>'
+        part="xl/strings/current.xml"
+        shared[part]=f'<sst xmlns="{ns}"><si><t>2026-01-02</t></si></sst>'
+        if variant in ("shared-conflict", "shared-unlinked"):
+            shared["xl/sharedStrings.xml"]=f'<sst xmlns="{ns}"><si><t>2026-01-01</t></si></sst>'
+        relation=f'<Relationship Id="rId2" Type="{r}/sharedStrings" Target="strings/current.xml"/>'
+        if variant=="shared-duplicate":
+            relation+=relation.replace("rId2","rId3")
+        if variant=="shared-traversal":
+            relation=relation.replace("strings/current.xml","../strings/current.xml")
+        if variant!="shared-unlinked":
+            relations=relations.replace("</Relationships>",relation+"</Relationships>")
+        if variant!="shared-wrong-type":
+            ctype=ctype.replace("</Types>",f'<Override PartName="/{part}" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/></Types>')
     row=cell("A2","New Year")+date+cell("C2","")+cell("D2","GB/SCT" if variant=="scope" else "GB/ENG")
     ws=f'<worksheet xmlns="{ns}"><sheetData><row r="1">{header}</row><row r="2">{row}</row></sheetData></worksheet>'
     if variant=="entity":
@@ -28,6 +44,8 @@ def workbook(variant):
     out=io.BytesIO()
     with zipfile.ZipFile(out,"w",zipfile.ZIP_DEFLATED) as z:
         for name,data in {"[Content_Types].xml":ctype,"xl/workbook.xml":book,"xl/_rels/workbook.xml.rels":relations,"xl/worksheets/sheet1.xml":ws}.items():
+            z.writestr(name,data)
+        for name,data in shared.items():
             z.writestr(name,data)
         if variant=="traversal": z.writestr("../escape.xml","x")
         if variant=="bomb": z.writestr("big.xml","x"*4_000_001)

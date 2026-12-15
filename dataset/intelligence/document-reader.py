@@ -79,8 +79,22 @@ def xlsx(raw, sheet_name):
         target = target.lstrip("/") if target.startswith("/") else posixpath.join("xl", target)
         require(re.fullmatch(r"xl/worksheets/[A-Za-z0-9_.-]+\.xml", target), "unsupported worksheet target")
         shared = []
-        if "xl/sharedStrings.xml" in names:
-            root = xml("xl/sharedStrings.xml")
+        strings = [r for r in rels if r.get("Type", "").endswith("/sharedStrings")]
+        require(len(strings) <= 1, "ambiguous shared strings relationship")
+        if strings:
+            relation = strings[0]
+            require(relation.get("Type") == "http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings"
+                    and relation.get("Id") and sum(r.get("Id") == relation.get("Id") for r in rels) == 1,
+                    "invalid shared strings relationship")
+            part = relation.get("Target", "")
+            require(part and re.fullmatch(r"/?[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*\.xml", part)
+                    and not any(p in (".", "..") for p in part.split("/")), "unsafe shared strings target")
+            part = part[1:] if part.startswith("/") else posixpath.join("xl", part)
+            overrides = [e for e in types if e.get("PartName") == "/" + part]
+            require(len(overrides) == 1 and overrides[0].tag == "{http://schemas.openxmlformats.org/package/2006/content-types}Override"
+                    and overrides[0].get("ContentType") == "application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml",
+                    "invalid shared strings content type")
+            root = xml(part)
             require(root.tag == NS+"sst", "invalid shared strings")
             for item in root.findall(NS+"si"):
                 require(len(shared) < 10000, "shared string limit")

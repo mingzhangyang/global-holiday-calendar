@@ -91,6 +91,17 @@ export async function archiveCapture(c,cacheRoot,root){
   const receiptId=await put(join(root,'receipts'),jsonBytes(receipt),'.json');
   return {receiptId,retention:receipt.retention,rawStored:!!refs,receipt};
 }
+// CI expectations are assertions, never authorization to upload raw bytes.
+export function pilotArtifactMode(archived,verified,requested){
+  check(archived?.receiptId===verified?.receiptId&&verified?.metadataIntegrity===true
+    &&hashPattern.test(verified.receiptId)&&archived.retention===verified.retention,'unverified pilot receipt');
+  const raw=verified.retention==='raw-permitted'&&verified.rawIntegrity===true&&archived.rawStored===true;
+  const metadata=verified.retention==='metadata-only'&&verified.rawIntegrity===false&&archived.rawStored===false;
+  check(raw||metadata,'invalid pilot retention decision');
+  const selected=raw?'raw':'metadata-only';
+  check(requested===selected,'pilot archive expectation conflicts with verified retention');
+  return selected;
+}
 export async function verifyArchive(c,root,id,{replay=false}={}){
   checkContext(c);await layout(root,false);
   const receipt=JSON.parse((await readChecked(join(root,'receipts',hash(id)+'.json'),MAX_OBJECT,id)).toString('utf8'));

@@ -41,8 +41,10 @@ jobs:
         if: matrix.profile == 'al-2026-bank-pdf'
         run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends poppler-utils
       - name: Approved HTTPS acquisition and offline read-back
+        id: evidence
         env:
           PROFILE: ${{ matrix.profile }}
+          EXPECTED_ARCHIVE: ${{ matrix.archive }}
         run: |
           python3 --version
           node dataset/intelligence/run.mjs live "$PROFILE"
@@ -50,13 +52,21 @@ jobs:
           store="$(mktemp -d "$RUNNER_TEMP/intelligence-evidence.XXXXXX")"
           node dataset/intelligence/run.mjs archive "$PROFILE" "$store" > "$RUNNER_TEMP/evidence-receipt.json"
           receipt="$(node -e 'const f=require(process.argv[1]);process.stdout.write(f.receiptId)' "$RUNNER_TEMP/evidence-receipt.json")"
-          node dataset/intelligence/run.mjs verify-archive "$PROFILE" "$store" "$receipt"
-          if [ "$PROFILE" = "gb-2026-eng-bank" ]; then
+          node dataset/intelligence/run.mjs verify-archive "$PROFILE" "$store" "$receipt" > "$RUNNER_TEMP/evidence-verification.json"
+          cat "$RUNNER_TEMP/evidence-verification.json"
+          mode="$(node --input-type=module -e '
+            import { readFileSync } from "node:fs";
+            import { pilotArtifactMode } from "./dataset/intelligence/evidence-archive.mjs";
+            const read = name => JSON.parse(readFileSync(process.env.RUNNER_TEMP+"/"+name,"utf8"));
+            process.stdout.write(pilotArtifactMode(read("evidence-receipt.json"),read("evidence-verification.json"),process.env.EXPECTED_ARCHIVE));
+          ')"
+          if [ "$mode" = "raw" ]; then
             TZ=Pacific/Kiritimati node dataset/intelligence/run.mjs replay-archive "$PROFILE" "$store" "$receipt"
           fi
           cp "$RUNNER_TEMP/evidence-receipt.json" ".cache/intelligence/live-http/$PROFILE/evidence-receipt.json"
+          printf 'archive_mode=%s\n' "$mode" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
-        if: success() && matrix.archive == 'raw'
+        if: success() && steps.evidence.outputs.archive_mode == 'raw'
         with:
           name: holiday-intelligence-live-pilot-${{ matrix.profile }}
           path: .cache/intelligence/live-http/${{ matrix.profile }}/
@@ -64,7 +74,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
       - uses: actions/upload-artifact@v4
-        if: matrix.archive == 'metadata-only' && success()
+        if: success() && steps.evidence.outputs.archive_mode == 'metadata-only'
         with:
           name: holiday-intelligence-live-pilot-${{ matrix.profile }}
           path: |

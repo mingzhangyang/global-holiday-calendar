@@ -11,7 +11,7 @@ import { liveFormat } from './registry.mjs';
 import { robotsAllowed } from './robots.mjs';
 
 export const MAX_BYTES = 2_000_000;
-export const PARSER_VERSION = '4';
+export const PARSER_VERSION = '5';
 const MEDIA=Object.freeze({json:'application/json',html:'text/html',csv:'text/csv',ics:'text/calendar',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','pdf-text':'application/pdf'});
 const USER_AGENT='GlobalHolidayCalendar-Intelligence/0.2 (manual diagnostic acquisition)';
 const TIMEOUT_MS = 15_000;
@@ -21,6 +21,13 @@ const hashPattern = /^[a-f0-9]{64}$/;
 const idPattern = /^[a-z0-9][a-z0-9-]{0,100}$/;
 const jsonBytes = v => Buffer.from(JSON.stringify(v,null,2)+'\n');
 const safeHeader = v => typeof v==='string' && v.length<=1024 && !/[\r\n\x00]/.test(v) ? v : null;
+
+// Header presence is distinct from the bounded value retained for diagnostics.
+export function httpResponseError(status,headers){
+  return Object.assign(new Error('HTTP '+status+' (redirects not followed)'),{
+    httpStatus:status,retryAfterPresent:Object.hasOwn(headers,'retry-after'),retryAfter:safeHeader(headers['retry-after'])
+  });
+}
 
 // Conservative IPv4-only pilot; reject every special-use / local / reserved block.
 export function publicIPv4(ip) {
@@ -64,7 +71,7 @@ async function download(url,mediaType,previous=null,{robots=false}={}){
       res.on('error',reject);
       if(robots&&[404,410].includes(res.statusCode)){res.destroy();resolve({...result,body:null});return;}
       if (res.statusCode===304&&!robots) { res.destroy(); resolve({...result,body:null}); return; }
-      if (res.statusCode!==200) { res.destroy(); reject(Object.assign(new Error('HTTP '+res.statusCode+' (redirects not followed)'),{httpStatus:res.statusCode,retryAfter:safeHeader(res.headers['retry-after'])})); return; }
+      if (res.statusCode!==200) { res.destroy(); reject(httpResponseError(res.statusCode,res.headers)); return; }
       const media=String(res.headers['content-type']??'').split(';')[0].trim().toLowerCase();
       if (media!==mediaType||(res.headers['content-encoding']&&res.headers['content-encoding']!=='identity')||Number(res.headers['content-length'])>MAX_BYTES) {
         res.destroy(); reject(new Error('unsupported or oversized response')); return;
