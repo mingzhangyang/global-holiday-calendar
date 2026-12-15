@@ -121,7 +121,8 @@
           "State Personnel Management System - State Holidays for 2026",
           "13 days of holiday leave at alternate times",
           "When a State holiday occurs on a Saturday or Sunday"
-        ]
+        ],
+        "footnotes": {}
       },
       "limitations": "One manually reviewed public employee schedule; preserve sector exceptions; page structure/footnote changes fail closed. Raw full page is local/ephemeral only, not public artifact. No publication approval.",
       "acquisitionReview": {
@@ -167,7 +168,11 @@
           "observed date may be different for employees in 24/7 operations/facilities",
           "After 12 noon for State employees living and/or working in Sussex County",
           "two floating holidays"
-        ]
+        ],
+        "footnotes": {
+          "*": "The observed date may be different for employees in 24/7 operations/facilities.",
+          "**": "After 12 noon for State employees living and/or working in Sussex County."
+        }
       },
       "limitations": "One manually reviewed public employee schedule; preserve sector exceptions; page structure/footnote changes fail closed. Raw full page is local/ephemeral only, not public artifact. No publication approval.",
       "acquisitionReview": {

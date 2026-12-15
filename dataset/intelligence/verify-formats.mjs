@@ -11,13 +11,14 @@ import { readCsv, readIcs } from './formats.mjs';
 import { robotsAllowed } from './robots.mjs';
 import { validateParser, validateCandidate, validateRegistry, resolveProfile } from './registry.mjs';
 import { verifyLive } from './verification.mjs';
+import { replayFixtures } from './replay.mjs';
 
 const csvParser={kind:'csv-rows-v1',header:['Name','Date','Note','Region'],nameColumn:0,dateColumn:1,notesColumn:2,scopeColumn:3,scopeValue:'GB/ENG'};
 const icsParser={kind:'ics-events-v1',calendarNameField:'X-WR-CALNAME',calendarName:'Example England 2026'};
-const htmlParser={kind:'html-table-v1',columns:3,nameColumn:0,dateColumn:1,weekdayColumn:2,header:['Holiday','Date','Day'],pageTokens:['Example England 2026','Standard employee schedule'],markers:{'**':{kind:'part-day-local',note:'Local half-day only'}}};
+const htmlParser={kind:'html-table-v1',columns:3,nameColumn:0,dateColumn:1,weekdayColumn:2,header:['Holiday','Date','Day'],pageTokens:['Example England 2026','Standard employee schedule'],markers:{'**':{kind:'part-day-local',note:'Local half-day only'}},footnotes:{'**':'Local half-day only.'}};
 const csv='Name,Date,Note,Region\r\n"New Year\'s Day",2026-01-01,"One ""quoted"", note\r\ncontinued",GB/ENG\r\nNext,2027-01-01,,GB/ENG\r\n';
 const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Example//Calendar//EN','X-WR-CALNAME:Example England 2026','BEGIN:VEVENT','UID:one@example.com','DTSTART;VALUE=DATE:20260101','DTEND;VALUE=DATE:20260102',"SUMMARY:New Year's D",' ay','DESCRIPTION:One\\, two\\nthree\\\\path','END:VEVENT','END:VCALENDAR',''].join('\r\n');
-const html='<html><head><title>Example England 2026</title><script>fake table</script></head><body><h1>Example England 2026</h1><p>Standard employee schedule</p><table><tr><td>layout</td></tr><tr><td><table><thead><tr><th>Holiday</th><th>Date</th><th>Day</th></tr></thead><tbody><tr><td><span>New Year&#39;s</span>&nbsp;Day</td><td>January 1</td><td>Thursday</td></tr><tr><td>Local &amp; special</td><td>November 5<sup>**</sup></td><td>Thursday</td></tr></tbody></table></td></tr></table></body></html>';
+const html='<html><head><title>Example England 2026</title><script>fake table</script></head><body><h1>Example England 2026</h1><p>Standard employee schedule</p><table><tr><td>layout</td></tr><tr><td><table><thead><tr><th>Holiday</th><th>Date</th><th>Day</th></tr></thead><tbody><tr><td><span>New Year&#39;s</span>&nbsp;Day</td><td>January 1</td><td>Thursday</td></tr><tr><td>Local &amp; special</td><td>November 5<sup>**</sup></td><td>Thursday</td></tr></tbody></table><p><sup>**</sup> Local half-day only.</p></td></tr></table></body></html>';
 const parsers={csv:csvParser,ics:icsParser,html:htmlParser};
 function context(format){
   const p=structuredClone(parsers[format]);
@@ -54,7 +55,55 @@ test('HTML supports explicitly headerless schedule and rejects ambiguity, missin
   const noHeader=structuredClone(c);noHeader.profile.parser.header=null;
   assert.equal(parseInput(html.replace(header,''),noHeader).length,2);
   const table='<table>'+header+'<tr><td>New Year</td><td>January 1</td><td>Thursday</td></tr></table>';
-  for(const value of [html.replace('</body>',table+'</body>'),html.replace('Standard employee schedule','Other calendar'),html.replace('<td>January 1','<td hidden>January 1'),html.replace('January 1','January 2'),html.replace('**','***'),html.replace('<td>January 1','<td colspan="2">January 1'),html.replace('</table></td></tr></table>','</td></tr></table>')])assert.throws(()=>parseInput(value,c));
+  for(const value of [html.replace('</body>',table+'</body>'),html.replace('Standard employee schedule','Other calendar'),html.replace('<td>January 1','<td hidden>January 1'),html.replace('January 1','January 2'),html.replace('**','***'),html.replace('<td>January 1','<td colspan="2">January 1'),html.replace('</tbody></table><p>','</tbody><p>')])assert.throws(()=>parseInput(value,c));
+});
+test('HTML marker semantics require the adjacent reviewed footnote blocks',()=>{
+  const c=context('html'),p=c.profile.parser;
+  p.markers['*']={kind:'full-day-conditional',note:'Alternate date'};
+  p.footnotes['*']='Alternate date for 24/7 employees.';
+  validateParser(p,p.kind);
+  const note='<p><sup>**</sup> Local half-day only.</p>';
+  const first='<p><sup>*</sup> Alternate date for 24/7 employees.</p>';
+  const valid=html.replace(note,first+note);
+  assert.equal(parseInput(valid,c).length,2);
+  const swapped=valid.replace('<sup>*</sup> Alternate','<sup>**</sup> Alternate')
+    .replace('<sup>**</sup> Local','<sup>*</sup> Local');
+  for(const value of [swapped,valid.replace(first,''),valid.replace(note,note+note),
+    valid.replace('Local half-day only.','Local full-day only.'),
+    valid.replace(first,'<h2>Other section</h2>'+first),
+    valid.replace(note,'<p hidden>** Local half-day only.</p>'),
+    valid.replace(first,'<p>Unrelated text</p>'+first)])assert.throws(()=>parseInput(value,c),/HTML footnote/);
+  const bad=structuredClone(p);delete bad.footnotes['*'];
+  assert.throws(()=>validateParser(bad,bad.kind),/footnote configuration/);
+});
+test('new replay-only CSV profile uses the same validated registry-to-replay path',async t=>{
+  const cache=await mkdtemp(join(tmpdir(),'holiday-replay-'));t.after(()=>rm(cache,{recursive:true,force:true}));
+  const c=context('csv');
+  c.profile.mode='replay-only';c.source.status='pending';delete c.source.review;
+  const config={schema:'holiday-intelligence-sources-v1',candidates:[c.source],profiles:[c.profile]};
+  const cat={sources:[],scopes:[{...c.scope,status:'reviewed',sourceRefs:[]}]};
+  const regs={'official-evidence':{scopes:[c.expected]}};
+  validateRegistry(config,cat);
+  const fixture={profile:c.profile.id,file:'example-csv.csv',url:c.source.url,kind:'synthetic-csv-fixture',
+    expectedCounts:{sourceRows:1,matched:1,missing:0,extra:0,ambiguous:0,exceptions:0}};
+  const manifest={schema:'holiday-intelligence-replay-v2',fixtures:[fixture]};
+  const run=m=>replayFixtures({manifest:m,config,context:id=>resolveProfile(config,cat,regs,id),cache,
+    readFixture:async file=>{assert.equal(file,fixture.file);return Buffer.from(csv);}});
+  const result=await run(manifest);
+  assert.equal(result[0].counts.matched,1);assert.equal(result[0].replayIdentical,true);
+  for(const change of [{file:'example-csv.json'},{kind:'selected-year-json-projection'},{url:'https://example.com/other.csv'},
+    {expectedCounts:{...fixture.expectedCounts,matched:0}}])await assert.rejects(run({...manifest,fixtures:[{...fixture,...change}]}));
+  await assert.rejects(run({...manifest,fixtures:[]}));
+  await assert.rejects(run({...manifest,fixtures:[fixture,fixture]}));
+});
+test('live pilot retains approved raw failure evidence without uploading restricted HTML',async()=>{
+  const workflow=await readFile(new URL('../../.github/workflows/intelligence-pilot.yml',import.meta.url),'utf8');
+  const uploads=workflow.split('- uses: actions/upload-artifact@v4').slice(1);
+  assert.equal(uploads.length,2);
+  assert.match(uploads[0],/if: always\(\) && matrix\.archive == 'raw'/);
+  assert.match(uploads[0],/if-no-files-found: warn/);
+  assert.match(uploads[1],/if: matrix\.archive == 'metadata-only' && success\(\)/);
+  assert.match(uploads[1],/path: .*\/verification\.json\n/);
 });
 test('robots preflight is conservative for wildcard/anchored paths, unknown directives and rate restrictions',()=>{
   assert.equal(robotsAllowed('User-agent: *\nDisallow: /private\n','/calendar'),true);
@@ -93,7 +142,9 @@ for(const [format,text] of Object.entries({csv,ics,html})){
     const second=await run(async(_,prev)=>{assert.equal(prev.etag,'"a"');return {status:304};});
     assert.equal(second.meta.changed,false);assert.equal(second.meta.reportSha256,first.meta.reportSha256);
     const last=await readFile(join(dir,'last.json'),'utf8');
-    await assert.rejects(run(async()=>({status:200,body:Buffer.from('bad source body')})));
+    const failedBody=Buffer.from('bad source body');
+    await assert.rejects(run(async()=>({status:200,body:failedBody})));
+    assert.deepEqual(await readFile(join(dir,'raw',sha256(failedBody)+'.bin')),failedBody);
     assert.equal(await readFile(join(dir,'last.json'),'utf8'),last);
   });
 }

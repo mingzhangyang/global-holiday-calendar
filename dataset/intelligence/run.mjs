@@ -4,8 +4,9 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { buildCatalog, validateRegistry, resolveProfile, registerCandidate, discoverForScope, liveFormat } from './registry.mjs';
-import { capture, sha256 } from './collector.mjs';
-import { assertPartitionDrift, verifyLive } from './verification.mjs';
+import { capture } from './collector.mjs';
+import { verifyLive } from './verification.mjs';
+import { replayFixtures } from './replay.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const cache=join(root,'.cache','intelligence');
@@ -43,26 +44,9 @@ function registryChecks(){
 async function replay(){
   registryChecks();
   const manifest=await json(join(root,'dataset','intelligence','fixtures','manifest.json'));
-  assert.equal(manifest.schema,'holiday-intelligence-replay-v1');
-  assert.equal(new Set(manifest.fixtures.map(f=>f.profile)).size,manifest.fixtures.length);
-  assert.ok(config.profiles.filter(p=>p.mode==='replay-only').every(p=>manifest.fixtures.some(f=>f.profile===p.id)));
+  assert.equal(manifest.schema,'holiday-intelligence-replay-v2');
   assert.ok(manifest.fixtures.some(f=>f.profile==='gb-2026-eng-bank'));
-  const expected={'md-2026-employee':[13,12,1,1,0,0],'de-2026-employee':[13,12,0,0,0,1],'gb-2026-eng-bank':[8,8,0,0,0,0]};
-  const results=[];
-  for(const f of manifest.fixtures){
-    assert.match(f.file,/^[a-z0-9-]+\.(tsv|json)$/);
-    const c=context(f.profile);assert.equal(c.source.url,f.url);
-    const body=await readFile(join(root,'dataset','intelligence','fixtures',f.file));
-    const first=await capture(c,cache,{kind:'source-projection',body});
-    const second=await capture(c,cache,{kind:'source-projection',body});
-    const {sourceRows,matched,missing,extra,ambiguous,exceptions}=first.report.counts;
-    assert.deepEqual([sourceRows,matched,missing,extra,ambiguous,exceptions],expected[f.profile]);
-    assert.equal(second.meta.changed,false);assert.equal(first.meta.reportSha256,second.meta.reportSha256);
-    assert.equal(first.meta.sha256,sha256(body));assert.deepEqual(first.report,second.report);
-    assert.equal(first.report.disposition,'diagnostic-only');
-    assertPartitionDrift(body.toString('utf8'),c);
-    results.push({id:f.profile,counts:first.report.counts,snapshotSha256:first.meta.sha256,reportSha256:first.meta.reportSha256,replayIdentical:true});
-  }
+  const results=await replayFixtures({manifest,config,context,cache,readFixture:file=>readFile(join(root,'dataset','intelligence','fixtures',file))});
   const result={schema:'holiday-intelligence-replay-acceptance-v1',inputKind:'source-projection',catalog:summary,registryChecks:'passed',results};
   await mkdir(cache,{recursive:true});
   await writeFile(join(cache,'replay-acceptance.json'),JSON.stringify(result,null,2)+'\n');

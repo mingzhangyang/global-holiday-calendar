@@ -10,7 +10,7 @@ import { liveFormat } from './registry.mjs';
 import { robotsAllowed } from './robots.mjs';
 
 export const MAX_BYTES = 2_000_000;
-export const PARSER_VERSION = '2';
+export const PARSER_VERSION = '3';
 const MEDIA=Object.freeze({json:'application/json',html:'text/html',csv:'text/csv',ics:'text/calendar'});
 const USER_AGENT='GlobalHolidayCalendar-Intelligence/0.2 (manual diagnostic acquisition)';
 const TIMEOUT_MS = 15_000;

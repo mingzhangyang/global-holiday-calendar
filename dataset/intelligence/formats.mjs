@@ -114,6 +114,20 @@ export function extractHtml(text,p){
   });
   check(eligible.length===1,'HTML target table missing or ambiguous');
   const table=eligible[0];check(!table.invalid,'unsupported HTML structure in selected table');
+  // Notes must be complete leading visible blocks immediately following the
+  // selected table, before a new heading, section, table or layout cell.
+  const markers=Object.keys(p.markers);
+  if(markers.length){
+    const blocks=table.following.map(normalized).filter(Boolean);
+    const seen=new Set();
+    for(const block of blocks.slice(0,markers.length)){
+      const match=/^(\*{1,3})\s*(.+)$/u.exec(block);
+      check(match&&Object.hasOwn(p.footnotes,match[1])&&!seen.has(match[1])&&
+        normalized(match[2])===normalized(p.footnotes[match[1]]),'HTML footnote marker/text drift');
+      seen.add(match[1]);
+    }
+    check(seen.size===markers.length&&!blocks.slice(markers.length).some(b=>b.startsWith('*')),'HTML footnote missing or duplicate');
+  }
   const rows=table.rows.slice(p.header===null?0:1);
   check(rows.length>0&&rows.length<=500,'invalid HTML row count');
   return rows.map(row=>{

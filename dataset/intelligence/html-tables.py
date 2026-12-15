@@ -10,6 +10,8 @@ from html.parser import HTMLParser
 
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
 IGNORED = {"script", "style", "template", "noscript", "iframe", "object", "svg", "textarea", "xmp", "plaintext", "title"}
+BLOCKS = {"p", "div", "li", "br", "ul", "ol", "blockquote", "dl", "dt", "dd"}
+BOUNDARIES = {"h1", "h2", "h3", "h4", "h5", "h6", "section", "article", "main", "footer", "nav", "aside", "td", "th", "tr"}
 
 class Tables(HTMLParser):
     def __init__(self):
@@ -19,6 +21,19 @@ class Tables(HTMLParser):
         self.skipped = []
         self.text = []
         self.index = 0
+        self.after = None
+        self.parts = []
+
+    def flush_after(self):
+        if self.after is not None and self.parts:
+            block = "".join(self.parts)
+            if block.strip():
+                self.after.append(block)
+        self.parts = []
+
+    def stop_after(self):
+        self.flush_after()
+        self.after = None
 
     def close_cell(self, t):
         if t["cell"] is not None:
@@ -52,6 +67,10 @@ class Tables(HTMLParser):
             if tag not in VOID:
                 self.skipped.append(tag)
             return
+        if tag == "table" or tag in BOUNDARIES:
+            self.stop_after()
+        elif tag in BLOCKS:
+            self.flush_after()
         if tag == "table":
             if self.stack:
                 self.stack[-1]["invalid"] = True
@@ -83,6 +102,10 @@ class Tables(HTMLParser):
                 while self.skipped.pop() != tag:
                     pass
             return
+        if tag == "table" or tag in BOUNDARIES:
+            self.stop_after()
+        elif tag in BLOCKS:
+            self.flush_after()
         if not self.stack:
             return
         t = self.stack[-1]
@@ -93,7 +116,11 @@ class Tables(HTMLParser):
         elif tag == "table":
             self.close_row(t)
             self.stack.pop()
-            self.tables.append({k: t[k] for k in ("index", "rows", "invalid")})
+            closed = {k: t[k] for k in ("index", "rows", "invalid")}
+            closed["following"] = []
+            self.tables.append(closed)
+            if not t["invalid"]:
+                self.after = closed["following"]
         elif tag in {"p", "div", "li"} and t["cell"] is not None:
             t["cell"].append(" ")
 
@@ -101,6 +128,8 @@ class Tables(HTMLParser):
         if self.skipped:
             return
         self.text.append(data)
+        if self.after is not None:
+            self.parts.append(data)
         if self.stack and self.stack[-1]["cell"] is not None:
             self.stack[-1]["cell"].append(data)
 
@@ -111,6 +140,7 @@ def main():
     parser = Tables()
     parser.feed(raw.decode("utf-8", errors="strict"))
     parser.close()
+    parser.stop_after()
     # Incomplete tables are not eligible; do not silently ignore an incomplete
     # nested table with potentially conflicting schedule rows.
     if parser.stack:

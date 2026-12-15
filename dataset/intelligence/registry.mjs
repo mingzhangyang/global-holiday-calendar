@@ -62,10 +62,11 @@ export function validateCandidate(c){
 
 export function validateParser(p,kind){
   if(kind==="html-table-v1"){
-    check(exact(p,["kind","nameColumn","dateColumn","weekdayColumn","markers","columns","header","pageTokens"])&&p.kind===kind&&
+    check(exact(p,["kind","nameColumn","dateColumn","weekdayColumn","markers","columns","header","pageTokens","footnotes"])&&p.kind===kind&&
       (p.header===null||Array.isArray(p.header)&&p.header.length===p.columns&&p.header.every(isText))&&
       unique(p.pageTokens)&&p.pageTokens.length>=2&&p.pageTokens.length<=12&&p.pageTokens.every(isText),"invalid HTML parser configuration");
-    const {header,pageTokens,...table}=p;validateParser({...table,kind:"rendered-table-v1"},"rendered-table-v1");
+    const {header,pageTokens,footnotes,...table}=p;validateParser({...table,kind:"rendered-table-v1"},"rendered-table-v1");
+    check(exact(footnotes,Object.keys(p.markers))&&Object.values(footnotes).every(isText)&&unique(Object.values(footnotes)),"invalid HTML marker footnote configuration");
   }else if(kind==="csv-rows-v1"){
     check(exact(p,["kind","header","nameColumn","dateColumn","notesColumn","scopeColumn","scopeValue"])&&p.kind===kind&&unique(p.header)&&p.header.length>=4&&p.header.length<=64&&p.header.every(isText)&&isText(p.scopeValue)&&
       unique([p.nameColumn,p.dateColumn,p.notesColumn,p.scopeColumn])&&[p.nameColumn,p.dateColumn,p.notesColumn,p.scopeColumn].every(x=>Number.isInteger(x)&&x>=0&&x<p.header.length),"invalid CSV parser configuration");
