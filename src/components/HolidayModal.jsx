@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, lazy, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Calendar, MapPin, Clock, Book, Info, ChevronDown, Loader2, AlertCircle, Share2, Download, ExternalLink, Check } from 'lucide-react';
-import { fetchHolidayInfo, readCachedHolidayInfo, writeCachedHolidayInfo } from '../services/holidayApi';
+import { fetchHolidayInfo, getHolidayInfoCacheCountry, readCachedHolidayInfo, writeCachedHolidayInfo } from '../services/holidayApi';
 import { useI18n, useTranslation } from '../hooks/useI18n';
 import { getLocaleFromLanguage } from '../services/i18nService';
 import { generateGoogleCalendarUrl, downloadIcsFile, shareHoliday, buildHolidayShareUrl } from '../utils/calendarExport';
@@ -9,6 +9,7 @@ import { getHolidayContent } from '../utils/holidayContent';
 import { getHolidayColor } from '../utils/holidayColors';
 import {
   getHolidayCountryLabel,
+  getHolidayPlaceLabel,
   getHolidayDisplayName,
   getHolidaySecondaryName,
   getHolidayTypeLabel
@@ -46,7 +47,7 @@ const HolidayModal = ({ date, holidays, onClose }) => {
   useEffect(() => {
     holidays.forEach(holiday => {
       if ((holiday.jurisdiction && holiday.verification === 'rule-predicted') || holiday.officialEvidence) return;
-      const cached = readCachedHolidayInfo(holiday.name, holiday.countryCode || holiday.country, language, holiday.date);
+      const cached = readCachedHolidayInfo(holiday.name, getHolidayInfoCacheCountry(holiday), language, holiday.date);
       if (cached) {
         setDetailedInfo(previous => ({ ...previous, [detailKey(holiday, language)]: cached }));
       }
@@ -70,7 +71,7 @@ const HolidayModal = ({ date, holidays, onClose }) => {
     if (loadingInfo[index] || (holiday.jurisdiction && holiday.verification === 'rule-predicted') || holiday.officialEvidence) return;
 
     const isRefresh = Boolean(detailedInfo[index]);
-    const countryKey = holiday.countryCode || holiday.country;
+    const countryKey = getHolidayInfoCacheCountry(holiday);
 
     if (!isRefresh) {
       const cached = readCachedHolidayInfo(holiday.name, countryKey, language, holiday.date);
@@ -170,7 +171,7 @@ const HolidayModal = ({ date, holidays, onClose }) => {
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-600 dark:text-slate-400">
                     <span className="flex items-center gap-1.5">
                       <MapPin size={16} aria-hidden="true" />
-                      <span className="font-medium">{getHolidayCountryLabel(holiday, language)}</span>
+                      <span className="font-medium">{getHolidayPlaceLabel(holiday, language)}</span>
                     </span>
                     <span className="flex items-center gap-1.5">
                       <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: color }} aria-hidden="true" />

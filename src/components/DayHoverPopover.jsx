@@ -2,7 +2,7 @@ import React from 'react';
 import { MapPin } from 'lucide-react';
 import { useTranslation } from '../hooks/useI18n';
 import { getHolidayColor } from '../utils/holidayColors';
-import { getHolidayCountryLabel, getHolidayDisplayName } from '../utils/holidayDisplay';
+import { getHolidayDisplayName, getHolidayPlaceLabel } from '../utils/holidayDisplay';
 
 const DayHoverPopover = ({ dayInfo, targetRect, locale, language = 'en' }) => {
   const { t } = useTranslation();
@@ -52,7 +52,7 @@ const DayHoverPopover = ({ dayInfo, targetRect, locale, language = 'en' }) => {
               </div>
               <div className="flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400">
                 <MapPin size={10} className="shrink-0" />
-                <span className="truncate">{getHolidayCountryLabel(holiday, language)}</span>
+                <span className="truncate">{getHolidayPlaceLabel(holiday, language)}</span>
               </div>
             </div>
           </div>

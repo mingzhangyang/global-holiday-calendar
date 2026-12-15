@@ -26,7 +26,7 @@ function makeEnv(secrets) {
 
 describe('AI token limit regression', () => {
   let cache, fetchMock;
-  const backgroundWrites = () => cache.put.mock.calls.filter(([key]) => key.url.includes('/cache-v2'));
+  const backgroundWrites = () => cache.put.mock.calls.filter(([key]) => key.url.includes('/cache-v3'));
   const budgetWrites = () => cache.put.mock.calls.filter(([key]) => key.url.includes('/ai-budget'));
 
   beforeEach(() => {

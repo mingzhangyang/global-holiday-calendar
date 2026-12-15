@@ -534,16 +534,31 @@ async function requestHolidayInfo(
 }
 
 const INFO_CACHE_DURATION = 7 * 24 * 60 * 60 * 1000; // 7 days
-const MAX_INFO_LENGTH = 12000;
+const MAX_INFO_LENGTH = 24000; // matches the Worker's MAX_BACKGROUND_LENGTH
 
 function isValidHolidayInfo(info: unknown): info is string {
   return typeof info === 'string' && info.trim().length > 0 && info.length <= MAX_INFO_LENGTH;
 }
 
 // Discard legacy entries whose identity was not validated by the Worker.
+// v3 keys use the full date: the background is generated for that date, and
+// two rows can share a name in one year.
 function getInfoCacheKey(holidayName: string, country: string, language: string, date?: string): string {
-  const year = date ? date.slice(0, 4) : String(new Date().getUTCFullYear());
-  return `holiday-info-v2:${JSON.stringify([holidayName, country, language, year])}`;
+  const day = date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : String(new Date().getUTCFullYear());
+  return `holiday-info-v3:${JSON.stringify([holidayName, country, language, day])}`;
+}
+
+/**
+ * The country part of a background's browser cache identity. A regional-only
+ * row in the country-wide view (Georgia's 24 December Washington's Birthday)
+ * carries its complete subdivision set, so it never shares an entry with the
+ * national day of the same name. Use it for every read and write.
+ */
+export function getHolidayInfoCacheCountry(holiday: HolidayLike): string {
+  const country = String(holiday.countryCode || holiday.country || '');
+  const regions = holiday.global === false && !holiday.jurisdiction
+    ? [...new Set((holiday.jurisdictions ?? []).filter(path => path.includes('/')))].sort() : [];
+  return [country, ...regions].join('|');
 }
 
 /**
@@ -568,6 +583,18 @@ export function readCachedHolidayInfo(holidayName: string, country: string, lang
   }
 }
 
+// Year-keyed v2 entries can never be read again; free their space. Writes are
+// rare (one per generated background), so the scan is cheap.
+function pruneLegacyHolidayInfo(): void {
+  const storage = window.localStorage;
+  const legacy: string[] = [];
+  for (let index = 0; index < storage.length; index += 1) {
+    const key = storage.key(index);
+    if (key?.startsWith('holiday-info-v2:')) legacy.push(key);
+  }
+  legacy.forEach(key => storage.removeItem(key));
+}
+
 /**
  * Persist AI-generated holiday info to localStorage.
  */
@@ -583,6 +610,7 @@ export function writeCachedHolidayInfo(
   }
 
   try {
+    pruneLegacyHolidayInfo();
     const cacheKey = getInfoCacheKey(holidayName, country, language, date);
     window.localStorage.setItem(cacheKey, info);
     window.localStorage.setItem(`${cacheKey}-timestamp`, Date.now().toString());
