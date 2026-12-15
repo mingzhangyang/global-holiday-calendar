@@ -20,6 +20,7 @@
         "authorityEvidence": "https://www.api.gov.uk/gds/bank-holidays/",
         "accessEvidence": "https://www.gov.uk/help/reuse-govuk-content",
         "license": "Open Government Licence; retain attribution and check exceptions",
+        "attribution": "Contains public sector information licensed under the Open Government Licence v3.0 (GOV.UK Bank Holidays API).",
         "robotsEvidence": "https://www.gov.uk/robots.txt",
         "decision": "Manual H2.7A review of API Catalogue, reuse policy, and robots.txt; diagnostic collection only; one request per manual run."
       }

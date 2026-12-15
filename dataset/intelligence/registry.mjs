@@ -54,8 +54,8 @@ export function validateCandidate(c){
     validPath(c.path)&&isKey(c.basis)&&unique(c.years)&&c.years.length>0&&c.years.every(validYear)&&
     ["pending","approved-for-acquisition","rejected"].includes(c.status)&&isText(c.discovery)&&isText(c.limitations),"invalid candidate source");
   if(c.status==="approved-for-acquisition"){
-    check(exact(c.review,["checkedOn","authorityEvidence","accessEvidence","license","robotsEvidence","decision"])&&civilDate(c.review.checkedOn)&&
-      [c.review.authorityEvidence,c.review.accessEvidence,c.review.robotsEvidence].every(validUrl)&&isText(c.review.license)&&isText(c.review.decision),"missing explicit acquisition review");
+    check(exact(c.review,["checkedOn","authorityEvidence","accessEvidence","license","attribution","robotsEvidence","decision"])&&civilDate(c.review.checkedOn)&&
+      [c.review.authorityEvidence,c.review.accessEvidence,c.review.robotsEvidence].every(validUrl)&&isText(c.review.license)&&isText(c.review.attribution)&&isText(c.review.decision),"missing explicit acquisition review");
   }else check(!Object.hasOwn(c,"review")||c.status==="rejected"&&isText(c.review),"unreviewed candidate cannot carry approval");
   return c;
 }

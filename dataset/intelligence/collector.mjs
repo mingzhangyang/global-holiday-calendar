@@ -82,7 +82,7 @@ async function archive(path,bytes) {
   if(old){check(old.equals(bytes),'content-addressed archive integrity failure');return;}
   await atomicWrite(path,bytes);
 }
-function fingerprint(context) {
+export function fingerprint(context) {
   // Include the exact reviewed comparison, source, and parser configuration.
   return sha256(jsonBytes({parserVersion:'1',profile:context.profile,scope:context.scope,source:context.source,expected:context.expected}));
 }
@@ -90,10 +90,12 @@ async function previousAt(dir,context,kind) {
   const data=await readMaybe(join(dir,'last.json'));
   if(!data)return null;
   const p=JSON.parse(data.toString('utf8'));
-  check(p.schema==='holiday-intelligence-capture-v1'&&p.profileId===context.profile.id&&p.sourceUrl===context.source.url&&p.inputKind===kind&&hashPattern.test(p.sha256)&&hashPattern.test(p.reportSha256),'invalid cached capture');
+  check(p.schema==='holiday-intelligence-capture-v1'&&p.profileId===context.profile.id&&typeof p.sourceUrl==='string'&&p.sourceUrl.length>0&&p.inputKind===kind&&hashPattern.test(p.sha256)&&hashPattern.test(p.reportSha256)&&hashPattern.test(p.configSha256),'invalid cached capture');
   const body=await readFile(join(dir,'raw',p.sha256+'.bin'));
   const report=await readFile(join(dir,'reports',p.reportSha256+'.json'));
-  check(body.length<=MAX_BYTES&&sha256(body)===p.sha256&&sha256(report)===p.reportSha256,'cached capture integrity failure');
+  check(body.length>0&&body.length<=MAX_BYTES&&body.length===p.bytes&&sha256(body)===p.sha256&&sha256(report)===p.reportSha256,'cached capture integrity failure');
+  const stored=JSON.parse(report.toString('utf8'));
+  check(stored.profileId===p.profileId&&stored.sourceUrl===p.sourceUrl&&stored.inputKind===kind&&stored.snapshotSha256===p.sha256&&stored.configSha256===p.configSha256,'cached capture provenance mismatch');
   return {...p,body};
 }
 
@@ -110,9 +112,11 @@ export async function capture(context,cacheRoot,{kind,body,requestJson=downloadJ
   try {
     const previous=await previousAt(dir,context,kind);
     const configSha256=fingerprint(context);
+    const sourceChanged=previous?previous.sourceUrl!==context.source.url:null;
+    const configChanged=previous?previous.configSha256!==configSha256:null;
     let etag=null,lastModified=null,notModified=false;
     if(kind==='live-http'){
-      const conditional=previous?.configSha256===configSha256?previous:null;
+      const conditional=previous&&sourceChanged===false&&configChanged===false?previous:null;
       const response=await requestJson(context,conditional);
       if(response.status===304){check(conditional&&(safeHeader(conditional.etag)||safeHeader(conditional.lastModified)),'unexpected 304 without conditional capture');body=conditional.body;notModified=true;}
       else {check(response.status===200&&Buffer.isBuffer(response.body),'invalid download result');body=response.body;}
@@ -128,8 +132,9 @@ export async function capture(context,cacheRoot,{kind,body,requestJson=downloadJ
     const reportBytes=jsonBytes(output),reportSha256=sha256(reportBytes);
     await archive(join(dir,'reports',reportSha256+'.json'),reportBytes);
     const checkedAt=now();
-    const changed=previous?previous.sha256!==hash:null;
-    const meta={schema:'holiday-intelligence-capture-v1',profileId:context.profile.id,sourceUrl:context.source.url,inputKind:kind,sha256:hash,reportSha256,configSha256,bytes:body.length,etag,lastModified,checkedAt,lastContentChangeAt:changed===false?previous.lastContentChangeAt:checkedAt,changed,notModified,verification:'diagnostic-only'};
+    // A new endpoint has no same-source content baseline; never inherit its validators or change clock.
+    const changed=previous&&sourceChanged===false?previous.sha256!==hash:null;
+    const meta={schema:'holiday-intelligence-capture-v1',profileId:context.profile.id,sourceUrl:context.source.url,inputKind:kind,sha256:hash,reportSha256,configSha256,bytes:body.length,etag,lastModified,checkedAt,lastContentChangeAt:changed===false?previous.lastContentChangeAt:checkedAt,changed,sourceChanged,configChanged,notModified,verification:'diagnostic-only'};
     await atomicWrite(join(dir,'last.json'),jsonBytes(meta));
     return {meta,report:output};
   }finally{await rm(lock,{recursive:true,force:true});}

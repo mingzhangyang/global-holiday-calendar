@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { buildCatalog, validateRegistry, resolveProfile, registerCandidate, discoverForScope } from './registry.mjs';
 import { capture, sha256 } from './collector.mjs';
-import { parseInput, reconcile } from './pipeline.mjs';
+import { assertPartitionDrift, verifyLive } from './verification.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const cache=join(root,'.cache','intelligence');
@@ -59,44 +59,12 @@ async function replay(){
     assert.equal(second.meta.changed,false);assert.equal(first.meta.reportSha256,second.meta.reportSha256);
     assert.equal(first.meta.sha256,sha256(body));assert.deepEqual(first.report,second.report);
     assert.equal(first.report.disposition,'diagnostic-only');
-    if(c.profile.parser.partitionField){
-      const broken=JSON.parse(body.toString('utf8'));
-      broken[c.profile.parser.rowsPath[0]][c.profile.parser.partitionField]='incorrect-partition';
-      assert.throws(()=>parseInput(JSON.stringify(broken),c),/partition identity drift/);
-    }
+    assertPartitionDrift(body.toString('utf8'),c);
     results.push({id:f.profile,counts:first.report.counts,snapshotSha256:first.meta.sha256,reportSha256:first.meta.reportSha256,replayIdentical:true});
   }
   const result={schema:'holiday-intelligence-replay-acceptance-v1',inputKind:'source-projection',catalog:summary,registryChecks:'passed',results};
   await mkdir(cache,{recursive:true});
   await writeFile(join(cache,'replay-acceptance.json'),JSON.stringify(result,null,2)+'\n');
-  console.log(JSON.stringify(result,null,2));
-}
-async function verifyLive(id){
-  const c=context(id);assert.equal(c.profile.mode,'live-json');
-  const dir=join(cache,'live-http',id);
-  const meta=await json(join(dir,'last.json'));
-  assert.equal(meta.inputKind,'live-http');assert.equal(meta.profileId,id);assert.equal(meta.sourceUrl,c.source.url);
-  assert.match(meta.sha256,/^[a-f0-9]{64}$/);assert.match(meta.reportSha256,/^[a-f0-9]{64}$/);
-  const body=await readFile(join(dir,'raw',meta.sha256+'.bin'));
-  const reportBytes=await readFile(join(dir,'reports',meta.reportSha256+'.json'));
-  assert.equal(body.length,meta.bytes);assert.equal(sha256(body),meta.sha256);assert.equal(sha256(reportBytes),meta.reportSha256);
-  const text=new TextDecoder('utf-8',{fatal:true}).decode(body);
-  const stored=JSON.parse(reportBytes.toString('utf8'));
-  const {inputKind,sourceUrl,snapshotSha256,configSha256,parserVersion,...storedReport}=stored;
-  assert.equal(inputKind,'live-http');assert.equal(sourceUrl,c.source.url);assert.equal(snapshotSha256,meta.sha256);
-  assert.equal(configSha256,meta.configSha256);assert.equal(parserVersion,'1');
-  assert.deepEqual(storedReport,reconcile(parseInput(text,c),c));
-  // Independently traverse the selected partition and compare original fields.
-  const p=c.profile.parser;
-  let partition=JSON.parse(text);
-  for(const k of p.rowsPath.slice(0,-1)){assert.ok(Object.hasOwn(partition,k));partition=partition[k];}
-  if(p.partitionField)assert.equal(partition[p.partitionField],p.partitionValue);
-  const items=partition[p.rowsPath.at(-1)];assert.ok(Array.isArray(items));
-  const selected=items.filter(e=>e[p.dateField].startsWith(String(c.scope.year)+'-'));
-  const normalized=parseInput(text,c);
-  assert.deepEqual(normalized.map(e=>[e.date,e.sourceName,e.note]),selected.map(e=>[e[p.dateField],e[p.nameField].trim(),e[p.notesField].trim()]));
-  const result={schema:'holiday-intelligence-live-acceptance-v1',profileId:id,sourceUrl:c.source.url,inputKind:'live-http',checkedAt:meta.checkedAt,bytes:body.length,snapshotSha256:meta.sha256,reportSha256:meta.reportSha256,etag:meta.etag,lastModified:meta.lastModified,notModified:meta.notModified,partitionRows:items.length,selectedRows:selected.length,counts:stored.counts,independentBodyHash:true,independentPartitionCheck:true,offlineReplayIdentical:true,disposition:'diagnostic-only',attribution:'Contains public sector information licensed under the Open Government Licence v3.0 (GOV.UK Bank Holidays API).'};
-  await writeFile(join(dir,'verification.json'),JSON.stringify(result,null,2)+'\n');
   console.log(JSON.stringify(result,null,2));
 }
 const args=process.argv.slice(2);
@@ -106,6 +74,6 @@ else if(args.length===2&&args[0]==='live'){
   const c=context(args[1]);assert.equal(c.profile.mode,'live-json');
   const result=await capture(c,cache,{kind:'live-http'});
   console.log(JSON.stringify(result.meta,null,2));
-  await verifyLive(args[1]);
-}else if(args.length===2&&args[0]==='verify-live')await verifyLive(args[1]);
+  console.log(JSON.stringify(await verifyLive(c,cache),null,2));
+}else if(args.length===2&&args[0]==='verify-live')console.log(JSON.stringify(await verifyLive(context(args[1]),cache),null,2));
 else throw Error('usage: node dataset/intelligence/run.mjs catalog | replay | live PROFILE | verify-live PROFILE');
