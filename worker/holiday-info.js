@@ -8,6 +8,7 @@
 // The model is only called for a holiday that already exists in the dataset.
 // The prompt is built from that record's name, not from the raw request body.
 
+import { fromMarkdown } from 'mdast-util-from-markdown';
 import { getCountryCode, getCountryName, isValidCountryCode } from './countries.js';
 import { getCountryHolidayData, matchesHolidayName, parseYear } from './holidays.js';
 
@@ -58,8 +59,11 @@ class ProviderFailure extends Error {
 
 // Check the actual byte count even for requests without Content-Length.
 // A bounded stream also prevents unexpectedly large provider responses from
-// being buffered by response.json(). Never include body contents in errors.
-async function readBoundedJson(message, maxBytes) {
+// being buffered by response.json(). With `timeoutMs`, the whole read is also
+// bounded in time: a body that stalls mid-stream is cancelled and
+// DeadlineExceeded is thrown. Never include body contents in errors.
+async function readBoundedJson(message, maxBytes, timeoutMs = Infinity) {
+  const until = Date.now() + timeoutMs;
   if (Number(message.headers.get('Content-Length')) > maxBytes) {
     if (message.body) void message.body.cancel().catch(() => {});
     throw new BodyTooLarge();
@@ -71,7 +75,7 @@ async function readBoundedJson(message, maxBytes) {
   let text = '';
   try {
     while (true) {
-      const { done, value } = await reader.read();
+      const { done, value } = await (Number.isFinite(timeoutMs) ? withTimeout(reader.read(), until - Date.now()) : reader.read());
       if (done) break;
       size += value.byteLength;
       if (size > maxBytes) throw new BodyTooLarge();
@@ -131,8 +135,12 @@ function stripReasoning(text) {
 // - no tables, block quotes, code, links, images, URLs or HTML anywhere.
 // Supported near misses are normalized: "1. **Title**" / "### Title:" style
 // headings become "## Title", and "*", "•", "1." or "1)" list markers become
-// "- ". Anything else is rejected and never cached or served.
-const LIST_ITEM = /^\s*(?:[-*•]|\d+[.)])\s+(\S.*)$/;
+// "- ". The normalized text is then parsed with the same CommonMark parser
+// the browser renders it with (react-markdown, no GFM) and its syntax tree
+// must match an allowlist (see matchesFormatTree), so constructs a line scan
+// cannot see (Setext headings, indented code, nested quotes, autolinks...)
+// are rejected too. Anything else is never cached or served.
+const LIST_ITEM = /^(\s*)(?:[-*•]|\d+[.)])\s+(\S.*)$/;
 const CUSTOMS_ITEMS = { min: 3, max: 5 };
 const PROHIBITED = [
   /^\s*\|.*\|\s*$/, // table row
@@ -180,7 +188,8 @@ export function normalizeBackgroundFormat(text, language) {
       continue;
     }
     const item = LIST_ITEM.exec(line);
-    (sections.length ? sections[sections.length - 1] : lead).push(item ? `- ${item[1].trim()}` : line);
+    // Indentation is kept, so a nested list stays nested and is rejected.
+    (sections.length ? sections[sections.length - 1] : lead).push(item ? `${item[1]}- ${item[2].trim()}` : line);
   }
   const body = lines => lines.join('\n').trim();
   if (sections.length !== titles.length || !body(lead) || sections.some(lines => !body(lines))) return null;
@@ -188,7 +197,56 @@ export function normalizeBackgroundFormat(text, language) {
   if (customs.some(line => !line.startsWith('- ')) ||
       customs.length < CUSTOMS_ITEMS.min || customs.length > CUSTOMS_ITEMS.max) return null;
   sections[2] = customs;
-  return [body(lead), ...titles.map((title, i) => `## ${title}\n\n${body(sections[i])}`)].join('\n\n');
+  const normalized = [body(lead), ...titles.map((title, i) => `## ${title}\n\n${body(sections[i])}`)].join('\n\n');
+  return matchesFormatTree(normalized, titles) ? normalized : null;
+}
+
+// Allowlist over the CommonMark syntax tree of the normalized text:
+//   root      = paragraph+ (heading section)×4
+//   heading   = depth 2, plain text, the expected localized title
+//   section   = paragraph+, except customs = one unordered list of 3-5
+//               items, each item exactly one paragraph
+//   paragraph = inline only: text, strong, emphasis, hard break
+// Everything else (other headings, code, quotes, HTML, links, images,
+// thematic breaks, definitions, nested lists...) fails.
+const INLINE_TYPES = new Set(['text', 'strong', 'emphasis', 'break']);
+
+function inlineOnly(nodes) {
+  return nodes.every(node => INLINE_TYPES.has(node.type) && (!node.children || inlineOnly(node.children)));
+}
+
+const isParagraph = node => node.type === 'paragraph' && inlineOnly(node.children);
+
+function matchesFormatTree(markdown, titles) {
+  let tree;
+  try {
+    tree = fromMarkdown(markdown);
+  } catch {
+    return false;
+  }
+  const nodes = tree.children;
+  let i = 0;
+  const leadStart = i;
+  while (i < nodes.length && isParagraph(nodes[i])) i++;
+  if (i === leadStart) return false;
+  for (const [index, title] of titles.entries()) {
+    const heading = nodes[i++];
+    if (heading?.type !== 'heading' || heading.depth !== 2 || heading.children.length !== 1 ||
+        heading.children[0].type !== 'text' || heading.children[0].value !== title) return false;
+    if (index === 2) {
+      const list = nodes[i++];
+      if (list?.type !== 'list' || list.ordered ||
+          list.children.length < CUSTOMS_ITEMS.min || list.children.length > CUSTOMS_ITEMS.max ||
+          !list.children.every(item => item.checked == null && item.children.length === 1 && isParagraph(item.children[0]))) {
+        return false;
+      }
+    } else {
+      const start = i;
+      while (i < nodes.length && isParagraph(nodes[i])) i++;
+      if (i === start) return false;
+    }
+  }
+  return i === nodes.length;
 }
 
 // Accepts both output shapes: OpenAI-style { choices } and native { response }.
@@ -596,7 +654,7 @@ export async function handleHolidayInfo(request, env, ctx) {
 
   let holiday, country, countryCode, date, language;
   try {
-    const body = await readBoundedJson(request, MAX_REQUEST_BYTES);
+    const body = await readBoundedJson(request, MAX_REQUEST_BYTES, left());
     if (!body || typeof body !== 'object' || Array.isArray(body)) throw new Error('invalid object');
     holiday = typeof body.holiday === 'string' ? body.holiday.trim() : '';
     country = typeof body.country === 'string' ? body.country.trim() : '';
@@ -609,6 +667,7 @@ export async function handleHolidayInfo(request, env, ctx) {
       throw new Error('invalid fields');
     }
   } catch (error) {
+    if (error instanceof DeadlineExceeded) return errorResponse('Request timeout.', 408);
     return error instanceof BodyTooLarge
       ? errorResponse('Request body is too large.', 413)
       : errorResponse('Invalid request.', 400);

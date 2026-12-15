@@ -172,6 +172,13 @@ describe('format validation', () => {
     expect(normalizeBackgroundFormat(valid, 'en')).toBe(valid);
   });
 
+  it('accepts emphasis, bold and hard breaks inside paragraphs and list items', () => {
+    const rich = valid.replace('Meaning.', 'A *key* and **central** idea,\\\nacross two lines.').replace('- First custom.', '- **Lanterns** are lit.');
+    expect(normalizeBackgroundFormat(rich, 'en')).toBe(rich);
+    // Trailing-space hard breaks are trimmed to soft breaks.
+    expect(normalizeBackgroundFormat(valid.replace('Meaning.', 'Two  \nlines.'), 'en')).toBe(valid.replace('Meaning.', 'Two\nlines.'));
+  });
+
   it('accepts five customs and normalizes numbered ones', () => {
     const five = valid.replace('- Third custom.', '- Third custom.\n- Fourth custom.\n- Fifth custom.');
     expect(normalizeBackgroundFormat(five, 'en')).toBe(five);
@@ -210,6 +217,16 @@ describe('format validation', () => {
     ['a bare URL', valid.replace('Meaning.', 'See https://example.com for more.')],
     ['an image', valid.replace('Meaning.', '![alt](x.png)')],
     ['HTML', valid.replace('Meaning.', 'Line<br>break.')],
+    // CommonMark constructs a line scan cannot see; react-markdown renders them.
+    ['a Setext heading', valid.replace('Meaning.', 'Meaning.\n\nLegends\n-------\n\nMore.')],
+    ['a Setext level-1 heading', valid.replace('Meaning.', 'Legends\n=======')],
+    ['an indented code block', valid.replace('Meaning.', 'Meaning.\n\n    code()')],
+    ['a quote inside a customs item', valid.replace('- First custom.', '- > quoted')],
+    ['a nested list in the customs', valid.replace('- First custom.', '- First custom.\n  - nested')],
+    ['an autolink', valid.replace('Meaning.', 'See <mailto:a@b.c>.')],
+    ['a thematic break', valid.replace('Meaning.', 'Meaning.\n\n***')],
+    ['a link reference definition', valid.replace('Meaning.', 'Meaning.\n\n[ref]: /x')],
+    ['a list outside the customs', valid.replace('Meaning.', '- not here')],
     ['empty text', ''],
     ['no text', null]
   ])('rejects %s', (_name, text) => {
@@ -477,7 +494,12 @@ describe('H3 AI security regression', () => {
     // Marker reads stall (treated as not set after 1s); marker writes stall
     // (they run after the response).
     const match = cache.match;
-    cache.match = vi.fn(request => /ai-cooldown|ai-quota/.test(request.url) ? new Promise(() => {}) : match(request));
+    let markerReads = 0;
+    cache.match = vi.fn(request => {
+      if (!/ai-cooldown|ai-quota/.test(request.url)) return match(request);
+      markerReads += 1;
+      return new Promise(() => {});
+    });
     const put = cache.put;
     cache.put = vi.fn((request, response) => /ai-cooldown|ai-quota/.test(request.url) ? new Promise(() => {}) : put(request, response));
     const ai = makeAi(async model => {
@@ -489,17 +511,51 @@ describe('H3 AI security regression', () => {
     let done = false;
     const pending = handleHolidayInfo(makeRequest(), envWith({ AI: ai }), { waitUntil: task => background.push(task) })
       .finally(() => { done = true; });
-    // Small fake-time steps, letting real async work settle between them.
-    while (!done && Date.now() - started < 10000) {
-      for (let tick = 0; tick < 20; tick++) await new Promise(resolve => globalThis.setImmediate(resolve));
-      await vi.advanceTimersByTimeAsync(50);
+    // Advance fake time only while a stalled marker read is pending: 1s each.
+    let advancedFor = 0;
+    while (!done) {
+      await until(() => done || markerReads > advancedFor);
+      if (done) break;
+      advancedFor += 1;
+      await vi.advanceTimersByTimeAsync(1000);
     }
     expect(await (await pending).json()).toEqual({ background: aiText('fallback') });
     // Three stalled marker reads (quota, primary and fallback cooldown) cost
-    // at most 1s each; the stalled cooldown write was handed to waitUntil,
-    // not awaited.
-    expect(Date.now() - started).toBeLessThanOrEqual(3500);
+    // 1s each and nothing else waits; the stalled cooldown write was handed
+    // to waitUntil, not awaited.
+    expect(markerReads).toBe(3);
+    expect(Date.now() - started).toBe(3000);
     expect(background.length).toBe(2); // cooldown marker, then KV/edge writes
+  });
+
+  it('cancels a request body that stalls mid-stream and answers 408 by the deadline, with no lookups', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    let cancelled = false;
+    let pulled = false;
+    const body = new ReadableStream({
+      start(controller) { controller.enqueue(new TextEncoder().encode('{"holiday":"Diwali (Deep')); },
+      pull() { pulled = true; return new Promise(() => {}); }, // never sends the rest
+      cancel() { cancelled = true; }
+    });
+    const kv = makeKv();
+    const env = envWith({ HOLIDAY_INFO_KV: kv });
+    const started = Date.now();
+    let done = false;
+    const pending = handleHolidayInfo(new Request('https://example.com/api/holiday-info', { method: 'POST', body, duplex: 'half' }), env)
+      .finally(() => { done = true; });
+    await until(() => pulled);
+    await vi.advanceTimersByTimeAsync(29999);
+    expect(done).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    await until(() => done);
+    const response = await pending;
+    expect(response.status).toBe(408);
+    expect(await response.json()).toEqual({ error: 'Request timeout.' });
+    expect(Date.now() - started).toBe(30000);
+    await until(() => cancelled);
+    expect(env.ASSETS.fetch).not.toHaveBeenCalled();
+    expect(kv.get).not.toHaveBeenCalled();
+    expect(env.AI.run).not.toHaveBeenCalled();
   });
 
   it('fails within the total deadline when both models stall', async () => {
@@ -611,6 +667,17 @@ describe('durable KV store', () => {
     expect((await handleHolidayInfo(makeRequest(), second)).status).toBe(502);
     expect(failing.run).toHaveBeenCalledTimes(1);
     expect(junk.put).not.toHaveBeenCalled();
+  });
+
+  it('treats a stored value with a construct only the parser sees as a miss', async () => {
+    const kv = makeKv();
+    const env = envWith({ HOLIDAY_INFO_KV: kv });
+    await handleHolidayInfo(makeRequest(), env);
+    const [key] = kv.put.mock.calls[0];
+    kv.entries.set(key, JSON.stringify({ background: aiText('background').replace('Meaning.', 'Meaning.\n\n    code()') }));
+    cache = installMemoryCache();
+    expect(await (await handleHolidayInfo(makeRequest(), env)).json()).toEqual({ background: aiText('background') });
+    expect(env.AI.run).toHaveBeenCalledTimes(2);
   });
 
   it('treats a stored value in the wrong format as a miss and overwrites it', async () => {
