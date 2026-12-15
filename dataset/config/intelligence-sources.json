@@ -84,6 +84,21 @@
           "reason": "Conservative file-specific retention decision; original bytes are temporary runner evidence only."
         }
       }
+    },
+    {
+      "id": "es-pv-2026-open-data-xlsx",
+      "url": "https://opendata.euskadi.eus/contenidos/ds_eventos/calendario_laboral_2026/opendata/calendario_laboral_2026.xlsx",
+      "authority": "Basque Government, Department of Economy, Labour and Employment",
+      "document": "Calendario laboral de Euskadi para el 2026 — open data XLSX",
+      "format": "xlsx",
+      "path": "ES/PV",
+      "basis": "mixed-regional-local-labor",
+      "years": [
+        2026
+      ],
+      "status": "pending",
+      "discovery": "Official catalog https://opendata.euskadi.eus/catalogo/-/calendario-laboral-de-euskadi-para-el-2026/ links a 41 KB XLSX covering the autonomous community, historical territories and municipalities. No exact reviewed comparison scope or mapped worksheet.",
+      "limitations": "Structural-inspection approval withdrawn on 2026-12-15: same-origin https://opendata.euskadi.eus/robots.txt is served as text/html and contains a percent-encoded Disallow rule, so the strict robots preflight fails closed (response-media-html; unsupported-policy even if the media type were accepted). No acquisition, structure inspection, retention or publication until a separately reviewed access-policy decision."
     }
   ],
   "profiles": [

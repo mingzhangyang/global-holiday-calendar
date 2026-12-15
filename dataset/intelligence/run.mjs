@@ -8,6 +8,8 @@ import { capture } from './collector.mjs';
 import { verifyLive } from './verification.mjs';
 import { replayFixtures } from './replay.mjs';
 import { archiveDirectory, archiveCapture, verifyArchive, pilotSourceRetention, archiveFailure, verifyFailure } from './evidence-archive.mjs';
+import { auditArchive, copyArchive, newArchiveTarget } from './archive-operations.mjs';
+import { probeWorkbookCandidate } from './xlsx-probe.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const cache=join(root,'.cache','intelligence');
@@ -53,11 +55,25 @@ async function replay(){
   await writeFile(join(cache,'replay-acceptance.json'),JSON.stringify(result,null,2)+'\n');
   console.log(JSON.stringify(result,null,2));
 }
+const operations={contextFor:context,verifySuccess:verifyArchive,verifyFailure};
 const args=process.argv.slice(2);
 if(args.length===1&&args[0]==='catalog'){registryChecks();console.log(JSON.stringify(summary,null,2));}
 else if(args.length===1&&args[0]==='replay')await replay();
 else if(args.length===3&&args[0]==='pilot-retention')console.log(JSON.stringify(pilotSourceRetention(context(args[1]),args[2]),null,2));
-else if(args.length===2&&args[0]==='live'){
+else if(args.length===2&&args[0]==='probe-xlsx'){
+  const source=config.candidates.find(c=>c.id===args[1]);
+  assert.ok(source,'unknown candidate');
+  const result=await probeWorkbookCandidate(source);
+  console.log(JSON.stringify(result,null,2));
+  if(result.status!=='inspected')process.exitCode=1;
+}else if(args.length===2&&args[0]==='audit-archive'){
+  const result=await auditArchive(await archiveDirectory(args[1],root,{create:false}),operations);
+  console.log(JSON.stringify(result,null,2));
+  if(!result.ok)process.exitCode=1;
+}else if((args.length===3&&args[0]==='backup-archive')||(args.length===4&&args[0]==='restore-archive')){
+  const source=await archiveDirectory(args[1],root,{create:false}),target=await newArchiveTarget(args[2],root);
+  console.log(JSON.stringify(await copyArchive(source,target,operations,{expectedManifest:args[0]==='restore-archive'?args[3]:null}),null,2));
+}else if(args.length===2&&args[0]==='live'){
   const c=context(args[1]);assert.ok(liveFormat(c.profile),'live profile required');
   try{
     const result=await capture(c,cache,{kind:'live-http'});
@@ -79,4 +95,4 @@ else if(args.length===3&&args[0]==='archive'){
 }else if(args.length===4&&['verify-archive','replay-archive'].includes(args[0])){
   const c=context(args[1]);assert.ok(liveFormat(c.profile),'live profile required');
   console.log(JSON.stringify(await verifyArchive(c,await archiveDirectory(args[2],root),args[3],{replay:args[0]==='replay-archive'}),null,2));
-}else throw Error('usage: node dataset/intelligence/run.mjs catalog | replay | pilot-retention PROFILE EXPECTED_MODE | live PROFILE | verify-live PROFILE | archive PROFILE ABSOLUTE_DIRECTORY | verify-archive PROFILE ABSOLUTE_DIRECTORY RECEIPT_SHA256 | replay-archive PROFILE ABSOLUTE_DIRECTORY RECEIPT_SHA256 | archive-failure PROFILE ABSOLUTE_DIRECTORY RECEIPT_SHA256 | verify-failure PROFILE ABSOLUTE_DIRECTORY RECEIPT_SHA256');
+}else throw Error('usage: node dataset/intelligence/run.mjs catalog | replay | pilot-retention PROFILE EXPECTED_MODE | live PROFILE | verify-live PROFILE | archive PROFILE ABSOLUTE_DIRECTORY | verify-archive PROFILE ABSOLUTE_DIRECTORY RECEIPT_SHA256 | replay-archive PROFILE ABSOLUTE_DIRECTORY RECEIPT_SHA256 | archive-failure PROFILE ABSOLUTE_DIRECTORY RECEIPT_SHA256 | verify-failure PROFILE ABSOLUTE_DIRECTORY RECEIPT_SHA256 | audit-archive ABSOLUTE_DIRECTORY | backup-archive SOURCE NEW_DESTINATION | restore-archive BACKUP NEW_DESTINATION MANIFEST_SHA256 | probe-xlsx CANDIDATE');

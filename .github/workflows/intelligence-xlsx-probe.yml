@@ -1,0 +1,41 @@
+name: Holiday intelligence XLSX structure probe
+
+# Manual only: no candidate currently holds a structural-inspection approval
+# (the Euskadi workbook was withdrawn after its robots preflight failed closed).
+on:
+  workflow_dispatch:
+    inputs:
+      candidate:
+        description: Approved inspection-only XLSX candidate ID
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  structure-only:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Reviewed structure-only acquisition
+        env:
+          CANDIDATE: ${{ inputs.candidate }}
+        run: |
+          python3 --version
+          node dataset/intelligence/run.mjs probe-xlsx "$CANDIDATE" > "$RUNNER_TEMP/xlsx-probe.json" || { cat "$RUNNER_TEMP/xlsx-probe.json"; exit 1; }
+          cat "$RUNNER_TEMP/xlsx-probe.json"
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('dataset/config/intelligence-sources.json') != ''
+        with:
+          name: xlsx-structure-only-probe
+          path: ${{ runner.temp }}/xlsx-probe.json
+          if-no-files-found: warn
+          retention-days: 14

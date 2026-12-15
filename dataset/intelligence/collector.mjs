@@ -10,6 +10,7 @@ import { retryTransient, detectDrift } from './acquisition-policy.mjs';
 import { liveFormat } from './registry.mjs';
 import { robotsDecision } from './robots.mjs';
 import { makeFailureReceipt } from './failure-receipt.mjs';
+import { readResponseBody, responseHeaderFailure } from './response-diagnostics.mjs';
 
 export const MAX_BYTES = 2_000_000;
 export const PARSER_VERSION = '6';
@@ -69,19 +70,16 @@ async function download(url,mediaType,previous=null,{robots=false}={}){
     const req=request(url,{method:'GET',headers,agent:false,family:4,signal,maxHeaderSize:16_384,
       lookup:(_host,opts,cb)=>opts.all?cb(null,[{address:ip,family:4}]):cb(null,ip,4)},res=>{
       const result={status:res.statusCode,etag:safeHeader(res.headers.etag),lastModified:safeHeader(res.headers['last-modified'])};
-      const responseError=message=>Object.assign(new Error(message),robots?{httpStatus:res.statusCode}:{});
-      res.on('error',reject);
+      const responseError=(message,responseFailure)=>Object.assign(new Error(message),robots?{httpStatus:res.statusCode,responseFailure}:{});
+      res.on('error',error=>reject(robots?responseError('response stream error','response-stream-error'):error));
       if(robots&&[404,410].includes(res.statusCode)){res.destroy();resolve({...result,body:null});return;}
       if (res.statusCode===304&&!robots) { res.destroy(); resolve({...result,body:null}); return; }
       if (res.statusCode!==200) { res.destroy(); reject(httpResponseError(res.statusCode,res.headers)); return; }
-      const media=String(res.headers['content-type']??'').split(';')[0].trim().toLowerCase();
-      if (media!==mediaType||(res.headers['content-encoding']&&res.headers['content-encoding']!=='identity')||Number(res.headers['content-length'])>MAX_BYTES) {
-        res.destroy(); reject(responseError('unsupported or oversized response')); return;
+      const headerFailure=responseHeaderFailure(res.headers,mediaType,MAX_BYTES);
+      if (headerFailure) {
+        res.destroy(); reject(responseError('unsupported or oversized response',headerFailure)); return;
       }
-      const chunks=[];let size=0;
-      res.on('data',chunk=>{size+=chunk.length;if(size>MAX_BYTES){res.destroy();reject(responseError('response byte limit'));}else chunks.push(chunk);});
-      res.on('end',()=>{if(!res.complete)reject(responseError('incomplete response'));else resolve({...result,body:Buffer.concat(chunks)});});
-      res.on('aborted',()=>reject(responseError('incomplete response')));
+      readResponseBody(res,MAX_BYTES,responseError,body=>resolve({...result,body}),reject);
     });
     req.on('error',reject);req.end();
   });
@@ -93,11 +91,13 @@ export async function downloadJson(context,previous=null,transport=download){
   const url=liveUrl(context),format=liveFormat(context.profile);
   let robotsPolicy=null;
   if(format!=='json'){
-    let status=null,digest=null,reason='policy-unavailable';
+    let status=null,digest=null,reason='policy-unavailable',transportFailed=false;
     try{
       const robotsUrl=new URL('/robots.txt',url);
       check(context.source.review.robotsEvidence===robotsUrl.href,'robots evidence must match source origin');
+      transportFailed=true;
       const policy=await transport(robotsUrl,'text/plain',null,{robots:true});
+      transportFailed=false;
       status=policy.status;
       if(policy.status===200){
         reason='unsupported-policy';
@@ -114,6 +114,9 @@ export async function downloadJson(context,previous=null,transport=download){
     }catch(error){
       if(error&&typeof error==='object'){
         error.acquisitionStage='robots';
+        // Extra bounded diagnostic for structure probes; the failure receipt
+        // reason vocabulary and access decision remain unchanged.
+        error.robotsTransportFailed=transportFailed;
         if(Number.isInteger(status)&&status>=100&&status<=599)error.httpStatus=status;
         error.robotsPolicy={sha256:digest,decision:reason==='path-denied'?'denied':'unverifiable',reason};
       }
@@ -157,6 +160,7 @@ async function previousAt(dir,context,kind) {
 export async function capture(context,cacheRoot,{kind,body,requestJson=downloadJson,now=()=>new Date().toISOString()}={}) {
   check(idPattern.test(context.profile.id),'invalid profile ID');
   check(kind==='live-http'||kind==='source-projection','invalid capture kind');
+  check(context.source.review?.inspectionOnly!==true,'inspection-only source cannot enter capture');
   if(kind==='live-http'){liveUrl(context);check(body===undefined,'live bytes must come from request');}
   else check(Buffer.isBuffer(body),'replay bytes required');
   const dir=join(cacheRoot,kind,context.profile.id);
