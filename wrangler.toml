@@ -38,7 +38,7 @@ binding = "AI"
 # (edge cache only).
 [[kv_namespaces]]
 binding = "HOLIDAY_INFO_KV"
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
+id = "31a229543ae64b02a8bf7e941ebfdab4"
 
 # Per-IP and aggregate provider-attempt limit for /api/holiday-info.
 # Cache API also provides a soft per-location daily counter and short
