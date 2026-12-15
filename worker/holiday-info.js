@@ -1,7 +1,9 @@
 // Holiday info (AI) handler
-// Provider priority: Gemini (gemini-3.5-flash-lite) → BigModel (glm-4.7-flash).
-// Override either model with the corresponding Worker environment variable
-// when a provider changes its model catalog.
+// Runs on Cloudflare Workers AI through the `AI` binding (wrangler.toml), so
+// no third-party API key, outbound fetch or token signing is involved.
+// Model priority: GLM-4.7-Flash → Llama 3.3 70B. Override either with the
+// WORKERS_AI_MODEL / WORKERS_AI_FALLBACK_MODEL Worker variables when the
+// Workers AI catalog changes (https://developers.cloudflare.com/workers-ai/models/).
 //
 // The model is only called for a holiday that already exists in the dataset.
 // The prompt is built from that record's name, not from the raw request body.
@@ -9,23 +11,28 @@
 import { getCountryCode, getCountryName, isValidCountryCode } from './countries.js';
 import { getCountryHolidayData, matchesHolidayName, parseYear } from './holidays.js';
 
-const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
-const DEFAULT_ZHIPU_MODEL = 'glm-4.7-flash';
+// Multilingual (100+ languages), cheapest output tokens in the catalog, and
+// OpenAI-style output with finish_reason, so truncation is detectable.
+const DEFAULT_MODEL = '@cf/zai-org/glm-4.7-flash';
+// Non-reasoning fallback with the native { response, usage } output.
+const DEFAULT_FALLBACK_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 const MAX_REQUEST_BYTES = 4096;
 const MAX_PROVIDER_BYTES = 128 * 1024;
 // Headroom above the requested length: a reply cut off by the cap is rejected
 // below, so a cap close to normal answer length fails most requests.
 const MAX_OUTPUT_TOKENS = 4096;
 const MAX_BACKGROUND_LENGTH = 24000;
-const PROVIDER_TIMEOUT_MS = 12000;
+// Per attempt; two attempts stay inside the browser's 35s request deadline.
+const PROVIDER_TIMEOUT_MS = 15000;
 const MAX_PROMPT_REGIONS = 60;
 
 class BodyTooLarge extends Error {}
 class ProviderFailure extends Error {
-  constructor(kind, status = null) {
+  constructor(kind, status = null, code = null) {
     super(kind);
     this.kind = kind;
     this.status = status;
+    this.code = code;
   }
 }
 
@@ -63,134 +70,68 @@ function validBackground(content) {
   return typeof content === 'string' && content.trim().length > 0 && content.length <= MAX_BACKGROUND_LENGTH;
 }
 
-// The deadline covers both response headers and the response body. A single
-// attempt per provider, with no automatic retry or redirected credentials.
-// Workers reject redirect: 'error' with a TypeError before any request is
-// sent, so use 'manual': a 3xx is not ok and fails below without following.
-async function fetchProviderJson(url, options) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), PROVIDER_TIMEOUT_MS);
+// ── Workers AI ────────────────────────────────────────────────────────────────
+
+// GLM and Qwen schemas name the cap max_completion_tokens (max_tokens is
+// deprecated there) and turn reasoning off through the chat template; other
+// text models take max_tokens.
+export function buildModelInputs(model, prompt) {
+  const messages = [{ role: 'user', content: prompt }];
+  return /^@cf\/(?:zai-org|qwen)\//.test(model)
+    ? { messages, max_completion_tokens: MAX_OUTPUT_TOKENS, chat_template_kwargs: { enable_thinking: false } }
+    : { messages, max_tokens: MAX_OUTPUT_TOKENS };
+}
+
+// Workers AI errors carry a numeric code ("3040: Capacity temporarily
+// exceeded", "4006: ... daily free allocation ..."). Only that code is logged.
+function classifyRunError(error) {
+  const message = String(error?.message ?? '');
+  const code = /^\s*(\d{4})\b/.exec(message)?.[1] ?? null;
+  if (/capacity|rate.?limit|too many|allocation|neurons|\b429\b/i.test(message) || code === '3040' || code === '4006') {
+    return new ProviderFailure('http', 429, code);
+  }
+  return new ProviderFailure('provider-error', null, code);
+}
+
+// A model may still wrap reasoning in <think> tags even with thinking off.
+function stripReasoning(text) {
+  return typeof text === 'string' ? text.replace(/^\s*<think>[\s\S]*?<\/think>\s*/, '') : text;
+}
+
+// Accepts both output shapes: OpenAI-style { choices } and native { response }.
+export function extractBackground(result) {
+  const choice = Array.isArray(result?.choices) ? result.choices[0] : null;
+  let content;
+  if (choice) {
+    if (choice.finish_reason === 'content_filter') throw new ProviderFailure('blocked');
+    // A non-empty prefix cut off by the token cap is not a complete background.
+    if (choice.finish_reason === 'length') throw new ProviderFailure('incomplete');
+    content = choice.message?.content;
+  } else if (result && typeof result === 'object' && 'response' in result) {
+    // The native schema has no finish_reason; a reply that used the whole cap
+    // is treated as cut off.
+    if (Number(result.usage?.completion_tokens) >= MAX_OUTPUT_TOKENS) throw new ProviderFailure('incomplete');
+    content = result.response;
+  }
+  content = stripReasoning(content);
+  if (!validBackground(content)) throw new ProviderFailure('invalid-content');
+  return content.trim();
+}
+
+async function runWorkersAi(ai, model, prompt) {
+  let timer;
+  const deadline = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new ProviderFailure('timeout')), PROVIDER_TIMEOUT_MS);
+  });
+  let result;
   try {
-    const response = await fetch(url, { ...options, signal: controller.signal, redirect: 'manual' });
-    if (!response.ok) {
-      if (response.body) void response.body.cancel().catch(() => {});
-      throw new ProviderFailure('http', response.status);
-    }
-    return await readBoundedJson(response, MAX_PROVIDER_BYTES);
+    result = await Promise.race([ai.run(model, buildModelInputs(model, prompt)), deadline]);
   } catch (error) {
-    if (controller.signal.aborted) throw new ProviderFailure('timeout');
-    if (error instanceof ProviderFailure) throw error;
-    throw new ProviderFailure(error instanceof BodyTooLarge ? 'response-too-large' : 'network-or-invalid-response');
+    throw error instanceof ProviderFailure ? error : classifyRunError(error);
   } finally {
     clearTimeout(timer);
   }
-}
-
-// ── Gemini ────────────────────────────────────────────────────────────────────
-
-async function callGemini(apiKey, prompt, model = DEFAULT_GEMINI_MODEL) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-  const normalizedModel = model.toLowerCase();
-  const generationConfig = normalizedModel.startsWith('gemini-3.7')
-    ? { thinkingConfig: { thinkingLevel: 'low' } }
-    : normalizedModel.startsWith('gemini-3.')
-    ? { thinkingConfig: { thinkingLevel: 'minimal' } }
-    : { thinkingConfig: { thinkingBudget: 0 } };
-
-  const data = await fetchProviderJson(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: { ...generationConfig, maxOutputTokens: MAX_OUTPUT_TOKENS },
-    }),
-  });
-
-  if ((data?.promptFeedback?.blockReason && data.promptFeedback.blockReason !== 'BLOCK_REASON_UNSPECIFIED') || ['SAFETY', 'RECITATION', 'BLOCKLIST', 'PROHIBITED_CONTENT', 'SPII'].includes(data?.candidates?.[0]?.finishReason)) {
-    throw new ProviderFailure('blocked');
-  }
-  // A non-empty prefix cut off by the token cap is not a complete background.
-  if (data?.candidates?.[0]?.finishReason === 'MAX_TOKENS') throw new ProviderFailure('incomplete');
-  const parts = data?.candidates?.[0]?.content?.parts;
-  const content = Array.isArray(parts) ? parts.filter(part => !part?.thought && typeof part?.text === 'string').map(part => part.text).join('') : '';
-  if (!validBackground(content)) throw new ProviderFailure('invalid-content');
-  return content;
-}
-
-// ── BigModel (Zhipu) ──────────────────────────────────────────────────────────
-
-function base64url(source) {
-  let encodedSource = btoa(source);
-  return normalizeBase64Url(encodedSource);
-}
-
-function normalizeBase64Url(encodedSource) {
-  encodedSource = encodedSource.replace(/=+$/, '');
-  encodedSource = encodedSource.replace(/\+/g, '-');
-  encodedSource = encodedSource.replace(/\//g, '_');
-  return encodedSource;
-}
-
-function base64urlBytes(source) {
-  return normalizeBase64Url(btoa(String.fromCharCode(...source)));
-}
-
-async function generateZhipuToken(apiKey, expMilliseconds = 300000) {
-  const [id, secret] = apiKey.split('.');
-  if (!id || !secret) {
-    throw new Error('Invalid Zhipu API Key format. Expected "id.secret".');
-  }
-
-  const header = { alg: 'HS256', sign_type: 'SIGN', typ: 'JWT' };
-  const now = Date.now();
-  const payload = { api_key: id, exp: now + expMilliseconds, timestamp: now };
-
-  const encodedHeader = base64url(JSON.stringify(header));
-  const encodedPayload = base64url(JSON.stringify(payload));
-  const signatureData = `${encodedHeader}.${encodedPayload}`;
-
-  const key = await crypto.subtle.importKey(
-    'raw',
-    new TextEncoder().encode(secret),
-    { name: 'HMAC', hash: 'SHA-256' },
-    false,
-    ['sign']
-  );
-
-  const signature = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(signatureData));
-  const encodedSignature = base64urlBytes(new Uint8Array(signature));
-
-  return `${encodedHeader}.${encodedPayload}.${encodedSignature}`;
-}
-
-async function callZhipu(apiKey, prompt, model = DEFAULT_ZHIPU_MODEL) {
-  const authToken = await generateZhipuToken(apiKey);
-
-  const requestBody = {
-    model,
-    messages: [{ role: 'user', content: prompt }],
-    stream: false,
-    max_tokens: MAX_OUTPUT_TOKENS,
-  };
-
-  if (/^glm-(?:4\.7|4\.6|4\.5|5(?:\.|-))/.test(model)) {
-    requestBody.thinking = { type: 'disabled' };
-  }
-
-  const data = await fetchProviderJson('https://open.bigmodel.cn/api/paas/v4/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${authToken}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(requestBody),
-  });
-
-  if (data?.choices?.[0]?.finish_reason === 'content_filter') throw new ProviderFailure('blocked');
-  if (data?.choices?.[0]?.finish_reason === 'length') throw new ProviderFailure('incomplete');
-  const content = data?.choices?.[0]?.message?.content;
-  if (!validBackground(content)) throw new ProviderFailure('invalid-content');
-  return content;
+  return extractBackground(result);
 }
 
 // ── Handler ───────────────────────────────────────────────────────────────────
@@ -266,7 +207,7 @@ function cooldownKey(provider) {
 function cooldownSeconds(failure) {
   if (failure.kind === 'http' && failure.status === 429) return 60;
   if ((failure.kind === 'http' && failure.status >= 500) ||
-      failure.kind === 'timeout' || failure.kind === 'network-or-invalid-response') return 30;
+      failure.kind === 'timeout' || failure.kind === 'provider-error') return 30;
   return 0;
 }
 
@@ -456,18 +397,19 @@ export async function handleHolidayInfo(request, env) {
     return errorResponse('Holiday background is temporarily unavailable.', 503);
   }
 
-  if (!env.GEMINI_API_KEY && !env.ZHIPU_API_KEY) {
+  if (!env.AI || typeof env.AI.run !== 'function') {
+    console.warn(JSON.stringify({ event: 'ai_binding_missing' }));
     return errorResponse('Holiday background is temporarily unavailable.', 503);
   }
   const prompt = buildPrompt(known.holidayName, known.countryName, language, known.year,
     { date: known.date, regions: known.regions });
-  const providers = [
-    { name: 'gemini', key: env.GEMINI_API_KEY, call: callGemini, model: env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL },
-    { name: 'zhipu', key: env.ZHIPU_API_KEY, call: callZhipu, model: env.ZHIPU_MODEL || DEFAULT_ZHIPU_MODEL }
-  ];
+  const primary = env.WORKERS_AI_MODEL || DEFAULT_MODEL;
+  const fallback = env.WORKERS_AI_FALLBACK_MODEL ?? DEFAULT_FALLBACK_MODEL;
+  // An empty fallback variable disables the second attempt.
+  const providers = [...new Set([primary, fallback].filter(Boolean))]
+    .map(model => ({ name: 'workers-ai', model }));
   let retryAfter = Infinity;
   for (const provider of providers) {
-    if (!provider.key) continue;
     const cooling = await remainingCooldown(cache, provider);
     if (cooling > 0) {
       retryAfter = Math.min(retryAfter, cooling);
@@ -477,10 +419,10 @@ export async function handleHolidayInfo(request, env) {
     if (denied) return denied;
     let content;
     try {
-      content = await provider.call(provider.key, prompt, provider.model);
+      content = await runWorkersAi(env.AI, provider.model, prompt);
     } catch (error) {
       const failure = error instanceof ProviderFailure ? error : new ProviderFailure('configuration-or-request');
-      console.warn(JSON.stringify({ event: 'ai_provider_failed', provider: provider.name, kind: failure.kind, status: failure.status }));
+      console.warn(JSON.stringify({ event: 'ai_provider_failed', provider: provider.name, model: provider.model, kind: failure.kind, status: failure.status, code: failure.code }));
       // Do not use a second provider to evade a content/safety rejection.
       if (failure.kind === 'blocked') return errorResponse('Holiday background is temporarily unavailable.', 502);
       await markCooldown(cache, provider, failure);

@@ -8,12 +8,13 @@ const US = shard('US', 2024, [holiday('2024-01-01', 'New Year')], 'United States
 const request = (language = 'en') => new Request('https://example.com/api/holiday-info', {
   method: 'POST', body: JSON.stringify({ holiday: 'New Year', country: 'US', countryCode: 'US', date: '2024-01-01', language })
 });
-const gemini = content => Response.json({ candidates: [{ content: { parts: [{ text: content }] } }] });
-const zhipu = content => Response.json({ choices: [{ message: { content } }] });
+const PRIMARY = '@cf/zai-org/glm-4.7-flash';
+const chat = (content, finish_reason = 'stop') => ({ choices: [{ message: { content }, finish_reason }] });
+const native = response => ({ response, usage: { completion_tokens: 100 } });
+const fail = message => { throw new Error(message); };
 
 // Sequential cache replay, not a model of cross-location atomicity.
-async function withProviders(run) {
-  const originalFetch = globalThis.fetch;
+async function withModels(run) {
   const originalCaches = globalThis.caches;
   const originalNow = Date.now;
   const entries = new Map();
@@ -26,49 +27,49 @@ async function withProviders(run) {
   let now = originalNow();
   Date.now = () => now;
   globalThis.caches = { default: cache };
+  let responder = () => fail('no responder');
   const env = datasetEnv([US], { extra: {
-    GEMINI_API_KEY: 'fake-gemini-key', ZHIPU_API_KEY: 'fake-id.fake-secret',
+    AI: { run: async model => {
+      const which = model === PRIMARY ? 'primary' : 'fallback';
+      calls.push(which);
+      return responder(which);
+    } },
     HOLIDAY_INFO_RATE_LIMITER: { limit: async () => ({ success: true }) }
   } });
-  const install = responder => { globalThis.fetch = async url => {
-    const provider = String(url).includes('googleapis.com') ? 'gemini' : 'zhipu';
-    calls.push(provider);
-    return responder(provider);
-  }; };
+  const install = next => { responder = next; };
   try {
     await run({ env, install, calls, writes, advance: ms => { now += ms; } });
   } finally {
     Date.now = originalNow;
-    globalThis.fetch = originalFetch;
     if (originalCaches === undefined) delete globalThis.caches;
     else globalThis.caches = originalCaches;
   }
 }
 
-test('429 cooldown skips the primary without spending its budget; cached content remains available', async () => {
-  await withProviders(async ({ env, install, calls, writes, advance }) => {
-    install(provider => provider === 'gemini' ? new Response('fake-private-text', { status: 429 }) : zhipu('fallback'));
+test('capacity cooldown skips the primary without spending its budget; cached content remains available', async () => {
+  await withModels(async ({ env, install, calls, writes, advance }) => {
+    install(which => which === 'primary' ? fail('3040: Capacity temporarily exceeded') : native('fallback'));
     assert.equal((await handleHolidayInfo(request(), env)).status, 200);
-    assert.deepEqual(calls, ['gemini', 'zhipu']);
+    assert.deepEqual(calls, ['primary', 'fallback']);
     const cached = await handleHolidayInfo(request(), env);
     assert.equal(cached.headers.get('X-Cache-Hit'), 'true');
     assert.deepEqual(await cached.json(), { background: 'fallback' });
     const next = await handleHolidayInfo(request('fr'), env);
     assert.equal(next.status, 200);
-    assert.deepEqual(calls, ['gemini', 'zhipu', 'zhipu']);
+    assert.deepEqual(calls, ['primary', 'fallback', 'fallback']);
     assert.equal(writes.filter(url => url.includes('/ai-budget')).length, 3);
-    install(provider => provider === 'gemini' ? gemini('recovered') : zhipu('unexpected'));
+    install(which => which === 'primary' ? chat('recovered') : native('unexpected'));
     advance(61000);
     assert.deepEqual(await (await handleHolidayInfo(request('de'), env)).json(), { background: 'recovered' });
-    assert.deepEqual(calls, ['gemini', 'zhipu', 'zhipu', 'gemini']);
+    assert.deepEqual(calls, ['primary', 'fallback', 'fallback', 'primary']);
   });
 });
 
-test('two failed providers cool independently; no attempts or spend while both cool, calendar remains available', async () => {
-  await withProviders(async ({ env, install, calls, writes, advance }) => {
-    install(provider => new Response('fake-private-text', { status: provider === 'gemini' ? 429 : 503 }));
+test('two failed models cool independently; no attempts or spend while both cool, calendar remains available', async () => {
+  await withModels(async ({ env, install, calls, writes, advance }) => {
+    install(which => fail(which === 'primary' ? '4006: daily free allocation of 10,000 neurons used up' : '5000: fake-private-text'));
     assert.equal((await handleHolidayInfo(request(), env)).status, 502);
-    assert.deepEqual(calls, ['gemini', 'zhipu']);
+    assert.deepEqual(calls, ['primary', 'fallback']);
     const denied = await handleHolidayInfo(request('fr'), env);
     assert.equal(denied.status, 503);
     assert.equal(denied.headers.get('Retry-After'), '30');
@@ -80,23 +81,21 @@ test('two failed providers cool independently; no attempts or spend while both c
     assert.equal(ordinary.status, 200);
     assert.equal(calls.length, 2);
     advance(31000);
-    install(provider => provider === 'zhipu' ? zhipu('fallback recovered') : gemini('unexpected'));
+    install(which => which === 'fallback' ? native('fallback recovered') : chat('unexpected'));
     assert.deepEqual(await (await handleHolidayInfo(request('ja'), env)).json(), { background: 'fallback recovered' });
-    assert.deepEqual(calls, ['gemini', 'zhipu', 'zhipu']);
+    assert.deepEqual(calls, ['primary', 'fallback', 'fallback']);
   });
 });
 
-test('content safety and token truncation are not provider-wide failures', async () => {
-  await withProviders(async ({ env, install, calls, writes }) => {
-    install(() => Response.json({ promptFeedback: { blockReason: 'SAFETY' } }));
+test('content filtering and token truncation are not model-wide failures', async () => {
+  await withModels(async ({ env, install, calls, writes }) => {
+    install(() => chat('filtered', 'content_filter'));
     assert.equal((await handleHolidayInfo(request(), env)).status, 502);
-    assert.deepEqual(calls, ['gemini']);
+    assert.deepEqual(calls, ['primary']);
     assert.equal(writes.filter(url => url.includes('/ai-cooldown')).length, 0);
-    install(provider => provider === 'gemini'
-      ? Response.json({ candidates: [{ finishReason: 'MAX_TOKENS', content: { parts: [{ text: 'partial' }] } }] })
-      : zhipu('complete'));
+    install(which => which === 'primary' ? chat('partial', 'length') : native('complete'));
     assert.deepEqual(await (await handleHolidayInfo(request('fr'), env)).json(), { background: 'complete' });
-    assert.deepEqual(calls, ['gemini', 'gemini', 'zhipu']);
+    assert.deepEqual(calls, ['primary', 'primary', 'fallback']);
     assert.equal(writes.filter(url => url.includes('/ai-cooldown')).length, 0);
   });
 });

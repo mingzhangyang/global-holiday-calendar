@@ -22,10 +22,8 @@ const request = (name, date) => new Request('https://example.com/api/holiday-inf
   body: JSON.stringify({ holiday: name, country: 'United States', countryCode: 'US', date, language: 'en' })
 });
 
-const originalFetch = globalThis.fetch;
 const originalCaches = globalThis.caches;
 afterEach(() => {
-  globalThis.fetch = originalFetch;
   if (originalCaches === undefined) delete globalThis.caches;
   else globalThis.caches = originalCaches;
 });
@@ -38,13 +36,12 @@ function setup() {
     match: async key => entries.get(key.url)?.clone(),
     put: async (key, response) => { entries.set(key.url, response.clone()); }
   } };
-  globalThis.fetch = async (url, options) => {
-    const prompt = JSON.parse(options.body).contents[0].parts[0].text;
-    prompts.push(prompt);
-    return Response.json({ candidates: [{ content: { parts: [{ text: `answer ${prompts.length}` }] } }] });
-  };
+  const AI = { run: async (_model, inputs) => {
+    prompts.push(inputs.messages[0].content);
+    return { choices: [{ message: { content: `answer ${prompts.length}` }, finish_reason: 'stop' }] };
+  } };
   const env = datasetEnv([US], { extra: {
-    GEMINI_API_KEY: 'fake-gemini-key',
+    AI,
     HOLIDAY_INFO_RATE_LIMITER: { limit: async () => ({ success: true }) }
   } });
   const infoKeys = () => [...entries.keys()].filter(url => url.includes('/api/holiday-info/cache-v3'));

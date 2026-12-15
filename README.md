@@ -21,7 +21,7 @@ Live: [https://holidays.orangely.xyz](https://holidays.orangely.xyz)
 - **Self-contained holiday dataset** generated at build time from the open-source
   [date-holidays](https://github.com/commenthol/date-holidays) rules (199 countries, 2015–2035,
   CC BY-SA 3.0) and served from the Worker's own static assets: no third-party holiday API at runtime
-- **AI-powered detailed information** using Gemini (with Zhipu BigModel fallback)
+- **AI-powered detailed information** using Cloudflare Workers AI (GLM-4.7-Flash, with Llama 3.3 70B fallback)
 - **Calculated observances** no provider offers: the 24 Chinese solar terms (China Standard
   Time), equinoxes and solstices (Meeus, resolved to each country's local date), and regional
   seasonal markers
@@ -60,18 +60,17 @@ Live: [https://holidays.orangely.xyz](https://holidays.orangely.xyz)
    npm install
    ```
 
-3. **Configure Worker Secrets & API Keys (Optional)**
+3. **AI holiday backgrounds (Workers AI)**
    
    The application uses a unified Cloudflare Worker architecture (`worker/index.js`) serving both the static frontend and `/api/*` endpoints.
 
-   Configure optional AI provider keys as Worker secrets (base holiday data needs no secrets):
-   ```bash
-   # Set primary AI provider secret (Google Gemini 3.5 Flash-Lite)
-   npx wrangler secret put GEMINI_API_KEY
-
-   # Set fallback AI provider secret (Zhipu BigModel GLM-4.7-Flash, format: id.secret)
-   npx wrangler secret put ZHIPU_API_KEY
-   ```
+   Holiday backgrounds run on [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/)
+   through the `AI` binding in `wrangler.toml`; no API key or secret is needed. Usage is billed
+   to the Cloudflare account that deploys the Worker (10,000 free Neurons per day). The default
+   models are `@cf/zai-org/glm-4.7-flash` with `@cf/meta/llama-3.3-70b-instruct-fp8-fast` as
+   fallback; override them with the `WORKERS_AI_MODEL` / `WORKERS_AI_FALLBACK_MODEL` variables
+   (an empty fallback disables it). Workers AI has no local simulation: `wrangler dev` calls it
+   remotely and is billed.
 
 4. **Start the development server**
    ```bash
@@ -128,7 +127,7 @@ official sample date is missing, and writes review signals to `.cache/dataset/re
 
 ### Edge & Serverless Backend
 - **Cloudflare Workers** - Serverless runtime hosting both static assets and API routes
-- **Gemini 3.5 Flash-Lite & Zhipu GLM-4.7-Flash** - Dual-AI pipeline for detailed holiday backgrounds
+- **Cloudflare Workers AI** (GLM-4.7-Flash, Llama 3.3 70B fallback) - Detailed holiday backgrounds through the `AI` binding
 - **Workers static assets** - The generated holiday dataset, read through the `ASSETS` binding
 - **Cloudflare Cache API** - Edge caching for AI answers
 
@@ -238,7 +237,7 @@ global-holiday-calendar/
 ### Holiday Data Architecture
 - **Self-contained, build-time dataset** served through the Worker ASSETS binding
 - **No runtime third-party holiday data provider**
-- **AI-powered enrichment** using Gemini (with Zhipu BigModel fallback)
+- **AI-powered enrichment** using Cloudflare Workers AI
 - **Smart caching** for performance optimization
 - **Fallback mechanisms** for reliable data delivery
 
@@ -280,10 +279,10 @@ selections remain supported.
   Degraded batches/search are non-cacheable; incomplete subscriptions fail closed.
 
 #### Holiday info (`holiday-info.js`)
-- **AI Integration**: Gemini primary, Zhipu BigModel fallback. The model is called only
+- **AI Integration**: Workers AI `AI` binding, GLM-4.7-Flash primary (thinking disabled),
+  Llama 3.3 70B fallback. The model is called only
   when the holiday already exists in the dataset for that country and year; the prompt
   uses the dataset's name, not the raw request body
-- **JWT Authentication**: token generation for the Zhipu API
 - **Rate limited** per IP and aggregate provider attempts (10 per minute per location),
   plus a soft per-location daily budget. Provider calls have bounded bodies, output
   and deadlines, sanitized diagnostics and short per-provider failure cooldowns.
