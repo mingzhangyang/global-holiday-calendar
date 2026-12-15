@@ -171,9 +171,9 @@ test('explicit reviewed basis binds API, search and ICS and never falls back', a
 // Region-only ev1 UIDs are new ledger variants, not historical public rows.
 // National dataset-* tuples retain their legacy UID with an unresolved v3
 // identity and a separate exact-path candidate, as required by the ledger.
-function nhFixture(year) {
+function nhFixture(year, additionalPaths=[]) {
   const code='US', plans=officialPlans(code,year), records=new Map();
-  const inventory=[...new Set([code,...plans.map(plan=>plan.path)])].sort();
+  const inventory=[...new Set([code,...plans.map(plan=>plan.path),...additionalPaths])].sort();
   const rows=[],decisions=[];
   for(const plan of plans)for(const before of [...plan.events.filter(e=>e.before).map(e=>e.before),...plan.exclusions.map(e=>e.before)]){
     const unresolved=before.id.startsWith('dataset-');
@@ -337,7 +337,7 @@ test('Delaware DHR exact basis serves both reviewed years, searches local dates 
 });
 
 test('Alabama two bases select independently and refuse unsupported years or employee scope',async()=>{
- const env=datasetEnv([nhFixture(2026),nhFixture(2027)]),path='US/AL',legal='regional-statutory',bank='regional-bank',base='https://example.test/api/';
+ const env=datasetEnv([nhFixture(2026),nhFixture(2027,['US/AL'])]),path='US/AL',legal='regional-statutory',bank='regional-bank',base='https://example.test/api/';
  const req=(endpoint,year,extra='')=>new Request(base+endpoint+'?country=US&year='+year+'&jurisdiction=US%2FAL&regionMode=rule-predicted'+extra);
  const auto=await handleHolidays(req('holidays',2026),env);assert.equal(auto.status,200);
  const data=await auto.json();assert.deepEqual(data.qualityByCountry.US.officialScopes.map(s=>s.basis),[legal,bank]);assert.equal(data.qualityByCountry.US.officialScope.basis,legal);
@@ -352,7 +352,8 @@ test('Alabama two bases select independently and refuse unsupported years or emp
   const ics=unfold(await feed.text());assert.equal((ics.match(/BEGIN:VEVENT/g)||[]).length,13);assert(ics.includes('X-HOLIDAY-BASIS:'+basis+'\r\n'));assert(ics.includes('DTSTART;VALUE=DATE:20260703'));assert(!ics.includes('DTSTART;VALUE=DATE:20260704'));
   for(const e of plan.events)assert(ics.includes('UID:'+e.before.icsUid+'\r\n'));
   const missing=await handleIcsFeed(req('holidays.ics',2026,q+'&years=2'),env);assert.equal(missing.status,503);assert(!unfold(await missing.text()).includes('BEGIN:VCALENDAR'));
-  assert.equal((await handleHolidays(req('holidays',2027,q),env)).status,503);
+  const unavailable=await handleHolidays(req('holidays',2027,q),env);
+  assert.equal(unavailable.status,503);assert(!(await unavailable.json()).holidays);
  }
  assert.equal((await handleHolidays(req('holidays',2026,'&calendarBasis=regional-state-employee'),env)).status,503);
  const national=await handleHolidays(new Request(base+'holidays?country=US&year=2026&scope=all'),env);assert.equal(national.status,200);assert(!(await national.json()).holidays.some(r=>r.officialEvidence?.path===path));
