@@ -91,6 +91,18 @@ export async function archiveCapture(c,cacheRoot,root){
   const receiptId=await put(join(root,'receipts'),jsonBytes(receipt),'.json');
   return {receiptId,retention:receipt.retention,rawStored:!!refs,receipt};
 }
+// Preflight permission is independent of successful parsing. This declaration
+// authorizes only the current reviewed source's unverified failure bytes.
+export function pilotSourceRetention(c,requested){
+  checkContext(c);
+  const archiveMode=mode(c)==='raw-permitted'?'raw':'metadata-only';
+  check(requested===archiveMode,'pilot archive expectation conflicts with source retention');
+  return {schema:'holiday-intelligence-pilot-retention-v1',archiveMode,profileId:c.profile.id,
+    sourceRef:c.profile.sourceRef,scopeRef:c.scope.ref,sourceUrl:c.source.url,
+    license:c.source.review.license,attribution:c.source.review.attribution,
+    retentionReason:c.source.review.retention?.reason??'No explicit raw retention approval',
+    disposition:'unverified-failure-evidence',configSha256:fingerprint(c)};
+}
 // CI expectations are assertions, never authorization to upload raw bytes.
 export function pilotArtifactMode(archived,verified,requested){
   check(archived?.receiptId===verified?.receiptId&&verified?.metadataIntegrity===true

@@ -40,15 +40,34 @@ jobs:
       - name: Install text PDF extractor
         if: matrix.profile == 'al-2026-bank-pdf'
         run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends poppler-utils
-      - name: Approved HTTPS acquisition and offline read-back
-        id: evidence
+      - name: Verify source retention before acquisition
+        id: retention
         env:
           PROFILE: ${{ matrix.profile }}
           EXPECTED_ARCHIVE: ${{ matrix.archive }}
         run: |
+          # Never export a previous run's cache, including failed snapshots.
+          if [ -L .cache ] || [ -e .cache/intelligence ] || [ -L .cache/intelligence ]; then
+            echo 'Pilot requires a fresh intelligence cache' >&2
+            exit 1
+          fi
+          node dataset/intelligence/run.mjs pilot-retention "$PROFILE" "$EXPECTED_ARCHIVE" > "$RUNNER_TEMP/pilot-retention.json"
+          mode="$(node -e 'const f=require(process.argv[1]);process.stdout.write(f.archiveMode)' "$RUNNER_TEMP/pilot-retention.json")"
+          printf 'archive_mode=%s\n' "$mode" >> "$GITHUB_OUTPUT"
+      - name: Approved HTTPS acquisition and offline read-back
+        id: acquisition
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
           python3 --version
           node dataset/intelligence/run.mjs live "$PROFILE"
           TZ=Pacific/Niue node dataset/intelligence/run.mjs verify-live "$PROFILE"
+      - name: Archive verification and permitted historical replay
+        id: evidence
+        env:
+          PROFILE: ${{ matrix.profile }}
+          EXPECTED_ARCHIVE: ${{ steps.retention.outputs.archive_mode }}
+        run: |
           store="$(mktemp -d "$RUNNER_TEMP/intelligence-evidence.XXXXXX")"
           node dataset/intelligence/run.mjs archive "$PROFILE" "$store" > "$RUNNER_TEMP/evidence-receipt.json"
           receipt="$(node -e 'const f=require(process.argv[1]);process.stdout.write(f.receiptId)' "$RUNNER_TEMP/evidence-receipt.json")"
@@ -80,6 +99,18 @@ jobs:
           path: |
             .cache/intelligence/live-http/${{ matrix.profile }}/verification.json
             .cache/intelligence/live-http/${{ matrix.profile }}/evidence-receipt.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        # A failed acquisition may leave licensed raw bytes but no valid receipt.
+        # Never export failure bytes after a preflight or archive/replay failure.
+        if: failure() && steps.retention.outcome == 'success' && steps.retention.outputs.archive_mode == 'raw' && steps.acquisition.outcome == 'failure' && hashFiles(format('.cache/intelligence/live-http/{0}/raw/*.bin', matrix.profile)) != ''
+        with:
+          name: holiday-intelligence-live-pilot-${{ matrix.profile }}-unverified-failure
+          path: |
+            .cache/intelligence/live-http/${{ matrix.profile }}/raw/*.bin
+            ${{ runner.temp }}/pilot-retention.json
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 14
