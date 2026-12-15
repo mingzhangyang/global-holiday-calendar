@@ -150,6 +150,21 @@ test('robots preflight is conservative for wildcard/anchored paths, unknown dire
   assert.equal(robotsAllowed('User-agent: *\nDisallow: /%2F\n','/calendar'),false);
   assert.equal(robotsAllowed('User-agent: *\nUnknown: yes\n','/calendar'),false);
 });
+test('robots preflight handles unrelated legacy versioned agent names without weakening applicable rules',()=>{
+  const path='/bank-holidays/england-and-wales.ics';
+  const legacy='User-agent: MS Search 6.0 Robot\nDisallow: /\n';
+  const ordinary='User-agent: *\nDisallow: /*/print$\nDisallow: /search/all*\n';
+  assert.equal(robotsAllowed(ordinary+legacy,path),true);
+  assert.equal(robotsAllowed(ordinary+legacy,'/search/all'),false);
+  assert.equal(robotsAllowed(legacy+ordinary,'/calendar/print'),false);
+  assert.equal(robotsAllowed('User-agent: MS Search 6.0 Robot\nUser-agent: *\nDisallow: /\n',path),false);
+  assert.equal(robotsAllowed(ordinary+legacy+'User-agent: GlobalHolidayCalendar-Intelligence\nDisallow: /\n',path),false);
+  assert.equal(robotsAllowed(ordinary+legacy+'User-agent: *\nCrawl-delay: 10\n',path),false);
+  for(const agent of ['GlobalHolidayCalendar-Intelligence 0.2','globalholidaycalendar 1.2 Bot','Bot.unknown','MS Search 6..0 Robot','MS Search 6.0 *']){
+    assert.equal(robotsAllowed(ordinary+'User-agent: '+agent+'\nDisallow: /\n',path),false);
+  }
+  assert.equal(robotsAllowed(ordinary+legacy+'Unknown: yes\n',path),false);
+});
 test('new format candidates use the same registry and exact scope without new business code',()=>{
   for(const format of ['csv','ics','html']){
     const c=context(format),config={schema:'holiday-intelligence-sources-v1',candidates:[c.source],profiles:[c.profile]};
