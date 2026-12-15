@@ -24,7 +24,7 @@ def require(value, message):
     if not value:
         raise ValueError(message)
 
-def xlsx(raw, sheet_name):
+def xlsx(raw, sheet_name=None):
     with zipfile.ZipFile(io.BytesIO(raw)) as book:
         infos = book.infolist()
         require(0 < len(infos) <= 256, "ZIP entry limit")
@@ -69,15 +69,43 @@ def xlsx(raw, sheet_name):
         date1904 = props.get("date1904", "0") if props is not None else "0"
         require(date1904 in ("0", "1", "false", "true"), "invalid date system")
         sheets = wb.findall(NS+"sheets/"+NS+"sheet")
+        rels = xml("xl/_rels/workbook.xml.rels")
+        def worksheet_target(sheet):
+            selected = [r for r in rels if r.get("Id") == sheet.get(RID)]
+            require(len(selected) == 1 and selected[0].get("Type") == "http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet", "invalid worksheet relationship")
+            target = selected[0].get("Target", "")
+            require(target and "\\" not in target and ":" not in target and "%" not in target and ".." not in PurePosixPath(target).parts, "unsafe worksheet path")
+            target = target.lstrip("/") if target.startswith("/") else posixpath.join("xl", target)
+            require(re.fullmatch(r"xl/worksheets/[A-Za-z0-9_.-]+\.xml", target), "unsupported worksheet target")
+            return target
+        if sheet_name is None:
+            # Structural probe only: never expose names, cell text or formulas.
+            require(0 < len(sheets) <= 64, "worksheet count limit")
+            summary = []
+            targets = set()
+            for index, sheet in enumerate(sheets, 1):
+                target = worksheet_target(sheet)
+                require(target not in targets, "duplicate worksheet target")
+                targets.add(target)
+                ws = xml(target)
+                require(ws.tag == NS+"worksheet", "invalid worksheet")
+                data = ws.find(NS+"sheetData")
+                require(data is not None, "missing worksheet data")
+                rows = list(data)
+                require(len(rows) <= 10001 and all(row.tag == NS+"row" for row in rows), "worksheet row limit")
+                require(all(len(row) <= 64 and all(c.tag == NS+"c" for c in row) for row in rows), "worksheet column limit")
+                state = sheet.get("state", "visible")
+                require(state in ("visible", "hidden", "veryHidden"), "invalid worksheet state")
+                summary.append({"index": index, "state": state, "rows": len(rows),
+                    "maxCellsPerRow": max((len(row) for row in rows), default=0),
+                    "formulaCells": sum(c.find(NS+"f") is not None for row in rows for c in row),
+                    "merged": ws.find(NS+"mergeCells") is not None,
+                    "hiddenRows": sum(row.get("hidden", "0") not in ("0", "false") for row in rows),
+                    "hiddenColumns": any(c.get("hidden", "0") not in ("0", "false") for c in ws.findall(NS+"cols/"+NS+"col"))})
+            return {"dateSystem": "1904" if date1904 in ("1", "true") else "1900", "sheets": summary}
         found = [s for s in sheets if s.get("name") == sheet_name]
         require(len(found) == 1 and found[0].get("state", "visible") == "visible", "missing/hidden worksheet")
-        rels = xml("xl/_rels/workbook.xml.rels")
-        selected = [r for r in rels if r.get("Id") == found[0].get(RID)]
-        require(len(selected) == 1 and selected[0].get("Type", "").endswith("/worksheet"), "invalid worksheet relationship")
-        target = selected[0].get("Target", "")
-        require(target and "\\" not in target and ":" not in target and "%" not in target and ".." not in PurePosixPath(target).parts, "unsafe worksheet path")
-        target = target.lstrip("/") if target.startswith("/") else posixpath.join("xl", target)
-        require(re.fullmatch(r"xl/worksheets/[A-Za-z0-9_.-]+\.xml", target), "unsupported worksheet target")
+        target = worksheet_target(found[0])
         shared = []
         strings = [r for r in rels if r.get("Type", "").endswith("/sharedStrings")]
         require(len(strings) <= 1, "ambiguous shared strings relationship")
@@ -188,6 +216,8 @@ def main():
     require(0 < len(raw) <= MAX_INPUT, "document byte limit")
     if len(sys.argv) == 3 and sys.argv[1] == "xlsx":
         result = xlsx(raw, sys.argv[2])
+    elif len(sys.argv) == 2 and sys.argv[1] == "xlsx-inspect":
+        result = xlsx(raw)
     elif len(sys.argv) == 2 and sys.argv[1] == "pdf":
         result = pdf(raw)
     else:

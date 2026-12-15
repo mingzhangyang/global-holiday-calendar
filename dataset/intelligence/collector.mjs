@@ -157,6 +157,7 @@ async function previousAt(dir,context,kind) {
 export async function capture(context,cacheRoot,{kind,body,requestJson=downloadJson,now=()=>new Date().toISOString()}={}) {
   check(idPattern.test(context.profile.id),'invalid profile ID');
   check(kind==='live-http'||kind==='source-projection','invalid capture kind');
+  check(context.source.review?.inspectionOnly!==true,'inspection-only source cannot enter capture');
   if(kind==='live-http'){liveUrl(context);check(body===undefined,'live bytes must come from request');}
   else check(Buffer.isBuffer(body),'replay bytes required');
   const dir=join(cacheRoot,kind,context.profile.id);

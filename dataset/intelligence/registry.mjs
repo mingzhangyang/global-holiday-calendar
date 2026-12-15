@@ -54,8 +54,9 @@ export function validateCandidate(c){
     validPath(c.path)&&isKey(c.basis)&&unique(c.years)&&c.years.length>0&&c.years.every(validYear)&&
     ["pending","approved-for-acquisition","rejected"].includes(c.status)&&isText(c.discovery)&&isText(c.limitations),"invalid candidate source");
   if(c.status==="approved-for-acquisition"){
-    check(exact(c.review,["checkedOn","authorityEvidence","accessEvidence","license","attribution","robotsEvidence","decision"],["retention","retryPolicy"])&&civilDate(c.review.checkedOn)&&
+    check(exact(c.review,["checkedOn","authorityEvidence","accessEvidence","license","attribution","robotsEvidence","decision"],["retention","retryPolicy","inspectionOnly"])&&civilDate(c.review.checkedOn)&&
       [c.review.authorityEvidence,c.review.accessEvidence,c.review.robotsEvidence].every(validUrl)&&isText(c.review.license)&&isText(c.review.attribution)&&isText(c.review.decision),"missing explicit acquisition review");
+    if(Object.hasOwn(c.review,"inspectionOnly"))check(c.review.inspectionOnly===true&&c.format==="xlsx"&&c.review.retention?.mode==="metadata-only","invalid structural inspection approval");
     if(Object.hasOwn(c.review,"retention"))check(exact(c.review.retention,["mode","reason"])&&["metadata-only","raw-permitted"].includes(c.review.retention.mode)&&isText(c.review.retention.reason),"invalid evidence retention review");
     if(Object.hasOwn(c.review,"retryPolicy"))check(exact(c.review.retryPolicy,["maxRetries","delayMs"])&&Number.isInteger(c.review.retryPolicy.maxRetries)&&c.review.retryPolicy.maxRetries>=0&&c.review.retryPolicy.maxRetries<=2&&Number.isInteger(c.review.retryPolicy.delayMs)&&c.review.retryPolicy.delayMs>=1000&&c.review.retryPolicy.delayMs<=5000,"invalid retry policy");
   }else check(!Object.hasOwn(c,"review")||c.status==="rejected"&&isText(c.review),"unreviewed candidate cannot carry approval");
@@ -119,7 +120,7 @@ export function validateRegistry(config,catalog){
     const binding=p.sourceRef+"|"+p.scopeRef+"|"+p.format;check(!bindings.has(binding),"duplicate profile binding");bindings.add(binding);ids.add(p.id);
     const scope=catalog.scopes.find(s=>s.ref===p.scopeRef);check(scope&&scope.ref.startsWith("official-evidence:")&&scope.status==="reviewed","profile requires an existing exact reviewed comparison scope");
     const c=config.candidates.find(c=>sourceKey("candidate",c.id)===p.sourceRef);
-    if(c)check(c.path===scope.path&&c.basis===scope.basis&&c.years.includes(scope.year),"candidate scope mismatch");
+    if(c)check(c.review?.inspectionOnly!==true&&c.path===scope.path&&c.basis===scope.basis&&c.years.includes(scope.year),"candidate scope mismatch or inspection-only source");
     else check(scope.sourceRefs.includes(p.sourceRef),"legacy source outside scope");
     if(p.parser?.scopeMode==="reviewed-endpoint"||p.parser?.identityMode==="uid-namespace"){
       const boundSource=c??catalog.sources.find(s=>s.ref===p.sourceRef);

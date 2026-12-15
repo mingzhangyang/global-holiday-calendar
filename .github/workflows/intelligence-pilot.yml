@@ -14,7 +14,7 @@ permissions:
 jobs:
   live-pilot:
     # Explicit first-party pilot branch or manual dispatch on main.
-    if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'h2.7b3.1/source-acceptance') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'h2.7b3.2/archive-operations') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     strategy:
@@ -72,7 +72,9 @@ jobs:
           PROFILE: ${{ matrix.profile }}
           EXPECTED_ARCHIVE: ${{ steps.retention.outputs.archive_mode }}
         run: |
-          store="$(mktemp -d "$RUNNER_TEMP/intelligence-evidence.XXXXXX")"
+          workspace="$(mktemp -d "$RUNNER_TEMP/intelligence-evidence.XXXXXX")"
+          store="$workspace/store"
+          mkdir -m 700 "$store"
           node dataset/intelligence/run.mjs archive "$PROFILE" "$store" > "$RUNNER_TEMP/evidence-receipt.json"
           receipt="$(node -e 'const f=require(process.argv[1]);process.stdout.write(f.receiptId)' "$RUNNER_TEMP/evidence-receipt.json")"
           node dataset/intelligence/run.mjs verify-archive "$PROFILE" "$store" "$receipt" > "$RUNNER_TEMP/evidence-verification.json"
@@ -85,6 +87,14 @@ jobs:
           ')"
           if [ "$mode" = "raw" ]; then
             TZ=Pacific/Kiritimati node dataset/intelligence/run.mjs replay-archive "$PROFILE" "$store" "$receipt"
+          fi
+          node dataset/intelligence/run.mjs audit-archive "$store"
+          node dataset/intelligence/run.mjs backup-archive "$store" "$workspace/backup" > "$RUNNER_TEMP/evidence-backup.json"
+          manifest="$(node -e 'const f=require(process.argv[1]);process.stdout.write(f.manifestSha256)' "$RUNNER_TEMP/evidence-backup.json")"
+          node dataset/intelligence/run.mjs restore-archive "$workspace/backup" "$workspace/restored" "$manifest"
+          node dataset/intelligence/run.mjs verify-archive "$PROFILE" "$workspace/restored" "$receipt"
+          if [ "$mode" = "raw" ]; then
+            TZ=Pacific/Kiritimati node dataset/intelligence/run.mjs replay-archive "$PROFILE" "$workspace/restored" "$receipt"
           fi
           cp "$RUNNER_TEMP/evidence-receipt.json" ".cache/intelligence/live-http/$PROFILE/evidence-receipt.json"
           printf 'archive_mode=%s\n' "$mode" >> "$GITHUB_OUTPUT"

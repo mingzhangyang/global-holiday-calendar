@@ -16,6 +16,7 @@ function extract(body,args){
   check(!result.error&&result.status===0,'document extraction failed or exceeded limits');
   return JSON.parse(result.stdout);
 }
+export function inspectXlsx(body){return extract(body,['xlsx-inspect']);}
 function cell(row,col){
   const value=row.cells[String(col+1)];
   check(Array.isArray(value)&&value.length===2,'missing XLSX cell at row '+row.line);return value;

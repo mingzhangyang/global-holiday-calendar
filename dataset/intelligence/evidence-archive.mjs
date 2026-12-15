@@ -9,6 +9,7 @@ import { parseBody, reconcile } from './pipeline.mjs';
 import { verifyLive } from './verification.mjs';
 import { validateCandidate, validateParser, liveFormat } from './registry.mjs';
 import { validateFailureReceipt } from './failure-receipt.mjs';
+import { withArchiveLock, reserveArchive, archiveQuota } from './archive-operations.mjs';
 
 const hashPattern=/^[a-f0-9]{64}$/;
 const idPattern=/^[a-z0-9][a-z0-9-]{0,100}$/;
@@ -22,14 +23,14 @@ const privateDir=async(path,create)=>{
   const s=await lstat(path);
   check(s.isDirectory()&&!s.isSymbolicLink()&&(s.mode&0o077)===0&&s.uid===process.getuid(),'archive directory must be private and operator-owned');
 };
-export async function archiveDirectory(path,repositoryRoot){
+export async function archiveDirectory(path,repositoryRoot,{create=true}={}){
   check(typeof path==='string'&&isAbsolute(path)&&resolve(path)!=='/','absolute private archive directory required');
   // Reject repository paths before creating any directory there, then repeat
   // against real paths (including an alias in an ancestor directory).
   const repo=await realpath(repositoryRoot),candidate=resolve(path);
   const outside=value=>{const rel=relative(repo,value);return rel==='..'||rel.startsWith('../')||isAbsolute(rel);};
   check(outside(candidate),'archive must be outside repository');
-  await mkdir(candidate,{recursive:true,mode:0o700});
+  if(create)await mkdir(candidate,{recursive:true,mode:0o700});
   const actual=await realpath(candidate);
   check(outside(actual)&&actual===candidate,'archive must be outside repository and not aliased');
   await privateDir(actual,false);
@@ -60,11 +61,11 @@ async function put(dir,bytes,suffix=''){
 }
 function checkContext(c){
   check(idPattern.test(c.profile.id)&&liveFormat(c.profile)===c.source.format,'approved live profile required');
-  validateCandidate(c.source);check(c.source.status==='approved-for-acquisition','source not approved');
+  validateCandidate(c.source);check(c.source.status==='approved-for-acquisition'&&c.source.review.inspectionOnly!==true,'source not approved for calendar capture');
   check(c.source.path===c.scope.path&&c.source.basis===c.scope.basis&&c.source.years.includes(c.scope.year),'source scope mismatch');
   validateParser(c.profile.parser,c.profile.parser.kind);
 }
-export async function archiveCapture(c,cacheRoot,root){
+export async function archiveCapture(c,cacheRoot,root,{quota=archiveQuota()}={}){
   checkContext(c);
   const verification=await verifyLive(c,cacheRoot);
   const dir=join(cacheRoot,'live-http',c.profile.id);
@@ -81,16 +82,19 @@ export async function archiveCapture(c,cacheRoot,root){
   assert.equal(raw.length,meta.bytes);
   const context=jsonBytes({parserVersion:PARSER_VERSION,profile:c.profile,scope:c.scope,source:c.source,expected:c.expected});
   assert.equal(sha256(context),fingerprint(c));assert.equal(sha256(context),meta.configSha256);
-  await layout(root,true);
   const rawPermitted=mode(c)==='raw-permitted';
-  const refs=rawPermitted?{
-    raw:await put(join(root,'objects'),raw),
-    report:await put(join(root,'objects'),report),
-    context:await put(join(root,'objects'),context)
-  }:null;
+  const refs=rawPermitted?{raw:sha256(raw),report:sha256(report),context:sha256(context)}:null;
   const receipt={schema:'holiday-intelligence-evidence-receipt-v1',profileId:c.profile.id,sourceRef:c.profile.sourceRef,sourceUrl:c.source.url,scopeRef:c.scope.ref,path:c.scope.path,year:c.scope.year,basis:c.scope.basis,format:c.profile.format,parserVersion:PARSER_VERSION,checkedAt:meta.checkedAt,bytes:meta.bytes,snapshotSha256:meta.sha256,reportSha256:meta.reportSha256,configSha256:meta.configSha256,retention:rawPermitted?'raw-permitted':'metadata-only',retentionReason:c.source.review.retention?.reason??'No explicit raw retention approval',license:c.source.review.license,attribution:c.source.review.attribution,counts:verification.counts,robotsPolicy:meta.robotsPolicy??null,attempts:meta.attempts??null,drift:meta.drift??null,objects:refs,disposition:'diagnostic-only'};
-  const receiptId=await put(join(root,'receipts'),jsonBytes(receipt),'.json');
-  return {receiptId,retention:receipt.retention,rawStored:!!refs,receipt};
+  const receiptBytes=jsonBytes(receipt);
+  return withArchiveLock(root,async()=>{
+    await layout(root,true);
+    const objects=rawPermitted?[raw,report,context]:[];
+    const additions=[...objects.map(bytes=>({dir:'objects',name:sha256(bytes),bytes})),{dir:'receipts',name:sha256(receiptBytes)+'.json',bytes:receiptBytes}];
+    await reserveArchive(root,additions,quota);
+    for(const bytes of objects)await put(join(root,'objects'),bytes);
+    const receiptId=await put(join(root,'receipts'),receiptBytes,'.json');
+    return {receiptId,retention:receipt.retention,rawStored:!!refs,receipt};
+  });
 }
 // Preflight permission is independent of successful parsing. This declaration
 // authorizes only the current reviewed source's unverified failure bytes.
@@ -147,15 +151,18 @@ export async function verifyArchive(c,root,id,{replay=false}={}){
 
 // Failure receipts never share the successful evidence namespace and never
 // copy raw bytes, even if the source's successful retention permits them.
-export async function archiveFailure(c,cacheRoot,root,id){
+export async function archiveFailure(c,cacheRoot,root,id,{quota=archiveQuota()}={}){
   checkContext(c);hash(id);
   const bytes=await readChecked(join(cacheRoot,'live-http',c.profile.id,'failures',id+'.json'),64_000,id);
   const receipt=validateFailureReceipt(JSON.parse(bytes.toString('utf8')),c);
   check(receipt.configSha256===fingerprint(c),'failure receipt configuration changed');
-  await layout(root,true);
-  const directory=join(root,'failure-receipts');await privateDir(directory,true);
-  assert.equal(await put(directory,bytes,'.json'),id);
-  return {receiptId:id,metadataIntegrity:true,rawStored:false,disposition:'unverified-failure',receipt};
+  return withArchiveLock(root,async()=>{
+    await layout(root,true);
+    const directory=join(root,'failure-receipts');await privateDir(directory,true);
+    await reserveArchive(root,[{dir:'failure-receipts',name:id+'.json',bytes}],quota);
+    assert.equal(await put(directory,bytes,'.json'),id);
+    return {receiptId:id,metadataIntegrity:true,rawStored:false,disposition:'unverified-failure',receipt};
+  });
 }
 export async function verifyFailure(c,root,id){
   checkContext(c);await layout(root,false);
