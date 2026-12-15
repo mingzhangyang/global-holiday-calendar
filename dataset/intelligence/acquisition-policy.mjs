@@ -6,7 +6,10 @@ export async function retryTransient(request,policy,{sleep=ms=>new Promise(resol
   for(let attempt=1;;attempt++){
     try{return {response:await request(),attempts:attempt};}
     catch(error){
-      if(attempt>max||![502,503,504].includes(error?.httpStatus)||error.retryAfterPresent===true||error.retryAfter!=null)throw error;
+      if(attempt>max||![502,503,504].includes(error?.httpStatus)||error.retryAfterPresent===true||error.retryAfter!=null){
+        if(error&&typeof error==='object')error.attempts=attempt;
+        throw error;
+      }
       await sleep(delay*2**(attempt-1));
     }
   }

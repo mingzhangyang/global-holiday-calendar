@@ -52,11 +52,17 @@ function parseJson(text,context){
 
 export function parseBody(body,context){
   check(Buffer.isBuffer(body),"body bytes required");
-  return parseInput(binaryFormat(context.profile.parser)?body:new TextDecoder("utf-8",{fatal:true}).decode(body),context);
+  const p=context.profile.parser;
+  const encoding=p.kind==="csv-rows-v1"&&p.scopeMode==="reviewed-endpoint"?p.encoding:"utf-8";
+  return parseInput(binaryFormat(p)?body:new TextDecoder(encoding,{fatal:true}).decode(body),context);
 }
 
 export function parseInput(text,context){
   const p=context.profile.parser;
+  if(p.scopeMode==="reviewed-endpoint"||p.identityMode==="uid-namespace"){
+    check(p.endpoint===context.source.url,"parser endpoint does not match source");
+    if(p.scopeMode==="reviewed-endpoint")check(p.scopeValue===context.scope.path,"CSV reviewed scope mismatch");
+  }
   if(p.kind==="rendered-table-v1")return parseTable(text,context);
   if(p.kind==="json-rows-v1")return parseJson(text,context);
   if(p.kind==="html-table-v1")return extractHtml(text,p).map(({cells,locator})=>tableRow(cells,context,locator));
