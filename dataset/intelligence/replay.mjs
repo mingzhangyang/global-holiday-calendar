@@ -9,7 +9,9 @@ const fixtureTypes={
   json:['json','selected-year-json-projection'],
   html:['html','synthetic-html-fixture'],
   csv:['csv','synthetic-csv-fixture'],
-  ics:['ics','synthetic-ics-fixture']
+  ics:['ics','synthetic-ics-fixture'],
+  xlsx:['xlsx','synthetic-xlsx-fixture'],
+  'pdf-text':['pdf','synthetic-pdf-fixture']
 };
 const countKeys=['sourceRows','matched','missing','extra','ambiguous','exceptions'];
 
@@ -39,7 +41,7 @@ export async function replayFixtures({manifest,config,context,cache,readFixture}
     assert.equal(second.meta.changed,false);assert.equal(first.meta.reportSha256,second.meta.reportSha256);
     assert.equal(first.meta.sha256,sha256(body));assert.deepEqual(first.report,second.report);
     assert.equal(first.report.disposition,'diagnostic-only');
-    assertPartitionDrift(body.toString('utf8'),c);
+    if(!['xlsx','pdf-text'].includes(c.profile.format))assertPartitionDrift(body.toString('utf8'),c);
     results.push({id:f.profile,fixtureKind:f.kind,counts:first.report.counts,snapshotSha256:first.meta.sha256,reportSha256:first.meta.reportSha256,replayIdentical:true});
   }
   return results;

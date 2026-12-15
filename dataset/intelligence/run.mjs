@@ -7,6 +7,7 @@ import { buildCatalog, validateRegistry, resolveProfile, registerCandidate, disc
 import { capture } from './collector.mjs';
 import { verifyLive } from './verification.mjs';
 import { replayFixtures } from './replay.mjs';
+import { archiveDirectory, archiveCapture, verifyArchive } from './evidence-archive.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const cache=join(root,'.cache','intelligence');
@@ -61,4 +62,10 @@ else if(args.length===2&&args[0]==='live'){
   console.log(JSON.stringify(result.meta,null,2));
   console.log(JSON.stringify(await verifyLive(c,cache),null,2));
 }else if(args.length===2&&args[0]==='verify-live')console.log(JSON.stringify(await verifyLive(context(args[1]),cache),null,2));
-else throw Error('usage: node dataset/intelligence/run.mjs catalog | replay | live PROFILE | verify-live PROFILE');
+else if(args.length===3&&args[0]==='archive'){
+  const c=context(args[1]);assert.ok(liveFormat(c.profile),'live profile required');
+  console.log(JSON.stringify(await archiveCapture(c,cache,await archiveDirectory(args[2],root)),null,2));
+}else if(args.length===4&&['verify-archive','replay-archive'].includes(args[0])){
+  const c=context(args[1]);assert.ok(liveFormat(c.profile),'live profile required');
+  console.log(JSON.stringify(await verifyArchive(c,await archiveDirectory(args[2],root),args[3],{replay:args[0]==='replay-archive'}),null,2));
+}else throw Error('usage: node dataset/intelligence/run.mjs catalog | replay | live PROFILE | verify-live PROFILE | archive PROFILE ABSOLUTE_DIRECTORY | verify-archive PROFILE ABSOLUTE_DIRECTORY RECEIPT_SHA256 | replay-archive PROFILE ABSOLUTE_DIRECTORY RECEIPT_SHA256');

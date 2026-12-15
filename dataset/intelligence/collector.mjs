@@ -5,13 +5,14 @@ import { isIPv4 } from 'node:net';
 import { request } from 'node:https';
 import { mkdir, readFile, writeFile, rename, rm } from 'node:fs/promises';
 import { join } from 'node:path';
-import { parseInput, reconcile } from './pipeline.mjs';
+import { parseBody, reconcile } from './pipeline.mjs';
+import { retryTransient, detectDrift } from './acquisition-policy.mjs';
 import { liveFormat } from './registry.mjs';
 import { robotsAllowed } from './robots.mjs';
 
 export const MAX_BYTES = 2_000_000;
-export const PARSER_VERSION = '3';
-const MEDIA=Object.freeze({json:'application/json',html:'text/html',csv:'text/csv',ics:'text/calendar'});
+export const PARSER_VERSION = '4';
+const MEDIA=Object.freeze({json:'application/json',html:'text/html',csv:'text/csv',ics:'text/calendar',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','pdf-text':'application/pdf'});
 const USER_AGENT='GlobalHolidayCalendar-Intelligence/0.2 (manual diagnostic acquisition)';
 const TIMEOUT_MS = 15_000;
 const check = (v,m) => { if (!v) throw new Error(m); };
@@ -63,7 +64,7 @@ async function download(url,mediaType,previous=null,{robots=false}={}){
       res.on('error',reject);
       if(robots&&[404,410].includes(res.statusCode)){res.destroy();resolve({...result,body:null});return;}
       if (res.statusCode===304&&!robots) { res.destroy(); resolve({...result,body:null}); return; }
-      if (res.statusCode!==200) { res.destroy(); reject(new Error('HTTP '+res.statusCode+' (redirects not followed)')); return; }
+      if (res.statusCode!==200) { res.destroy(); reject(Object.assign(new Error('HTTP '+res.statusCode+' (redirects not followed)'),{httpStatus:res.statusCode,retryAfter:safeHeader(res.headers['retry-after'])})); return; }
       const media=String(res.headers['content-type']??'').split(';')[0].trim().toLowerCase();
       if (media!==mediaType||(res.headers['content-encoding']&&res.headers['content-encoding']!=='identity')||Number(res.headers['content-length'])>MAX_BYTES) {
         res.destroy(); reject(new Error('unsupported or oversized response')); return;
@@ -93,8 +94,8 @@ export async function downloadJson(context,previous=null,transport=download){
     }else check([404,410].includes(policy.status),'robots policy unavailable');
     robotsPolicy={url:robotsUrl.href,status:policy.status,sha256:policy.body?sha256(policy.body):null,checkedAt:new Date().toISOString(),decision:'allowed'};
   }
-  const response=await transport(url,MEDIA[format],previous);
-  return {...response,robotsPolicy};
+  const {response,attempts}=await retryTransient(()=>transport(url,MEDIA[format],previous),context.source.review.retryPolicy);
+  return {...response,robotsPolicy,attempts};
 }
 
 async function atomicWrite(path,bytes) {
@@ -122,7 +123,7 @@ async function previousAt(dir,context,kind) {
   check(body.length>0&&body.length<=MAX_BYTES&&body.length===p.bytes&&sha256(body)===p.sha256&&sha256(report)===p.reportSha256,'cached capture integrity failure');
   const stored=JSON.parse(report.toString('utf8'));
   check(stored.profileId===p.profileId&&stored.sourceUrl===p.sourceUrl&&stored.inputKind===kind&&stored.snapshotSha256===p.sha256&&stored.configSha256===p.configSha256,'cached capture provenance mismatch');
-  return {...p,body};
+  return {...p,body,priorCounts:stored.counts};
 }
 
 // A successful parse is not verified or publishable data. A failed fetch or
@@ -140,11 +141,11 @@ export async function capture(context,cacheRoot,{kind,body,requestJson=downloadJ
     const configSha256=fingerprint(context);
     const sourceChanged=previous?previous.sourceUrl!==context.source.url:null;
     const configChanged=previous?previous.configSha256!==configSha256:null;
-    let etag=null,lastModified=null,notModified=false,robotsPolicy=null;
+    let etag=null,lastModified=null,notModified=false,robotsPolicy=null,attempts=0;
     if(kind==='live-http'){
       const conditional=previous&&sourceChanged===false&&configChanged===false?previous:null;
       const response=await requestJson(context,conditional);
-      robotsPolicy=response.robotsPolicy??null;
+      robotsPolicy=response.robotsPolicy??null;attempts=response.attempts??1;
       if(response.status===304){check(conditional&&(safeHeader(conditional.etag)||safeHeader(conditional.lastModified)),'unexpected 304 without conditional capture');body=conditional.body;notModified=true;}
       else {check(response.status===200&&Buffer.isBuffer(response.body),'invalid download result');body=response.body;}
       etag=safeHeader(response.etag)??(notModified?conditional.etag:null);
@@ -153,15 +154,14 @@ export async function capture(context,cacheRoot,{kind,body,requestJson=downloadJ
     check(body.length>0&&body.length<=MAX_BYTES,'invalid snapshot byte size');
     const hash=sha256(body);
     await archive(join(dir,'raw',hash+'.bin'),body);
-    const text=new TextDecoder('utf-8',{fatal:true}).decode(body);
-    const report=reconcile(parseInput(text,context),context);
+    const report=reconcile(parseBody(body,context),context);
     const output={...report,inputKind:kind,sourceUrl:context.source.url,snapshotSha256:hash,configSha256,parserVersion:PARSER_VERSION};
     const reportBytes=jsonBytes(output),reportSha256=sha256(reportBytes);
     await archive(join(dir,'reports',reportSha256+'.json'),reportBytes);
     const checkedAt=now();
     // A new endpoint has no same-source content baseline; never inherit its validators or change clock.
     const changed=previous&&sourceChanged===false?previous.sha256!==hash:null;
-    const meta={schema:'holiday-intelligence-capture-v1',profileId:context.profile.id,sourceUrl:context.source.url,inputKind:kind,sha256:hash,reportSha256,configSha256,bytes:body.length,etag,lastModified,checkedAt,lastContentChangeAt:changed===false?previous.lastContentChangeAt:checkedAt,changed,sourceChanged,configChanged,notModified,robotsPolicy,verification:'diagnostic-only'};
+    const meta={schema:'holiday-intelligence-capture-v1',profileId:context.profile.id,sourceUrl:context.source.url,inputKind:kind,sha256:hash,reportSha256,configSha256,bytes:body.length,etag,lastModified,checkedAt,lastContentChangeAt:changed===false?previous.lastContentChangeAt:checkedAt,changed,sourceChanged,configChanged,notModified,robotsPolicy,attempts,drift:detectDrift(previous?.priorCounts,report.counts,{sourceChanged,configChanged}),verification:'diagnostic-only'};
     await atomicWrite(join(dir,'last.json'),jsonBytes(meta));
     return {meta,report:output};
   }finally{await rm(lock,{recursive:true,force:true});}

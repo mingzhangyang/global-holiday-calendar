@@ -14,7 +14,7 @@ permissions:
 jobs:
   live-pilot:
     # Explicit first-party pilot branch or manual dispatch on main.
-    if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'h2.7b2/multi-format-intelligence') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'h2.7b3/document-evidence') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     strategy:
@@ -28,6 +28,8 @@ jobs:
             archive: metadata-only
           - profile: de-2026-employee-html
             archive: metadata-only
+          - profile: al-2026-bank-pdf
+            archive: metadata-only
     steps:
       - uses: actions/checkout@v4
         with:
@@ -35,6 +37,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Install text PDF extractor
+        if: matrix.profile == 'al-2026-bank-pdf'
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends poppler-utils
       - name: Approved HTTPS acquisition and offline read-back
         env:
           PROFILE: ${{ matrix.profile }}
@@ -42,8 +47,16 @@ jobs:
           python3 --version
           node dataset/intelligence/run.mjs live "$PROFILE"
           TZ=Pacific/Niue node dataset/intelligence/run.mjs verify-live "$PROFILE"
+          store="$(mktemp -d "$RUNNER_TEMP/intelligence-evidence.XXXXXX")"
+          node dataset/intelligence/run.mjs archive "$PROFILE" "$store" > "$RUNNER_TEMP/evidence-receipt.json"
+          receipt="$(node -e 'const f=require(process.argv[1]);process.stdout.write(f.receiptId)' "$RUNNER_TEMP/evidence-receipt.json")"
+          node dataset/intelligence/run.mjs verify-archive "$PROFILE" "$store" "$receipt"
+          if [ "$PROFILE" = "gb-2026-eng-bank" ]; then
+            TZ=Pacific/Kiritimati node dataset/intelligence/run.mjs replay-archive "$PROFILE" "$store" "$receipt"
+          fi
+          cp "$RUNNER_TEMP/evidence-receipt.json" ".cache/intelligence/live-http/$PROFILE/evidence-receipt.json"
       - uses: actions/upload-artifact@v4
-        if: always() && matrix.archive == 'raw'
+        if: success() && matrix.archive == 'raw'
         with:
           name: holiday-intelligence-live-pilot-${{ matrix.profile }}
           path: .cache/intelligence/live-http/${{ matrix.profile }}/
@@ -54,7 +67,9 @@ jobs:
         if: matrix.archive == 'metadata-only' && success()
         with:
           name: holiday-intelligence-live-pilot-${{ matrix.profile }}
-          path: .cache/intelligence/live-http/${{ matrix.profile }}/verification.json
+          path: |
+            .cache/intelligence/live-http/${{ matrix.profile }}/verification.json
+            .cache/intelligence/live-http/${{ matrix.profile }}/evidence-receipt.json
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 14
