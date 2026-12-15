@@ -172,6 +172,13 @@ describe('format validation', () => {
     expect(normalizeBackgroundFormat(valid, 'en')).toBe(valid);
   });
 
+  it('accepts five customs and normalizes numbered ones', () => {
+    const five = valid.replace('- Third custom.', '- Third custom.\n- Fourth custom.\n- Fifth custom.');
+    expect(normalizeBackgroundFormat(five, 'en')).toBe(five);
+    const numbered = valid.replace('- First custom.\n- Second custom.\n- Third custom.', '1. First custom.\n2) Second custom.\n\n3. Third custom.');
+    expect(normalizeBackgroundFormat(numbered, 'en')).toBe(valid);
+  });
+
   it('normalizes near misses: numbered bold or deeper headings, colons, "*" and "•" bullets, one title line', () => {
     const loose = [
       '# Diwali', '', 'Lead.', '',
@@ -191,6 +198,18 @@ describe('format validation', () => {
     ['an empty section', valid.replace('Meaning.', '')],
     ['an extra heading', valid.replace('Origin.', 'Origin.\n\n## Legends\n\nMore.')],
     ['a customs section without a list', valid.replace('- First custom.\n- Second custom.\n- Third custom.', 'Prose only.')],
+    ['two customs', valid.replace('\n- Third custom.', '')],
+    ['six customs', valid.replace('- Third custom.', '- Third custom.\n- 4.\n- 5.\n- 6.')],
+    ['prose inside the customs list', valid.replace('- First custom.', 'Customs include:\n- First custom.')],
+    ['two leading title lines', `# Diwali\n# Festival of Lights\n\n${valid}`],
+    ['a table', valid.replace('Meaning.', '| a | b |\n|---|---|')],
+    ['a block quote', valid.replace('Meaning.', '> Quoted.')],
+    ['a code fence', valid.replace('Meaning.', '```\ncode\n```')],
+    ['inline code', valid.replace('Meaning.', 'Use `code`.')],
+    ['a link', valid.replace('Meaning.', 'See [the law](https://example.com).')],
+    ['a bare URL', valid.replace('Meaning.', 'See https://example.com for more.')],
+    ['an image', valid.replace('Meaning.', '![alt](x.png)')],
+    ['HTML', valid.replace('Meaning.', 'Line<br>break.')],
     ['empty text', ''],
     ['no text', null]
   ])('rejects %s', (_name, text) => {
@@ -424,12 +443,16 @@ describe('H3 AI security regression', () => {
     expect(cache.put.mock.calls.filter(([request]) => request.url.includes('ai-cooldown'))).toHaveLength(0);
   });
 
-  it('slow budget checks shorten the attempts instead of passing the 30s request deadline', async () => {
+  it('a slow budget check shortens the attempt; one that cannot finish in time fails closed before the deadline', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
     const started = Date.now();
-    // Each provider-attempt check takes 3s.
+    // The first provider-attempt check takes 3s; the second never finishes.
+    let attempts = 0;
     const limiter = { limit: vi.fn(async ({ key }) => {
-      if (key === 'holiday-info:provider-attempts') await new Promise(resolve => setTimeout(resolve, 3000));
+      if (key === 'holiday-info:provider-attempts') {
+        attempts += 1;
+        await new Promise(resolve => { if (attempts === 1) setTimeout(resolve, 3000); });
+      }
       return { success: true };
     }) };
     const ai = makeAi(async () => new Promise(() => {}));
@@ -437,18 +460,46 @@ describe('H3 AI security regression', () => {
     const pending = handleHolidayInfo(makeRequest(), envWith({ AI: ai, HOLIDAY_INFO_RATE_LIMITER: limiter }))
       .finally(() => { done = true; });
     await until(() => limiter.limit.mock.calls.length === 2);
-    await vi.advanceTimersByTimeAsync(3000);              // t=3s: primary starts, 20s
+    await vi.advanceTimersByTimeAsync(3000); // t=3s: primary starts with 20s
     await until(() => ai.run.mock.calls.length === 1);
-    await vi.advanceTimersByTimeAsync(20000);             // t=23s: primary times out
+    await vi.advanceTimersByTimeAsync(20000); // t=23s: primary times out, fallback budget check stalls
     await until(() => limiter.limit.mock.calls.length === 3);
-    await vi.advanceTimersByTimeAsync(3000);              // t=26s: only 4s left
+    await vi.advanceTimersByTimeAsync(2000); // 7s left - 5s minimal attempt = 2s for the check
     await until(() => done);
     const response = await pending;
-    expect(response.status).toBe(502);
-    // The fallback would only have had 4s left, under the 5s minimum, so it
-    // is not started; the response is ready by the 30s deadline.
+    expect(response.status).toBe(503);
     expect(ai.run).toHaveBeenCalledTimes(1);
     expect(Date.now() - started).toBeLessThanOrEqual(30000);
+  });
+
+  it('slow advisory reads and marker writes do not delay the response', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    // Marker reads stall (treated as not set after 1s); marker writes stall
+    // (they run after the response).
+    const match = cache.match;
+    cache.match = vi.fn(request => /ai-cooldown|ai-quota/.test(request.url) ? new Promise(() => {}) : match(request));
+    const put = cache.put;
+    cache.put = vi.fn((request, response) => /ai-cooldown|ai-quota/.test(request.url) ? new Promise(() => {}) : put(request, response));
+    const ai = makeAi(async model => {
+      if (model === PRIMARY) throw new Error('3040: Capacity temporarily exceeded');
+      return native('fallback');
+    });
+    const started = Date.now();
+    const background = [];
+    let done = false;
+    const pending = handleHolidayInfo(makeRequest(), envWith({ AI: ai }), { waitUntil: task => background.push(task) })
+      .finally(() => { done = true; });
+    // Small fake-time steps, letting real async work settle between them.
+    while (!done && Date.now() - started < 10000) {
+      for (let tick = 0; tick < 20; tick++) await new Promise(resolve => globalThis.setImmediate(resolve));
+      await vi.advanceTimersByTimeAsync(50);
+    }
+    expect(await (await pending).json()).toEqual({ background: aiText('fallback') });
+    // Three stalled marker reads (quota, primary and fallback cooldown) cost
+    // at most 1s each; the stalled cooldown write was handed to waitUntil,
+    // not awaited.
+    expect(Date.now() - started).toBeLessThanOrEqual(3500);
+    expect(background.length).toBe(2); // cooldown marker, then KV/edge writes
   });
 
   it('fails within the total deadline when both models stall', async () => {
@@ -622,6 +673,35 @@ describe('durable KV store', () => {
     expect(pending).toHaveLength(1);
     await Promise.all(pending);
     expect(kv.put).toHaveBeenCalledTimes(1);
+  });
+
+  it('documents the trade-off: stale KV misses let simultaneous requests each generate; the last write wins and later readers converge', async () => {
+    // Every read misses (a cached negative lookup) while three requests in
+    // three locations generate at the same time.
+    const kv = makeKv();
+    let stale = true;
+    const get = kv.get.getMockImplementation();
+    kv.get.mockImplementation(async (key, options) => (stale ? null : get(key, options)));
+    let n = 0;
+    const ai = makeAi(async () => { n += 1; return chat(`answer ${n}`); });
+    const env = envWith({ HOLIDAY_INFO_KV: kv, AI: ai });
+    const writes = [];
+    const ctx = { waitUntil: task => writes.push(task) };
+    const responses = await Promise.all([0, 1, 2].map(async () => {
+      cache = installMemoryCache();
+      return (await handleHolidayInfo(makeRequest(), env, ctx)).json();
+    }));
+    await Promise.all(writes);
+    expect(ai.run).toHaveBeenCalledTimes(3);
+    expect(kv.put).toHaveBeenCalledTimes(3);
+    expect(new Set(responses.map(body => body.background)).size).toBe(3);
+    // Once KV is visible, a location without an edge entry reads the last write.
+    stale = false;
+    cache = installMemoryCache();
+    const later = await handleHolidayInfo(makeRequest(), env, ctx);
+    expect(later.headers.get('X-Cache-Hit')).toBe('kv');
+    expect(await later.json()).toEqual({ background: aiText('answer 3') });
+    expect(ai.run).toHaveBeenCalledTimes(3);
   });
 
   it('does not touch KV for a request that fails validation', async () => {

@@ -29,11 +29,24 @@ const MAX_BACKGROUND_LENGTH = 24000;
 const REQUEST_DEADLINE_MS = 30000;
 const PRIMARY_MAX_MS = 20000;
 const MIN_ATTEMPT_MS = 5000;
-// Optional KV reads are bounded; KV writes run after the response.
+// Optional KV reads and advisory cooldown/quota marker reads are bounded;
+// cache and KV writes run after the response.
 const KV_READ_TIMEOUT_MS = 2000;
+const ADVISORY_READ_TIMEOUT_MS = 1000;
 const MAX_PROMPT_REGIONS = 60;
 
 class BodyTooLarge extends Error {}
+class DeadlineExceeded extends Error {}
+
+// Every awaited step on the response path is bounded by the time left, so
+// the response is ready by the request deadline whatever the I/O does.
+function withTimeout(promise, ms) {
+  let timer;
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => { timer = setTimeout(() => reject(new DeadlineExceeded()), Math.max(0, ms)); })
+  ]).finally(() => clearTimeout(timer));
+}
 class ProviderFailure extends Error {
   constructor(kind, status = null, code = null) {
     super(kind);
@@ -110,12 +123,26 @@ function stripReasoning(text) {
   return typeof text === 'string' ? text.replace(/^\s*<think>[\s\S]*?<\/think>\s*/, '') : text;
 }
 
-// The answer must have the format the prompt asks for: a lead sentence, then
-// exactly the four localized "## " sections in order, each non-empty, with a
-// bulleted customs list. Near misses a model commonly produces (a "1. **Title**"
-// or "### Title:" line, "*" or "•" bullets, one leading title line) are
-// normalized; anything else is rejected and never cached.
-const LIST_ITEM = /^\s*(?:[-*•]|\d+[.)])\s+\S/;
+// The answer must have the format the prompt asks for, and nothing else:
+// - a non-empty lead before the first section (one leading "#" title line is
+//   dropped; a second is an error);
+// - exactly the four localized "## " sections, in order, each non-empty;
+// - the customs section is only a list of 3 to 5 items;
+// - no tables, block quotes, code, links, images, URLs or HTML anywhere.
+// Supported near misses are normalized: "1. **Title**" / "### Title:" style
+// headings become "## Title", and "*", "•", "1." or "1)" list markers become
+// "- ". Anything else is rejected and never cached or served.
+const LIST_ITEM = /^\s*(?:[-*•]|\d+[.)])\s+(\S.*)$/;
+const CUSTOMS_ITEMS = { min: 3, max: 5 };
+const PROHIBITED = [
+  /^\s*\|.*\|\s*$/, // table row
+  /^\s*>/, // block quote
+  /^\s*(?:```|~~~)/, // code fence
+  /`[^`]+`/, // inline code
+  /!?\[[^\]]*\]\([^)]*\)/, // link or image
+  /\bhttps?:\/\/|\bwww\.\S/i, // bare URL
+  /<\/?[a-z][^>]*>/i // HTML tag
+];
 
 function headingText(line) {
   const trimmed = line.trim();
@@ -136,8 +163,10 @@ export function normalizeBackgroundFormat(text, language) {
   const wanted = titles.map(title => title.toLowerCase());
   const lead = [];
   const sections = [];
+  let droppedTitle = false;
   for (const raw of text.replace(/\r\n?/g, '\n').split('\n')) {
     const line = raw.replace(/\s+$/, '');
+    if (PROHIBITED.some(pattern => pattern.test(line))) return null;
     const heading = headingText(line);
     const index = heading === null ? -1 : wanted.indexOf(heading.toLowerCase());
     if (index !== -1) {
@@ -146,16 +175,19 @@ export function normalizeBackgroundFormat(text, language) {
       continue;
     }
     if (/^\s*#/.test(line)) {
-      // One title line before everything else is dropped; any other heading
-      // is outside the format.
-      if (!sections.length && !lead.some(entry => entry.trim())) continue;
-      return null;
+      if (droppedTitle || sections.length || lead.some(entry => entry.trim())) return null;
+      droppedTitle = true;
+      continue;
     }
-    (sections.length ? sections[sections.length - 1] : lead).push(line.replace(/^(\s*)[*•](\s+)/, '$1-$2'));
+    const item = LIST_ITEM.exec(line);
+    (sections.length ? sections[sections.length - 1] : lead).push(item ? `- ${item[1].trim()}` : line);
   }
   const body = lines => lines.join('\n').trim();
   if (sections.length !== titles.length || !body(lead) || sections.some(lines => !body(lines))) return null;
-  if (sections[2].filter(line => LIST_ITEM.test(line)).length < 2) return null;
+  const customs = sections[2].filter(line => line.trim());
+  if (customs.some(line => !line.startsWith('- ')) ||
+      customs.length < CUSTOMS_ITEMS.min || customs.length > CUSTOMS_ITEMS.max) return null;
+  sections[2] = customs;
   return [body(lead), ...titles.map((title, i) => `## ${title}\n\n${body(sections[i])}`)].join('\n\n');
 }
 
@@ -299,9 +331,11 @@ function cooldownSeconds(failure) {
   return 0;
 }
 
-async function remainingCooldown(cache, provider) {
+// Advisory: a slow or failed read counts as "not cooling"; the mandatory
+// rate limit and budget still apply.
+async function remainingCooldown(cache, provider, timeoutMs = ADVISORY_READ_TIMEOUT_MS) {
   try {
-    const marker = await cache.match(cooldownKey(provider));
+    const marker = await withTimeout(cache.match(cooldownKey(provider)), timeoutMs);
     const until = marker?.ok ? Number(marker.headers.get('X-AI-Cooldown-Until')) : NaN;
     return Number.isFinite(until) ? Math.max(0, Math.ceil((until - Date.now()) / 1000)) : 0;
   } catch {
@@ -322,9 +356,9 @@ function secondsUntilUtcMidnight(now = Date.now()) {
   return Math.max(1, Math.ceil((next.getTime() - now) / 1000));
 }
 
-async function quotaExhaustedFor(cache) {
+async function quotaExhaustedFor(cache, timeoutMs = ADVISORY_READ_TIMEOUT_MS) {
   try {
-    const marker = await cache.match(QUOTA_MARKER);
+    const marker = await withTimeout(cache.match(QUOTA_MARKER), timeoutMs);
     const until = marker?.ok ? Number(marker.headers.get('X-AI-Quota-Until')) : NaN;
     return Number.isFinite(until) ? Math.max(0, Math.ceil((until - Date.now()) / 1000)) : 0;
   } catch {
@@ -333,8 +367,7 @@ async function quotaExhaustedFor(cache) {
   }
 }
 
-async function markQuotaExhausted(cache) {
-  const seconds = secondsUntilUtcMidnight();
+async function markQuotaExhausted(cache, seconds) {
   try {
     await cache.put(QUOTA_MARKER, new Response(null, {
       headers: { 'Content-Type': 'text/plain', 'Cache-Control': `public, max-age=${seconds}`,
@@ -343,7 +376,6 @@ async function markQuotaExhausted(cache) {
   } catch {
     console.warn(JSON.stringify({ event: 'ai_quota_write_failed' }));
   }
-  return seconds;
 }
 
 async function markCooldown(cache, provider, failure) {
@@ -430,12 +462,16 @@ function buildInfoCacheKey(requestUrl, known, language) {
 // ── Durable store (Workers KV) ────────────────────────────────────────────────
 // The edge Cache API is per data center and may evict early; KV keeps every
 // generated background globally, so a holiday/language pair is normally
-// generated once. This is best effort, not a guarantee: KV is eventually
-// consistent (a new key can take up to about a minute to be visible
-// elsewhere, and misses are cached briefly), and two cold misses for the same
-// key can overlap. Before writing, a request re-reads KV and adopts an answer
-// another request already stored, so overlap costs at most a duplicate model
-// call, and the short edge TTL converges every location on the KV answer.
+// generated once. This is best effort and NOT bounded per key: KV is eventually
+// consistent (a new key can take about a minute to be visible elsewhere, and a
+// miss can be served from a cached negative lookup meanwhile), so any number
+// of near-simultaneous cold misses for one key, in one location or several,
+// can each call a model and write KV; the last write wins. Duplicate work is
+// bounded only by the existing limits: 10 requests per minute per IP, and per
+// location 10 provider attempts per minute and the daily attempt budget.
+// Re-reading KV after generation adopts an answer that is already visible,
+// and the one-day edge TTL makes every location converge on KV's final value;
+// until then two locations may show different backgrounds for one key.
 // Strict once-only generation would need a Durable Object coordinator.
 // KV is optional: without the binding, or when it fails, the edge cache and
 // the model still work.
@@ -452,14 +488,6 @@ async function sha256Hex(text) {
 export async function buildKvKey(known, language) {
   const identity = JSON.stringify([known.holidayName, known.code, known.year, known.date, language, known.regions ?? []]);
   return `holiday-info:${KV_VERSION}:${known.code}:${known.year}:${language}:${await sha256Hex(identity)}`;
-}
-
-function withTimeout(promise, ms) {
-  let timer;
-  return Promise.race([
-    promise,
-    new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('timeout')), ms); })
-  ]).finally(() => clearTimeout(timer));
 }
 
 // A stored value that no longer passes the format check is a miss: it is
@@ -509,12 +537,12 @@ function errorResponse(message, status, extra) {
   return jsonResponse({ error: message }, status, extra);
 }
 
-async function checkRateLimit(env, key) {
-  // Production has this binding in wrangler.toml. A missing/broken protection
-  // must not silently turn into unmetered paid calls.
+async function checkRateLimit(env, key, timeoutMs = REQUEST_DEADLINE_MS) {
+  // Production has this binding in wrangler.toml. A missing, broken or slow
+  // protection must not silently turn into unmetered paid calls.
   try {
     if (!env.HOLIDAY_INFO_RATE_LIMITER) throw new Error('missing binding');
-    const { success } = await env.HOLIDAY_INFO_RATE_LIMITER.limit({ key });
+    const { success } = await withTimeout(env.HOLIDAY_INFO_RATE_LIMITER.limit({ key }), timeoutMs);
     if (!success) return errorResponse('Too many requests. Please try again later.', 429, { 'Retry-After': '60' });
     return null;
   } catch {
@@ -523,13 +551,16 @@ async function checkRateLimit(env, key) {
   }
 }
 
-async function checkProviderBudget(env, cache) {
+// Mandatory and bounded: if the checks cannot finish in `timeoutMs`, no
+// model is called (fail closed).
+async function checkProviderBudget(env, cache, timeoutMs) {
+  const until = Date.now() + timeoutMs;
   // Reuse the configured 10/minute binding with a disjoint, constant key:
   // aggregate provider attempts per location, not merely requests per IP.
-  const limited = await checkRateLimit(env, 'holiday-info:provider-attempts');
+  const limited = await checkRateLimit(env, 'holiday-info:provider-attempts', timeoutMs);
   if (limited) return limited;
   try {
-    if (!(await takeDailyBudget(cache))) {
+    if (!(await withTimeout(takeDailyBudget(cache), until - Date.now()))) {
       return errorResponse('Daily background limit reached. Please try again tomorrow.', 429);
     }
     return null;
@@ -549,6 +580,7 @@ function afterResponse(ctx, task) {
 
 export async function handleHolidayInfo(request, env, ctx) {
   const deadline = Date.now() + REQUEST_DEADLINE_MS;
+  const left = () => deadline - Date.now();
   if (request.method === 'OPTIONS') {
     return new Response(null, { status: 204, headers: CORS_HEADERS });
   }
@@ -559,7 +591,7 @@ export async function handleHolidayInfo(request, env, ctx) {
     if (request.body) void request.body.cancel().catch(() => {});
     return errorResponse('Request body is too large.', 413);
   }
-  const limited = await checkRateLimit(env, `holiday-info:ip:${request.headers.get('CF-Connecting-IP') || 'unknown'}`);
+  const limited = await checkRateLimit(env, `holiday-info:ip:${request.headers.get('CF-Connecting-IP') || 'unknown'}`, left());
   if (limited) return limited;
 
   let holiday, country, countryCode, date, language;
@@ -582,32 +614,42 @@ export async function handleHolidayInfo(request, env, ctx) {
       : errorResponse('Invalid request.', 400);
   }
 
-  const known = await resolveKnownHoliday({ holiday, country, countryCode, date, env });
+  let known;
+  try {
+    known = await withTimeout(resolveKnownHoliday({ holiday, country, countryCode, date, env }), left());
+  } catch {
+    console.warn(JSON.stringify({ event: 'ai_dataset_unavailable' }));
+    return errorResponse('Holiday data is temporarily unavailable.', 503);
+  }
   if (known.error) return errorResponse(known.error, known.status);
 
   const cacheKey = buildInfoCacheKey(request.url, known, language);
   let cache;
   try {
     cache = caches.default;
-    const cached = await cache.match(cacheKey);
-    if (cached?.ok) {
-      const { background } = await readBoundedJson(cached, MAX_PROVIDER_BYTES);
-      const formatted = normalizeBackgroundFormat(background, language);
-      if (formatted) return jsonResponse({ background: formatted }, 200, { 'X-Cache-Hit': 'true' });
+    // A slow read is a miss; a broken cache fails closed (it also holds the budget).
+    const background = await withTimeout((async () => {
+      const cached = await cache.match(cacheKey);
+      return cached?.ok ? (await readBoundedJson(cached, MAX_PROVIDER_BYTES)).background : null;
+    })(), Math.min(KV_READ_TIMEOUT_MS, left()));
+    const formatted = normalizeBackgroundFormat(background, language);
+    if (formatted) return jsonResponse({ background: formatted }, 200, { 'X-Cache-Hit': 'true' });
+  } catch (error) {
+    if (!(error instanceof DeadlineExceeded)) {
+      console.warn(JSON.stringify({ event: 'ai_cache_unavailable' }));
+      return errorResponse('Holiday background is temporarily unavailable.', 503);
     }
-  } catch {
-    console.warn(JSON.stringify({ event: 'ai_cache_unavailable' }));
-    return errorResponse('Holiday background is temporarily unavailable.', 503);
+    console.warn(JSON.stringify({ event: 'ai_cache_read_slow' }));
   }
 
   const kvKey = await buildKvKey(known, language);
-  const stored = await readStoredBackground(env.HOLIDAY_INFO_KV, kvKey, language);
+  const stored = await readStoredBackground(env.HOLIDAY_INFO_KV, kvKey, language, Math.min(KV_READ_TIMEOUT_MS, left()));
   if (stored) {
     await afterResponse(ctx, putEdgeCache(cache, cacheKey, stored));
     return jsonResponse({ background: stored }, 200, { 'X-Cache-Hit': 'kv' });
   }
 
-  const quotaWait = await quotaExhaustedFor(cache);
+  const quotaWait = await quotaExhaustedFor(cache, Math.min(ADVISORY_READ_TIMEOUT_MS, left()));
   if (quotaWait > 0) {
     return errorResponse('Holiday background is temporarily unavailable.', 503, { 'Retry-After': String(quotaWait) });
   }
@@ -625,17 +667,18 @@ export async function handleHolidayInfo(request, env, ctx) {
     .map(model => ({ name: 'workers-ai', model }));
   let retryAfter = Infinity;
   for (const [index, provider] of providers.entries()) {
-    const cooling = await remainingCooldown(cache, provider);
+    const cooling = await remainingCooldown(cache, provider, Math.min(ADVISORY_READ_TIMEOUT_MS, left()));
     if (cooling > 0) {
       retryAfter = Math.min(retryAfter, cooling);
       continue;
     }
-    if (deadline - Date.now() < MIN_ATTEMPT_MS) break;
-    const denied = await checkProviderBudget(env, cache);
+    // The budget check may use the time left minus one minimal attempt.
+    if (left() - MIN_ATTEMPT_MS <= 0) break;
+    const denied = await checkProviderBudget(env, cache, left() - MIN_ATTEMPT_MS);
     if (denied) return denied;
     // Measured after the budget I/O, so slow checks shorten the attempt
     // instead of pushing the response past the deadline.
-    const remaining = deadline - Date.now();
+    const remaining = left();
     const timeoutMs = index === providers.length - 1 ? remaining : Math.min(PRIMARY_MAX_MS, remaining);
     if (timeoutMs < MIN_ATTEMPT_MS) break;
     let content;
@@ -648,16 +691,17 @@ export async function handleHolidayInfo(request, env, ctx) {
       if (failure.kind === 'blocked') return errorResponse('Holiday background is temporarily unavailable.', 502);
       // The allocation is per account: every model would fail the same way.
       if (failure.kind === 'quota') {
-        const seconds = await markQuotaExhausted(cache);
+        const seconds = secondsUntilUtcMidnight();
+        await afterResponse(ctx, markQuotaExhausted(cache, seconds));
         return errorResponse('Holiday background is temporarily unavailable.', 503, { 'Retry-After': String(seconds) });
       }
-      await markCooldown(cache, provider, failure);
+      await afterResponse(ctx, markCooldown(cache, provider, failure));
       continue;
     }
     // A concurrent request may have stored this key meanwhile: adopt its
     // answer so every location converges on one background.
     const winner = await readStoredBackground(env.HOLIDAY_INFO_KV, kvKey, language,
-      Math.min(KV_READ_TIMEOUT_MS, deadline - Date.now()));
+      Math.min(KV_READ_TIMEOUT_MS, left()));
     if (winner) {
       await afterResponse(ctx, putEdgeCache(cache, cacheKey, winner));
       return jsonResponse({ background: winner }, 200, { 'X-Cache-Hit': 'kv' });
