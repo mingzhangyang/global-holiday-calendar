@@ -8,6 +8,7 @@ import { parseBody, reconcile } from './pipeline.mjs';
 import { validateParser, validateCandidate, validateRegistry } from './registry.mjs';
 import { archiveDirectory, archiveFailure, verifyFailure, verifyArchive } from './evidence-archive.mjs';
 import { retryTransient } from './acquisition-policy.mjs';
+import { validateFailureReceipt } from './failure-receipt.mjs';
 
 const csvParser={kind:'csv-rows-v1',scopeMode:'reviewed-endpoint',endpoint:'https://example.com/holidays.csv',scopeValue:'JP',header:['国民の祝日・休日月日','国民の祝日・休日名称'],nameColumn:1,dateColumn:0,encoding:'shift_jis',dateEncoding:'yyyy/M/d'};
 const icsParser={kind:'ics-events-v1',identityMode:'uid-namespace',endpoint:'https://example.com/calendar.ics',prodId:'-//Example//Calendar//EN',uidPrefix:'ca6af7456b0088abad9a69f9f620f5ac-',uidSuffix:'@example.com'};
@@ -88,7 +89,7 @@ test('network, HTTP and robots failures cannot acquire a successful receipt or r
   for(const [fn,stage,reason,status] of [
     [async()=>{throw Error('private diagnostic');},'acquisition','transport-or-response-failed',null],
     [async()=>({status:429}),'acquisition','rate-limited',429],
-    [async()=>downloadJson(c,null,async()=>({status:200,body:Buffer.from('User-agent: *\nDisallow: /\n')})),'robots','access-policy-unavailable-or-denied',null]
+    [async()=>{throw Object.assign(Error('private diagnostic'),{acquisitionStage:'robots',httpStatus:403});},'robots','robots-policy-unavailable',403]
   ]){
     const e=await rejected(()=>capture(c,cache,{kind:'live-http',requestJson:fn}));
     const receipt=JSON.parse(await readFile(join(dir,'failures',e.failureReceiptId+'.json'),'utf8'));
@@ -96,6 +97,42 @@ test('network, HTTP and robots failures cannot acquire a successful receipt or r
     assert.equal(receipt.rawSnapshot,null);assert.equal(receipt.lastSuccessful,null);
     assert.ok(!JSON.stringify(receipt).includes('private diagnostic'));
   }
+  await assert.rejects(readFile(join(dir,'last.json')),{code:'ENOENT'});
+});
+test('robots rejection records only status, policy hash and bounded decision without fetching source',async t=>{
+  const {c,repo,cache,store,dir}=await setup(t);
+  const cases=[
+    [Buffer.from('User-agent: *\nDisallow: /\n# private policy text\n'),'path-denied','denied'],
+    [Buffer.from('User-agent: *\nUnknown-directive: private policy text\n'),'unsupported-policy','unverifiable'],
+    [Buffer.from('User-agent: *\nCrawl-delay: 1\n'),'rate-restricted','unverifiable'],
+    [Buffer.from([0xff]),'invalid-encoding','unverifiable'],
+    [Buffer.alloc(128001,65),'policy-too-large','unverifiable']
+  ];
+  for(const [body,reason,decision] of cases){
+    const requests=[];
+    const e=await rejected(()=>capture(c,cache,{kind:'live-http',requestJson:()=>downloadJson(c,null,async url=>{
+      requests.push(url.href);return {status:200,body};
+    })}));
+    assert.deepEqual(requests,[c.source.review.robotsEvidence]);
+    const bytes=await readFile(join(dir,'failures',e.failureReceiptId+'.json'));
+    const receipt=JSON.parse(bytes);
+    assert.equal(receipt.stage,'robots');assert.equal(receipt.httpStatus,200);
+    assert.equal(receipt.reason,'robots-'+reason);
+    assert.deepEqual(receipt.robotsPolicy,{sha256:sha256(body),decision,reason});
+    assert.equal(receipt.rawSnapshot,null);assert.equal(receipt.lastSuccessful,null);
+    assert.ok(!bytes.toString().includes('private policy text'));
+    const wrong=structuredClone(receipt);wrong.robotsPolicy.decision='allowed';
+    assert.throws(()=>validateFailureReceipt(wrong,c),/robots failure evidence/);
+    const legacy=structuredClone(receipt);delete legacy.robotsPolicy;
+    legacy.schema='holiday-intelligence-failure-receipt-v1';legacy.reason='access-policy-unavailable-or-denied';
+    assert.equal(validateFailureReceipt(legacy,c),legacy);
+    await archiveDirectory(store,repo);
+    assert.equal((await archiveFailure(c,cache,store,e.failureReceiptId)).rawStored,false);
+    assert.equal((await verifyFailure(c,store,e.failureReceiptId)).disposition,'unverified-failure');
+  }
+  assert.deepEqual(await readdir(join(dir,'raw')),[]);
+  assert.deepEqual(await readdir(join(dir,'reports')),[]);
+  assert.deepEqual(await readdir(join(store,'objects')),[]);
   await assert.rejects(readFile(join(dir,'last.json')),{code:'ENOENT'});
 });
 test('retry exhaustion records actual attempts without changing the permitted retry budget',async()=>{

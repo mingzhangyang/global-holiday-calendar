@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { parseBody, reconcile } from './pipeline.mjs';
 import { retryTransient, detectDrift } from './acquisition-policy.mjs';
 import { liveFormat } from './registry.mjs';
-import { robotsAllowed } from './robots.mjs';
+import { robotsDecision } from './robots.mjs';
 import { makeFailureReceipt } from './failure-receipt.mjs';
 
 export const MAX_BYTES = 2_000_000;
@@ -69,18 +69,19 @@ async function download(url,mediaType,previous=null,{robots=false}={}){
     const req=request(url,{method:'GET',headers,agent:false,family:4,signal,maxHeaderSize:16_384,
       lookup:(_host,opts,cb)=>opts.all?cb(null,[{address:ip,family:4}]):cb(null,ip,4)},res=>{
       const result={status:res.statusCode,etag:safeHeader(res.headers.etag),lastModified:safeHeader(res.headers['last-modified'])};
+      const responseError=message=>Object.assign(new Error(message),robots?{httpStatus:res.statusCode}:{});
       res.on('error',reject);
       if(robots&&[404,410].includes(res.statusCode)){res.destroy();resolve({...result,body:null});return;}
       if (res.statusCode===304&&!robots) { res.destroy(); resolve({...result,body:null}); return; }
       if (res.statusCode!==200) { res.destroy(); reject(httpResponseError(res.statusCode,res.headers)); return; }
       const media=String(res.headers['content-type']??'').split(';')[0].trim().toLowerCase();
       if (media!==mediaType||(res.headers['content-encoding']&&res.headers['content-encoding']!=='identity')||Number(res.headers['content-length'])>MAX_BYTES) {
-        res.destroy(); reject(new Error('unsupported or oversized response')); return;
+        res.destroy(); reject(responseError('unsupported or oversized response')); return;
       }
       const chunks=[];let size=0;
-      res.on('data',chunk=>{size+=chunk.length;if(size>MAX_BYTES){res.destroy();reject(new Error('response byte limit'));}else chunks.push(chunk);});
-      res.on('end',()=>{if(!res.complete)reject(new Error('incomplete response'));else resolve({...result,body:Buffer.concat(chunks)});});
-      res.on('aborted',()=>reject(new Error('incomplete response')));
+      res.on('data',chunk=>{size+=chunk.length;if(size>MAX_BYTES){res.destroy();reject(responseError('response byte limit'));}else chunks.push(chunk);});
+      res.on('end',()=>{if(!res.complete)reject(responseError('incomplete response'));else resolve({...result,body:Buffer.concat(chunks)});});
+      res.on('aborted',()=>reject(responseError('incomplete response')));
     });
     req.on('error',reject);req.end();
   });
@@ -92,18 +93,30 @@ export async function downloadJson(context,previous=null,transport=download){
   const url=liveUrl(context),format=liveFormat(context.profile);
   let robotsPolicy=null;
   if(format!=='json'){
+    let status=null,digest=null,reason='policy-unavailable';
     try{
-    const robotsUrl=new URL('/robots.txt',url);
-    check(context.source.review.robotsEvidence===robotsUrl.href,'robots evidence must match source origin');
-    const policy=await transport(robotsUrl,'text/plain',null,{robots:true});
-    if(policy.status===200){
-      check(policy.body.length<=128_000,'robots policy limit');
-      const text=new TextDecoder('utf-8',{fatal:true}).decode(policy.body);
-      check(robotsAllowed(text,url.pathname+url.search),'robots policy disallows or cannot validate source path');
-    }else check([404,410].includes(policy.status),'robots policy unavailable');
-    robotsPolicy={url:robotsUrl.href,status:policy.status,sha256:policy.body?sha256(policy.body):null,checkedAt:new Date().toISOString(),decision:'allowed'};
+      const robotsUrl=new URL('/robots.txt',url);
+      check(context.source.review.robotsEvidence===robotsUrl.href,'robots evidence must match source origin');
+      const policy=await transport(robotsUrl,'text/plain',null,{robots:true});
+      status=policy.status;
+      if(policy.status===200){
+        reason='unsupported-policy';
+        check(Buffer.isBuffer(policy.body),'invalid robots response body');
+        if(policy.body.length<=MAX_BYTES)digest=sha256(policy.body);
+        reason='policy-too-large';
+        check(policy.body.length<=128_000,'robots policy limit');
+        reason='invalid-encoding';
+        const text=new TextDecoder('utf-8',{fatal:true}).decode(policy.body);
+        reason=robotsDecision(text,url.pathname+url.search);
+        check(reason==='allowed','robots policy disallows or cannot validate source path');
+      }else check([404,410].includes(policy.status),'robots policy unavailable');
+      robotsPolicy={url:robotsUrl.href,status:policy.status,sha256:digest,checkedAt:new Date().toISOString(),decision:'allowed'};
     }catch(error){
-      if(error&&typeof error==='object')error.acquisitionStage='robots';
+      if(error&&typeof error==='object'){
+        error.acquisitionStage='robots';
+        if(Number.isInteger(status)&&status>=100&&status<=599)error.httpStatus=status;
+        error.robotsPolicy={sha256:digest,decision:reason==='path-denied'?'denied':'unverifiable',reason};
+      }
       throw error;
     }
   }
