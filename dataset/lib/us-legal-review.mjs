@@ -49,9 +49,18 @@ export function validateUsLegalEvidence(evidence){
   }
   const search=scope.designations.search,candidates=scope.designations.candidates;
   requireThat(search?.status==="not-exhaustive"&&search.checkedOn===evidence.checkedOn&&text(search.note)&&includesAll(search.sourceIds,["md-governor-index","md-general-provisions","md-dbm-"+scope.year,"md-court-calendar","md-tax-law"]),"designation search completeness not established");
-  requireThat(Array.isArray(candidates)&&candidates.length>0&&new Set(candidates.map(c=>c.id)).size===candidates.length,"invalid designation candidates");
+  // D5 reviewed these concrete unresolved cases. Changing the roster or its
+  // evidence requires an explicit review of this contract, not a data-only edit.
+  const reviewedCandidates=scope.year===2026?{
+   "us-federal-executive-christmas-eve-2026":{date:"2026-12-24",scope:"federal-executive",sources:["us-eo-2026-christmas-eve","md-employee-definition","md-dbm-2026"]},
+   "md-frederick-county-christmas-eve-2026":{date:"2026-12-24",scope:"local-government",sources:["md-frederick-2026"]}
+  }:{
+   "md-2028-new-year-observation-2027":{date:"2027-12-31",scope:"sector-observation",sources:["md-employee-definition","md-employee-law","md-dbm-2027","md-court-calendar"]}
+  };
+  requireThat(Array.isArray(candidates)&&candidates.length===Object.keys(reviewedCandidates).length&&new Set(candidates.map(c=>c.id)).size===candidates.length,"invalid designation candidates: incomplete or duplicate reviewed roster");
   for(const candidate of candidates){
-   requireThat(/^[a-z0-9-]+$/.test(candidate.id)&&validDate(candidate.date,scope.year)&&["federal-executive","local-government","sector-observation"].includes(candidate.scope)&&candidate.statewideLegalStatus==="not-established"&&text(candidate.reason)&&includesAll(candidate.sourceIds,["md-general-provisions"])&&!scope.events.some(e=>e.key===candidate.id),"invalid or promoted designation candidate "+candidate.id);
+   const expected=Object.hasOwn(reviewedCandidates,candidate.id)?reviewedCandidates[candidate.id]:null;
+   requireThat(expected&&candidate.date===expected.date&&candidate.scope===expected.scope&&candidate.statewideLegalStatus==="not-established"&&text(candidate.reason)&&includesAll(candidate.sourceIds,["md-general-provisions",...expected.sources])&&!scope.events.some(e=>e.key===candidate.id),"invalid or promoted designation candidate "+candidate.id);
   }
  }
  requireThat(years.size===2&&used.size===Object.keys(evidence.sources).length,"incomplete source or year coverage");
