@@ -9,9 +9,10 @@ import { parseArgs } from 'node:util';
 import { compareScope,digest,engineScopeRows,publishedScopeRows } from './lib/official-evidence.mjs';
 import { validatePublicationRegistry } from './lib/official-publication.mjs';
 import { exactReviewCandidates,rankUsReviewQueue } from './lib/us-legal-review.mjs';
-import { scopeKey,validateIntake,compareDiagnostic,summarizeSlots,priorityStates,legalPriorityStates,renderChecklist } from './lib/state-governance.mjs';
+import { scopeKey,validateIntake,compareDiagnostic,summarizeSlots,priorityStates,legalPriorityStates,recommendNextStateBatch,renderChecklist } from './lib/state-governance.mjs';
 import { validRegionalLedger,selectRegionalClaims } from '../shared/regional-ledger.js';
 import { validPublicIdentityRows } from '../shared/public-identity.js';
+import { isCalendarBasis } from '../shared/calendar-basis.js';
 import { availableOfficialScopes,officialPublicationRegistry as registry,officialRegionSelection,verifyOfficialPublication,samePublication } from '../shared/official-publication.js';
 const {values}=parseArgs({options:{cache:{type:'string',default:'.cache/dataset'},'public-data':{type:'string',default:'public/data'}}});
 const json=async p=>JSON.parse(await readFile(p,'utf8'));
@@ -37,6 +38,8 @@ for await(const line of createInterface({input:createReadStream(identityPath),cr
 }
 assert.equal(seen.size,identity.shards,'incomplete identity evidence');
 const slots=[],usedIntakes=new Set(),usedPublished=new Set(),usedLegal=new Set(),usedQueue=new Set();
+const selectionChecks={automaticDefaults:0,explicitPublicAvailable:0,explicitPublicRefused:0,explicitExtendedRefused:0};
+const supportedBases=config.bases.filter(isCalendarBasis);
 const sourceRecords=(ids,catalog)=>ids.map(id=>({id,...catalog[id]}));
 const publishedKeys=new Set(registry.scopes.map(scopeKey));
 assert(config.intakes.every(s=>!publishedKeys.has(scopeKey(s))),'intake overlaps published basis; archive intake explicitly before promotion');
@@ -45,11 +48,12 @@ for(let year=manifest.years[0];year<=manifest.years[1];year++){
  assert(engine&&shard.country===config.country&&shard.year===year&&shard.schema===manifest.schema&&shard.identityRegistry===manifest.identityRegistry&&shard.sourceVersion===manifest.sourceVersion&&samePublication(engine.jurisdictionInventory,shard.jurisdictionInventory)&&validPublicIdentityRows(shard.holidays,config.country)&&validRegionalLedger(shard.regionalLedger,config.country,year,shard.jurisdictionInventory,shard.holidays),'invalid exact regional ledger '+year);
  const publication=verifyOfficialPublication(shard);
  for(const path of shard.jurisdictionInventory.filter(p=>p!==config.country)){
-  const raw={},served={};
+  const raw={},served={},rawSelections={};
   for(const scope of ['public','all']){
    const selection=selectRegionalClaims(shard.regionalLedger,path,scope),k=[path,year,scope].join('|'),expected=rawQueue.get(k)??[];
    assert(samePublication(selection.issues,expected),'raw queue drift '+k);
    if(rawQueue.has(k))usedQueue.add(k);
+   rawSelections[scope]=selection;
    raw[scope]={ready:selection.status==='complete',issues:selection.issues};
    served[scope]=officialRegionSelection(publication,path,scope,selection).status;
   }
@@ -62,6 +66,30 @@ for(let year=manifest.years[0];year<=manifest.years[1];year++){
    usedPublished.add(plan.id);
    return {...audited,basis:choice.basis,default:index===0,scopeNote:sourceScope.scopeNote,sources:sourceRecords(sourceScope.sourceIds,evidence.sources)};
   });
+  // Cross-check every real path/year, including regions with no reviewed
+  // authority. Use the real raw selection as fallback input so a refusal
+  // cannot accidentally pass by returning an already empty synthetic value.
+  const automatic=officialRegionSelection(publication,path,'public',rawSelections.public);
+  const planGroup=registry.scopes.filter(p=>p.path===path&&p.year===year);
+  const expectedDefault=planGroup.length===1?planGroup[0].id:registry.defaultScopes?.[path+'/'+year];
+  assert(planGroup.length===published.length&&published[0]?.id===expectedDefault&&automatic.officialScope?.id===expectedDefault,'default basis drift '+path+'/'+year);
+  if(!expectedDefault)assert(samePublication(automatic,rawSelections.public),'unexpected automatic overlay '+path+'/'+year);
+  else assert(samePublication(automatic,officialRegionSelection(publication,path,'public',rawSelections.public,published[0].basis)),'automatic/explicit default mismatch '+path+'/'+year);
+  selectionChecks.automaticDefaults++;
+  for(const basis of supportedBases){
+   const selected=officialRegionSelection(publication,path,'public',rawSelections.public,basis);
+   const expected=published.find(p=>p.basis===basis);
+   if(expected){
+    assert(selected.status==='complete'&&selected.officialScope?.id===expected.id&&selected.holidays.length===expected.matched&&selected.holidays.every(r=>r.officialEvidence?.basis===basis),'explicit basis mismatch '+path+'/'+year+'/'+basis);
+    selectionChecks.explicitPublicAvailable++;
+   }else{
+    assert(selected.status==='unavailable'&&!selected.holidays.length&&!selected.officialScope,'unreviewed public basis leaked '+path+'/'+year+'/'+basis);
+    selectionChecks.explicitPublicRefused++;
+   }
+   const extended=officialRegionSelection(publication,path,'all',rawSelections.all,basis);
+   assert(extended.status==='unavailable'&&!extended.holidays.length&&!extended.officialScope,'explicit extended basis leaked '+path+'/'+year+'/'+basis);
+   selectionChecks.explicitExtendedRefused++;
+  }
   const diagnostics=[];
   for(const s of legal.scopes.filter(s=>s.path===path&&s.year===year)){
    assert(s.state==='diagnostic-only'&&!usedLegal.has(s.id),'invalid legal diagnostic '+s.id);usedLegal.add(s.id);
@@ -89,10 +117,15 @@ assert(totals.pathYears===baseline.pathYears&&totals.rawPublicReady===baseline.p
 const stateSlots=slots.filter(s=>s.path.split('/').length===2&&s.path!=='US/DC'),focus=s=>config.focusYears.includes(s.year);
 assert(stateSlots.length===50*(manifest.years[1]-manifest.years[0]+1)&&config.focusYears.every(y=>stateSlots.filter(s=>s.year===y).length===50),'US state denominator drift');
 assert(config.nextBatch.every(path=>slots.some(s=>s.path===path)),'unknown next batch path');
+assert.equal(selectionChecks.automaticDefaults,slots.length,'incomplete default acceptance');
+assert.equal(selectionChecks.explicitPublicAvailable,totals.publishedBases,'published basis acceptance mismatch');
+assert.equal(selectionChecks.explicitPublicAvailable+selectionChecks.explicitPublicRefused,slots.length*supportedBases.length,'incomplete public basis acceptance');
+assert.equal(selectionChecks.explicitExtendedRefused,slots.length*supportedBases.length,'incomplete extended basis acceptance');
 const output={schema:'global-holiday-us-state-governance-v1',revision:config.revision,inputHash:report.inputHash,identitySha256:identity.evidenceSha256,intakeSha256:digest(config),officialEvidenceSha256:digest(evidence),correctionsSha256:digest(corrections),publicationRevision:registry.revision,mode:'verified-generated-ledger-and-publication-readback',focusYears:config.focusYears,nextBatch:config.nextBatch,
  coverage:{allRegions:totals,allRegionsFocus:summarizeSlots(slots.filter(focus)),states:summarizeSlots(stateSlots),statesFocus:summarizeSlots(stateSlots.filter(focus))},
  historicalAllocations:{countryRows:official.historicalCountryRows,regionalRecords:official.historicalRegionalRecords,uniqueUids:official.historicalUniqueUids},
- rawPriority,priority:priorityStates(slots,config.focusYears),legalPriority:legalPriorityStates(slots,config.focusYears),slots};
+ rawPriority,priority:priorityStates(slots,config.focusYears),legalPriority:legalPriorityStates(slots,config.focusYears),
+ recommendedNextBatch:recommendNextStateBatch(slots,config.focusYears,config.nextBatch),selectionChecks,slots};
 await writeFile(join(values.cache,'us-state-governance.json'),JSON.stringify(output,null,2)+'\n');
 await writeFile(join(values.cache,'us-state-governance-checklist.md'),renderChecklist(output));
 console.log('US state governance: '+JSON.stringify(output.coverage.statesFocus));

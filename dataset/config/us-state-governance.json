@@ -1,6 +1,6 @@
 {
   "schema": "global-holiday-state-governance-intake-v1",
-  "revision": "h2-6b2-d1-2026-12-14",
+  "revision": "h2-6b2-d5-md-2026-12-14",
   "country": "US",
   "focusYears": [
     2026,
@@ -9,7 +9,8 @@
   "nextBatch": [
     "US/CA",
     "US/DE",
-    "US/AL"
+    "US/AL",
+    "US/MD"
   ],
   "bases": [
     "regional-statutory",
@@ -115,6 +116,531 @@
         2027
       ],
       "retrievalStatus": "content-read"
+    },
+    "ca-calhr-excluded-2026": {
+      "authority": "California Department of Human Resources",
+      "document": "Human Resources Manual 2109, revision effective 2026-03-27: 2026 excluded employee schedule and holiday credit rules",
+      "url": "https://hrmanual.calhr.ca.gov/ManualItem/HistoricalView/1/22?date=03%2F27%2F2026+09%3A01%3A57",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "ca-calhr-names-2026": {
+      "authority": "California Department of Human Resources",
+      "document": "2026 state employee calendar names (March 31 legacy name superseded by March 2026 proclamation)",
+      "url": "https://www.calhr.ca.gov/state-employees/",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "ca-farmworkers-proclamation-2026": {
+      "authority": "Governor of California",
+      "document": "March 31, 2026 Farmworkers Day proclamation",
+      "url": "https://www.gov.ca.gov/2026/03/31/governor-newsom-proclaims-farmworkers-day/",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "ca-ab2156-signed": {
+      "authority": "Governor of California",
+      "document": "AB 2156 signed March 26, 2026",
+      "url": "https://www.gov.ca.gov/2026/03/26/governor-newsom-signs-legislation-3-26-26/",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "ca-ab2156-text": {
+      "authority": "LegiScan (reproduction of California chaptered act)",
+      "document": "AB 2156, Chapter 7, urgency amendment to Government Code §§6700 and 6717, effective March 26, 2026",
+      "url": "https://legiscan.com/CA/text/AB2156/id/3406261",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "ca-6701-2026": {
+      "authority": "Justia (California code reproduction)",
+      "document": "2025 Government Code §6701, Sunday and Veterans Day exceptions; county/Legislature rules",
+      "url": "https://law.justia.com/codes/california/code-gov/title-1/division-7/chapter-7/section-6701/",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "ca-sb1394-text": {
+      "authority": "LegiScan (reproduction of California chaptered act)",
+      "document": "SB 1394, Chapter 708, including §§5.3, 6, 9.3 and conditional chaptering provisions; April 10 and contingent employee changes",
+      "url": "https://legiscan.com/CA/text/SB1394/id/3460377",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2027
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "ca-ab2017-text": {
+      "authority": "LegiScan (reproduction of California chaptered act)",
+      "document": "AB 2017, Chapter 571: Eid holidays, judicial exclusions and employee elective credit",
+      "url": "https://legiscan.com/CA/text/AB2017/2025",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2027
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "ca-ab2294-summary": {
+      "authority": "CalMatters Digital Democracy",
+      "document": "AB 2294, Chapter 596: Sylvia Mendez Day and judicial exclusion",
+      "url": "https://calmatters.digitaldemocracy.org/bills/b-30039",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2027
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "ca-2026-september-signing": {
+      "authority": "Governor of California",
+      "document": "September 27, 2026 signing of AB 2017, AB 2294 and SB 1394",
+      "url": "https://www.gov.ca.gov/2026/09/27/governor-newsom-issues-legislative-update-9-27-2026/",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2027
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "ca-ab1841-text": {
+      "authority": "LegiScan (reproduction of California chaptered act)",
+      "document": "AB 1841, Chapter 447: Native American Day employee holiday contingent on legislative appropriation",
+      "url": "https://legiscan.com/CA/text/AB1841/2025",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2027
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "ca-ab1841-signed": {
+      "authority": "Governor of California",
+      "document": "September 25, 2026 signing of AB 1841",
+      "url": "https://www.gov.ca.gov/2026/09/25/governor-newsom-signs-legislation-supporting-california-native-americansgovernor-newsom-signs-legislation-supporting-california-native-americans/",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2027
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "ca-court-calendar": {
+      "authority": "Judicial Branch of California",
+      "document": "State court holiday lists for 2026 and 2027, Farmworkers Day and observed dates",
+      "url": "https://courts.ca.gov/about/court-holidays",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026,
+        2027
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "ca-court-rule": {
+      "authority": "Judicial Branch of California",
+      "document": "California Rules of Court 1.11: Saturday prior Friday, Sunday next Monday for judicial holidays",
+      "url": "https://courts.ca.gov/cms/rules/index/one/rule1_11",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026,
+        2027
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "ca-court-sb": {
+      "authority": "Superior Court of California, County of San Bernardino",
+      "document": "2026 and 2027 judicial holiday dates; 2027-12-31 observes 2028 New Year's Day",
+      "url": "https://sanbernardino.courts.ca.gov/court-holidays",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026,
+        2027
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "ca-court-slo": {
+      "authority": "Superior Court of California, County of San Luis Obispo",
+      "document": "2026 and 2027 court calendar and 2027-12-31 carry-in",
+      "url": "https://www.slo.courts.ca.gov/general-information/court-calendars/court-holidays",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026,
+        2027
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "ca-bank-7-1": {
+      "authority": "Justia (California code reproduction)",
+      "document": "Civil Code §7.1, optional bank holidays and limited weekend substitutions",
+      "url": "https://law.justia.com/codes/california/code-civ/preliminary-provisions/section-7-1/",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026,
+        2027
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "ca-bank-9": {
+      "authority": "Justia (California code reproduction)",
+      "document": "Civil Code §9, performance on optional bank holidays if institution is open",
+      "url": "https://law.justia.com/codes/california/code-civ/preliminary-provisions/section-9/",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026,
+        2027
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "ca-gov-6700-locator": {
+      "authority": "California Legislative Information",
+      "document": "Government Code §6700 locator; direct text could not be retrieved",
+      "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=6700.",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026,
+        2027
+      ],
+      "retrievalStatus": "locator-only"
+    },
+    "ca-gov-6701-locator": {
+      "authority": "California Legislative Information",
+      "document": "Government Code §6701 locator; direct text could not be retrieved",
+      "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=6701.",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026,
+        2027
+      ],
+      "retrievalStatus": "locator-only"
+    },
+    "ca-gov-19853-locator": {
+      "authority": "California Legislative Information",
+      "document": "Government Code §19853 locator; direct text could not be retrieved",
+      "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=19853.",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026,
+        2027
+      ],
+      "retrievalStatus": "locator-only"
+    },
+    "de-merit-4": {
+      "authority": "Delaware Merit Employee Relations Board",
+      "document": "Merit Rules 4.14: actual holiday pay in seven-day operations and prorated credit",
+      "url": "https://merb.delaware.gov/state-merit-rules/state-merit-rules-chapter-4/",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026,
+        2027
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "de-merit-5": {
+      "authority": "Delaware Merit Employee Relations Board",
+      "document": "Merit Rules 5.1: weekday observation, Sussex employee hours and Governor designations; list omits Juneteenth subsequently included in §501 and DHR annual schedules",
+      "url": "https://merb.delaware.gov/state-merit-rules/state-merit-rules-chapter-5/",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026,
+        2027
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "de-election-2026": {
+      "authority": "Delaware Department of Elections",
+      "document": "2026 statewide general election date November 3",
+      "url": "https://elections.delaware.gov/elections/general/general.html",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "de-court-2026": {
+      "authority": "Delaware Judicial Branch",
+      "document": "Full 2026 court schedule from indexed official courthouse table; live central table now lists only remaining 2026 dates",
+      "url": "https://www.courts.delaware.gov/locations/llwjc/holidays.aspx",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "de-court-2027": {
+      "authority": "Delaware Judicial Branch",
+      "document": "2027 state court holiday schedule and 24-hour Justice of the Peace exception",
+      "url": "https://www.courts.delaware.gov/locations/holidays.aspx",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2027
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "de-court-closures": {
+      "authority": "Delaware Judicial Branch",
+      "document": "Operating procedures: special closures by Governor or Chief Justice and reduced staffing rules",
+      "url": "https://courts.delaware.gov/aoc/operating-procedures/op-closures.aspx",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026,
+        2027
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "al-hb165": {
+      "authority": "Alabama Legislature",
+      "document": "HB165 enrolled, Act 2025-303; §1-3-8 amended effective June 1, 2025; official enrolled PDF pages 1–6",
+      "url": "https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2025RS/HB165-enr.pdf",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026,
+        2027
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "al-statute-2025": {
+      "authority": "Justia (reproduction of Alabama Code)",
+      "document": "2025 §1-3-8 including Act 2025-303, subsections (a)–(g); checked against enrolled act",
+      "url": "https://law.justia.com/codes/alabama/title-1/chapter-3/section-1-3-8/",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026,
+        2027
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "al-admin-670": {
+      "authority": "Alabama State Personnel Board",
+      "document": "Administrative Rule 670-X-12-.01: observed dates, Governor approval, essential operations and compensation; rule list predates statutory Juneteenth amendment",
+      "url": "https://admincode.alaleg.gov/administrative-code/670-X-12-.01",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026,
+        2027
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "al-thanksgiving-2026": {
+      "authority": "Governor of Alabama",
+      "document": "Signed proclamation November 25, 2026 designating November 26 Thanksgiving Day",
+      "url": "https://governor.alabama.gov/wp-content/uploads/2026/11/Thanksgiving-Day-2026.pdf",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "al-bank-2026": {
+      "authority": "Alabama State Banking Department",
+      "document": "Signed authorized state banking holidays 2026: thirteen statewide full-day dates, two optional noon closings, and local Mardi Gras",
+      "url": "https://banking.alabama.gov/wp-content/uploads/2025/11/Alabama-State-Banking-Holidays-for-Year-2026.pdf",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "al-bank-open": {
+      "authority": "Justia (reproduction of Alabama Code)",
+      "document": "§5-5A-30: banking transactions permitted on legal holidays except Sunday",
+      "url": "https://law.justia.com/codes/alabama/title-5/chapter-5a/section-5-5a-30/",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026,
+        2027
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "al-bank-discretion": {
+      "authority": "Justia (reproduction of Alabama Code)",
+      "document": "§5-5A-32: elective weekly and emergency bank closure",
+      "url": "https://law.justia.com/codes/alabama/title-5/chapter-5a/section-5-5a-32/",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026,
+        2027
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "al-court-2026": {
+      "authority": "Alabama Unified Judicial System",
+      "document": "2026 UJS annual legal holiday and pay calendar; 13 statewide full-day dates, local Mardi Gras and commemorative Rosa Parks Day",
+      "url": "https://www.alacourt.gov/docs/2026UJSCalendar.pdf?v=0.1",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "al-court-2027": {
+      "authority": "Alabama Unified Judicial System",
+      "document": "2027 UJS annual legal holiday and pay calendar; 14 statewide full-day dates including next-year New Year observed",
+      "url": "https://www.alacourt.gov/docs/2027UJSCalendar.pdf",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2027
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "al-court-traffic": {
+      "authority": "Alabama Traffic Service Center",
+      "document": "2026 holiday closings; excludes general Friday after Thanksgiving",
+      "url": "https://traffic.alacourt.gov/holidays.aspx",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "al-board-closure": {
+      "authority": "Alabama State Board of Public Accountancy",
+      "document": "Office closure November 26–27, 2026; corroborates agency-specific Friday closure, not general Governor designation",
+      "url": "https://asbpa.alabama.gov/event/thanksgiving-asbpa-office-closed/",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "md-general-provisions": {
+      "authority": "Maryland General Assembly",
+      "url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ggp&section=1-111",
+      "document": "General Provisions §1-111",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026,
+        2027
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "md-manual-legal": {
+      "authority": "Maryland State Archives",
+      "url": "https://msa.maryland.gov/msa/mdmanual/01glance/html/holidayl.html",
+      "document": "Maryland Manual legal holidays 2026 and 2027",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026,
+        2027
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "md-employee-law": {
+      "authority": "Maryland General Assembly",
+      "url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsp&section=9-204",
+      "document": "State Personnel and Pensions §9-204",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026,
+        2027
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "md-employee-definition": {
+      "authority": "Maryland General Assembly",
+      "document": "State Personnel and Pensions §9-201: distinct employee holiday definition",
+      "url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=GSP&enactments=false&section=9-201",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026,
+        2027
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "md-court-calendar": {
+      "authority": "Maryland Judiciary",
+      "document": "Court holidays 2026 and 2027; observed Friday dates and 2027-12-31",
+      "url": "https://www.courts.state.md.us/administration/holidays",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026,
+        2027
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "md-court-rule": {
+      "authority": "Maryland Code and Court Rules (published by Westlaw)",
+      "document": "Rule 1-202(l): judicial rules use the §9-201 employee holiday definition",
+      "url": "https://govt.westlaw.com/mdc/Document/NEF3B6A9090DF11EFB0F8D0C9B6900D31?contextData=%28sc.Default%29&originationContext=documenttoc&viewType=FullText",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026,
+        2027
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "md-tax-law": {
+      "authority": "Maryland General Assembly",
+      "document": "Tax-General §1-201: separate federal holiday and weekend rules for tax-related deadlines",
+      "url": "https://mgaleg.maryland.gov/mgawebsite/laws/StatuteText?article=gtg&section=1-201",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026,
+        2027
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "md-governor-index": {
+      "authority": "Governor of Maryland",
+      "document": "Published executive orders index, including 2026 emergency and preparedness orders; index is not proof of absence of other designations",
+      "url": "https://governor.maryland.gov/official-actions/executive-orders",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026,
+        2027
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "us-eo-2026-christmas-eve": {
+      "authority": "President of the United States",
+      "document": "December 11, 2026 executive order: federal executive department and agency closure on December 24; necessary personnel exceptions",
+      "url": "https://www.whitehouse.gov/presidential-actions/2026/12/providing-for-the-closing-of-executive-departments-and-agencies-of-the-federal-government-on-december-24-2026/",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "md-frederick-2026": {
+      "authority": "Frederick County Government",
+      "document": "2026 county holidays and closures, including December 24; service-specific scope",
+      "url": "https://frederickcountymd.gov/4367/County-Holidays-Closures",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "md-dbm-2026": {
+      "authority": "Maryland Department of Budget and Management",
+      "url": "https://dbm.maryland.gov/employees/pages/stateholidays2026.aspx",
+      "document": "2026 state employee holiday schedule",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2026
+      ],
+      "retrievalStatus": "content-read"
+    },
+    "md-dbm-2027": {
+      "authority": "Maryland Department of Budget and Management",
+      "url": "https://dbm.maryland.gov/employees/Pages/StateHolidays2027-a.aspx",
+      "document": "2027 state employee holiday schedule",
+      "checkedOn": "2026-12-14",
+      "years": [
+        2027
+      ],
+      "retrievalStatus": "content-read"
     }
   },
   "intakes": [
@@ -124,23 +650,1092 @@
       "path": "US/CA",
       "year": 2026,
       "basis": "regional-statutory",
-      "status": "pending-review",
-      "sourceIds": [],
-      "scopeNote": "Verify Government Code §§6700–6701 and incorporated/special provisions; do not infer employee dates.",
-      "events": []
+      "status": "diagnostic-only",
+      "sourceIds": [
+        "ca-ab2156-text",
+        "ca-6701-2026",
+        "ca-ab2156-signed"
+      ],
+      "scopeNote": "INCOMPLETE diagnostic projection of enumerated fixed-date and weekday-based full-day claims under Government Code §§6700–6701; Sunday observation is additional where applicable, not a general Saturday-to-Friday rule. Not a certified legal calendar. Every Sunday, Lunar New Year, Diwali, Good Friday noon–3pm, appointed Thanksgiving/other presidential or gubernatorial designations, local charter/ordinance limits, MOU and Legislature/county exceptions remain separate open review. AB 2156 changed March 31's name effective March 26, 2026.",
+      "events": [
+        {
+          "key": "new-year",
+          "date": "2026-01-01",
+          "nominalDate": "2026-01-01",
+          "name": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "New Year's Day"
+        },
+        {
+          "key": "mlk",
+          "date": "2026-01-19",
+          "nominalDate": "2026-01-19",
+          "name": "Martin Luther King Jr. Day",
+          "aliases": [
+            "Martin Luther King Jr. Day",
+            "Dr. Martin Luther King, Jr. Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Martin Luther King Jr. Day"
+        },
+        {
+          "key": "lincoln",
+          "date": "2026-02-12",
+          "nominalDate": "2026-02-12",
+          "name": "Lincoln Day",
+          "aliases": [
+            "Lincoln Day",
+            "Lincoln's Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Lincoln Day"
+        },
+        {
+          "key": "presidents",
+          "date": "2026-02-16",
+          "nominalDate": "2026-02-16",
+          "name": "Presidents' Day",
+          "aliases": [
+            "Presidents' Day",
+            "President's Day",
+            "Washington's Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Presidents' Day"
+        },
+        {
+          "key": "farmworkers",
+          "date": "2026-03-31",
+          "nominalDate": "2026-03-31",
+          "name": "Farmworkers Day",
+          "aliases": [
+            "Farmworkers Day",
+            "César Chávez Day",
+            "Cesar Chavez Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Farmworkers Day"
+        },
+        {
+          "key": "genocide",
+          "date": "2026-04-24",
+          "nominalDate": "2026-04-24",
+          "name": "Genocide Remembrance Day",
+          "aliases": [
+            "Genocide Remembrance Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Genocide Remembrance Day"
+        },
+        {
+          "key": "memorial",
+          "date": "2026-05-25",
+          "nominalDate": "2026-05-25",
+          "name": "Memorial Day",
+          "aliases": [
+            "Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Memorial Day"
+        },
+        {
+          "key": "juneteenth",
+          "date": "2026-06-19",
+          "nominalDate": "2026-06-19",
+          "name": "Juneteenth",
+          "aliases": [
+            "Juneteenth"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Juneteenth"
+        },
+        {
+          "key": "independence",
+          "date": "2026-07-04",
+          "nominalDate": "2026-07-04",
+          "name": "Independence Day",
+          "aliases": [
+            "Independence Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Independence Day"
+        },
+        {
+          "key": "labor",
+          "date": "2026-09-07",
+          "nominalDate": "2026-09-07",
+          "name": "Labor Day",
+          "aliases": [
+            "Labor Day",
+            "Labour Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Labor Day"
+        },
+        {
+          "key": "admission",
+          "date": "2026-09-09",
+          "nominalDate": "2026-09-09",
+          "name": "Admission Day",
+          "aliases": [
+            "Admission Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Admission Day"
+        },
+        {
+          "key": "native",
+          "date": "2026-09-25",
+          "nominalDate": "2026-09-25",
+          "name": "Native American Day",
+          "aliases": [
+            "Native American Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Native American Day"
+        },
+        {
+          "key": "columbus",
+          "date": "2026-10-12",
+          "nominalDate": "2026-10-12",
+          "name": "Columbus Day",
+          "aliases": [
+            "Columbus Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Columbus Day"
+        },
+        {
+          "key": "veterans",
+          "date": "2026-11-11",
+          "nominalDate": "2026-11-11",
+          "name": "Veterans Day",
+          "aliases": [
+            "Veterans Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Veterans Day"
+        },
+        {
+          "key": "christmas",
+          "date": "2026-12-25",
+          "nominalDate": "2026-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Christmas Day"
+        }
+      ]
     },
     {
-      "id": "us-ca-2026-regional-state-employee",
+      "id": "us-ca-2026-regional-court",
       "country": "US",
       "path": "US/CA",
       "year": 2026,
-      "basis": "regional-state-employee",
+      "basis": "regional-court",
+      "status": "diagnostic-only",
+      "sourceIds": [
+        "ca-court-calendar",
+        "ca-court-rule",
+        "ca-court-sb",
+        "ca-court-slo"
+      ],
+      "scopeNote": "Official Judicial Branch annual holiday dates, with Rule 1.11's distinct observed dates. Excludes ordinary weekends, emergency/local closure orders and individual employee arrangements. Diagnostic-only because regional-court is not yet a supported publication basis; independently review consolidated Code of Civil Procedure §135 and add end-to-end basis support before promotion.",
+      "events": [
+        {
+          "key": "new-year",
+          "date": "2026-01-01",
+          "nominalDate": "2026-01-01",
+          "name": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "New Year's Day"
+        },
+        {
+          "key": "mlk",
+          "date": "2026-01-19",
+          "nominalDate": "2026-01-19",
+          "name": "Martin Luther King Jr. Day",
+          "aliases": [
+            "Martin Luther King Jr. Day",
+            "Dr. Martin Luther King, Jr. Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Dr. Martin Luther King, Jr. Day"
+        },
+        {
+          "key": "lincoln",
+          "date": "2026-02-12",
+          "nominalDate": "2026-02-12",
+          "name": "Lincoln Day",
+          "aliases": [
+            "Lincoln Day",
+            "Lincoln's Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Lincoln's Birthday"
+        },
+        {
+          "key": "presidents",
+          "date": "2026-02-16",
+          "nominalDate": "2026-02-16",
+          "name": "Presidents' Day",
+          "aliases": [
+            "Presidents' Day",
+            "President's Day",
+            "Washington's Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "President's Day"
+        },
+        {
+          "key": "farmworkers",
+          "date": "2026-03-31",
+          "nominalDate": "2026-03-31",
+          "name": "Farmworkers Day",
+          "aliases": [
+            "Farmworkers Day",
+            "César Chávez Day",
+            "Cesar Chavez Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Farmworkers Day"
+        },
+        {
+          "key": "memorial",
+          "date": "2026-05-25",
+          "nominalDate": "2026-05-25",
+          "name": "Memorial Day",
+          "aliases": [
+            "Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Memorial Day"
+        },
+        {
+          "key": "juneteenth",
+          "date": "2026-06-19",
+          "nominalDate": "2026-06-19",
+          "name": "Juneteenth",
+          "aliases": [
+            "Juneteenth"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Juneteenth"
+        },
+        {
+          "key": "independence",
+          "date": "2026-07-03",
+          "nominalDate": "2026-07-04",
+          "name": "Independence Day",
+          "aliases": [
+            "Independence Day",
+            "Independence Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute",
+          "sourceName": "Independence Day"
+        },
+        {
+          "key": "labor",
+          "date": "2026-09-07",
+          "nominalDate": "2026-09-07",
+          "name": "Labor Day",
+          "aliases": [
+            "Labor Day",
+            "Labour Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Labor Day"
+        },
+        {
+          "key": "native",
+          "date": "2026-09-25",
+          "nominalDate": "2026-09-25",
+          "name": "Native American Day",
+          "aliases": [
+            "Native American Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Native American Day"
+        },
+        {
+          "key": "veterans",
+          "date": "2026-11-11",
+          "nominalDate": "2026-11-11",
+          "name": "Veterans Day",
+          "aliases": [
+            "Veterans Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Veterans Day"
+        },
+        {
+          "key": "thanksgiving",
+          "date": "2026-11-26",
+          "nominalDate": "2026-11-26",
+          "name": "Thanksgiving Day",
+          "aliases": [
+            "Thanksgiving Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Thanksgiving"
+        },
+        {
+          "key": "thanksgiving-after",
+          "date": "2026-11-27",
+          "nominalDate": "2026-11-27",
+          "name": "Day after Thanksgiving",
+          "aliases": [
+            "Day after Thanksgiving",
+            "Day after Thanksgiving Day",
+            "Day After Thanksgiving"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Day After Thanksgiving"
+        },
+        {
+          "key": "christmas",
+          "date": "2026-12-25",
+          "nominalDate": "2026-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Christmas Day"
+        }
+      ]
+    },
+    {
+      "id": "us-ca-2026-regional-bank",
+      "country": "US",
+      "path": "US/CA",
+      "year": 2026,
+      "basis": "regional-bank",
       "status": "pending-review",
       "sourceIds": [
-        "ca-calhr"
+        "ca-bank-7-1",
+        "ca-bank-9"
       ],
-      "scopeNote": "CalHR distinguishes Saturday credit and Sunday observance. Obtain authoritative 2027 schedule and review employment exceptions.",
+      "scopeNote": "Optional bank holidays under Civil Code §§7.1 and 9, not universal closures. Weekend rules differ from courts and employee leave; Good Friday is part-day and emergency closings institution-specific. Current official code unavailable; verify statute and actual applicability before any dated bank calendar.",
       "events": []
+    },
+    {
+      "id": "us-ca-2026-regional-local",
+      "country": "US",
+      "path": "US/CA",
+      "year": 2026,
+      "basis": "regional-local",
+      "status": "pending-review",
+      "sourceIds": [
+        "ca-ab2156-text",
+        "ca-6701-2026",
+        "ca-ab2156-signed"
+      ],
+      "scopeNote": "Government Code §§6700–6701 condition application of specified holidays on local charter/ordinance/resolution; county employee alternatives, school/MOU and municipal closures need exact local evidence. No statewide inference.",
+      "events": []
+    },
+    {
+      "id": "us-ca-2026-regional-special",
+      "country": "US",
+      "path": "US/CA",
+      "year": 2026,
+      "basis": "regional-special",
+      "status": "pending-review",
+      "sourceIds": [
+        "ca-ab2156-text",
+        "ca-6701-2026",
+        "ca-ab2156-signed",
+        "ca-gov-6700-locator",
+        "ca-gov-6701-locator",
+        "ca-gov-19853-locator"
+      ],
+      "scopeNote": "Open review: presidential/gubernatorial public fast, thanksgiving or holiday designations; part-day Good Friday and other special significance dates are not automatically all-day holidays. Check effective legal clauses and dated announcements.",
+      "events": []
+    },
+    {
+      "id": "us-ca-2027-regional-statutory",
+      "country": "US",
+      "path": "US/CA",
+      "year": 2027,
+      "basis": "regional-statutory",
+      "status": "diagnostic-only",
+      "sourceIds": [
+        "ca-sb1394-text",
+        "ca-ab2017-text",
+        "ca-ab2294-summary",
+        "ca-2026-september-signing"
+      ],
+      "scopeNote": "INCOMPLETE diagnostic projection of enumerated fixed-date and weekday-based full-day claims under Government Code §§6700–6701; Sunday observation is additional where applicable, not a general Saturday-to-Friday rule. Not a certified legal calendar. Every Sunday, Lunar New Year, Diwali, Eid al-Fitr and Eid al-Adha, Good Friday noon–3pm, appointed Thanksgiving/other presidential or gubernatorial designations, local charter/ordinance limits, MOU and Legislature/county exceptions remain separate open review. Chaptered SB 1394 §5.3 incorporates AB 2017 and AB 2294; confirm operative consolidated law and calendar dates before publication. April 10 is nominal Farmworkers Day; Sylvia Mendez Day is April 14.",
+      "events": [
+        {
+          "key": "new-year",
+          "date": "2027-01-01",
+          "nominalDate": "2027-01-01",
+          "name": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "New Year's Day"
+        },
+        {
+          "key": "mlk",
+          "date": "2027-01-18",
+          "nominalDate": "2027-01-18",
+          "name": "Martin Luther King Jr. Day",
+          "aliases": [
+            "Martin Luther King Jr. Day",
+            "Dr. Martin Luther King, Jr. Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Martin Luther King Jr. Day"
+        },
+        {
+          "key": "lincoln",
+          "date": "2027-02-12",
+          "nominalDate": "2027-02-12",
+          "name": "Lincoln Day",
+          "aliases": [
+            "Lincoln Day",
+            "Lincoln's Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Lincoln Day"
+        },
+        {
+          "key": "presidents",
+          "date": "2027-02-15",
+          "nominalDate": "2027-02-15",
+          "name": "Presidents' Day",
+          "aliases": [
+            "Presidents' Day",
+            "President's Day",
+            "Washington's Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Presidents' Day"
+        },
+        {
+          "key": "farmworkers",
+          "date": "2027-04-10",
+          "nominalDate": "2027-04-10",
+          "name": "Farmworkers Day",
+          "aliases": [
+            "Farmworkers Day",
+            "César Chávez Day",
+            "Cesar Chavez Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Farmworkers Day"
+        },
+        {
+          "key": "sylvia",
+          "date": "2027-04-14",
+          "nominalDate": "2027-04-14",
+          "name": "Sylvia Mendez Day",
+          "aliases": [
+            "Sylvia Mendez Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Sylvia Mendez Day"
+        },
+        {
+          "key": "genocide",
+          "date": "2027-04-24",
+          "nominalDate": "2027-04-24",
+          "name": "Genocide Remembrance Day",
+          "aliases": [
+            "Genocide Remembrance Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Genocide Remembrance Day"
+        },
+        {
+          "key": "memorial",
+          "date": "2027-05-31",
+          "nominalDate": "2027-05-31",
+          "name": "Memorial Day",
+          "aliases": [
+            "Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Memorial Day"
+        },
+        {
+          "key": "juneteenth",
+          "date": "2027-06-19",
+          "nominalDate": "2027-06-19",
+          "name": "Juneteenth",
+          "aliases": [
+            "Juneteenth"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Juneteenth"
+        },
+        {
+          "key": "independence",
+          "date": "2027-07-04",
+          "nominalDate": "2027-07-04",
+          "name": "Independence Day",
+          "aliases": [
+            "Independence Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Independence Day"
+        },
+        {
+          "key": "independence-observed",
+          "date": "2027-07-05",
+          "nominalDate": "2027-07-04",
+          "name": "Independence Day",
+          "aliases": [
+            "Independence Day",
+            "Independence Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute",
+          "sourceName": "Independence Day"
+        },
+        {
+          "key": "labor",
+          "date": "2027-09-06",
+          "nominalDate": "2027-09-06",
+          "name": "Labor Day",
+          "aliases": [
+            "Labor Day",
+            "Labour Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Labor Day"
+        },
+        {
+          "key": "admission",
+          "date": "2027-09-09",
+          "nominalDate": "2027-09-09",
+          "name": "Admission Day",
+          "aliases": [
+            "Admission Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Admission Day"
+        },
+        {
+          "key": "native",
+          "date": "2027-09-24",
+          "nominalDate": "2027-09-24",
+          "name": "Native American Day",
+          "aliases": [
+            "Native American Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Native American Day"
+        },
+        {
+          "key": "columbus",
+          "date": "2027-10-11",
+          "nominalDate": "2027-10-11",
+          "name": "Columbus Day",
+          "aliases": [
+            "Columbus Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Columbus Day"
+        },
+        {
+          "key": "veterans",
+          "date": "2027-11-11",
+          "nominalDate": "2027-11-11",
+          "name": "Veterans Day",
+          "aliases": [
+            "Veterans Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Veterans Day"
+        },
+        {
+          "key": "christmas",
+          "date": "2027-12-25",
+          "nominalDate": "2027-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Christmas Day"
+        }
+      ]
+    },
+    {
+      "id": "us-ca-2027-regional-court",
+      "country": "US",
+      "path": "US/CA",
+      "year": 2027,
+      "basis": "regional-court",
+      "status": "diagnostic-only",
+      "sourceIds": [
+        "ca-court-calendar",
+        "ca-court-rule",
+        "ca-court-sb",
+        "ca-court-slo"
+      ],
+      "scopeNote": "Official Judicial Branch annual holiday dates, with Rule 1.11's distinct observed dates. Central table lists 14 dates; San Bernardino and San Luis Obispo explicitly include 2027-12-31 for 2028 New Year, also derived from Rule 1.11. Excludes ordinary weekends, emergency/local closure orders and individual employee arrangements. Diagnostic-only because regional-court is not yet a supported publication basis; independently review consolidated Code of Civil Procedure §135 and add end-to-end basis support before promotion.",
+      "events": [
+        {
+          "key": "new-year",
+          "date": "2027-01-01",
+          "nominalDate": "2027-01-01",
+          "name": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "New Year’s Day"
+        },
+        {
+          "key": "mlk",
+          "date": "2027-01-18",
+          "nominalDate": "2027-01-18",
+          "name": "Martin Luther King Jr. Day",
+          "aliases": [
+            "Martin Luther King Jr. Day",
+            "Dr. Martin Luther King, Jr. Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Martin Luther King, Jr., Day"
+        },
+        {
+          "key": "lincoln",
+          "date": "2027-02-12",
+          "nominalDate": "2027-02-12",
+          "name": "Lincoln Day",
+          "aliases": [
+            "Lincoln Day",
+            "Lincoln's Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Lincoln’s Birthday"
+        },
+        {
+          "key": "presidents",
+          "date": "2027-02-15",
+          "nominalDate": "2027-02-15",
+          "name": "Presidents' Day",
+          "aliases": [
+            "Presidents' Day",
+            "President's Day",
+            "Washington's Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Washington’s Birthday"
+        },
+        {
+          "key": "farmworkers",
+          "date": "2027-04-09",
+          "nominalDate": "2027-04-10",
+          "name": "Farmworkers Day",
+          "aliases": [
+            "Farmworkers Day",
+            "César Chávez Day",
+            "Cesar Chavez Day",
+            "Farmworkers Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute",
+          "sourceName": "Farmworkers Day (formerly Cesar Chavez Day)"
+        },
+        {
+          "key": "memorial",
+          "date": "2027-05-31",
+          "nominalDate": "2027-05-31",
+          "name": "Memorial Day",
+          "aliases": [
+            "Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Memorial Day"
+        },
+        {
+          "key": "juneteenth",
+          "date": "2027-06-18",
+          "nominalDate": "2027-06-19",
+          "name": "Juneteenth",
+          "aliases": [
+            "Juneteenth",
+            "Juneteenth (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute",
+          "sourceName": "Juneteenth"
+        },
+        {
+          "key": "independence",
+          "date": "2027-07-05",
+          "nominalDate": "2027-07-04",
+          "name": "Independence Day",
+          "aliases": [
+            "Independence Day",
+            "Independence Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute",
+          "sourceName": "Independence Day"
+        },
+        {
+          "key": "labor",
+          "date": "2027-09-06",
+          "nominalDate": "2027-09-06",
+          "name": "Labor Day",
+          "aliases": [
+            "Labor Day",
+            "Labour Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Labor Day"
+        },
+        {
+          "key": "native",
+          "date": "2027-09-24",
+          "nominalDate": "2027-09-24",
+          "name": "Native American Day",
+          "aliases": [
+            "Native American Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Native American Day"
+        },
+        {
+          "key": "veterans",
+          "date": "2027-11-11",
+          "nominalDate": "2027-11-11",
+          "name": "Veterans Day",
+          "aliases": [
+            "Veterans Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Veterans Day"
+        },
+        {
+          "key": "thanksgiving",
+          "date": "2027-11-25",
+          "nominalDate": "2027-11-25",
+          "name": "Thanksgiving Day",
+          "aliases": [
+            "Thanksgiving Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Thanksgiving Day"
+        },
+        {
+          "key": "thanksgiving-after",
+          "date": "2027-11-26",
+          "nominalDate": "2027-11-26",
+          "name": "Day after Thanksgiving",
+          "aliases": [
+            "Day after Thanksgiving",
+            "Day after Thanksgiving Day",
+            "Day After Thanksgiving"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Day after Thanksgiving"
+        },
+        {
+          "key": "christmas",
+          "date": "2027-12-24",
+          "nominalDate": "2027-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day",
+            "Christmas Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute",
+          "sourceName": "Christmas Day"
+        },
+        {
+          "key": "new-year-next",
+          "date": "2027-12-31",
+          "nominalDate": "2028-01-01",
+          "name": "New Year's Day (2028)",
+          "aliases": [
+            "New Year's Day (2028)",
+            "New Year's Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute",
+          "sourceName": "New Year's Day (2028)"
+        }
+      ]
+    },
+    {
+      "id": "us-ca-2027-regional-bank",
+      "country": "US",
+      "path": "US/CA",
+      "year": 2027,
+      "basis": "regional-bank",
+      "status": "pending-review",
+      "sourceIds": [
+        "ca-bank-7-1",
+        "ca-bank-9"
+      ],
+      "scopeNote": "Optional bank holidays under Civil Code §§7.1 and 9, not universal closures. Weekend rules differ from courts and employee leave; Good Friday is part-day and emergency closings institution-specific. Current official code unavailable; verify statute and actual applicability before any dated bank calendar.",
+      "events": []
+    },
+    {
+      "id": "us-ca-2027-regional-local",
+      "country": "US",
+      "path": "US/CA",
+      "year": 2027,
+      "basis": "regional-local",
+      "status": "pending-review",
+      "sourceIds": [
+        "ca-sb1394-text",
+        "ca-ab2017-text",
+        "ca-ab2294-summary",
+        "ca-2026-september-signing"
+      ],
+      "scopeNote": "Government Code §§6700–6701 condition application of specified holidays on local charter/ordinance/resolution; county employee alternatives, school/MOU and municipal closures need exact local evidence. No statewide inference.",
+      "events": []
+    },
+    {
+      "id": "us-ca-2027-regional-special",
+      "country": "US",
+      "path": "US/CA",
+      "year": 2027,
+      "basis": "regional-special",
+      "status": "pending-review",
+      "sourceIds": [
+        "ca-sb1394-text",
+        "ca-ab2017-text",
+        "ca-ab2294-summary",
+        "ca-2026-september-signing",
+        "ca-gov-6700-locator",
+        "ca-gov-6701-locator",
+        "ca-gov-19853-locator"
+      ],
+      "scopeNote": "Open review: presidential/gubernatorial public fast, thanksgiving or holiday designations; part-day Good Friday and other special significance dates are not automatically all-day holidays. Check effective legal clauses and dated announcements.",
+      "events": []
+    },
+    {
+      "id": "us-ca-2027-regional-state-employee",
+      "country": "US",
+      "path": "US/CA",
+      "year": 2027,
+      "basis": "regional-state-employee",
+      "status": "diagnostic-only",
+      "sourceIds": [
+        "ca-sb1394-text",
+        "ca-ab1841-text",
+        "ca-ab1841-signed",
+        "ca-ab2017-text",
+        "ca-2026-september-signing"
+      ],
+      "scopeNote": "INCOMPLETE rule-derived named baseline under chaptered SB 1394 §9.3, using the separate Saturday holiday-credit/Sunday observation rules; April 10 and December 25 remain Saturday credit dates, July 5 is observed. Not a confirmed CalHR 2027 schedule. Native American Day is contingent on appropriation; Eid and other elective/personal credit, MOUs and special Governor designations require independent review. Verify operative consolidated §19853, appropriation and actual 2027 CalHR schedule. No court Friday transfer.",
+      "events": [
+        {
+          "key": "new-year",
+          "date": "2027-01-01",
+          "nominalDate": "2027-01-01",
+          "name": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "January 1"
+        },
+        {
+          "key": "mlk",
+          "date": "2027-01-18",
+          "nominalDate": "2027-01-18",
+          "name": "Martin Luther King Jr. Day",
+          "aliases": [
+            "Martin Luther King Jr. Day",
+            "Dr. Martin Luther King, Jr. Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "the third Monday in January"
+        },
+        {
+          "key": "presidents",
+          "date": "2027-02-15",
+          "nominalDate": "2027-02-15",
+          "name": "Presidents' Day",
+          "aliases": [
+            "Presidents' Day",
+            "President's Day",
+            "Washington's Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "the third Monday in February"
+        },
+        {
+          "key": "farmworkers",
+          "date": "2027-04-10",
+          "nominalDate": "2027-04-10",
+          "name": "Farmworkers Day",
+          "aliases": [
+            "Farmworkers Day",
+            "César Chávez Day",
+            "Cesar Chavez Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "April 10"
+        },
+        {
+          "key": "memorial",
+          "date": "2027-05-31",
+          "nominalDate": "2027-05-31",
+          "name": "Memorial Day",
+          "aliases": [
+            "Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "the last Monday in May"
+        },
+        {
+          "key": "independence",
+          "date": "2027-07-05",
+          "nominalDate": "2027-07-04",
+          "name": "Independence Day",
+          "aliases": [
+            "Independence Day",
+            "Independence Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute",
+          "sourceName": "July 4"
+        },
+        {
+          "key": "labor",
+          "date": "2027-09-06",
+          "nominalDate": "2027-09-06",
+          "name": "Labor Day",
+          "aliases": [
+            "Labor Day",
+            "Labour Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "the first Monday in September"
+        },
+        {
+          "key": "veterans",
+          "date": "2027-11-11",
+          "nominalDate": "2027-11-11",
+          "name": "Veterans Day",
+          "aliases": [
+            "Veterans Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "November 11"
+        },
+        {
+          "key": "thanksgiving",
+          "date": "2027-11-25",
+          "nominalDate": "2027-11-25",
+          "name": "Thanksgiving Day",
+          "aliases": [
+            "Thanksgiving Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Thanksgiving Day"
+        },
+        {
+          "key": "thanksgiving-after",
+          "date": "2027-11-26",
+          "nominalDate": "2027-11-26",
+          "name": "Day after Thanksgiving",
+          "aliases": [
+            "Day after Thanksgiving",
+            "Day after Thanksgiving Day",
+            "Day After Thanksgiving"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "the day after Thanksgiving"
+        },
+        {
+          "key": "christmas",
+          "date": "2027-12-25",
+          "nominalDate": "2027-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "December 25"
+        }
+      ]
     },
     {
       "id": "us-de-2026-regional-statutory",
@@ -148,39 +1743,13 @@
       "path": "US/DE",
       "year": 2026,
       "basis": "regional-statutory",
-      "status": "pending-review",
-      "sourceIds": [
-        "de-code"
-      ],
-      "scopeNote": "§501 includes named holidays, Saturdays, weekend observations, Sussex County noon-only Return Day, public school rule and floating leave. §502 preserves validity of legal acts and proceedings; do not infer court closure.",
-      "events": []
-    },
-    {
-      "id": "us-de-2026-regional-bank",
-      "country": "US",
-      "path": "US/DE",
-      "year": 2026,
-      "basis": "regional-bank",
-      "status": "pending-review",
-      "sourceIds": [
-        "de-code",
-        "de-bank"
-      ],
-      "scopeNote": "Closing is optional under §1302; no universal bank calendar is established.",
-      "events": []
-    },
-    {
-      "id": "us-de-2026-regional-state-employee",
-      "country": "US",
-      "path": "US/DE",
-      "year": 2026,
-      "basis": "regional-state-employee",
       "status": "diagnostic-only",
       "sourceIds": [
         "de-code",
-        "de-dhr-2026"
+        "de-dhr-2026",
+        "de-election-2026"
       ],
-      "scopeNote": "Diagnostic transcription of standard dated statewide full-day DHR schedule; excludes local half-day and individual floating holidays; 24/7 facilities may observe different dates. Not independently reviewed.",
+      "scopeNote": "Named statewide full-day §501(a),(b),(c) reference: both nominal and additional observed dates, including next-year New Year observed in this civil year. INCOMPLETE as a full legal calendar: ordinary Saturdays (§501(a)(11)) are recurring legal holidays; Sussex County Return Day is a local half-day; public school Veterans Day and floating leave have separate scope. §502 preserves validity of acts and court proceedings. Do not infer universal closures or publish this reference as a complete statutory calendar.",
       "events": [
         {
           "key": "new-year",
@@ -200,7 +1769,8 @@
           "nominalDate": "2026-01-19",
           "name": "Martin Luther King Jr. Day",
           "aliases": [
-            "Martin Luther King Jr. Day"
+            "Martin Luther King Jr. Day",
+            "Martin Luther King, Jr. Day"
           ],
           "role": "nominal",
           "engineRole": "nominal",
@@ -243,15 +1813,28 @@
           "sourceName": "Juneteenth"
         },
         {
-          "key": "independence",
+          "key": "independence-observed",
           "date": "2026-07-03",
+          "nominalDate": "2026-07-04",
+          "name": "Independence Day",
+          "aliases": [
+            "Independence Day",
+            "Independence Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute",
+          "sourceName": "Independence Day"
+        },
+        {
+          "key": "independence-nominal",
+          "date": "2026-07-04",
           "nominalDate": "2026-07-04",
           "name": "Independence Day",
           "aliases": [
             "Independence Day"
           ],
-          "role": "observed",
-          "engineRole": "substitute",
+          "role": "nominal",
+          "engineRole": "nominal",
           "sourceName": "Independence Day"
         },
         {
@@ -260,7 +1843,8 @@
           "nominalDate": "2026-09-07",
           "name": "Labor Day",
           "aliases": [
-            "Labor Day"
+            "Labor Day",
+            "Labour Day"
           ],
           "role": "nominal",
           "engineRole": "nominal",
@@ -329,51 +1913,214 @@
       ]
     },
     {
-      "id": "us-al-2026-regional-statutory",
+      "id": "us-de-2026-regional-court",
       "country": "US",
-      "path": "US/AL",
+      "path": "US/DE",
       "year": 2026,
-      "basis": "regional-statutory",
+      "basis": "regional-court",
+      "status": "diagnostic-only",
+      "sourceIds": [
+        "de-court-2026",
+        "de-court-closures",
+        "de-code",
+        "de-dhr-2026"
+      ],
+      "scopeNote": "Dated ordinary full-day court reference. Earlier complete official courthouse table visible in indexed source; current central page now shows remaining 2026 holidays only. 24-hour Justice of the Peace Courts are exempt; the 2026 Sussex Return Day note is employee-specific and half-day. Governor/Chief Justice special closures and reduced staffing are separate. Court basis is not supported by publication runtime; do not publish as employee or statutory.",
+      "events": [
+        {
+          "key": "new-year",
+          "date": "2026-01-01",
+          "nominalDate": "2026-01-01",
+          "name": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "New Year's Day"
+        },
+        {
+          "key": "mlk",
+          "date": "2026-01-19",
+          "nominalDate": "2026-01-19",
+          "name": "Martin Luther King Jr. Day",
+          "aliases": [
+            "Martin Luther King Jr. Day",
+            "Martin Luther King, Jr. Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Martin Luther King Jr. Day"
+        },
+        {
+          "key": "good-friday",
+          "date": "2026-04-03",
+          "nominalDate": "2026-04-03",
+          "name": "Good Friday",
+          "aliases": [
+            "Good Friday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Good Friday"
+        },
+        {
+          "key": "memorial",
+          "date": "2026-05-25",
+          "nominalDate": "2026-05-25",
+          "name": "Memorial Day",
+          "aliases": [
+            "Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Memorial Day"
+        },
+        {
+          "key": "juneteenth",
+          "date": "2026-06-19",
+          "nominalDate": "2026-06-19",
+          "name": "Juneteenth",
+          "aliases": [
+            "Juneteenth"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Juneteenth"
+        },
+        {
+          "key": "independence",
+          "date": "2026-07-03",
+          "nominalDate": "2026-07-04",
+          "name": "Independence Day",
+          "aliases": [
+            "Independence Day",
+            "Independence Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute",
+          "sourceName": "Independence Day"
+        },
+        {
+          "key": "labor",
+          "date": "2026-09-07",
+          "nominalDate": "2026-09-07",
+          "name": "Labor Day",
+          "aliases": [
+            "Labor Day",
+            "Labour Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Labor Day"
+        },
+        {
+          "key": "election",
+          "date": "2026-11-03",
+          "nominalDate": "2026-11-03",
+          "name": "Election Day",
+          "aliases": [
+            "Election Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Election Day"
+        },
+        {
+          "key": "veterans",
+          "date": "2026-11-11",
+          "nominalDate": "2026-11-11",
+          "name": "Veterans Day",
+          "aliases": [
+            "Veterans Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Veterans Day"
+        },
+        {
+          "key": "thanksgiving",
+          "date": "2026-11-26",
+          "nominalDate": "2026-11-26",
+          "name": "Thanksgiving Day",
+          "aliases": [
+            "Thanksgiving Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Thanksgiving Day"
+        },
+        {
+          "key": "day-after",
+          "date": "2026-11-27",
+          "nominalDate": "2026-11-27",
+          "name": "Day After Thanksgiving",
+          "aliases": [
+            "Day After Thanksgiving"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Day After Thanksgiving"
+        },
+        {
+          "key": "christmas",
+          "date": "2026-12-25",
+          "nominalDate": "2026-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Christmas Day"
+        }
+      ]
+    },
+    {
+      "id": "us-de-2026-regional-bank",
+      "country": "US",
+      "path": "US/DE",
+      "year": 2026,
+      "basis": "regional-bank",
       "status": "pending-review",
       "sourceIds": [
-        "al-code"
+        "de-code",
+        "de-bank"
       ],
-      "scopeNote": "Verify current enacted law, combined names, designation authority and local/school/bank/state-office scope.",
+      "scopeNote": "5 Del. C. §1302 permits institutions to remain open or close on weekends, §501 legal holidays and applicable Federal Reserve Bank holidays. This is discretionary; no single complete bank-closure calendar or inferred federal schedule. Institution-specific and emergency closing decisions remain pending.",
       "events": []
     },
     {
-      "id": "us-al-2026-regional-state-employee",
+      "id": "us-de-2026-regional-local",
       "country": "US",
-      "path": "US/AL",
+      "path": "US/DE",
       "year": 2026,
-      "basis": "regional-state-employee",
+      "basis": "regional-local",
       "status": "pending-review",
       "sourceIds": [
-        "al-personnel"
+        "de-code",
+        "de-dhr-2026",
+        "de-merit-5",
+        "de-election-2026"
       ],
-      "scopeNote": "Distinguish local Mardi Gras, Rosa Parks commemoration, Governor designations and year-boundary observations; reconcile actual proclamations.",
+      "scopeNote": "2026-11-05 Return Day after noon, Sussex County only under §501(a)(13); DHR and Merit Rule 5.1 distinguish eligible employees living/working in Sussex County and prorated hours. Do not insert a statewide full-day row. Exact Sussex County jurisdiction is not in the current inventory; represent with a local part-day scope only after support and review.",
       "events": []
     },
     {
-      "id": "us-ca-2027-regional-statutory",
+      "id": "us-de-2026-regional-special",
       "country": "US",
-      "path": "US/CA",
-      "year": 2027,
-      "basis": "regional-statutory",
+      "path": "US/DE",
+      "year": 2026,
+      "basis": "regional-special",
       "status": "pending-review",
-      "sourceIds": [],
-      "scopeNote": "Verify Government Code §§6700–6701 and incorporated/special provisions; do not infer employee dates.",
-      "events": []
-    },
-    {
-      "id": "us-ca-2027-regional-state-employee",
-      "country": "US",
-      "path": "US/CA",
-      "year": 2027,
-      "basis": "regional-state-employee",
-      "status": "pending-review",
-      "sourceIds": [],
-      "scopeNote": "CalHR distinguishes Saturday credit and Sunday observance. Obtain authoritative 2027 schedule and review employment exceptions.",
+      "sourceIds": [
+        "de-code",
+        "de-dhr-2026",
+        "de-merit-4",
+        "de-merit-5",
+        "de-court-closures"
+      ],
+      "scopeNote": "Floating leave is individually scheduled, not a common civil date. §501(d) independently addresses Veterans Day for public-school pupils and employees; Merit Rule 5.1 permits additional Governor designations; court closures may be separately designated. No general statewide all-day date inferred.",
       "events": []
     },
     {
@@ -382,39 +2129,12 @@
       "path": "US/DE",
       "year": 2027,
       "basis": "regional-statutory",
-      "status": "pending-review",
-      "sourceIds": [
-        "de-code"
-      ],
-      "scopeNote": "§501 includes named holidays, Saturdays, weekend observations, Sussex County noon-only Return Day, public school rule and floating leave. §502 preserves validity of legal acts and proceedings; do not infer court closure.",
-      "events": []
-    },
-    {
-      "id": "us-de-2027-regional-bank",
-      "country": "US",
-      "path": "US/DE",
-      "year": 2027,
-      "basis": "regional-bank",
-      "status": "pending-review",
-      "sourceIds": [
-        "de-code",
-        "de-bank"
-      ],
-      "scopeNote": "Closing is optional under §1302; no universal bank calendar is established.",
-      "events": []
-    },
-    {
-      "id": "us-de-2027-regional-state-employee",
-      "country": "US",
-      "path": "US/DE",
-      "year": 2027,
-      "basis": "regional-state-employee",
       "status": "diagnostic-only",
       "sourceIds": [
         "de-code",
         "de-dhr-2027"
       ],
-      "scopeNote": "Diagnostic transcription of standard dated statewide full-day DHR schedule; excludes local half-day and individual floating holidays; 24/7 facilities may observe different dates. Not independently reviewed.",
+      "scopeNote": "Named statewide full-day §501(a),(b),(c) reference: both nominal and additional observed dates, including next-year New Year observed in this civil year. INCOMPLETE as a full legal calendar: ordinary Saturdays (§501(a)(11)) are recurring legal holidays; Sussex County Return Day is a local half-day; public school Veterans Day and floating leave have separate scope. §502 preserves validity of acts and court proceedings. Do not infer universal closures or publish this reference as a complete statutory calendar.",
       "events": [
         {
           "key": "new-year",
@@ -434,7 +2154,211 @@
           "nominalDate": "2027-01-18",
           "name": "Martin Luther King Jr. Day",
           "aliases": [
-            "Martin Luther King Jr. Day"
+            "Martin Luther King Jr. Day",
+            "Martin Luther King, Jr. Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Martin Luther King Jr. Day"
+        },
+        {
+          "key": "good-friday",
+          "date": "2027-03-26",
+          "nominalDate": "2027-03-26",
+          "name": "Good Friday",
+          "aliases": [
+            "Good Friday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Good Friday"
+        },
+        {
+          "key": "memorial",
+          "date": "2027-05-31",
+          "nominalDate": "2027-05-31",
+          "name": "Memorial Day",
+          "aliases": [
+            "Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Memorial Day"
+        },
+        {
+          "key": "juneteenth-observed",
+          "date": "2027-06-18",
+          "nominalDate": "2027-06-19",
+          "name": "Juneteenth",
+          "aliases": [
+            "Juneteenth",
+            "Juneteenth (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute",
+          "sourceName": "Juneteenth"
+        },
+        {
+          "key": "juneteenth-nominal",
+          "date": "2027-06-19",
+          "nominalDate": "2027-06-19",
+          "name": "Juneteenth",
+          "aliases": [
+            "Juneteenth"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Juneteenth"
+        },
+        {
+          "key": "independence-nominal",
+          "date": "2027-07-04",
+          "nominalDate": "2027-07-04",
+          "name": "Independence Day",
+          "aliases": [
+            "Independence Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Independence Day"
+        },
+        {
+          "key": "independence-observed",
+          "date": "2027-07-05",
+          "nominalDate": "2027-07-04",
+          "name": "Independence Day",
+          "aliases": [
+            "Independence Day",
+            "Independence Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute",
+          "sourceName": "Independence Day"
+        },
+        {
+          "key": "labor",
+          "date": "2027-09-06",
+          "nominalDate": "2027-09-06",
+          "name": "Labor Day",
+          "aliases": [
+            "Labor Day",
+            "Labour Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Labor Day"
+        },
+        {
+          "key": "veterans",
+          "date": "2027-11-11",
+          "nominalDate": "2027-11-11",
+          "name": "Veterans Day",
+          "aliases": [
+            "Veterans Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Veterans Day"
+        },
+        {
+          "key": "thanksgiving",
+          "date": "2027-11-25",
+          "nominalDate": "2027-11-25",
+          "name": "Thanksgiving Day",
+          "aliases": [
+            "Thanksgiving Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Thanksgiving Day"
+        },
+        {
+          "key": "day-after",
+          "date": "2027-11-26",
+          "nominalDate": "2027-11-26",
+          "name": "Day After Thanksgiving",
+          "aliases": [
+            "Day After Thanksgiving"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Day After Thanksgiving"
+        },
+        {
+          "key": "christmas-observed",
+          "date": "2027-12-24",
+          "nominalDate": "2027-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day",
+            "Christmas Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute",
+          "sourceName": "Christmas Day"
+        },
+        {
+          "key": "christmas-nominal",
+          "date": "2027-12-25",
+          "nominalDate": "2027-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Christmas Day"
+        },
+        {
+          "key": "new-year-next",
+          "date": "2027-12-31",
+          "nominalDate": "2028-01-01",
+          "name": "New Year's Day (2028) Observed",
+          "aliases": [
+            "New Year's Day (2028) Observed",
+            "New Year's Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute",
+          "sourceName": "New Year's Day (2028) Observed"
+        }
+      ]
+    },
+    {
+      "id": "us-de-2027-regional-court",
+      "country": "US",
+      "path": "US/DE",
+      "year": 2027,
+      "basis": "regional-court",
+      "status": "diagnostic-only",
+      "sourceIds": [
+        "de-court-2027",
+        "de-court-closures",
+        "de-code",
+        "de-dhr-2027"
+      ],
+      "scopeNote": "Dated ordinary full-day court reference. Official central annual court table read directly. 24-hour Justice of the Peace Courts are exempt; the 2026 Sussex Return Day note is employee-specific and half-day. Governor/Chief Justice special closures and reduced staffing are separate. Court basis is not supported by publication runtime; do not publish as employee or statutory.",
+      "events": [
+        {
+          "key": "new-year",
+          "date": "2027-01-01",
+          "nominalDate": "2027-01-01",
+          "name": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "New Year's Day"
+        },
+        {
+          "key": "mlk",
+          "date": "2027-01-18",
+          "nominalDate": "2027-01-18",
+          "name": "Martin Luther King Jr. Day",
+          "aliases": [
+            "Martin Luther King Jr. Day",
+            "Martin Luther King, Jr. Day"
           ],
           "role": "nominal",
           "engineRole": "nominal",
@@ -470,7 +2394,8 @@
           "nominalDate": "2027-06-19",
           "name": "Juneteenth",
           "aliases": [
-            "Juneteenth"
+            "Juneteenth",
+            "Juneteenth (substitute day)"
           ],
           "role": "observed",
           "engineRole": "substitute",
@@ -482,7 +2407,8 @@
           "nominalDate": "2027-07-04",
           "name": "Independence Day",
           "aliases": [
-            "Independence Day"
+            "Independence Day",
+            "Independence Day (substitute day)"
           ],
           "role": "observed",
           "engineRole": "substitute",
@@ -494,7 +2420,8 @@
           "nominalDate": "2027-09-06",
           "name": "Labor Day",
           "aliases": [
-            "Labor Day"
+            "Labor Day",
+            "Labour Day"
           ],
           "role": "nominal",
           "engineRole": "nominal",
@@ -542,7 +2469,8 @@
           "nominalDate": "2027-12-25",
           "name": "Christmas Day",
           "aliases": [
-            "Christmas Day"
+            "Christmas Day",
+            "Christmas Day (substitute day)"
           ],
           "role": "observed",
           "engineRole": "substitute",
@@ -554,7 +2482,8 @@
           "nominalDate": "2028-01-01",
           "name": "New Year's Day (2028) Observed",
           "aliases": [
-            "New Year's Day (2028) Observed"
+            "New Year's Day (2028) Observed",
+            "New Year's Day (substitute day)"
           ],
           "role": "observed",
           "engineRole": "substitute",
@@ -563,17 +2492,661 @@
       ]
     },
     {
+      "id": "us-de-2027-regional-bank",
+      "country": "US",
+      "path": "US/DE",
+      "year": 2027,
+      "basis": "regional-bank",
+      "status": "pending-review",
+      "sourceIds": [
+        "de-code",
+        "de-bank"
+      ],
+      "scopeNote": "5 Del. C. §1302 permits institutions to remain open or close on weekends, §501 legal holidays and applicable Federal Reserve Bank holidays. This is discretionary; no single complete bank-closure calendar or inferred federal schedule. Institution-specific and emergency closing decisions remain pending.",
+      "events": []
+    },
+    {
+      "id": "us-de-2027-regional-local",
+      "country": "US",
+      "path": "US/DE",
+      "year": 2027,
+      "basis": "regional-local",
+      "status": "pending-review",
+      "sourceIds": [
+        "de-code",
+        "de-dhr-2027",
+        "de-merit-5"
+      ],
+      "scopeNote": "No biennial general election or resulting Return Day in 2027 under §501 and the annual DHR table. This does not rule out other local holidays or special elections; local scope remains unassessed.",
+      "events": []
+    },
+    {
+      "id": "us-de-2027-regional-special",
+      "country": "US",
+      "path": "US/DE",
+      "year": 2027,
+      "basis": "regional-special",
+      "status": "pending-review",
+      "sourceIds": [
+        "de-code",
+        "de-dhr-2027",
+        "de-merit-4",
+        "de-merit-5",
+        "de-court-closures"
+      ],
+      "scopeNote": "Floating leave is individually scheduled, not a common civil date. §501(d) independently addresses Veterans Day for public-school pupils and employees; Merit Rule 5.1 permits additional Governor designations; court closures may be separately designated. No general statewide all-day date inferred.",
+      "events": []
+    },
+    {
+      "id": "us-al-2026-regional-state-employee",
+      "country": "US",
+      "path": "US/AL",
+      "year": 2026,
+      "basis": "regional-state-employee",
+      "status": "diagnostic-only",
+      "sourceIds": [
+        "al-hb165",
+        "al-statute-2025",
+        "al-personnel",
+        "al-thanksgiving-2026",
+        "al-admin-670",
+        "al-board-closure"
+      ],
+      "scopeNote": "Published Personnel annual statewide full-day reference; not an unconditional leave calendar. November 27 appears on current Personnel page conditional on Governor designation, and the Accountancy Board confirms its office closure; no statewide designation was located. Earlier annual PDF and judicial/bank lists omit that day. Do not promote this basis until the conflict is adjudicated. Excludes local Mardi Gras and commemorative Rosa Parks Day, personally scheduled/compensatory leave, agency-specific schedules and essential/emergency operations.",
+      "events": [
+        {
+          "key": "newyear",
+          "date": "2026-01-01",
+          "nominalDate": "2026-01-01",
+          "name": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "New Year's Day"
+        },
+        {
+          "key": "mlk",
+          "date": "2026-01-19",
+          "nominalDate": "2026-01-19",
+          "name": "Martin Luther King, Jr. & Robert E. Lee’s Birthday",
+          "aliases": [
+            "Martin Luther King, Jr. & Robert E. Lee’s Birthday",
+            "Robert E. Lee/Martin Luther King Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Martin Luther King, Jr. & Robert E. Lee’s Birthday"
+        },
+        {
+          "key": "washington",
+          "date": "2026-02-16",
+          "nominalDate": "2026-02-16",
+          "name": "George Washington & Thomas Jefferson’s Birthday",
+          "aliases": [
+            "George Washington & Thomas Jefferson’s Birthday",
+            "George Washington/Thomas Jefferson Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "George Washington & Thomas Jefferson’s Birthday"
+        },
+        {
+          "key": "confederate",
+          "date": "2026-04-27",
+          "nominalDate": "2026-04-27",
+          "name": "Confederate Memorial Day",
+          "aliases": [
+            "Confederate Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Confederate Memorial Day"
+        },
+        {
+          "key": "memorial",
+          "date": "2026-05-25",
+          "nominalDate": "2026-05-25",
+          "name": "Memorial Day",
+          "aliases": [
+            "Memorial Day",
+            "National Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "National Memorial Day"
+        },
+        {
+          "key": "jefferson",
+          "date": "2026-06-01",
+          "nominalDate": "2026-06-01",
+          "name": "Jefferson Davis’ Birthday",
+          "aliases": [
+            "Jefferson Davis’ Birthday",
+            "Jefferson Davis' birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Jefferson Davis’ Birthday"
+        },
+        {
+          "key": "juneteenth",
+          "date": "2026-06-19",
+          "nominalDate": "2026-06-19",
+          "name": "Juneteenth",
+          "aliases": [
+            "Juneteenth"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Juneteenth"
+        },
+        {
+          "key": "independence",
+          "date": "2026-07-03",
+          "nominalDate": "2026-07-04",
+          "name": "Independence Day",
+          "aliases": [
+            "Independence Day",
+            "Fourth of July",
+            "Independence Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute",
+          "sourceName": "Fourth of July Observed"
+        },
+        {
+          "key": "labor",
+          "date": "2026-09-07",
+          "nominalDate": "2026-09-07",
+          "name": "Labor Day",
+          "aliases": [
+            "Labor Day",
+            "Labour Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Labor Day"
+        },
+        {
+          "key": "columbus",
+          "date": "2026-10-12",
+          "nominalDate": "2026-10-12",
+          "name": "Columbus Day, Fraternal Day & American Indian Heritage Day",
+          "aliases": [
+            "Columbus Day, Fraternal Day & American Indian Heritage Day",
+            "Columbus Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Columbus Day & Fraternal Day & American Indian Heritage Day"
+        },
+        {
+          "key": "veterans",
+          "date": "2026-11-11",
+          "nominalDate": "2026-11-11",
+          "name": "Veterans’ Day",
+          "aliases": [
+            "Veterans’ Day",
+            "Veterans Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Veterans’ Day"
+        },
+        {
+          "key": "thanksgiving",
+          "date": "2026-11-26",
+          "nominalDate": "2026-11-26",
+          "name": "Thanksgiving Day",
+          "aliases": [
+            "Thanksgiving Day",
+            "Thanksgiving"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Thanksgiving"
+        },
+        {
+          "key": "friday",
+          "date": "2026-11-27",
+          "nominalDate": "2026-11-27",
+          "name": "Friday after Thanksgiving",
+          "aliases": [
+            "Friday after Thanksgiving",
+            "Day after Thanksgiving Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Friday after Thanksgiving"
+        },
+        {
+          "key": "christmas",
+          "date": "2026-12-25",
+          "nominalDate": "2026-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Christmas Day"
+        }
+      ]
+    },
+    {
+      "id": "us-al-2026-regional-court",
+      "country": "US",
+      "path": "US/AL",
+      "year": 2026,
+      "basis": "regional-court",
+      "status": "diagnostic-only",
+      "sourceIds": [
+        "al-court-2026",
+        "al-court-traffic",
+        "al-hb165"
+      ],
+      "scopeNote": "Official UJS annual table, statewide full-day dates only. October names grouped into one date. Mardi Gras is county-only, Rosa Parks Day commemorative, and separate court orders may apply. November 27 not listed. Court basis is not a supported publication basis; no transfer to general or employee calendars.",
+      "events": [
+        {
+          "key": "newyear",
+          "date": "2026-01-01",
+          "nominalDate": "2026-01-01",
+          "name": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "New Year's Day"
+        },
+        {
+          "key": "mlk",
+          "date": "2026-01-19",
+          "nominalDate": "2026-01-19",
+          "name": "Martin Luther King, Jr. & Robert E. Lee’s Birthday",
+          "aliases": [
+            "Martin Luther King, Jr. & Robert E. Lee’s Birthday",
+            "Robert E. Lee/Martin Luther King Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Robert E. Lee & Martin Luther King, Jr.’s Birthday"
+        },
+        {
+          "key": "washington",
+          "date": "2026-02-16",
+          "nominalDate": "2026-02-16",
+          "name": "George Washington & Thomas Jefferson’s Birthday",
+          "aliases": [
+            "George Washington & Thomas Jefferson’s Birthday",
+            "George Washington/Thomas Jefferson Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "George Washington & Thomas Jefferson’s Birthday"
+        },
+        {
+          "key": "confederate",
+          "date": "2026-04-27",
+          "nominalDate": "2026-04-27",
+          "name": "Confederate Memorial Day",
+          "aliases": [
+            "Confederate Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Confederate Memorial Day"
+        },
+        {
+          "key": "memorial",
+          "date": "2026-05-25",
+          "nominalDate": "2026-05-25",
+          "name": "Memorial Day",
+          "aliases": [
+            "Memorial Day",
+            "National Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "National Memorial Day"
+        },
+        {
+          "key": "jefferson",
+          "date": "2026-06-01",
+          "nominalDate": "2026-06-01",
+          "name": "Jefferson Davis’ Birthday",
+          "aliases": [
+            "Jefferson Davis’ Birthday",
+            "Jefferson Davis' birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Jefferson Davis’ Birthday"
+        },
+        {
+          "key": "juneteenth",
+          "date": "2026-06-19",
+          "nominalDate": "2026-06-19",
+          "name": "Juneteenth",
+          "aliases": [
+            "Juneteenth"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Juneteenth"
+        },
+        {
+          "key": "independence",
+          "date": "2026-07-03",
+          "nominalDate": "2026-07-04",
+          "name": "Independence Day",
+          "aliases": [
+            "Independence Day",
+            "Fourth of July",
+            "Independence Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute",
+          "sourceName": "Independence Day"
+        },
+        {
+          "key": "labor",
+          "date": "2026-09-07",
+          "nominalDate": "2026-09-07",
+          "name": "Labor Day",
+          "aliases": [
+            "Labor Day",
+            "Labour Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Labor Day"
+        },
+        {
+          "key": "columbus",
+          "date": "2026-10-12",
+          "nominalDate": "2026-10-12",
+          "name": "Columbus Day, Fraternal Day & American Indian Heritage Day",
+          "aliases": [
+            "Columbus Day, Fraternal Day & American Indian Heritage Day",
+            "Columbus Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Columbus Day / Fraternal Day / American Indian Heritage Day"
+        },
+        {
+          "key": "veterans",
+          "date": "2026-11-11",
+          "nominalDate": "2026-11-11",
+          "name": "Veterans’ Day",
+          "aliases": [
+            "Veterans’ Day",
+            "Veterans Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Veterans’ Day"
+        },
+        {
+          "key": "thanksgiving",
+          "date": "2026-11-26",
+          "nominalDate": "2026-11-26",
+          "name": "Thanksgiving Day",
+          "aliases": [
+            "Thanksgiving Day",
+            "Thanksgiving"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Thanksgiving Day"
+        },
+        {
+          "key": "christmas",
+          "date": "2026-12-25",
+          "nominalDate": "2026-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Christmas Day"
+        }
+      ]
+    },
+    {
+      "id": "us-al-2026-regional-local",
+      "country": "US",
+      "path": "US/AL",
+      "year": 2026,
+      "basis": "regional-local",
+      "status": "pending-review",
+      "sourceIds": [
+        "al-hb165",
+        "al-statute-2025",
+        "al-personnel"
+      ],
+      "scopeNote": "Mardi Gras 2026-02-17 under §1-3-8(e) only Baldwin and Mobile County state offices; other employees may receive individually scheduled personal leave. Current inventory contains only US/AL, not these counties. Rosa Parks Day December 1 may be adopted by individual counties or municipalities under (g); no statewide closure. Exact local authority and jurisdiction support pending.",
+      "events": []
+    },
+    {
+      "id": "us-al-2026-regional-special",
+      "country": "US",
+      "path": "US/AL",
+      "year": 2026,
+      "basis": "regional-special",
+      "status": "pending-review",
+      "sourceIds": [
+        "al-hb165",
+        "al-statute-2025",
+        "al-personnel",
+        "al-thanksgiving-2026",
+        "al-admin-670",
+        "al-board-closure",
+        "al-bank-2026"
+      ],
+      "scopeNote": "Rosa Parks Day December 1 is commemorative statewide, not a full-day state-office holiday. Veteran and Memorial Day school/local provisions are scope-specific. Personal leave is individually scheduled, and agency opening and compensation may differ. November 27 special office closure designation unresolved; banking notice authorizes optional noon closures on December 24/31, not full days.",
+      "events": []
+    },
+    {
       "id": "us-al-2027-regional-statutory",
       "country": "US",
       "path": "US/AL",
       "year": 2027,
       "basis": "regional-statutory",
-      "status": "pending-review",
+      "status": "diagnostic-only",
       "sourceIds": [
-        "al-code"
+        "al-hb165",
+        "al-statute-2025",
+        "al-personnel"
       ],
-      "scopeNote": "Verify current enacted law, combined names, designation authority and local/school/bank/state-office scope.",
-      "events": []
+      "scopeNote": "Named statewide §1-3-8(a),(b) observed-date projection including 2028 New Year carry-in. Thanksgiving November 25 is listed by Personnel but conditional on future Governor designation; remain diagnostic until the annual designation is verified. No nominal weekend duplication, local, special or bank dates.",
+      "events": [
+        {
+          "key": "newyear",
+          "date": "2027-01-01",
+          "nominalDate": "2027-01-01",
+          "name": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "New Year's Day"
+        },
+        {
+          "key": "mlk",
+          "date": "2027-01-18",
+          "nominalDate": "2027-01-18",
+          "name": "Martin Luther King, Jr. & Robert E. Lee’s Birthday",
+          "aliases": [
+            "Martin Luther King, Jr. & Robert E. Lee’s Birthday",
+            "Robert E. Lee/Martin Luther King Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Martin Luther King, Jr. & Robert E. Lee’s Birthday"
+        },
+        {
+          "key": "washington",
+          "date": "2027-02-15",
+          "nominalDate": "2027-02-15",
+          "name": "George Washington & Thomas Jefferson’s Birthday",
+          "aliases": [
+            "George Washington & Thomas Jefferson’s Birthday",
+            "George Washington/Thomas Jefferson Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "George Washington & Thomas Jefferson’s Birthday"
+        },
+        {
+          "key": "confederate",
+          "date": "2027-04-26",
+          "nominalDate": "2027-04-26",
+          "name": "Confederate Memorial Day",
+          "aliases": [
+            "Confederate Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Confederate Memorial Day"
+        },
+        {
+          "key": "memorial",
+          "date": "2027-05-31",
+          "nominalDate": "2027-05-31",
+          "name": "Memorial Day",
+          "aliases": [
+            "Memorial Day",
+            "National Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Memorial Day"
+        },
+        {
+          "key": "jefferson",
+          "date": "2027-06-07",
+          "nominalDate": "2027-06-07",
+          "name": "Jefferson Davis’ Birthday",
+          "aliases": [
+            "Jefferson Davis’ Birthday",
+            "Jefferson Davis' birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Jefferson Davis’ Birthday"
+        },
+        {
+          "key": "juneteenth",
+          "date": "2027-06-18",
+          "nominalDate": "2027-06-19",
+          "name": "Juneteenth",
+          "aliases": [
+            "Juneteenth",
+            "Juneteenth (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute",
+          "sourceName": "Juneteenth"
+        },
+        {
+          "key": "independence",
+          "date": "2027-07-05",
+          "nominalDate": "2027-07-04",
+          "name": "Independence Day",
+          "aliases": [
+            "Independence Day",
+            "Fourth of July",
+            "Independence Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute",
+          "sourceName": "Independence Day"
+        },
+        {
+          "key": "labor",
+          "date": "2027-09-06",
+          "nominalDate": "2027-09-06",
+          "name": "Labor Day",
+          "aliases": [
+            "Labor Day",
+            "Labour Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Labor Day"
+        },
+        {
+          "key": "columbus",
+          "date": "2027-10-11",
+          "nominalDate": "2027-10-11",
+          "name": "Columbus Day, Fraternal Day & American Indian Heritage Day",
+          "aliases": [
+            "Columbus Day, Fraternal Day & American Indian Heritage Day",
+            "Columbus Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Columbus Day, Fraternal Day & American Indian Heritage Day"
+        },
+        {
+          "key": "veterans",
+          "date": "2027-11-11",
+          "nominalDate": "2027-11-11",
+          "name": "Veterans’ Day",
+          "aliases": [
+            "Veterans’ Day",
+            "Veterans Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Veterans’ Day"
+        },
+        {
+          "key": "thanksgiving",
+          "date": "2027-11-25",
+          "nominalDate": "2027-11-25",
+          "name": "Thanksgiving Day",
+          "aliases": [
+            "Thanksgiving Day",
+            "Thanksgiving"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Thanksgiving Day"
+        },
+        {
+          "key": "christmas",
+          "date": "2027-12-24",
+          "nominalDate": "2027-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day",
+            "Christmas Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute",
+          "sourceName": "Christmas Day"
+        },
+        {
+          "key": "newyearnext",
+          "date": "2027-12-31",
+          "nominalDate": "2028-01-01",
+          "name": "New Year's Day (2028) Observed",
+          "aliases": [
+            "New Year's Day (2028) Observed",
+            "New Year's Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute",
+          "sourceName": "New Year's Day (2028) Observed"
+        }
+      ]
     },
     {
       "id": "us-al-2027-regional-state-employee",
@@ -581,12 +3154,644 @@
       "path": "US/AL",
       "year": 2027,
       "basis": "regional-state-employee",
+      "status": "diagnostic-only",
+      "sourceIds": [
+        "al-hb165",
+        "al-statute-2025",
+        "al-personnel",
+        "al-admin-670"
+      ],
+      "scopeNote": "Published Personnel annual statewide full-day reference; not an unconditional leave calendar. Thanksgiving November 25 requires future Governor designation; Friday November 26 is NOT listed. No inferred additional day. Excludes local Mardi Gras and commemorative Rosa Parks Day, personally scheduled/compensatory leave, agency-specific schedules and essential/emergency operations.",
+      "events": [
+        {
+          "key": "newyear",
+          "date": "2027-01-01",
+          "nominalDate": "2027-01-01",
+          "name": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "New Year's Day"
+        },
+        {
+          "key": "mlk",
+          "date": "2027-01-18",
+          "nominalDate": "2027-01-18",
+          "name": "Martin Luther King, Jr. & Robert E. Lee’s Birthday",
+          "aliases": [
+            "Martin Luther King, Jr. & Robert E. Lee’s Birthday",
+            "Robert E. Lee/Martin Luther King Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Martin Luther King, Jr. & Robert E. Lee’s Birthday"
+        },
+        {
+          "key": "washington",
+          "date": "2027-02-15",
+          "nominalDate": "2027-02-15",
+          "name": "George Washington & Thomas Jefferson’s Birthday",
+          "aliases": [
+            "George Washington & Thomas Jefferson’s Birthday",
+            "George Washington/Thomas Jefferson Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "George Washington & Thomas Jefferson’s Birthday"
+        },
+        {
+          "key": "confederate",
+          "date": "2027-04-26",
+          "nominalDate": "2027-04-26",
+          "name": "Confederate Memorial Day",
+          "aliases": [
+            "Confederate Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Confederate Memorial Day"
+        },
+        {
+          "key": "memorial",
+          "date": "2027-05-31",
+          "nominalDate": "2027-05-31",
+          "name": "Memorial Day",
+          "aliases": [
+            "Memorial Day",
+            "National Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "National Memorial Day"
+        },
+        {
+          "key": "jefferson",
+          "date": "2027-06-07",
+          "nominalDate": "2027-06-07",
+          "name": "Jefferson Davis’ Birthday",
+          "aliases": [
+            "Jefferson Davis’ Birthday",
+            "Jefferson Davis' birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Jefferson Davis’ Birthday"
+        },
+        {
+          "key": "juneteenth",
+          "date": "2027-06-18",
+          "nominalDate": "2027-06-19",
+          "name": "Juneteenth",
+          "aliases": [
+            "Juneteenth",
+            "Juneteenth (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute",
+          "sourceName": "Juneteenth Observed"
+        },
+        {
+          "key": "independence",
+          "date": "2027-07-05",
+          "nominalDate": "2027-07-04",
+          "name": "Independence Day",
+          "aliases": [
+            "Independence Day",
+            "Fourth of July",
+            "Independence Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute",
+          "sourceName": "Fourth of July Observed"
+        },
+        {
+          "key": "labor",
+          "date": "2027-09-06",
+          "nominalDate": "2027-09-06",
+          "name": "Labor Day",
+          "aliases": [
+            "Labor Day",
+            "Labour Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Labor Day"
+        },
+        {
+          "key": "columbus",
+          "date": "2027-10-11",
+          "nominalDate": "2027-10-11",
+          "name": "Columbus Day, Fraternal Day & American Indian Heritage Day",
+          "aliases": [
+            "Columbus Day, Fraternal Day & American Indian Heritage Day",
+            "Columbus Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Columbus Day & Fraternal Day & American Indian Heritage Day"
+        },
+        {
+          "key": "veterans",
+          "date": "2027-11-11",
+          "nominalDate": "2027-11-11",
+          "name": "Veterans’ Day",
+          "aliases": [
+            "Veterans’ Day",
+            "Veterans Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Veterans’ Day"
+        },
+        {
+          "key": "thanksgiving",
+          "date": "2027-11-25",
+          "nominalDate": "2027-11-25",
+          "name": "Thanksgiving Day",
+          "aliases": [
+            "Thanksgiving Day",
+            "Thanksgiving"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Thanksgiving"
+        },
+        {
+          "key": "christmas",
+          "date": "2027-12-24",
+          "nominalDate": "2027-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day",
+            "Christmas Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute",
+          "sourceName": "Christmas Day Observed"
+        },
+        {
+          "key": "newyearnext",
+          "date": "2027-12-31",
+          "nominalDate": "2028-01-01",
+          "name": "New Year's Day (2028) Observed",
+          "aliases": [
+            "New Year's Day (2028) Observed",
+            "New Year's Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute",
+          "sourceName": "New Year’s Day Observed"
+        }
+      ]
+    },
+    {
+      "id": "us-al-2027-regional-court",
+      "country": "US",
+      "path": "US/AL",
+      "year": 2027,
+      "basis": "regional-court",
+      "status": "diagnostic-only",
+      "sourceIds": [
+        "al-court-2027",
+        "al-hb165"
+      ],
+      "scopeNote": "Official UJS annual table, statewide full-day dates only. October names grouped into one date. Mardi Gras is county-only, Rosa Parks Day commemorative, and separate court orders may apply. December 31 is 2028 New Year observed. Court basis is not a supported publication basis; no transfer to general or employee calendars.",
+      "events": [
+        {
+          "key": "newyear",
+          "date": "2027-01-01",
+          "nominalDate": "2027-01-01",
+          "name": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "New Year's Day"
+        },
+        {
+          "key": "mlk",
+          "date": "2027-01-18",
+          "nominalDate": "2027-01-18",
+          "name": "Martin Luther King, Jr. & Robert E. Lee’s Birthday",
+          "aliases": [
+            "Martin Luther King, Jr. & Robert E. Lee’s Birthday",
+            "Robert E. Lee/Martin Luther King Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Robert E. Lee & Martin Luther King, Jr.’s Birthday"
+        },
+        {
+          "key": "washington",
+          "date": "2027-02-15",
+          "nominalDate": "2027-02-15",
+          "name": "George Washington & Thomas Jefferson’s Birthday",
+          "aliases": [
+            "George Washington & Thomas Jefferson’s Birthday",
+            "George Washington/Thomas Jefferson Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "George Washington & Thomas Jefferson’s Birthday"
+        },
+        {
+          "key": "confederate",
+          "date": "2027-04-26",
+          "nominalDate": "2027-04-26",
+          "name": "Confederate Memorial Day",
+          "aliases": [
+            "Confederate Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Confederate Memorial Day"
+        },
+        {
+          "key": "memorial",
+          "date": "2027-05-31",
+          "nominalDate": "2027-05-31",
+          "name": "Memorial Day",
+          "aliases": [
+            "Memorial Day",
+            "National Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "National Memorial Day"
+        },
+        {
+          "key": "jefferson",
+          "date": "2027-06-07",
+          "nominalDate": "2027-06-07",
+          "name": "Jefferson Davis’ Birthday",
+          "aliases": [
+            "Jefferson Davis’ Birthday",
+            "Jefferson Davis' birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Jefferson Davis’ Birthday"
+        },
+        {
+          "key": "juneteenth",
+          "date": "2027-06-18",
+          "nominalDate": "2027-06-19",
+          "name": "Juneteenth",
+          "aliases": [
+            "Juneteenth",
+            "Juneteenth (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute",
+          "sourceName": "Juneteenth"
+        },
+        {
+          "key": "independence",
+          "date": "2027-07-05",
+          "nominalDate": "2027-07-04",
+          "name": "Independence Day",
+          "aliases": [
+            "Independence Day",
+            "Fourth of July",
+            "Independence Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute",
+          "sourceName": "Independence Day"
+        },
+        {
+          "key": "labor",
+          "date": "2027-09-06",
+          "nominalDate": "2027-09-06",
+          "name": "Labor Day",
+          "aliases": [
+            "Labor Day",
+            "Labour Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Labor Day"
+        },
+        {
+          "key": "columbus",
+          "date": "2027-10-11",
+          "nominalDate": "2027-10-11",
+          "name": "Columbus Day, Fraternal Day & American Indian Heritage Day",
+          "aliases": [
+            "Columbus Day, Fraternal Day & American Indian Heritage Day",
+            "Columbus Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Columbus Day / Fraternal Day / American Indian Heritage Day"
+        },
+        {
+          "key": "veterans",
+          "date": "2027-11-11",
+          "nominalDate": "2027-11-11",
+          "name": "Veterans’ Day",
+          "aliases": [
+            "Veterans’ Day",
+            "Veterans Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Veterans’ Day"
+        },
+        {
+          "key": "thanksgiving",
+          "date": "2027-11-25",
+          "nominalDate": "2027-11-25",
+          "name": "Thanksgiving Day",
+          "aliases": [
+            "Thanksgiving Day",
+            "Thanksgiving"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal",
+          "sourceName": "Thanksgiving Day"
+        },
+        {
+          "key": "christmas",
+          "date": "2027-12-24",
+          "nominalDate": "2027-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day",
+            "Christmas Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute",
+          "sourceName": "Christmas Day"
+        },
+        {
+          "key": "newyearnext",
+          "date": "2027-12-31",
+          "nominalDate": "2028-01-01",
+          "name": "New Year's Day (2028) Observed",
+          "aliases": [
+            "New Year's Day (2028) Observed",
+            "New Year's Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute",
+          "sourceName": "New Year’s Day"
+        }
+      ]
+    },
+    {
+      "id": "us-al-2027-regional-bank",
+      "country": "US",
+      "path": "US/AL",
+      "year": 2027,
+      "basis": "regional-bank",
       "status": "pending-review",
       "sourceIds": [
+        "al-hb165",
+        "al-statute-2025",
+        "al-bank-open",
+        "al-bank-discretion"
+      ],
+      "scopeNote": "No authoritative 2027 banking authorization notice located. State statutory and federal dates do not imply bank closure. Verify dated statewide full-day list and optional local, noon and emergency closures.",
+      "events": []
+    },
+    {
+      "id": "us-al-2027-regional-local",
+      "country": "US",
+      "path": "US/AL",
+      "year": 2027,
+      "basis": "regional-local",
+      "status": "pending-review",
+      "sourceIds": [
+        "al-hb165",
+        "al-statute-2025",
         "al-personnel"
       ],
-      "scopeNote": "Distinguish local Mardi Gras, Rosa Parks commemoration, Governor designations and year-boundary observations; reconcile actual proclamations.",
+      "scopeNote": "Mardi Gras 2027-02-09 under §1-3-8(e) only Baldwin and Mobile County state offices; other employees may receive individually scheduled personal leave. Current inventory contains only US/AL, not these counties. Rosa Parks Day December 1 may be adopted by individual counties or municipalities under (g); no statewide closure. Exact local authority and jurisdiction support pending.",
       "events": []
+    },
+    {
+      "id": "us-al-2027-regional-special",
+      "country": "US",
+      "path": "US/AL",
+      "year": 2027,
+      "basis": "regional-special",
+      "status": "pending-review",
+      "sourceIds": [
+        "al-hb165",
+        "al-statute-2025",
+        "al-personnel",
+        "al-admin-670"
+      ],
+      "scopeNote": "Rosa Parks Day December 1 is commemorative statewide, not a full-day state-office holiday. Veteran and Memorial Day school/local provisions are scope-specific. Personal leave is individually scheduled, and agency opening and compensation may differ. Future Governor Thanksgiving designation and any additional special closure remain pending.",
+      "events": []
+    },
+    {
+      "id": "us-md-2026-regional-statutory",
+      "country": "US",
+      "path": "US/MD",
+      "year": 2026,
+      "basis": "regional-statutory",
+      "status": "pending-review",
+      "sourceIds": [
+        "md-general-provisions",
+        "md-manual-legal",
+        "md-employee-law",
+        "md-court-rule",
+        "md-bank-law",
+        "md-tax-law",
+        "md-governor-index"
+      ],
+      "scopeNote": "See the independent regional-legal-definition diagnostic in us-legal-review.json for all 17 enumerated dates, three projections and per-discrepancy source-backed assessments. General Saturday exception and §1-111(a)(18) applicability are unverified. No duplicate statutory publication; do not treat sector Friday dates as legal replacements.",
+      "events": []
+    },
+    {
+      "id": "us-md-2026-regional-court",
+      "country": "US",
+      "path": "US/MD",
+      "year": 2026,
+      "basis": "regional-court",
+      "status": "diagnostic-only",
+      "sourceIds": [
+        "md-court-calendar",
+        "md-court-rule",
+        "md-employee-definition",
+        "md-employee-law"
+      ],
+      "scopeNote": "Dated Maryland Judiciary court holiday list; Rule 1-202(l) refers to employee holidays, not the general §1-111 list. Distinct court orders, emergency closures and procedural rules may apply. Includes statewide election day. Court basis is not supported by publication runtime; keep diagnostic.",
+      "events": [
+        {
+          "key": "new-year",
+          "date": "2026-01-01",
+          "nominalDate": "2026-01-01",
+          "name": "New Year's Day",
+          "sourceName": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "mlk",
+          "date": "2026-01-19",
+          "nominalDate": "2026-01-19",
+          "name": "Dr. Martin Luther King, Jr.'s Birthday",
+          "sourceName": "Dr. Martin Luther King, Jr.'s Birthday",
+          "aliases": [
+            "Dr. Martin Luther King, Jr.'s Birthday",
+            "Dr. Martin Luther King, Jr.'s birthday",
+            "Martin Luther King Jr. Day",
+            "Birthday of Dr. Martin Luther King, Jr.",
+            "Dr. Martin Luther King, Jr., Birthday (observed)"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "washington",
+          "date": "2026-02-16",
+          "nominalDate": "2026-02-16",
+          "name": "Presidents' Day",
+          "sourceName": "Presidents' Day",
+          "aliases": [
+            "Presidents' Day",
+            "Washington's Birthday",
+            "President's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "memorial",
+          "date": "2026-05-25",
+          "nominalDate": "2026-05-25",
+          "name": "Memorial Day",
+          "sourceName": "Memorial Day",
+          "aliases": [
+            "Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "juneteenth",
+          "date": "2026-06-19",
+          "nominalDate": "2026-06-19",
+          "name": "Juneteenth National Independence Day",
+          "sourceName": "Juneteenth National Independence Day",
+          "aliases": [
+            "Juneteenth National Independence Day",
+            "Juneteenth"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "independence",
+          "date": "2026-07-03",
+          "nominalDate": "2026-07-04",
+          "name": "Independence Day",
+          "sourceName": "Independence Day",
+          "aliases": [
+            "Independence Day",
+            "Independence Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute"
+        },
+        {
+          "key": "labor",
+          "date": "2026-09-07",
+          "nominalDate": "2026-09-07",
+          "name": "Labor Day",
+          "sourceName": "Labor Day",
+          "aliases": [
+            "Labor Day",
+            "Labour Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "columbus",
+          "date": "2026-10-12",
+          "nominalDate": "2026-10-12",
+          "name": "Columbus Day",
+          "sourceName": "Columbus Day",
+          "aliases": [
+            "Columbus Day",
+            "Indigenous Peoples' Day/ Columbus Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "election",
+          "date": "2026-11-03",
+          "nominalDate": "2026-11-03",
+          "name": "Election Day",
+          "sourceName": "Election Day",
+          "aliases": [
+            "Election Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "veterans",
+          "date": "2026-11-11",
+          "nominalDate": "2026-11-11",
+          "name": "Veterans Day",
+          "sourceName": "Veterans Day",
+          "aliases": [
+            "Veterans Day",
+            "Veterans' Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "thanksgiving",
+          "date": "2026-11-26",
+          "nominalDate": "2026-11-26",
+          "name": "Thanksgiving Day",
+          "sourceName": "Thanksgiving Day",
+          "aliases": [
+            "Thanksgiving Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "heritage",
+          "date": "2026-11-27",
+          "nominalDate": "2026-11-27",
+          "name": "Native American Heritage Day",
+          "sourceName": "Native American Heritage Day",
+          "aliases": [
+            "Native American Heritage Day",
+            "American Indian Heritage Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "christmas",
+          "date": "2026-12-25",
+          "nominalDate": "2026-12-25",
+          "name": "Christmas Day",
+          "sourceName": "Christmas Day",
+          "aliases": [
+            "Christmas Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        }
+      ]
     },
     {
       "id": "us-md-2026-regional-bank",
@@ -594,13 +3799,399 @@
       "path": "US/MD",
       "year": 2026,
       "basis": "regional-bank",
-      "status": "pending-review",
+      "status": "diagnostic-only",
       "sourceIds": [
         "md-bank-law",
-        "md-bank-manual"
+        "md-bank-manual",
+        "md-general-provisions"
       ],
-      "scopeNote": "§5-705 allows alternate federal/legal closure days. The bank table cannot resolve the statewide legal definition or assert a universal closure date. D5: investigate statutory exceptions and emergency/designation scope.",
+      "scopeNote": "The Maryland Manual bank table lists eleven reference dates, not eleven universally mandatory dates. Under Financial Institutions §5-705(a), Good Friday can be open because no corresponding federal holiday exists, and a bank may choose either state or federal dates when they differ; Juneteenth is optional under (b), not in the eleven-item mandatory list. Other legal holidays may be optional. Do not promote this reference table to a complete bank closure calendar.",
+      "events": [
+        {
+          "key": "new-year",
+          "date": "2026-01-01",
+          "nominalDate": "2026-01-01",
+          "name": "New Year's Day",
+          "sourceName": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "mlk",
+          "date": "2026-01-19",
+          "nominalDate": "2026-01-19",
+          "name": "Dr. Martin Luther King, Jr., Birthday (observed)",
+          "sourceName": "Dr. Martin Luther King, Jr., Birthday (observed)",
+          "aliases": [
+            "Dr. Martin Luther King, Jr., Birthday (observed)",
+            "Dr. Martin Luther King, Jr.'s birthday",
+            "Martin Luther King Jr. Day",
+            "Birthday of Dr. Martin Luther King, Jr.",
+            "Dr. Martin Luther King, Jr.'s Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "washington",
+          "date": "2026-02-16",
+          "nominalDate": "2026-02-16",
+          "name": "Presidents' Day",
+          "sourceName": "Presidents' Day",
+          "aliases": [
+            "Presidents' Day",
+            "Washington's Birthday",
+            "President's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "memorial",
+          "date": "2026-05-25",
+          "nominalDate": "2026-05-25",
+          "name": "Memorial Day",
+          "sourceName": "Memorial Day",
+          "aliases": [
+            "Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "juneteenth",
+          "date": "2026-06-19",
+          "nominalDate": "2026-06-19",
+          "name": "Juneteenth National Independence Day",
+          "sourceName": "Juneteenth National Independence Day",
+          "aliases": [
+            "Juneteenth National Independence Day",
+            "Juneteenth"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "independence",
+          "date": "2026-07-03",
+          "nominalDate": "2026-07-04",
+          "name": "Independence Day",
+          "sourceName": "Independence Day",
+          "aliases": [
+            "Independence Day",
+            "Independence Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute"
+        },
+        {
+          "key": "labor",
+          "date": "2026-09-07",
+          "nominalDate": "2026-09-07",
+          "name": "Labor Day",
+          "sourceName": "Labor Day",
+          "aliases": [
+            "Labor Day",
+            "Labour Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "columbus",
+          "date": "2026-10-12",
+          "nominalDate": "2026-10-12",
+          "name": "Columbus Day",
+          "sourceName": "Columbus Day",
+          "aliases": [
+            "Columbus Day",
+            "Indigenous Peoples' Day/ Columbus Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "veterans",
+          "date": "2026-11-11",
+          "nominalDate": "2026-11-11",
+          "name": "Veterans' Day",
+          "sourceName": "Veterans' Day",
+          "aliases": [
+            "Veterans' Day",
+            "Veterans Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "thanksgiving",
+          "date": "2026-11-26",
+          "nominalDate": "2026-11-26",
+          "name": "Thanksgiving Day",
+          "sourceName": "Thanksgiving Day",
+          "aliases": [
+            "Thanksgiving Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "christmas",
+          "date": "2026-12-25",
+          "nominalDate": "2026-12-25",
+          "name": "Christmas Day",
+          "sourceName": "Christmas Day",
+          "aliases": [
+            "Christmas Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        }
+      ]
+    },
+    {
+      "id": "us-md-2026-regional-local",
+      "country": "US",
+      "path": "US/MD",
+      "year": 2026,
+      "basis": "regional-local",
+      "status": "pending-review",
+      "sourceIds": [
+        "md-frederick-2026",
+        "md-general-provisions"
+      ],
+      "scopeNote": "Frederick County lists December 24 as a county government closure with service-specific exceptions; it is not a statewide general cessation designation. Exact local authority and other county schedules need review.",
       "events": []
+    },
+    {
+      "id": "us-md-2026-regional-special",
+      "country": "US",
+      "path": "US/MD",
+      "year": 2026,
+      "basis": "regional-special",
+      "status": "pending-review",
+      "sourceIds": [
+        "md-governor-index",
+        "md-general-provisions",
+        "md-tax-law",
+        "md-employee-definition",
+        "md-dbm-2026",
+        "md-court-calendar",
+        "us-eo-2026-christmas-eve"
+      ],
+      "scopeNote": "December 11 federal executive closure order for December 24 is scoped to federal agencies and pay/leave; Maryland general cessation applicability is not established. Emergency/preparedness orders and separately designated office closures require source-specific scope review. See designation candidates in the legal review audit.",
+      "events": []
+    },
+    {
+      "id": "us-md-2027-regional-statutory",
+      "country": "US",
+      "path": "US/MD",
+      "year": 2027,
+      "basis": "regional-statutory",
+      "status": "pending-review",
+      "sourceIds": [
+        "md-general-provisions",
+        "md-manual-legal",
+        "md-employee-law",
+        "md-court-rule",
+        "md-bank-law",
+        "md-tax-law",
+        "md-governor-index"
+      ],
+      "scopeNote": "See the independent regional-legal-definition diagnostic in us-legal-review.json for all 16 enumerated dates, three projections and per-discrepancy source-backed assessments. General Saturday exception and §1-111(a)(18) applicability are unverified. No duplicate statutory publication; do not treat sector Friday dates as legal replacements.",
+      "events": []
+    },
+    {
+      "id": "us-md-2027-regional-court",
+      "country": "US",
+      "path": "US/MD",
+      "year": 2027,
+      "basis": "regional-court",
+      "status": "diagnostic-only",
+      "sourceIds": [
+        "md-court-calendar",
+        "md-court-rule",
+        "md-employee-definition",
+        "md-employee-law"
+      ],
+      "scopeNote": "Dated Maryland Judiciary court holiday list; Rule 1-202(l) refers to employee holidays, not the general §1-111 list. Distinct court orders, emergency closures and procedural rules may apply. Includes the explicitly listed 2027-12-31 observed New Year and October combined name. Court basis is not supported by publication runtime; keep diagnostic.",
+      "events": [
+        {
+          "key": "new-year",
+          "date": "2027-01-01",
+          "nominalDate": "2027-01-01",
+          "name": "New Year's Day",
+          "sourceName": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "mlk",
+          "date": "2027-01-18",
+          "nominalDate": "2027-01-18",
+          "name": "Dr. Martin Luther King, Jr.'s Birthday",
+          "sourceName": "Dr. Martin Luther King, Jr.'s Birthday",
+          "aliases": [
+            "Dr. Martin Luther King, Jr.'s Birthday",
+            "Dr. Martin Luther King, Jr.'s birthday",
+            "Martin Luther King Jr. Day",
+            "Birthday of Dr. Martin Luther King, Jr.",
+            "Dr. Martin Luther King, Jr., Birthday (observed)"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "washington",
+          "date": "2027-02-15",
+          "nominalDate": "2027-02-15",
+          "name": "Presidents' Day",
+          "sourceName": "Presidents' Day",
+          "aliases": [
+            "Presidents' Day",
+            "Washington's Birthday",
+            "President's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "memorial",
+          "date": "2027-05-31",
+          "nominalDate": "2027-05-31",
+          "name": "Memorial Day",
+          "sourceName": "Memorial Day",
+          "aliases": [
+            "Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "juneteenth",
+          "date": "2027-06-18",
+          "nominalDate": "2027-06-19",
+          "name": "Juneteenth National Independence Day",
+          "sourceName": "Observed Juneteenth National Independence Day",
+          "aliases": [
+            "Juneteenth National Independence Day",
+            "Juneteenth",
+            "Juneteenth National Independence Day (substitute day)",
+            "Juneteenth (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute"
+        },
+        {
+          "key": "independence",
+          "date": "2027-07-05",
+          "nominalDate": "2027-07-04",
+          "name": "Independence Day",
+          "sourceName": "Observed Independence Day",
+          "aliases": [
+            "Independence Day",
+            "Independence Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute"
+        },
+        {
+          "key": "labor",
+          "date": "2027-09-06",
+          "nominalDate": "2027-09-06",
+          "name": "Labor Day",
+          "sourceName": "Labor Day",
+          "aliases": [
+            "Labor Day",
+            "Labour Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "columbus",
+          "date": "2027-10-11",
+          "nominalDate": "2027-10-11",
+          "name": "Indigenous Peoples' Day/ Columbus Day",
+          "sourceName": "Indigenous Peoples' Day/ Columbus Day",
+          "aliases": [
+            "Indigenous Peoples' Day/ Columbus Day",
+            "Columbus Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "veterans",
+          "date": "2027-11-11",
+          "nominalDate": "2027-11-11",
+          "name": "Veterans Day",
+          "sourceName": "Veterans Day",
+          "aliases": [
+            "Veterans Day",
+            "Veterans' Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "thanksgiving",
+          "date": "2027-11-25",
+          "nominalDate": "2027-11-25",
+          "name": "Thanksgiving Day",
+          "sourceName": "Thanksgiving Day",
+          "aliases": [
+            "Thanksgiving Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "heritage",
+          "date": "2027-11-26",
+          "nominalDate": "2027-11-26",
+          "name": "Native American Heritage Day",
+          "sourceName": "Native American Heritage Day",
+          "aliases": [
+            "Native American Heritage Day",
+            "American Indian Heritage Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "christmas",
+          "date": "2027-12-24",
+          "nominalDate": "2027-12-25",
+          "name": "Christmas Day",
+          "sourceName": "Observed Christmas Day",
+          "aliases": [
+            "Christmas Day",
+            "Christmas Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute"
+        },
+        {
+          "key": "new-year-2028-observed",
+          "date": "2027-12-31",
+          "nominalDate": "2028-01-01",
+          "name": "New Year's Day 2028 (observed)",
+          "sourceName": "New Year's Day",
+          "aliases": [
+            "New Year's Day 2028 (observed)",
+            "New Year's Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute"
+        }
+      ]
     },
     {
       "id": "us-md-2027-regional-bank",
@@ -608,12 +4199,191 @@
       "path": "US/MD",
       "year": 2027,
       "basis": "regional-bank",
-      "status": "pending-review",
+      "status": "diagnostic-only",
       "sourceIds": [
         "md-bank-law",
-        "md-bank-manual"
+        "md-bank-manual",
+        "md-general-provisions"
       ],
-      "scopeNote": "§5-705 allows alternate federal/legal closure days. The bank table cannot resolve the statewide legal definition or assert a universal closure date. D5: investigate statutory exceptions and emergency/designation scope.",
+      "scopeNote": "The Maryland Manual bank table lists eleven reference dates, not eleven universally mandatory dates. Under Financial Institutions §5-705(a), Good Friday can be open because no corresponding federal holiday exists, and a bank may choose either state or federal dates when they differ; Juneteenth is optional under (b), not in the eleven-item mandatory list. Other legal holidays may be optional. Do not promote this reference table to a complete bank closure calendar.",
+      "events": [
+        {
+          "key": "new-year",
+          "date": "2027-01-01",
+          "nominalDate": "2027-01-01",
+          "name": "New Year's Day",
+          "sourceName": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "mlk",
+          "date": "2027-01-18",
+          "nominalDate": "2027-01-18",
+          "name": "Dr. Martin Luther King, Jr., Birthday (observed)",
+          "sourceName": "Dr. Martin Luther King, Jr., Birthday (observed)",
+          "aliases": [
+            "Dr. Martin Luther King, Jr., Birthday (observed)",
+            "Dr. Martin Luther King, Jr.'s birthday",
+            "Martin Luther King Jr. Day",
+            "Birthday of Dr. Martin Luther King, Jr.",
+            "Dr. Martin Luther King, Jr.'s Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "washington",
+          "date": "2027-02-15",
+          "nominalDate": "2027-02-15",
+          "name": "Presidents' Day",
+          "sourceName": "Presidents' Day",
+          "aliases": [
+            "Presidents' Day",
+            "Washington's Birthday",
+            "President's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "memorial",
+          "date": "2027-05-31",
+          "nominalDate": "2027-05-31",
+          "name": "Memorial Day",
+          "sourceName": "Memorial Day",
+          "aliases": [
+            "Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "juneteenth",
+          "date": "2027-06-18",
+          "nominalDate": "2027-06-19",
+          "name": "Juneteenth National Independence Day",
+          "sourceName": "Juneteenth National Independence Day",
+          "aliases": [
+            "Juneteenth National Independence Day",
+            "Juneteenth",
+            "Juneteenth National Independence Day (substitute day)",
+            "Juneteenth (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute"
+        },
+        {
+          "key": "independence",
+          "date": "2027-07-05",
+          "nominalDate": "2027-07-04",
+          "name": "Independence Day",
+          "sourceName": "Independence Day",
+          "aliases": [
+            "Independence Day",
+            "Independence Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute"
+        },
+        {
+          "key": "labor",
+          "date": "2027-09-06",
+          "nominalDate": "2027-09-06",
+          "name": "Labor Day",
+          "sourceName": "Labor Day",
+          "aliases": [
+            "Labor Day",
+            "Labour Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "columbus",
+          "date": "2027-10-11",
+          "nominalDate": "2027-10-11",
+          "name": "Columbus Day",
+          "sourceName": "Columbus Day",
+          "aliases": [
+            "Columbus Day",
+            "Indigenous Peoples' Day/ Columbus Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "veterans",
+          "date": "2027-11-11",
+          "nominalDate": "2027-11-11",
+          "name": "Veterans' Day",
+          "sourceName": "Veterans' Day",
+          "aliases": [
+            "Veterans' Day",
+            "Veterans Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "thanksgiving",
+          "date": "2027-11-25",
+          "nominalDate": "2027-11-25",
+          "name": "Thanksgiving Day",
+          "sourceName": "Thanksgiving Day",
+          "aliases": [
+            "Thanksgiving Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "christmas",
+          "date": "2027-12-24",
+          "nominalDate": "2027-12-25",
+          "name": "Christmas Day",
+          "sourceName": "Christmas Day",
+          "aliases": [
+            "Christmas Day",
+            "Christmas Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute"
+        }
+      ]
+    },
+    {
+      "id": "us-md-2027-regional-local",
+      "country": "US",
+      "path": "US/MD",
+      "year": 2027,
+      "basis": "regional-local",
+      "status": "pending-review",
+      "sourceIds": [
+        "md-general-provisions"
+      ],
+      "scopeNote": "No comprehensive 2027 county-specific calendar review; never extend the state employee table to all counties or carry 2026 local dates forward.",
+      "events": []
+    },
+    {
+      "id": "us-md-2027-regional-special",
+      "country": "US",
+      "path": "US/MD",
+      "year": 2027,
+      "basis": "regional-special",
+      "status": "pending-review",
+      "sourceIds": [
+        "md-governor-index",
+        "md-general-provisions",
+        "md-tax-law",
+        "md-employee-definition",
+        "md-dbm-2027",
+        "md-court-calendar"
+      ],
+      "scopeNote": "Future §1-111(a)(18) designations are unverified. December 31 is an existing employee/court observation of 2028 New Year, not established as an additional general legal designation. Keep candidates outside publication.",
       "events": []
     }
   ]

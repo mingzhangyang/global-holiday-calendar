@@ -1,13 +1,13 @@
 {
   "schema": "global-holiday-official-publication-v1",
-  "revision": "h2-6b2-c-nh-2026-12-14",
-  "baselineCommit": "7bb7855911a4522c1a1f5974cf0131ec3f991a0b",
-  "baselineRun": 49400977997,
-  "baselineArtifact": 16813991586,
-  "officialEvidenceSha256": "da6ca321608c417720dfdf50b91ed805aedcaeb8577ac78b3dd5aec7885cb524",
-  "correctionsSha256": "34e694802f4371bda834cc3c0df4966da02d64ba2fc0cde1d2cf1020fa4a92b8",
+  "revision": "h2-6b2-d4-al-2026-12-14",
+  "baselineCommit": "2fb7bd5cce88a019c80bd4b465c071a1e4a01e22",
+  "baselineRun": 49419177950,
+  "baselineArtifact": 16824070841,
+  "officialEvidenceSha256": "778d14f8a5f8a18e0543b81511cdfcd191489e88d9a47a2cbd3903d15445b599",
+  "correctionsSha256": "2b1c8992d2b8f5568ead578aad9473d5c805cabd717dc15d58329cbdb1f28ef6",
   "evidenceSha256": "dd9caf2419a1b5380efea133a379dff5fdc4cad14cf05066103c48dd46753c4e",
-  "defaultScopes": {"US/NH/2026":"us-2026-nh-statutory","US/NH/2027":"us-2027-nh-statutory"},
+  "defaultScopes": {"US/NH/2026":"us-2026-nh-statutory","US/NH/2027":"us-2027-nh-statutory","US/AL/2026":"us-2026-al-enumerated-statutory"},
   "sources": {
     "jp-cao": {
       "authority": "Japan Cabinet Office",
@@ -142,7 +142,92 @@
     "nh-legal-holidays": {"authority":"New Hampshire General Court","url":"https://gc.nh.gov/rsa/html/XXV/288/288-mrg.htm","document":"RSA 288:1–2: named legal holidays and Sunday observation"},
     "nh-election-law": {"authority":"New Hampshire General Court","url":"https://www.gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm","document":"RSA 653:7: biennial statewide general election"},
     "nh-election-calendar": {"authority":"New Hampshire Secretary of State","url":"https://www.sos.nh.gov/elections/2026-2027-political-calendar","document":"2026–2027 political calendar: November 3, 2026 general election"},
-    "nh-personnel-rules": {"authority":"New Hampshire General Court","url":"https://gc.nh.gov/rules/state_agencies/per100-1500.html","document":"Division of Personnel Per 1301.01–1301.02, 1302.01 and 1303.01: named calendar holidays, standard work period and floating leave (effective December 1, 2025)"}
+    "nh-personnel-rules": {"authority":"New Hampshire General Court","url":"https://gc.nh.gov/rules/state_agencies/per100-1500.html","document":"Division of Personnel Per 1301.01–1301.02, 1302.01 and 1303.01: named calendar holidays, standard work period and floating leave (effective December 1, 2025)"},
+    "ca-calhr-excluded-2026": {
+      "authority": "California Department of Human Resources",
+      "document": "Human Resources Manual 2109, revision effective 2026-03-27: 2026 excluded employee schedule and holiday credit rules",
+      "url": "https://hrmanual.calhr.ca.gov/ManualItem/HistoricalView/1/22?date=03%2F27%2F2026+09%3A01%3A57"
+    },
+    "ca-calhr-names-2026": {
+      "authority": "California Department of Human Resources",
+      "document": "2026 state employee calendar names (March 31 legacy name superseded by March 2026 proclamation)",
+      "url": "https://www.calhr.ca.gov/state-employees/"
+    },
+    "ca-farmworkers-proclamation-2026": {
+      "authority": "Governor of California",
+      "document": "March 31, 2026 Farmworkers Day proclamation",
+      "url": "https://www.gov.ca.gov/2026/03/31/governor-newsom-proclaims-farmworkers-day/"
+    },
+    "ca-ab2156-signed": {
+      "authority": "Governor of California",
+      "document": "AB 2156 signed March 26, 2026",
+      "url": "https://www.gov.ca.gov/2026/03/26/governor-newsom-signs-legislation-3-26-26/"
+    },
+    "de-code": {
+      "authority": "Delaware General Assembly",
+      "url": "https://delcode.delaware.gov/title1/c005/index.html",
+      "document": "1 Del. C. §§501–502"
+    },
+    "de-dhr-2026": {
+      "authority": "Delaware Department of Human Resources",
+      "url": "https://dhr.delaware.gov/holidays/2026.shtml",
+      "document": "2026 State Holidays"
+    },
+    "de-merit-4": {
+      "authority": "Delaware Merit Employee Relations Board",
+      "url": "https://merb.delaware.gov/state-merit-rules/state-merit-rules-chapter-4/",
+      "document": "Merit Rules 4.14: actual holiday pay in seven-day operations and prorated credit"
+    },
+    "de-merit-5": {
+      "authority": "Delaware Merit Employee Relations Board",
+      "url": "https://merb.delaware.gov/state-merit-rules/state-merit-rules-chapter-5/",
+      "document": "Merit Rules 5.1: weekday observation, Sussex employee hours and Governor designations; list omits Juneteenth subsequently included in §501 and DHR annual schedules"
+    },
+    "de-election-2026": {
+      "authority": "Delaware Department of Elections",
+      "url": "https://elections.delaware.gov/elections/general/general.html",
+      "document": "2026 statewide general election date November 3"
+    },
+    "de-dhr-2027": {
+      "authority": "Delaware Department of Human Resources",
+      "url": "https://dhr.delaware.gov/holidays/2027.shtml",
+      "document": "2027 State Holidays"
+    },
+    "al-hb165": {
+      "authority": "Alabama Legislature",
+      "url": "https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2025RS/HB165-enr.pdf",
+      "document": "HB165 enrolled, Act 2025-303; §1-3-8 amended effective June 1, 2025; official enrolled PDF pages 1–6"
+    },
+    "al-statute-2025": {
+      "authority": "Justia (reproduction of Alabama Code)",
+      "url": "https://law.justia.com/codes/alabama/title-1/chapter-3/section-1-3-8/",
+      "document": "2025 §1-3-8 including Act 2025-303, subsections (a)–(g); checked against enrolled act"
+    },
+    "al-personnel": {
+      "authority": "Alabama State Personnel Department",
+      "url": "https://personnel.alabama.gov/state-holidays/",
+      "document": "2026 and 2027 official state holidays"
+    },
+    "al-thanksgiving-2026": {
+      "authority": "Governor of Alabama",
+      "url": "https://governor.alabama.gov/wp-content/uploads/2026/11/Thanksgiving-Day-2026.pdf",
+      "document": "Signed proclamation November 25, 2026 designating November 26 Thanksgiving Day"
+    },
+    "al-bank-2026": {
+      "authority": "Alabama State Banking Department",
+      "url": "https://banking.alabama.gov/wp-content/uploads/2025/11/Alabama-State-Banking-Holidays-for-Year-2026.pdf",
+      "document": "Signed authorized state banking holidays 2026: thirteen statewide full-day dates, two optional noon closings, and local Mardi Gras"
+    },
+    "al-bank-open": {
+      "authority": "Justia (reproduction of Alabama Code)",
+      "url": "https://law.justia.com/codes/alabama/title-5/chapter-5a/section-5-5a-30/",
+      "document": "§5-5A-30: banking transactions permitted on legal holidays except Sunday"
+    },
+    "al-bank-discretion": {
+      "authority": "Justia (reproduction of Alabama Code)",
+      "url": "https://law.justia.com/codes/alabama/title-5/chapter-5a/section-5-5a-32/",
+      "document": "§5-5A-32: elective weekly and emergency bank closure"
+    }
   },
   "scopes": [
     {"id":"au-2026-regional-statutory-act","country":"AU","year":2026,"path":"AU/ACT","basis":"regional-statutory","verification":"official-confirmed","scopeNote":"Fair Work Ombudsman guide: state/territory-wide full-day entries, not a complete municipality-specific legal calendar.","sourceIds":["au-2026","au-act-2026-anzac"],
@@ -868,6 +953,1116 @@
         {"before":{"id":"ev1-4acf8cf50cad57db0c1c7ae2f3222ba23ddf3e4eb05f5478f687a80b9cf32c92","date":"2027-06-19","name":"Juneteenth","role":"nominal","icsUid":"20270619-Juneteenth-US@global-holiday-calendar"},"correctionId":"us-2027-nh-named-employee-exclude-06-19","reason":"Outside the named Per 1301.02 standard-workweek observed schedule; the original claim and UID remain in raw evidence and may apply under other legal or employer rules."},
         {"before":{"id":"ev1-6074b806acb20506baed31d7863afbddb8565d8894cb1082582da8ab0b42c11a","date":"2027-07-04","name":"Independence Day","role":"nominal","icsUid":"20270704-Independence%20Day-US@global-holiday-calendar"},"correctionId":"us-2027-nh-named-employee-exclude-07-04","reason":"Outside the named Per 1301.02 standard-workweek observed schedule; the original claim and UID remain in raw evidence and may apply under other legal or employer rules."},
         {"before":{"id":"ev1-9541f26982f4afca7cb34873d67f515e81cee651570fdb06dc24d9f42bc05135","date":"2027-12-25","name":"Christmas Day","role":"nominal","icsUid":"20271225-Christmas%20Day-US@global-holiday-calendar"},"correctionId":"us-2027-nh-named-employee-exclude-12-25","reason":"Outside the named Per 1301.02 standard-workweek observed schedule; the original claim and UID remain in raw evidence and may apply under other legal or employer rules."}
+      ]
+    },
+    {
+      "id": "us-2026-ca-excluded-employee",
+      "country": "US",
+      "year": 2026,
+      "path": "US/CA",
+      "basis": "regional-state-employee",
+      "verification": "official-confirmed",
+      "scopeNote": "CalHR Human Resources Manual 2109: the eleven named 2026 holidays for excluded state employees (not covered by bargaining agreements). July 4 is the actual Saturday holiday-credit date, not a Friday closure. March 31 uses the Farmworkers Day name from the March 2026 proclamation. Excludes personal/elective leave, bargaining-unit agreements, individual work schedules, special designations, courts and other employers. No universal paid-day-off or statewide closure claim.",
+      "sourceIds": [
+        "ca-calhr-excluded-2026",
+        "ca-calhr-names-2026",
+        "ca-farmworkers-proclamation-2026",
+        "ca-ab2156-signed"
+      ],
+      "namePolicy": "official",
+      "countryInventory": "exclude",
+      "events": [
+        {
+          "key": "new-year",
+          "officialId": "of1-17b7ce13129d900ede95ad40eef38eccc882fecab8b8090591f738c8a6b55c28",
+          "name": "New Year's Day",
+          "date": "2026-01-01",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-76523f2898414b8c79de797ff585cd999f2da6f44e9042358c8c4afb76c70577",
+            "date": "2026-01-01",
+            "name": "New Year's Day",
+            "role": "nominal",
+            "icsUid": "20260101-New%20Year's%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "mlk",
+          "officialId": "of1-afec85f294afb6c2656b53d7b156d9da811c590972de073d9249e3c9b22e5023",
+          "name": "Martin Luther King Jr. Day",
+          "date": "2026-01-19",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-46c54e5ee8eba254ad7d07ea76a6092fcb5f93a127b3744f46b1a19396b27d44",
+            "date": "2026-01-19",
+            "name": "Martin Luther King Jr. Day",
+            "role": "nominal",
+            "icsUid": "ev1-46c54e5ee8eba254ad7d07ea76a6092fcb5f93a127b3744f46b1a19396b27d44@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "presidents",
+          "officialId": "of1-f9f41fa80321e3bb41d74db46ae01d1d6d72fe671c4ad8f6b8ee478d4b7a92b2",
+          "name": "Presidents' Day",
+          "date": "2026-02-16",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-583cbfcb098b0ddfe9eec9b8ff34cc5dc85fc0aa6baacc149c1d0d3e20438c6b",
+            "date": "2026-02-16",
+            "name": "Presidents' Day",
+            "role": "nominal",
+            "icsUid": "ev1-583cbfcb098b0ddfe9eec9b8ff34cc5dc85fc0aa6baacc149c1d0d3e20438c6b@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "farmworkers",
+          "officialId": "of1-aef9f14671dd7a97ab7779619006555a259238bcc3e173d0b98262f8d8021000",
+          "name": "Farmworkers Day",
+          "date": "2026-03-31",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-42f5e763803145771a258e004f3291b7df8538af6ffdb21cfce68b0dd71d4b31",
+            "date": "2026-03-31",
+            "name": "César Chávez Day",
+            "role": "nominal",
+            "icsUid": "20260331-C%C3%A9sar%20Ch%C3%A1vez%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "memorial",
+          "officialId": "of1-f20c5dd14c2076510c8d9a1ce004aa33c3a94b2a7aa04deeecc0b69e529797ae",
+          "name": "Memorial Day",
+          "date": "2026-05-25",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-15c2fb2e500f12b2a1978bd59ddf57dfd0b2c6f2f87a792f1ff743fdd92a4459",
+            "date": "2026-05-25",
+            "name": "Memorial Day",
+            "role": "nominal",
+            "icsUid": "20260525-Memorial%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "independence",
+          "officialId": "of1-f2065537a7d6db082bd0f9ae57a2e5d17b002675ff107437545c9e063bba0a21",
+          "name": "Independence Day",
+          "date": "2026-07-04",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-754cbd43e1c0d9965770d0c156fff6caaf3ea1d5015d0e1595df39a4f6625d3f",
+            "date": "2026-07-04",
+            "name": "Independence Day",
+            "role": "nominal",
+            "icsUid": "20260704-Independence%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "labor",
+          "officialId": "of1-80ad546dd34130de0d072ec5f40931f63926798825169c7cce4af13da7e54363",
+          "name": "Labor Day",
+          "date": "2026-09-07",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-4fb09c829903327a6912168d5bfbfb11c331c3fd57147dbeba2ba99d14356f9a",
+            "date": "2026-09-07",
+            "name": "Labour Day",
+            "role": "nominal",
+            "icsUid": "20260907-Labour%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "veterans",
+          "officialId": "of1-72de132e2bc3e3b49e89df4532cf519502a82c807a7390753142cf3fccf80de1",
+          "name": "Veterans Day",
+          "date": "2026-11-11",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-bdfdf2bf45b5ba3133eaccf346f77d72b683964265db929b6826df2a2815331b",
+            "date": "2026-11-11",
+            "name": "Veterans Day",
+            "role": "nominal",
+            "icsUid": "20261111-Veterans%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "thanksgiving",
+          "officialId": "of1-51e2de22565a76ccdb0e8fdea3dbea0fcbb79143baf2e17473812a01fd208736",
+          "name": "Thanksgiving Day",
+          "date": "2026-11-26",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-4b9d861117898ce0d63792b331e8c28f9bcbcfbe0e5a68162b5e2af82ae2b95c",
+            "date": "2026-11-26",
+            "name": "Thanksgiving Day",
+            "role": "nominal",
+            "icsUid": "20261126-Thanksgiving%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "thanksgiving-after",
+          "officialId": "of1-e7aa963d5a22c4f7a854f6df0f7fa077bf01df62ad2e22c323c6605ae6a00c40",
+          "name": "Day after Thanksgiving",
+          "date": "2026-11-27",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-d599f81bebf535fce3428394f1f1c0363acde8c5da1ddda92e3ba1768e7c300e",
+            "date": "2026-11-27",
+            "name": "Day after Thanksgiving Day",
+            "role": "nominal",
+            "icsUid": "ev1-d599f81bebf535fce3428394f1f1c0363acde8c5da1ddda92e3ba1768e7c300e@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "christmas",
+          "officialId": "of1-ac2a994cc9fa7f22ea293e5b41907ff133d956d265fe267629763d36af336a03",
+          "name": "Christmas Day",
+          "date": "2026-12-25",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-512409e81f24e7f2a954b52d11e40e31c94953d1511e9f3aaccc05a8d9066536",
+            "date": "2026-12-25",
+            "name": "Christmas Day",
+            "role": "nominal",
+            "icsUid": "20261225-Christmas%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        }
+      ],
+      "exclusions": [
+        {
+          "before": {
+            "id": "ev1-f574bd359494d38dc727c4bff76b5b74d126ccd5d4cabac4062a037c60536b7a",
+            "date": "2026-06-19",
+            "name": "Juneteenth",
+            "role": "nominal",
+            "icsUid": "20260619-Juneteenth-US@global-holiday-calendar"
+          },
+          "correctionId": "us-2026-ca-excluded-employee-exclude-06-19",
+          "reason": "Juneteenth is not in the eleven named dates in CalHR 2109; elective leave and other authorities remain distinct. Preserve the raw claim and historical UID."
+        },
+        {
+          "before": {
+            "id": "ev1-cc6f7eabb5afab11971b9aa66c77a53a85b2422fe0a3df2e3bacf567c9532cb9",
+            "date": "2026-07-03",
+            "name": "Independence Day (substitute day)",
+            "role": "substitute",
+            "icsUid": "20260703-Independence%20Day%20(substitute%20day)-US@global-holiday-calendar"
+          },
+          "correctionId": "us-2026-ca-excluded-employee-exclude-07-03",
+          "reason": "CalHR 2109 gives credit on Saturday July 4, not a general Friday July 3 holiday. Preserve this raw substitute-day claim and historical UID for other authorities."
+        }
+      ]
+    },
+    {
+      "id": "us-2026-de-state-employee",
+      "country": "US",
+      "year": 2026,
+      "path": "US/DE",
+      "basis": "regional-state-employee",
+      "verification": "official-confirmed",
+      "scopeNote": "DHR annual standard full-day statewide state-employee holiday schedule; dated observations only, including applicable previous/next-year observation. Not universal leave entitlement or statutory, judicial, bank or private-employer calendar. Excludes Sussex County half-day Return Day, individually scheduled floating leave, alternative 24/7 and seven-day schedules, and other special or emergency designations.",
+      "sourceIds": [
+        "de-code",
+        "de-dhr-2026",
+        "de-merit-4",
+        "de-merit-5",
+        "de-election-2026"
+      ],
+      "namePolicy": "official",
+      "countryInventory": "exclude",
+      "events": [
+        {
+          "key": "new-year",
+          "officialId": "of1-dc19c03da4b5159fbb55ca8e188f3a5ab9f3b3bf757e50032f0c3713863acfa4",
+          "name": "New Year's Day",
+          "date": "2026-01-01",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-76523f2898414b8c79de797ff585cd999f2da6f44e9042358c8c4afb76c70577",
+            "date": "2026-01-01",
+            "name": "New Year's Day",
+            "role": "nominal",
+            "icsUid": "20260101-New%20Year's%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "mlk",
+          "officialId": "of1-1bf1c7d39b2006e6ee377c8123e6c35d5900b7f6096137b23256a2fd868b854e",
+          "name": "Martin Luther King Jr. Day",
+          "date": "2026-01-19",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-7eef274472aaf91bb3e77e9fe311520f9303c6652237ec59e21b5115b79054dc",
+            "date": "2026-01-19",
+            "name": "Martin Luther King Jr. Day",
+            "role": "nominal",
+            "icsUid": "ev1-7eef274472aaf91bb3e77e9fe311520f9303c6652237ec59e21b5115b79054dc@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "good-friday",
+          "officialId": "of1-a0d956f0f84991ba3a72025df327252d5f6de7c56439a4a2791d706966ca5976",
+          "name": "Good Friday",
+          "date": "2026-04-03",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-0cf7c4dec99a863e60dea75dd99b3e6c6665ed16d8daaa454aa98ebd31f9a053",
+            "date": "2026-04-03",
+            "name": "Good Friday",
+            "role": "nominal",
+            "icsUid": "ev1-0cf7c4dec99a863e60dea75dd99b3e6c6665ed16d8daaa454aa98ebd31f9a053@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "memorial",
+          "officialId": "of1-f09edfab975a8b0ec58aa35e0f9063ea6f763e7e58f5834f07f80d491c121649",
+          "name": "Memorial Day",
+          "date": "2026-05-25",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-15c2fb2e500f12b2a1978bd59ddf57dfd0b2c6f2f87a792f1ff743fdd92a4459",
+            "date": "2026-05-25",
+            "name": "Memorial Day",
+            "role": "nominal",
+            "icsUid": "20260525-Memorial%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "juneteenth",
+          "officialId": "of1-bf808b961dd5372c9e615957ab9f4b9e4bad95b7702d00f3f665d4e8b3e537d7",
+          "name": "Juneteenth",
+          "date": "2026-06-19",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-f574bd359494d38dc727c4bff76b5b74d126ccd5d4cabac4062a037c60536b7a",
+            "date": "2026-06-19",
+            "name": "Juneteenth",
+            "role": "nominal",
+            "icsUid": "20260619-Juneteenth-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "independence",
+          "officialId": "of1-213685ada7b04c35b0ef47ec446e3d6338a3c5a4e9bc7323819b569768e3e9ea",
+          "name": "Independence Day",
+          "date": "2026-07-03",
+          "role": "observed",
+          "before": {
+            "id": "ev1-cc6f7eabb5afab11971b9aa66c77a53a85b2422fe0a3df2e3bacf567c9532cb9",
+            "date": "2026-07-03",
+            "name": "Independence Day (substitute day)",
+            "role": "substitute",
+            "icsUid": "20260703-Independence%20Day%20(substitute%20day)-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "labor",
+          "officialId": "of1-8674948e9eb7603af78a5878753c64e41e7710e64fa480205855cd39e5443aab",
+          "name": "Labor Day",
+          "date": "2026-09-07",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-4fb09c829903327a6912168d5bfbfb11c331c3fd57147dbeba2ba99d14356f9a",
+            "date": "2026-09-07",
+            "name": "Labour Day",
+            "role": "nominal",
+            "icsUid": "20260907-Labour%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "election",
+          "officialId": "of1-eacf003f022ed41a69b488b32c0882c32f75a3e3224b6faf35c9a0daa8109a56",
+          "name": "Election Day",
+          "date": "2026-11-03",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-0bccb3d4df6bdfc9b1e791803f8384b6c3361d927298803bce5aa3c76945099b",
+            "date": "2026-11-03",
+            "name": "Election Day",
+            "role": "nominal",
+            "icsUid": "ev1-0bccb3d4df6bdfc9b1e791803f8384b6c3361d927298803bce5aa3c76945099b@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "veterans",
+          "officialId": "of1-2dc73b0329e9bb9c203c4337c6b647d1dd4bea073fdcd7365c16622a35af83f7",
+          "name": "Veterans Day",
+          "date": "2026-11-11",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-bdfdf2bf45b5ba3133eaccf346f77d72b683964265db929b6826df2a2815331b",
+            "date": "2026-11-11",
+            "name": "Veterans Day",
+            "role": "nominal",
+            "icsUid": "20261111-Veterans%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "thanksgiving",
+          "officialId": "of1-c25436b19e3ca5ccd53e2839654ba88bffac0d0283cb67c310ccf7da5d747e18",
+          "name": "Thanksgiving Day",
+          "date": "2026-11-26",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-4b9d861117898ce0d63792b331e8c28f9bcbcfbe0e5a68162b5e2af82ae2b95c",
+            "date": "2026-11-26",
+            "name": "Thanksgiving Day",
+            "role": "nominal",
+            "icsUid": "20261126-Thanksgiving%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "day-after",
+          "officialId": "of1-e9150b77f19aa9d7c7501911bf32a5c9506a9d8edd61abcd6952760d7ad1a725",
+          "name": "Day After Thanksgiving",
+          "date": "2026-11-27",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-7a67063f99308808567b89457e6b3a3e5721898fa5b2787321a6e8237da8e944",
+            "date": "2026-11-27",
+            "name": "Day After Thanksgiving",
+            "role": "nominal",
+            "icsUid": "ev1-7a67063f99308808567b89457e6b3a3e5721898fa5b2787321a6e8237da8e944@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "christmas",
+          "officialId": "of1-fb37a5671ee6cd6645f22d24b55e60b0e51e7dd9b0795f851d28a18d211a7418",
+          "name": "Christmas Day",
+          "date": "2026-12-25",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-512409e81f24e7f2a954b52d11e40e31c94953d1511e9f3aaccc05a8d9066536",
+            "date": "2026-12-25",
+            "name": "Christmas Day",
+            "role": "nominal",
+            "icsUid": "20261225-Christmas%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        }
+      ],
+      "exclusions": [
+        {
+          "before": {
+            "id": "ev1-754cbd43e1c0d9965770d0c156fff6caaf3ea1d5015d0e1595df39a4f6625d3f",
+            "date": "2026-07-04",
+            "name": "Independence Day",
+            "role": "nominal",
+            "icsUid": "20260704-Independence%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": "us-2026-de-state-employee-exclude-07-04",
+          "reason": "The DHR dated standard full-day schedule observes this named holiday on the adjacent business day, not its nominal date. Title 1 §501(b) and Merit Rule 4.14 distinguish the legal/actual date and observed employee schedule; preserve the original claim and UID for other authorities."
+        }
+      ]
+    },
+    {
+      "id": "us-2027-de-state-employee",
+      "country": "US",
+      "year": 2027,
+      "path": "US/DE",
+      "basis": "regional-state-employee",
+      "verification": "official-confirmed",
+      "scopeNote": "DHR annual standard full-day statewide state-employee holiday schedule; dated observations only, including applicable previous/next-year observation. Not universal leave entitlement or statutory, judicial, bank or private-employer calendar. Excludes Sussex County half-day Return Day, individually scheduled floating leave, alternative 24/7 and seven-day schedules, and other special or emergency designations.",
+      "sourceIds": [
+        "de-code",
+        "de-dhr-2027",
+        "de-merit-4",
+        "de-merit-5"
+      ],
+      "namePolicy": "official",
+      "countryInventory": "exclude",
+      "events": [
+        {
+          "key": "new-year",
+          "officialId": "of1-1e2b1b6ecce41c747929eb6d3829383031c598092dfd4b449aaf683eaf1047b4",
+          "name": "New Year's Day",
+          "date": "2027-01-01",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-05b9bbf41530939e8edba9bdc0623d925df058015c6211b48ecff970a6759b26",
+            "date": "2027-01-01",
+            "name": "New Year's Day",
+            "role": "nominal",
+            "icsUid": "20270101-New%20Year's%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "mlk",
+          "officialId": "of1-2baaf8e37ea6e1698292f411834d4a23d6b29913696e44038645bd4dfe9b77d0",
+          "name": "Martin Luther King Jr. Day",
+          "date": "2027-01-18",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-b3fb4560f420d6b720e8c3a22fba5ae40b856a03743bd8f9a9b1428fb18d728c",
+            "date": "2027-01-18",
+            "name": "Martin Luther King Jr. Day",
+            "role": "nominal",
+            "icsUid": "ev1-b3fb4560f420d6b720e8c3a22fba5ae40b856a03743bd8f9a9b1428fb18d728c@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "good-friday",
+          "officialId": "of1-7923916c25ec1840f84afb8bc182fd1a99d29a92bf84c4b6b8f7825b775fb554",
+          "name": "Good Friday",
+          "date": "2027-03-26",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-76aa9f4f4380cce73485f0267934f6acf4375a3e41a2c668b79310905411c9a9",
+            "date": "2027-03-26",
+            "name": "Good Friday",
+            "role": "nominal",
+            "icsUid": "ev1-76aa9f4f4380cce73485f0267934f6acf4375a3e41a2c668b79310905411c9a9@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "memorial",
+          "officialId": "of1-462b6aeb7f4b970e5957f6957a2ffb05bbe600d6835dd1557f1a84f787d76086",
+          "name": "Memorial Day",
+          "date": "2027-05-31",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-0d065937be25f0ee06df85de9bdcdcf665f11df4eb5e64c005b811bbd7cf4e96",
+            "date": "2027-05-31",
+            "name": "Memorial Day",
+            "role": "nominal",
+            "icsUid": "20270531-Memorial%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "juneteenth",
+          "officialId": "of1-4adbc17a44084f1fd272ae1cbaa636633ad41f344e79b9b1d877892cfcd1f8c6",
+          "name": "Juneteenth",
+          "date": "2027-06-18",
+          "role": "observed",
+          "before": {
+            "id": "ev1-fe85369b56f07ca8ab0064c3bd06d2e1f5d22f30e5db2711c297ffb8dfb74220",
+            "date": "2027-06-18",
+            "name": "Juneteenth (substitute day)",
+            "role": "substitute",
+            "icsUid": "20270618-Juneteenth%20(substitute%20day)-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "independence",
+          "officialId": "of1-e79aa99e4683c6b250539d44e22cb90f7ebac8cb32316b8219b80c5fe7027534",
+          "name": "Independence Day",
+          "date": "2027-07-05",
+          "role": "observed",
+          "before": {
+            "id": "ev1-8336a60c5906f625ccb39cbb7c50d96ce7b98abe7bc181d82f5c63c8428b4859",
+            "date": "2027-07-05",
+            "name": "Independence Day (substitute day)",
+            "role": "substitute",
+            "icsUid": "20270705-Independence%20Day%20(substitute%20day)-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "labor",
+          "officialId": "of1-60e474e4d361d29650aa9c02ff3e41187c36e004cb8402aa1f0bbdf840795ee5",
+          "name": "Labor Day",
+          "date": "2027-09-06",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-b4b2fe277a7f7cb7989184d09db6db81c13c9f51600f2dabd37198b5dcc72cdf",
+            "date": "2027-09-06",
+            "name": "Labour Day",
+            "role": "nominal",
+            "icsUid": "20270906-Labour%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "veterans",
+          "officialId": "of1-cf83dc4ecf05273c4f3971fda5f4d71467df1fc6455c53eaf9920e49b3bfcfc5",
+          "name": "Veterans Day",
+          "date": "2027-11-11",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-dae26284d42d5e3178b76e8a8a7eaa3a14ac02b53638c24307a9198826e8f333",
+            "date": "2027-11-11",
+            "name": "Veterans Day",
+            "role": "nominal",
+            "icsUid": "20271111-Veterans%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "thanksgiving",
+          "officialId": "of1-390c5c75108d8469f73690f7c309e735f7a1cf42b756d47875f67de77bed8775",
+          "name": "Thanksgiving Day",
+          "date": "2027-11-25",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-4575d2cc589528167b5167ed5561dfaaa8c6a5423e5cdf216c4859029656fd4f",
+            "date": "2027-11-25",
+            "name": "Thanksgiving Day",
+            "role": "nominal",
+            "icsUid": "20271125-Thanksgiving%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "day-after",
+          "officialId": "of1-8f1a6040ee141debd327bb8cd928825694b6cf2fbe6cf6e5a28e700ddd66bcad",
+          "name": "Day After Thanksgiving",
+          "date": "2027-11-26",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-8c52e8bd039ebb39ff3260c3a642ff0d8287cfd26d8ea7b588e8dafd2eb5b052",
+            "date": "2027-11-26",
+            "name": "Day After Thanksgiving",
+            "role": "nominal",
+            "icsUid": "ev1-8c52e8bd039ebb39ff3260c3a642ff0d8287cfd26d8ea7b588e8dafd2eb5b052@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "christmas",
+          "officialId": "of1-91d75ddf09d4a990d197bc2d58d948838391a961c3d60d7164d2ee740d01d47d",
+          "name": "Christmas Day",
+          "date": "2027-12-24",
+          "role": "observed",
+          "before": {
+            "id": "ev1-5c6aca02ab15f552b1295143c7bb088a1cbbc4fed8e61822d499d0c3eb0b7ced",
+            "date": "2027-12-24",
+            "name": "Christmas Day (substitute day)",
+            "role": "substitute",
+            "icsUid": "20271224-Christmas%20Day%20(substitute%20day)-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "new-year-next",
+          "officialId": "of1-eea71aa8ae601980b91a6c5b21552070e44fc25cdb08d4225f71a8a0291c7ba9",
+          "name": "New Year's Day (2028) Observed",
+          "date": "2027-12-31",
+          "role": "observed",
+          "before": {
+            "id": "ev1-fb5a6391d32805ef3373fede37b6bc673badca8677c6edea66724afe9dcc1c94",
+            "date": "2027-12-31",
+            "name": "New Year's Day (substitute day)",
+            "role": "substitute",
+            "icsUid": "20271231-New%20Year's%20Day%20(substitute%20day)-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        }
+      ],
+      "exclusions": [
+        {
+          "before": {
+            "id": "ev1-4acf8cf50cad57db0c1c7ae2f3222ba23ddf3e4eb05f5478f687a80b9cf32c92",
+            "date": "2027-06-19",
+            "name": "Juneteenth",
+            "role": "nominal",
+            "icsUid": "20270619-Juneteenth-US@global-holiday-calendar"
+          },
+          "correctionId": "us-2027-de-state-employee-exclude-06-19",
+          "reason": "The DHR dated standard full-day schedule observes this named holiday on the adjacent business day, not its nominal date. Title 1 §501(b) and Merit Rule 4.14 distinguish the legal/actual date and observed employee schedule; preserve the original claim and UID for other authorities."
+        },
+        {
+          "before": {
+            "id": "ev1-6074b806acb20506baed31d7863afbddb8565d8894cb1082582da8ab0b42c11a",
+            "date": "2027-07-04",
+            "name": "Independence Day",
+            "role": "nominal",
+            "icsUid": "20270704-Independence%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": "us-2027-de-state-employee-exclude-07-04",
+          "reason": "The DHR dated standard full-day schedule observes this named holiday on the adjacent business day, not its nominal date. Title 1 §501(b) and Merit Rule 4.14 distinguish the legal/actual date and observed employee schedule; preserve the original claim and UID for other authorities."
+        },
+        {
+          "before": {
+            "id": "ev1-9541f26982f4afca7cb34873d67f515e81cee651570fdb06dc24d9f42bc05135",
+            "date": "2027-12-25",
+            "name": "Christmas Day",
+            "role": "nominal",
+            "icsUid": "20271225-Christmas%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": "us-2027-de-state-employee-exclude-12-25",
+          "reason": "The DHR dated standard full-day schedule observes this named holiday on the adjacent business day, not its nominal date. Title 1 §501(b) and Merit Rule 4.14 distinguish the legal/actual date and observed employee schedule; preserve the original claim and UID for other authorities."
+        }
+      ]
+    },
+    {
+      "id": "us-2026-al-enumerated-statutory",
+      "country": "US",
+      "year": 2026,
+      "path": "US/AL",
+      "basis": "regional-statutory",
+      "verification": "official-confirmed",
+      "scopeNote": "Thirteen statewide full-day holidays enumerated by Alabama Code §1-3-8(a), using the actual substitute dates under (b) and the Governor's 2026 Thanksgiving designation. Combined birthday and October designations are one calendar day each. Excludes additional Governor-approved office closures, county-only Mardi Gras, optional local Rosa Parks Day, bank authorizations, and individual leave; state offices may operate under (f). Not a universal closure or employment entitlement.",
+      "sourceIds": [
+        "al-hb165",
+        "al-statute-2025",
+        "al-personnel",
+        "al-thanksgiving-2026"
+      ],
+      "namePolicy": "official",
+      "countryInventory": "exclude",
+      "events": [
+        {
+          "key": "newyear",
+          "officialId": "of1-39bcaf51dff5c9b2e96c93dac5f9c96ef2d36755ab78296cdf772f1e07c4ac0e",
+          "name": "New Year's Day",
+          "date": "2026-01-01",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-76523f2898414b8c79de797ff585cd999f2da6f44e9042358c8c4afb76c70577",
+            "date": "2026-01-01",
+            "name": "New Year's Day",
+            "role": "nominal",
+            "icsUid": "20260101-New%20Year's%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "mlk",
+          "officialId": "of1-ad95406cce23fa4f55a151e78f2fa3f8b90db5311bf8ccaef677dd72f00db6e2",
+          "name": "Martin Luther King, Jr. & Robert E. Lee’s Birthday",
+          "date": "2026-01-19",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-4d30fad6e86cbb954953420a0c020cc17fde10f72c77c96eda8697dcb4a0a5bc",
+            "date": "2026-01-19",
+            "name": "Robert E. Lee/Martin Luther King Birthday",
+            "role": "nominal",
+            "icsUid": "ev1-4d30fad6e86cbb954953420a0c020cc17fde10f72c77c96eda8697dcb4a0a5bc@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "washington",
+          "officialId": "of1-50ca117072eefc426f07903edde45bd9fdb656857452a3f6051b4669c445b2ea",
+          "name": "George Washington & Thomas Jefferson’s Birthday",
+          "date": "2026-02-16",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-3143c730f95c53532220cc5f5e90765ed7211aececeb57e8213ac1e76b4e8eb3",
+            "date": "2026-02-16",
+            "name": "George Washington/Thomas Jefferson Birthday",
+            "role": "nominal",
+            "icsUid": "ev1-3143c730f95c53532220cc5f5e90765ed7211aececeb57e8213ac1e76b4e8eb3@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "confederate",
+          "officialId": "of1-48852f17659657e5dcc78598312ca222d7b1086357c087671a1d87e0728aec2c",
+          "name": "Confederate Memorial Day",
+          "date": "2026-04-27",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-34361ec729fb67f36e24ad76ad9d3561a6b534f76959a55db8a776fbe39a33ab",
+            "date": "2026-04-27",
+            "name": "Confederate Memorial Day",
+            "role": "nominal",
+            "icsUid": "ev1-34361ec729fb67f36e24ad76ad9d3561a6b534f76959a55db8a776fbe39a33ab@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "memorial",
+          "officialId": "of1-77d82d7c5fe1ef509b9e240804f7d26b9056ca6eda60ae15bc34554ceffb7cd0",
+          "name": "Memorial Day",
+          "date": "2026-05-25",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-15c2fb2e500f12b2a1978bd59ddf57dfd0b2c6f2f87a792f1ff743fdd92a4459",
+            "date": "2026-05-25",
+            "name": "Memorial Day",
+            "role": "nominal",
+            "icsUid": "20260525-Memorial%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "jefferson",
+          "officialId": "of1-81d864b546768dee3a6080bacfc24f5d68aecc8e852d2a7e9dd43e7c2515a954",
+          "name": "Jefferson Davis’ Birthday",
+          "date": "2026-06-01",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-a49e5d398db97f6e7e2dc76fbfba49e9dae66a45fddca8f7e413981d0f34ca26",
+            "date": "2026-06-01",
+            "name": "Jefferson Davis' birthday",
+            "role": "nominal",
+            "icsUid": "20260601-Jefferson%20Davis'%20birthday-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "juneteenth",
+          "officialId": "of1-7782292d1030bc878c2e53b879f66c1436e5de6c3b84acc3c95ed7c518bf1c62",
+          "name": "Juneteenth",
+          "date": "2026-06-19",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-f574bd359494d38dc727c4bff76b5b74d126ccd5d4cabac4062a037c60536b7a",
+            "date": "2026-06-19",
+            "name": "Juneteenth",
+            "role": "nominal",
+            "icsUid": "20260619-Juneteenth-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "independence",
+          "officialId": "of1-97663516b75e5c8818c1313a62cfadac8d83dfde22098d7d5b8124083b231257",
+          "name": "Independence Day",
+          "date": "2026-07-03",
+          "role": "observed",
+          "before": {
+            "id": "ev1-cc6f7eabb5afab11971b9aa66c77a53a85b2422fe0a3df2e3bacf567c9532cb9",
+            "date": "2026-07-03",
+            "name": "Independence Day (substitute day)",
+            "role": "substitute",
+            "icsUid": "20260703-Independence%20Day%20(substitute%20day)-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "labor",
+          "officialId": "of1-3860f547e97a6a13457cf1815dfe649b73f9934ebb0fc2f413d269a5ab2459f8",
+          "name": "Labor Day",
+          "date": "2026-09-07",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-4fb09c829903327a6912168d5bfbfb11c331c3fd57147dbeba2ba99d14356f9a",
+            "date": "2026-09-07",
+            "name": "Labour Day",
+            "role": "nominal",
+            "icsUid": "20260907-Labour%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "columbus",
+          "officialId": "of1-77996e9940db6a89ec306924588219bd519bddc9abc91db9dcf102d688923fda",
+          "name": "Columbus Day, Fraternal Day & American Indian Heritage Day",
+          "date": "2026-10-12",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-4d4aa470ab431d215c00113cce3171f5f1ee750e16bf3b98a6a410b49bd43a38",
+            "date": "2026-10-12",
+            "name": "Columbus Day",
+            "role": "nominal",
+            "icsUid": "ev1-4d4aa470ab431d215c00113cce3171f5f1ee750e16bf3b98a6a410b49bd43a38@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "veterans",
+          "officialId": "of1-e1f86f175911d86bc558ccd39416f43ef30e7472715246892e0debed711e49bf",
+          "name": "Veterans’ Day",
+          "date": "2026-11-11",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-bdfdf2bf45b5ba3133eaccf346f77d72b683964265db929b6826df2a2815331b",
+            "date": "2026-11-11",
+            "name": "Veterans Day",
+            "role": "nominal",
+            "icsUid": "20261111-Veterans%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "thanksgiving",
+          "officialId": "of1-4e4a35c5d362bb0ba01e166b56afe9ccf03e2d7871c2abc5642d2332de80ffa6",
+          "name": "Thanksgiving Day",
+          "date": "2026-11-26",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-4b9d861117898ce0d63792b331e8c28f9bcbcfbe0e5a68162b5e2af82ae2b95c",
+            "date": "2026-11-26",
+            "name": "Thanksgiving Day",
+            "role": "nominal",
+            "icsUid": "20261126-Thanksgiving%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "christmas",
+          "officialId": "of1-8334f29468655f55b4d20b54f44bf4b501bfd91941d7af5fc2b2031d7ae0fd80",
+          "name": "Christmas Day",
+          "date": "2026-12-25",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-512409e81f24e7f2a954b52d11e40e31c94953d1511e9f3aaccc05a8d9066536",
+            "date": "2026-12-25",
+            "name": "Christmas Day",
+            "role": "nominal",
+            "icsUid": "20261225-Christmas%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        }
+      ],
+      "exclusions": [
+        {
+          "before": {
+            "id": "ev1-754cbd43e1c0d9965770d0c156fff6caaf3ea1d5015d0e1595df39a4f6625d3f",
+            "date": "2026-07-04",
+            "name": "Independence Day",
+            "role": "nominal",
+            "icsUid": "20260704-Independence%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": "us-2026-al-enumerated-statutory-exclude-07-04",
+          "reason": "Section 1-3-8(b) replaces the Saturday July 4 holiday with Friday July 3 in the observed legal calendar. Retain the nominal raw record and UID for other bases."
+        }
+      ]
+    },
+    {
+      "id": "us-2026-al-authorized-bank",
+      "country": "US",
+      "year": 2026,
+      "path": "US/AL",
+      "basis": "regional-bank",
+      "verification": "official-confirmed",
+      "scopeNote": "Thirteen statewide full-day dates authorized by Alabama State Banking Department for 2026. Closure is optional, not a statement that every bank closes. Excludes local Mardi Gras and optional noon closings December 24 and December 31, other institution-specific or emergency closures, and federal or employee schedules not in this notice.",
+      "sourceIds": [
+        "al-hb165",
+        "al-statute-2025",
+        "al-bank-2026",
+        "al-bank-open",
+        "al-bank-discretion"
+      ],
+      "namePolicy": "official",
+      "countryInventory": "exclude",
+      "events": [
+        {
+          "key": "newyear",
+          "officialId": "of1-ca5bcc67bc5215d2746b4136b8f92b5d17b2f4162c2ce202850035aa8b271cf6",
+          "name": "New Year's Day",
+          "date": "2026-01-01",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-76523f2898414b8c79de797ff585cd999f2da6f44e9042358c8c4afb76c70577",
+            "date": "2026-01-01",
+            "name": "New Year's Day",
+            "role": "nominal",
+            "icsUid": "20260101-New%20Year's%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "mlk",
+          "officialId": "of1-c7879682be7ee106b1e80d5dbd712047d499c2e80999e3027bc35d77bceb962f",
+          "name": "Martin Luther King, Jr. & Robert E. Lee’s Birthday",
+          "date": "2026-01-19",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-4d30fad6e86cbb954953420a0c020cc17fde10f72c77c96eda8697dcb4a0a5bc",
+            "date": "2026-01-19",
+            "name": "Robert E. Lee/Martin Luther King Birthday",
+            "role": "nominal",
+            "icsUid": "ev1-4d30fad6e86cbb954953420a0c020cc17fde10f72c77c96eda8697dcb4a0a5bc@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "washington",
+          "officialId": "of1-4dbf5720d6625996d568d48566fa79b0c668e3d6ac838b8bcd8f67770f42ea4f",
+          "name": "George Washington & Thomas Jefferson’s Birthday",
+          "date": "2026-02-16",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-3143c730f95c53532220cc5f5e90765ed7211aececeb57e8213ac1e76b4e8eb3",
+            "date": "2026-02-16",
+            "name": "George Washington/Thomas Jefferson Birthday",
+            "role": "nominal",
+            "icsUid": "ev1-3143c730f95c53532220cc5f5e90765ed7211aececeb57e8213ac1e76b4e8eb3@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "confederate",
+          "officialId": "of1-23fb4ef1aea9f4b2d14983b46d6864d1ea25cbc724295ee92714c41546d99d47",
+          "name": "Confederate Memorial Day",
+          "date": "2026-04-27",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-34361ec729fb67f36e24ad76ad9d3561a6b534f76959a55db8a776fbe39a33ab",
+            "date": "2026-04-27",
+            "name": "Confederate Memorial Day",
+            "role": "nominal",
+            "icsUid": "ev1-34361ec729fb67f36e24ad76ad9d3561a6b534f76959a55db8a776fbe39a33ab@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "memorial",
+          "officialId": "of1-453faf58efcbccbd8a4f324a8af6ccdad7b4f83c66b5f8e9184676284fed2073",
+          "name": "Memorial Day",
+          "date": "2026-05-25",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-15c2fb2e500f12b2a1978bd59ddf57dfd0b2c6f2f87a792f1ff743fdd92a4459",
+            "date": "2026-05-25",
+            "name": "Memorial Day",
+            "role": "nominal",
+            "icsUid": "20260525-Memorial%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "jefferson",
+          "officialId": "of1-595056a34106f17b9338eecfd11392c149583c22123e56d2dc4c8d2c37cfeaaa",
+          "name": "Jefferson Davis’ Birthday",
+          "date": "2026-06-01",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-a49e5d398db97f6e7e2dc76fbfba49e9dae66a45fddca8f7e413981d0f34ca26",
+            "date": "2026-06-01",
+            "name": "Jefferson Davis' birthday",
+            "role": "nominal",
+            "icsUid": "20260601-Jefferson%20Davis'%20birthday-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "juneteenth",
+          "officialId": "of1-9ca95da5084de38c6f1966b7f09ddc71e65c4fc1e4767f1f4cdff22c5f8c96aa",
+          "name": "Juneteenth",
+          "date": "2026-06-19",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-f574bd359494d38dc727c4bff76b5b74d126ccd5d4cabac4062a037c60536b7a",
+            "date": "2026-06-19",
+            "name": "Juneteenth",
+            "role": "nominal",
+            "icsUid": "20260619-Juneteenth-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "independence",
+          "officialId": "of1-8092c7091abf426a62efa51f476ba213ebfec2eed29be705408e91e06391081b",
+          "name": "Independence Day",
+          "date": "2026-07-03",
+          "role": "observed",
+          "before": {
+            "id": "ev1-cc6f7eabb5afab11971b9aa66c77a53a85b2422fe0a3df2e3bacf567c9532cb9",
+            "date": "2026-07-03",
+            "name": "Independence Day (substitute day)",
+            "role": "substitute",
+            "icsUid": "20260703-Independence%20Day%20(substitute%20day)-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "labor",
+          "officialId": "of1-849e16a5e4cb3c9c5d231dc846804b4ef1762f0780ea7e7fd09a067b09535611",
+          "name": "Labor Day",
+          "date": "2026-09-07",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-4fb09c829903327a6912168d5bfbfb11c331c3fd57147dbeba2ba99d14356f9a",
+            "date": "2026-09-07",
+            "name": "Labour Day",
+            "role": "nominal",
+            "icsUid": "20260907-Labour%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "columbus",
+          "officialId": "of1-16479baf1e115aee827027d74e4f8f6738d6842ad48990ac7a6fb86221dfb9fc",
+          "name": "Columbus Day",
+          "date": "2026-10-12",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-4d4aa470ab431d215c00113cce3171f5f1ee750e16bf3b98a6a410b49bd43a38",
+            "date": "2026-10-12",
+            "name": "Columbus Day",
+            "role": "nominal",
+            "icsUid": "ev1-4d4aa470ab431d215c00113cce3171f5f1ee750e16bf3b98a6a410b49bd43a38@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "veterans",
+          "officialId": "of1-2d02d20862874380560030cd532844bd1f282b45226f63b5c0deb6fedb482efb",
+          "name": "Veterans’ Day",
+          "date": "2026-11-11",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-bdfdf2bf45b5ba3133eaccf346f77d72b683964265db929b6826df2a2815331b",
+            "date": "2026-11-11",
+            "name": "Veterans Day",
+            "role": "nominal",
+            "icsUid": "20261111-Veterans%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "thanksgiving",
+          "officialId": "of1-e2685b16b5d2575490b28197b3990405bb4e0a756c788b4ec8baefe20eac97c4",
+          "name": "Thanksgiving Day",
+          "date": "2026-11-26",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-4b9d861117898ce0d63792b331e8c28f9bcbcfbe0e5a68162b5e2af82ae2b95c",
+            "date": "2026-11-26",
+            "name": "Thanksgiving Day",
+            "role": "nominal",
+            "icsUid": "20261126-Thanksgiving%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "christmas",
+          "officialId": "of1-2f73e697787c190e4a9c5d423717b0170336c9162d91c399272f09eda637c7a0",
+          "name": "Christmas Day",
+          "date": "2026-12-25",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-512409e81f24e7f2a954b52d11e40e31c94953d1511e9f3aaccc05a8d9066536",
+            "date": "2026-12-25",
+            "name": "Christmas Day",
+            "role": "nominal",
+            "icsUid": "20261225-Christmas%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        }
+      ],
+      "exclusions": [
+        {
+          "before": {
+            "id": "ev1-754cbd43e1c0d9965770d0c156fff6caaf3ea1d5015d0e1595df39a4f6625d3f",
+            "date": "2026-07-04",
+            "name": "Independence Day",
+            "role": "nominal",
+            "icsUid": "20260704-Independence%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": "us-2026-al-authorized-bank-exclude-07-04",
+          "reason": "The signed Banking Department notice authorizes Friday July 3 as the statewide full-day date; Saturday July 4 is not on that list. No assumption about actual or optional bank closures. Retain the nominal record and UID."
+        }
       ]
     }
   ]

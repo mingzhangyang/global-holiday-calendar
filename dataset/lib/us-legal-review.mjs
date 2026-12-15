@@ -27,6 +27,41 @@ export function validateUsLegalEvidence(evidence){
    if(clause===17)requireThat(key==="election"&&scope.year===2026&&nominalDate==="2026-11-03"&&scope.sourceIds.includes("md-election-2026"),"invalid election");
    else requireThat(key!=="election","unexpected election");
   }
+  // A reviewed sector-specific date does not resolve the general statutory
+  // conflict. Every disagreement must remain traceable to exact dates and sources.
+  const scopedSources=ids=>Array.isArray(ids)&&ids.length>0&&new Set(ids).size===ids.length&&ids.every(id=>scope.sourceIds.includes(id));
+  const includesAll=(ids,required)=>scopedSources(ids)&&required.every(id=>ids.includes(id));
+  const conflicts=scope.events.filter(event=>event.reviewReason),assessments=scope.dateAssessments;
+  requireThat(Array.isArray(assessments)&&assessments.length===conflicts.length&&new Set(assessments.map(a=>a.key)).size===assessments.length,"incomplete date assessments");
+  for(const a of assessments){
+   const event=conflicts.find(e=>e.key===a.key);
+   requireThat(event&&a.statuteObservedDate===sundayObserved(event.nominalDate)&&a.manualDate===event.manualDate&&a.status==="sector-rules-identified-general-exception-unverified"&&text(a.reason)&&includesAll(a.sourceIds,["md-general-provisions","md-manual-legal"]),"invalid date assessment "+a.key);
+   const sectors={
+    "regional-state-employee":{applicability:"standard-employee-leave",sources:["md-employee-law","md-employee-definition","md-dbm-"+scope.year]},
+    "regional-court":{applicability:"judicial-calendar",sources:["md-court-calendar","md-court-rule","md-employee-definition"]},
+    "regional-bank":{applicability:a.key==="juneteenth"?"optional-bank-reference":"alternate-bank-date-reference",sources:["md-bank-law","md-bank-manual"]}
+   };
+   requireThat(Array.isArray(a.sectorEvidence)&&a.sectorEvidence.length===Object.keys(sectors).length&&new Set(a.sectorEvidence.map(e=>e.basis)).size===a.sectorEvidence.length,"incomplete sector evidence "+a.key);
+   for(const sector of a.sectorEvidence){
+    const expected=Object.hasOwn(sectors,sector.basis)?sectors[sector.basis]:null;
+    requireThat(expected&&sector.date===event.manualDate&&sector.applicability===expected.applicability&&includesAll(sector.sourceIds,expected.sources),"invalid sector evidence "+a.key+"/"+sector.basis);
+   }
+  }
+  const search=scope.designations.search,candidates=scope.designations.candidates;
+  requireThat(search?.status==="not-exhaustive"&&search.checkedOn===evidence.checkedOn&&text(search.note)&&includesAll(search.sourceIds,["md-governor-index","md-general-provisions","md-dbm-"+scope.year,"md-court-calendar","md-tax-law"]),"designation search completeness not established");
+  // D5 reviewed these concrete unresolved cases. Changing the roster or its
+  // evidence requires an explicit review of this contract, not a data-only edit.
+  const reviewedCandidates=scope.year===2026?{
+   "us-federal-executive-christmas-eve-2026":{date:"2026-12-24",scope:"federal-executive",sources:["us-eo-2026-christmas-eve","md-employee-definition","md-dbm-2026"]},
+   "md-frederick-county-christmas-eve-2026":{date:"2026-12-24",scope:"local-government",sources:["md-frederick-2026"]}
+  }:{
+   "md-2028-new-year-observation-2027":{date:"2027-12-31",scope:"sector-observation",sources:["md-employee-definition","md-employee-law","md-dbm-2027","md-court-calendar"]}
+  };
+  requireThat(Array.isArray(candidates)&&candidates.length===Object.keys(reviewedCandidates).length&&new Set(candidates.map(c=>c.id)).size===candidates.length,"invalid designation candidates: incomplete or duplicate reviewed roster");
+  for(const candidate of candidates){
+   const expected=Object.hasOwn(reviewedCandidates,candidate.id)?reviewedCandidates[candidate.id]:null;
+   requireThat(expected&&candidate.date===expected.date&&candidate.scope===expected.scope&&candidate.statewideLegalStatus==="not-established"&&text(candidate.reason)&&includesAll(candidate.sourceIds,["md-general-provisions",...expected.sources])&&!scope.events.some(e=>e.key===candidate.id),"invalid or promoted designation candidate "+candidate.id);
+  }
  }
  requireThat(years.size===2&&used.size===Object.keys(evidence.sources).length,"incomplete source or year coverage");
  return true;
@@ -99,6 +134,6 @@ export function legalReviewComparison(scope,engineRows,ledgerRows,engineHints,le
   return {id:scope.id,path:scope.path,year:scope.year,basis:scope.basis,state:scope.state,coverage:scope.coverage,
     sourceIds:scope.sourceIds,scopeNote:scope.scopeNote,designations:scope.designations,
     dateDisagreements:scope.events.filter(event=>event.manualDate!==sundayObserved(event.nominalDate)).map(event=>({
-      key:event.key,name:event.name,nominalDate:event.nominalDate,statuteObservedDate:sundayObserved(event.nominalDate),manualDate:event.manualDate,reason:event.reviewReason
+      key:event.key,name:event.name,nominalDate:event.nominalDate,statuteObservedDate:sundayObserved(event.nominalDate),manualDate:event.manualDate,reason:event.reviewReason,assessment:scope.dateAssessments.find(a=>a.key===event.key)
     })),projections};
 }

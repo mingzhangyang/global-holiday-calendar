@@ -78,3 +78,38 @@ test('queue ranking separates state/local paths and validates complete totals',(
   const broken=report();broken.regionalReviewQueue[0].blocked.pop();assert.throws(()=>rankUsReviewQueue(broken),/disagrees/);
   const dup=report();dup.regionalReviewQueue[0].blocked.push(dup.regionalReviewQueue[0].blocked[0]);assert.throws(()=>rankUsReviewQueue(dup),/duplicate/);
 });
+
+test('D5 binds each unresolved Saturday conflict to exact sector evidence without certifying a general exception',()=>{
+ for(const scope of evidence.scopes){
+  assert.equal(scope.dateAssessments.length,scope.year===2026?1:2);
+  for(const assessment of scope.dateAssessments){
+   const raw=scope.events.find(e=>e.key===assessment.key);
+   assert.equal(assessment.statuteObservedDate,raw.nominalDate);
+   assert.equal(assessment.manualDate,raw.manualDate);
+   assert.equal(assessment.status,'sector-rules-identified-general-exception-unverified');
+   assert.deepEqual(assessment.sectorEvidence.map(e=>e.basis),['regional-state-employee','regional-court','regional-bank']);
+   assert(assessment.sectorEvidence.every(e=>e.date===raw.manualDate));
+  }
+  assert.equal(scope.designations.search.status,'not-exhaustive');
+  assert(scope.designations.candidates.every(c=>c.statewideLegalStatus==='not-established'));
+ }
+ assert.equal(md27.dateAssessments.find(a=>a.key==='juneteenth').sectorEvidence.find(e=>e.basis==='regional-bank').applicability,'optional-bank-reference');
+ assert.equal(md26.designations.candidates.find(c=>c.scope==='federal-executive').date,'2026-12-24');
+ assert.equal(md27.designations.candidates[0].date,'2027-12-31');
+ for(const mutate of [
+  e=>e.scopes[0].dateAssessments.pop(),
+  e=>e.scopes[0].dateAssessments[0].status='resolved',
+  e=>e.scopes[0].dateAssessments[0].manualDate='2026-07-02',
+  e=>e.scopes[1].dateAssessments[0].sectorEvidence.find(s=>s.basis==='regional-bank').applicability='mandatory',
+  e=>e.scopes[0].dateAssessments[0].sectorEvidence[0].sourceIds=['md-court-calendar'],
+  e=>e.scopes[0].designations.search.status='complete',
+  e=>e.scopes[0].designations.candidates[0].statewideLegalStatus='published',
+  e=>e.scopes[0].designations.candidates[0].date='2027-12-24',
+  e=>e.scopes[0].designations.candidates[0].sourceIds=['md-general-provisions','md-dbm-2027']]){
+   const changed=structuredClone(evidence);mutate(changed);assert.throws(()=>validateUsLegalEvidence(changed));
+ }
+ const audit=legalReviewComparison(md26,[],null,[],null,compareScope);
+ assert.deepEqual(audit.dateDisagreements[0].assessment,md26.dateAssessments[0]);
+ assert.deepEqual(audit.designations.candidates,md26.designations.candidates);
+ assert(!Object.values(audit.projections).some(p=>p.events.some(e=>e.date==='2026-12-24')));
+});

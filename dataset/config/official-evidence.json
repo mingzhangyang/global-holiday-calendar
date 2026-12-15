@@ -1,7 +1,7 @@
 {
   "schema": "global-holiday-official-evidence-v1",
-  "version": "h2-6b2-c-nh-2026-12-14",
-  "defaultScopes": {"US/NH/2026":"us-2026-nh-statutory","US/NH/2027":"us-2027-nh-statutory"},
+  "version": "h2-6b2-d4-al-2026-12-14",
+  "defaultScopes": {"US/NH/2026":"us-2026-nh-statutory","US/NH/2027":"us-2027-nh-statutory","US/AL/2026":"us-2026-al-enumerated-statutory"},
   "sources": {
     "jp-cao": {"authority": "Japan Cabinet Office", "url": "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html", "document": "National holidays and Article 3 holidays for 2026 and 2027", "checkedOn": "2026-12-12"},
     "us-opm": {"authority": "US Office of Personnel Management", "url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/", "document": "Federal holiday schedules; typical Monday-Friday federal employees; include next-year schedule when it observes a day in December", "checkedOn": "2026-12-12"},
@@ -40,7 +40,109 @@
     "nh-legal-holidays": {"authority":"New Hampshire General Court","url":"https://gc.nh.gov/rsa/html/XXV/288/288-mrg.htm","document":"RSA 288:1–2: named legal holidays and Sunday observation","checkedOn":"2026-12-14"},
     "nh-election-law": {"authority":"New Hampshire General Court","url":"https://www.gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm","document":"RSA 653:7: biennial statewide general election","checkedOn":"2026-12-14"},
     "nh-election-calendar": {"authority":"New Hampshire Secretary of State","url":"https://www.sos.nh.gov/elections/2026-2027-political-calendar","document":"2026–2027 political calendar: November 3, 2026 general election","checkedOn":"2026-12-14"},
-    "nh-personnel-rules": {"authority":"New Hampshire General Court","url":"https://gc.nh.gov/rules/state_agencies/per100-1500.html","document":"Division of Personnel Per 1301.01–1301.02, 1302.01 and 1303.01: named calendar holidays, standard work period and floating leave (effective December 1, 2025)","checkedOn":"2026-12-14"}
+    "nh-personnel-rules": {"authority":"New Hampshire General Court","url":"https://gc.nh.gov/rules/state_agencies/per100-1500.html","document":"Division of Personnel Per 1301.01–1301.02, 1302.01 and 1303.01: named calendar holidays, standard work period and floating leave (effective December 1, 2025)","checkedOn":"2026-12-14"},
+    "ca-calhr-excluded-2026": {
+      "authority": "California Department of Human Resources",
+      "document": "Human Resources Manual 2109, revision effective 2026-03-27: 2026 excluded employee schedule and holiday credit rules",
+      "url": "https://hrmanual.calhr.ca.gov/ManualItem/HistoricalView/1/22?date=03%2F27%2F2026+09%3A01%3A57",
+      "checkedOn": "2026-12-14"
+    },
+    "ca-calhr-names-2026": {
+      "authority": "California Department of Human Resources",
+      "document": "2026 state employee calendar names (March 31 legacy name superseded by March 2026 proclamation)",
+      "url": "https://www.calhr.ca.gov/state-employees/",
+      "checkedOn": "2026-12-14"
+    },
+    "ca-farmworkers-proclamation-2026": {
+      "authority": "Governor of California",
+      "document": "March 31, 2026 Farmworkers Day proclamation",
+      "url": "https://www.gov.ca.gov/2026/03/31/governor-newsom-proclaims-farmworkers-day/",
+      "checkedOn": "2026-12-14"
+    },
+    "ca-ab2156-signed": {
+      "authority": "Governor of California",
+      "document": "AB 2156 signed March 26, 2026",
+      "url": "https://www.gov.ca.gov/2026/03/26/governor-newsom-signs-legislation-3-26-26/",
+      "checkedOn": "2026-12-14"
+    },
+    "de-code": {
+      "authority": "Delaware General Assembly",
+      "url": "https://delcode.delaware.gov/title1/c005/index.html",
+      "document": "1 Del. C. §§501–502",
+      "checkedOn": "2026-12-14"
+    },
+    "de-dhr-2026": {
+      "authority": "Delaware Department of Human Resources",
+      "url": "https://dhr.delaware.gov/holidays/2026.shtml",
+      "document": "2026 State Holidays",
+      "checkedOn": "2026-12-14"
+    },
+    "de-merit-4": {
+      "authority": "Delaware Merit Employee Relations Board",
+      "url": "https://merb.delaware.gov/state-merit-rules/state-merit-rules-chapter-4/",
+      "document": "Merit Rules 4.14: actual holiday pay in seven-day operations and prorated credit",
+      "checkedOn": "2026-12-14"
+    },
+    "de-merit-5": {
+      "authority": "Delaware Merit Employee Relations Board",
+      "url": "https://merb.delaware.gov/state-merit-rules/state-merit-rules-chapter-5/",
+      "document": "Merit Rules 5.1: weekday observation, Sussex employee hours and Governor designations; list omits Juneteenth subsequently included in §501 and DHR annual schedules",
+      "checkedOn": "2026-12-14"
+    },
+    "de-election-2026": {
+      "authority": "Delaware Department of Elections",
+      "url": "https://elections.delaware.gov/elections/general/general.html",
+      "document": "2026 statewide general election date November 3",
+      "checkedOn": "2026-12-14"
+    },
+    "de-dhr-2027": {
+      "authority": "Delaware Department of Human Resources",
+      "url": "https://dhr.delaware.gov/holidays/2027.shtml",
+      "document": "2027 State Holidays",
+      "checkedOn": "2026-12-14"
+    },
+    "al-hb165": {
+      "authority": "Alabama Legislature",
+      "url": "https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2025RS/HB165-enr.pdf",
+      "document": "HB165 enrolled, Act 2025-303; §1-3-8 amended effective June 1, 2025; official enrolled PDF pages 1–6",
+      "checkedOn": "2026-12-14"
+    },
+    "al-statute-2025": {
+      "authority": "Justia (reproduction of Alabama Code)",
+      "url": "https://law.justia.com/codes/alabama/title-1/chapter-3/section-1-3-8/",
+      "document": "2025 §1-3-8 including Act 2025-303, subsections (a)–(g); checked against enrolled act",
+      "checkedOn": "2026-12-14"
+    },
+    "al-personnel": {
+      "authority": "Alabama State Personnel Department",
+      "url": "https://personnel.alabama.gov/state-holidays/",
+      "document": "2026 and 2027 official state holidays",
+      "checkedOn": "2026-12-14"
+    },
+    "al-thanksgiving-2026": {
+      "authority": "Governor of Alabama",
+      "url": "https://governor.alabama.gov/wp-content/uploads/2026/11/Thanksgiving-Day-2026.pdf",
+      "document": "Signed proclamation November 25, 2026 designating November 26 Thanksgiving Day",
+      "checkedOn": "2026-12-14"
+    },
+    "al-bank-2026": {
+      "authority": "Alabama State Banking Department",
+      "url": "https://banking.alabama.gov/wp-content/uploads/2025/11/Alabama-State-Banking-Holidays-for-Year-2026.pdf",
+      "document": "Signed authorized state banking holidays 2026: thirteen statewide full-day dates, two optional noon closings, and local Mardi Gras",
+      "checkedOn": "2026-12-14"
+    },
+    "al-bank-open": {
+      "authority": "Justia (reproduction of Alabama Code)",
+      "url": "https://law.justia.com/codes/alabama/title-5/chapter-5a/section-5-5a-30/",
+      "document": "§5-5A-30: banking transactions permitted on legal holidays except Sunday",
+      "checkedOn": "2026-12-14"
+    },
+    "al-bank-discretion": {
+      "authority": "Justia (reproduction of Alabama Code)",
+      "url": "https://law.justia.com/codes/alabama/title-5/chapter-5a/section-5-5a-32/",
+      "document": "§5-5A-32: elective weekly and emergency bank closure",
+      "checkedOn": "2026-12-14"
+    }
   },
   "scopes": [
     {
@@ -1010,6 +1112,751 @@
         {"key":"thanksgiving-after","date":"2027-11-26","name":"Day after Thanksgiving","aliases":["Day after Thanksgiving"],"role":"nominal","engineRole":"nominal"},
         {"key":"christmas","date":"2027-12-24","name":"Christmas Day","aliases":["Christmas Day","Christmas Day (substitute day)"],"role":"observed","engineRole":"substitute"},
         {"key":"next-new-year","date":"2027-12-31","name":"New Year's Day (observed)","aliases":["New Year's Day (observed)","New Year's Day (substitute day)"],"role":"observed","engineRole":"substitute"}
+      ]
+    },
+    {
+      "id": "us-2026-ca-excluded-employee",
+      "country": "US",
+      "year": 2026,
+      "path": "US/CA",
+      "basis": "regional-state-employee",
+      "verification": "official-confirmed",
+      "scopeNote": "CalHR Human Resources Manual 2109: the eleven named 2026 holidays for excluded state employees (not covered by bargaining agreements). July 4 is the actual Saturday holiday-credit date, not a Friday closure. March 31 uses the Farmworkers Day name from the March 2026 proclamation. Excludes personal/elective leave, bargaining-unit agreements, individual work schedules, special designations, courts and other employers. No universal paid-day-off or statewide closure claim.",
+      "sourceIds": [
+        "ca-calhr-excluded-2026",
+        "ca-calhr-names-2026",
+        "ca-farmworkers-proclamation-2026",
+        "ca-ab2156-signed"
+      ],
+      "namePolicy": "official",
+      "countryInventory": "exclude",
+      "comparisonPolicy": "reviewed",
+      "events": [
+        {
+          "key": "new-year",
+          "date": "2026-01-01",
+          "name": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "mlk",
+          "date": "2026-01-19",
+          "name": "Martin Luther King Jr. Day",
+          "aliases": [
+            "Martin Luther King Jr. Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "presidents",
+          "date": "2026-02-16",
+          "name": "Presidents' Day",
+          "aliases": [
+            "Presidents' Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "farmworkers",
+          "date": "2026-03-31",
+          "name": "Farmworkers Day",
+          "aliases": [
+            "Farmworkers Day",
+            "César Chávez Day",
+            "Cesar Chavez Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "memorial",
+          "date": "2026-05-25",
+          "name": "Memorial Day",
+          "aliases": [
+            "Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "independence",
+          "date": "2026-07-04",
+          "name": "Independence Day",
+          "aliases": [
+            "Independence Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "labor",
+          "date": "2026-09-07",
+          "name": "Labor Day",
+          "aliases": [
+            "Labor Day",
+            "Labour Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "veterans",
+          "date": "2026-11-11",
+          "name": "Veterans Day",
+          "aliases": [
+            "Veterans Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "thanksgiving",
+          "date": "2026-11-26",
+          "name": "Thanksgiving Day",
+          "aliases": [
+            "Thanksgiving Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "thanksgiving-after",
+          "date": "2026-11-27",
+          "name": "Day after Thanksgiving",
+          "aliases": [
+            "Day after Thanksgiving",
+            "Day after Thanksgiving Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "christmas",
+          "date": "2026-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        }
+      ]
+    },
+    {
+      "id": "us-2026-de-state-employee",
+      "country": "US",
+      "year": 2026,
+      "path": "US/DE",
+      "basis": "regional-state-employee",
+      "verification": "official-confirmed",
+      "scopeNote": "DHR annual standard full-day statewide state-employee holiday schedule; dated observations only, including applicable previous/next-year observation. Not universal leave entitlement or statutory, judicial, bank or private-employer calendar. Excludes Sussex County half-day Return Day, individually scheduled floating leave, alternative 24/7 and seven-day schedules, and other special or emergency designations.",
+      "sourceIds": [
+        "de-code",
+        "de-dhr-2026",
+        "de-merit-4",
+        "de-merit-5",
+        "de-election-2026"
+      ],
+      "namePolicy": "official",
+      "countryInventory": "exclude",
+      "comparisonPolicy": "reviewed",
+      "events": [
+        {
+          "key": "new-year",
+          "date": "2026-01-01",
+          "name": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "mlk",
+          "date": "2026-01-19",
+          "name": "Martin Luther King Jr. Day",
+          "aliases": [
+            "Martin Luther King Jr. Day",
+            "Martin Luther King, Jr. Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "good-friday",
+          "date": "2026-04-03",
+          "name": "Good Friday",
+          "aliases": [
+            "Good Friday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "memorial",
+          "date": "2026-05-25",
+          "name": "Memorial Day",
+          "aliases": [
+            "Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "juneteenth",
+          "date": "2026-06-19",
+          "name": "Juneteenth",
+          "aliases": [
+            "Juneteenth"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "independence",
+          "date": "2026-07-03",
+          "name": "Independence Day",
+          "aliases": [
+            "Independence Day",
+            "Independence Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute"
+        },
+        {
+          "key": "labor",
+          "date": "2026-09-07",
+          "name": "Labor Day",
+          "aliases": [
+            "Labor Day",
+            "Labour Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "election",
+          "date": "2026-11-03",
+          "name": "Election Day",
+          "aliases": [
+            "Election Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "veterans",
+          "date": "2026-11-11",
+          "name": "Veterans Day",
+          "aliases": [
+            "Veterans Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "thanksgiving",
+          "date": "2026-11-26",
+          "name": "Thanksgiving Day",
+          "aliases": [
+            "Thanksgiving Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "day-after",
+          "date": "2026-11-27",
+          "name": "Day After Thanksgiving",
+          "aliases": [
+            "Day After Thanksgiving"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "christmas",
+          "date": "2026-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        }
+      ]
+    },
+    {
+      "id": "us-2027-de-state-employee",
+      "country": "US",
+      "year": 2027,
+      "path": "US/DE",
+      "basis": "regional-state-employee",
+      "verification": "official-confirmed",
+      "scopeNote": "DHR annual standard full-day statewide state-employee holiday schedule; dated observations only, including applicable previous/next-year observation. Not universal leave entitlement or statutory, judicial, bank or private-employer calendar. Excludes Sussex County half-day Return Day, individually scheduled floating leave, alternative 24/7 and seven-day schedules, and other special or emergency designations.",
+      "sourceIds": [
+        "de-code",
+        "de-dhr-2027",
+        "de-merit-4",
+        "de-merit-5"
+      ],
+      "namePolicy": "official",
+      "countryInventory": "exclude",
+      "comparisonPolicy": "reviewed",
+      "events": [
+        {
+          "key": "new-year",
+          "date": "2027-01-01",
+          "name": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "mlk",
+          "date": "2027-01-18",
+          "name": "Martin Luther King Jr. Day",
+          "aliases": [
+            "Martin Luther King Jr. Day",
+            "Martin Luther King, Jr. Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "good-friday",
+          "date": "2027-03-26",
+          "name": "Good Friday",
+          "aliases": [
+            "Good Friday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "memorial",
+          "date": "2027-05-31",
+          "name": "Memorial Day",
+          "aliases": [
+            "Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "juneteenth",
+          "date": "2027-06-18",
+          "name": "Juneteenth",
+          "aliases": [
+            "Juneteenth",
+            "Juneteenth (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute"
+        },
+        {
+          "key": "independence",
+          "date": "2027-07-05",
+          "name": "Independence Day",
+          "aliases": [
+            "Independence Day",
+            "Independence Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute"
+        },
+        {
+          "key": "labor",
+          "date": "2027-09-06",
+          "name": "Labor Day",
+          "aliases": [
+            "Labor Day",
+            "Labour Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "veterans",
+          "date": "2027-11-11",
+          "name": "Veterans Day",
+          "aliases": [
+            "Veterans Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "thanksgiving",
+          "date": "2027-11-25",
+          "name": "Thanksgiving Day",
+          "aliases": [
+            "Thanksgiving Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "day-after",
+          "date": "2027-11-26",
+          "name": "Day After Thanksgiving",
+          "aliases": [
+            "Day After Thanksgiving"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "christmas",
+          "date": "2027-12-24",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day",
+            "Christmas Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute"
+        },
+        {
+          "key": "new-year-next",
+          "date": "2027-12-31",
+          "name": "New Year's Day (2028) Observed",
+          "aliases": [
+            "New Year's Day (2028) Observed",
+            "New Year's Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute"
+        }
+      ]
+    },
+    {
+      "id": "us-2026-al-enumerated-statutory",
+      "country": "US",
+      "year": 2026,
+      "path": "US/AL",
+      "basis": "regional-statutory",
+      "verification": "official-confirmed",
+      "scopeNote": "Thirteen statewide full-day holidays enumerated by Alabama Code §1-3-8(a), using the actual substitute dates under (b) and the Governor's 2026 Thanksgiving designation. Combined birthday and October designations are one calendar day each. Excludes additional Governor-approved office closures, county-only Mardi Gras, optional local Rosa Parks Day, bank authorizations, and individual leave; state offices may operate under (f). Not a universal closure or employment entitlement.",
+      "sourceIds": [
+        "al-hb165",
+        "al-statute-2025",
+        "al-personnel",
+        "al-thanksgiving-2026"
+      ],
+      "namePolicy": "official",
+      "countryInventory": "exclude",
+      "comparisonPolicy": "reviewed",
+      "events": [
+        {
+          "key": "newyear",
+          "date": "2026-01-01",
+          "name": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "mlk",
+          "date": "2026-01-19",
+          "name": "Martin Luther King, Jr. & Robert E. Lee’s Birthday",
+          "aliases": [
+            "Martin Luther King, Jr. & Robert E. Lee’s Birthday",
+            "Robert E. Lee/Martin Luther King Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "washington",
+          "date": "2026-02-16",
+          "name": "George Washington & Thomas Jefferson’s Birthday",
+          "aliases": [
+            "George Washington & Thomas Jefferson’s Birthday",
+            "George Washington/Thomas Jefferson Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "confederate",
+          "date": "2026-04-27",
+          "name": "Confederate Memorial Day",
+          "aliases": [
+            "Confederate Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "memorial",
+          "date": "2026-05-25",
+          "name": "Memorial Day",
+          "aliases": [
+            "Memorial Day",
+            "National Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "jefferson",
+          "date": "2026-06-01",
+          "name": "Jefferson Davis’ Birthday",
+          "aliases": [
+            "Jefferson Davis’ Birthday",
+            "Jefferson Davis' birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "juneteenth",
+          "date": "2026-06-19",
+          "name": "Juneteenth",
+          "aliases": [
+            "Juneteenth"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "independence",
+          "date": "2026-07-03",
+          "name": "Independence Day",
+          "aliases": [
+            "Independence Day",
+            "Fourth of July",
+            "Independence Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute"
+        },
+        {
+          "key": "labor",
+          "date": "2026-09-07",
+          "name": "Labor Day",
+          "aliases": [
+            "Labor Day",
+            "Labour Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "columbus",
+          "date": "2026-10-12",
+          "name": "Columbus Day, Fraternal Day & American Indian Heritage Day",
+          "aliases": [
+            "Columbus Day, Fraternal Day & American Indian Heritage Day",
+            "Columbus Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "veterans",
+          "date": "2026-11-11",
+          "name": "Veterans’ Day",
+          "aliases": [
+            "Veterans’ Day",
+            "Veterans Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "thanksgiving",
+          "date": "2026-11-26",
+          "name": "Thanksgiving Day",
+          "aliases": [
+            "Thanksgiving Day",
+            "Thanksgiving"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "christmas",
+          "date": "2026-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        }
+      ]
+    },
+    {
+      "id": "us-2026-al-authorized-bank",
+      "country": "US",
+      "year": 2026,
+      "path": "US/AL",
+      "basis": "regional-bank",
+      "verification": "official-confirmed",
+      "scopeNote": "Thirteen statewide full-day dates authorized by Alabama State Banking Department for 2026. Closure is optional, not a statement that every bank closes. Excludes local Mardi Gras and optional noon closings December 24 and December 31, other institution-specific or emergency closures, and federal or employee schedules not in this notice.",
+      "sourceIds": [
+        "al-hb165",
+        "al-statute-2025",
+        "al-bank-2026",
+        "al-bank-open",
+        "al-bank-discretion"
+      ],
+      "namePolicy": "official",
+      "countryInventory": "exclude",
+      "comparisonPolicy": "reviewed",
+      "events": [
+        {
+          "key": "newyear",
+          "date": "2026-01-01",
+          "name": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "mlk",
+          "date": "2026-01-19",
+          "name": "Martin Luther King, Jr. & Robert E. Lee’s Birthday",
+          "aliases": [
+            "Martin Luther King, Jr. & Robert E. Lee’s Birthday",
+            "Robert E. Lee/Martin Luther King Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "washington",
+          "date": "2026-02-16",
+          "name": "George Washington & Thomas Jefferson’s Birthday",
+          "aliases": [
+            "George Washington & Thomas Jefferson’s Birthday",
+            "George Washington/Thomas Jefferson Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "confederate",
+          "date": "2026-04-27",
+          "name": "Confederate Memorial Day",
+          "aliases": [
+            "Confederate Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "memorial",
+          "date": "2026-05-25",
+          "name": "Memorial Day",
+          "aliases": [
+            "Memorial Day",
+            "National Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "jefferson",
+          "date": "2026-06-01",
+          "name": "Jefferson Davis’ Birthday",
+          "aliases": [
+            "Jefferson Davis’ Birthday",
+            "Jefferson Davis' birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "juneteenth",
+          "date": "2026-06-19",
+          "name": "Juneteenth",
+          "aliases": [
+            "Juneteenth"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "independence",
+          "date": "2026-07-03",
+          "name": "Independence Day",
+          "aliases": [
+            "Independence Day",
+            "Fourth of July",
+            "Independence Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute"
+        },
+        {
+          "key": "labor",
+          "date": "2026-09-07",
+          "name": "Labor Day",
+          "aliases": [
+            "Labor Day",
+            "Labour Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "columbus",
+          "date": "2026-10-12",
+          "name": "Columbus Day",
+          "aliases": [
+            "Columbus Day",
+            "Columbus Day, Fraternal Day & American Indian Heritage Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "veterans",
+          "date": "2026-11-11",
+          "name": "Veterans’ Day",
+          "aliases": [
+            "Veterans’ Day",
+            "Veterans Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "thanksgiving",
+          "date": "2026-11-26",
+          "name": "Thanksgiving Day",
+          "aliases": [
+            "Thanksgiving Day",
+            "Thanksgiving"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "christmas",
+          "date": "2026-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        }
       ]
     }
   ],

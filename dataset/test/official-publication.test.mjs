@@ -31,8 +31,8 @@ const publish=shard=>{shard.officialPublication=buildOfficialPublication(shard);
 
 test('registry covers exactly the reviewed scope events and decisions',()=>{
   assert.deepEqual(validatePublicationRegistry(evidence,corrections),publicationSummary());
-  assert.equal(publicationSummary().scopes,35);assert.equal(publicationSummary().events,400);
-  assert.equal(publicationSummary().added,14);assert.equal(publicationSummary().excluded,59);
+  assert.equal(publicationSummary().scopes,40);assert.equal(publicationSummary().events,461);
+  assert.equal(publicationSummary().added,14);assert.equal(publicationSummary().excluded,67);
   assert.throws(()=>validatePublicationRegistry(evidence,corrections,'0'.repeat(64)),/revision drift/);
 });
 test('CN authoritative statutory dates and partial-citizen exclusions preserve legacy allocations',()=>{
@@ -239,4 +239,92 @@ test('multi-basis registry rejects implicit, duplicate or unrelated defaults',()
   const bad=structuredClone(evidence);
   bad.defaultScopes[key]='us-2026-nh-named-employee';
   assert.throws(()=>validatePublicationRegistry(bad,corrections),/revision|correction registry/);
+});
+
+test('California 2026 CalHR named excluded-employee dates preserve the eleven historical UID allocations',()=>{
+ const s=rootShard('US',2026),before=structuredClone(s),p=publish(s),path='US/CA',basis='regional-state-employee';
+ const plan=officialPlans('US',2026).find(p=>p.path===path),blocked={status:'unavailable',verification:'rule-predicted',issues:[{code:'gap'}],holidays:[]};
+ const selected=officialRegionSelection(p,path,'public',blocked,basis);
+ assert.equal(selected.status,'complete');assert.equal(selected.holidays.length,11);
+ assert.deepEqual(availableOfficialScopes(p,path).map(c=>c.basis),[basis]);
+ assert(selected.holidays.every(r=>r.legalNature==='sector'&&r.jurisdiction===path&&isOfficialRegionRow(r)));
+ const farm=selected.holidays.find(r=>r.date==='2026-03-31');
+ assert.equal(farm.name,'Farmworkers Day');assert.equal(farm.icsUid,plan.events.find(e=>e.key==='farmworkers').before.icsUid);
+ assert(selected.holidays.some(r=>r.date==='2026-07-04'&&!r.substitute));
+ assert(!selected.holidays.some(r=>['2026-07-03','2026-06-19'].includes(r.date)));
+ for(const e of plan.events)assert(selected.holidays.some(r=>r.id===e.before.id&&r.icsUid===e.before.icsUid));
+ assert.equal(plan.exclusions.length,2);assert.equal(plan.events.filter(e=>!e.before).length,0);
+ assert.deepEqual(s.regionalLedger,before.regionalLedger);assert.deepEqual(s.holidays,before.holidays);
+ assert(!officialCountryRows(s,p).some(r=>r.officialEvidence?.path===path));
+ assert.equal(officialRegionSelection(p,path,'all',blocked),blocked);
+ assert.equal(officialRegionSelection(p,'US/CA/LA','public',blocked,basis).status,'unavailable');
+ assert.equal(officialRegionSelection(p,path,'public',blocked,'regional-statutory').status,'unavailable');
+ const next=publish(rootShard('US',2027));
+ assert.equal(officialRegionSelection(next,path,'public',blocked,basis).status,'unavailable');
+ assert.equal(availableOfficialScopes(next,path).length,0);
+});
+
+test('Delaware independently publishes both DHR years, retains all matched UIDs and excludes only shifted nominal dates',()=>{
+ const path='US/DE',basis='regional-state-employee',blocked={status:'unavailable',verification:'rule-predicted',issues:[{code:'gap'}],holidays:[]};
+ for(const year of [2026,2027]){
+  const s=rootShard('US',year),before=structuredClone(s),p=publish(s),plan=officialPlans('US',year).find(x=>x.path===path);
+  const selected=officialRegionSelection(p,path,'public',blocked,basis);
+  assert.equal(selected.status,'complete');assert.equal(selected.holidays.length,12);
+  assert.deepEqual(availableOfficialScopes(p,path).map(x=>x.basis),[basis]);
+  assert(selected.holidays.every(r=>r.legalNature==='sector'&&r.jurisdiction===path&&isOfficialRegionRow(r)));
+  assert.equal(plan.exclusions.length,year===2026?1:3);
+  for(const event of plan.events)assert(selected.holidays.some(r=>r.id===event.before.id&&r.icsUid===event.before.icsUid));
+  for(const item of plan.exclusions)assert(s.regionalLedger.records.some(r=>r.id===item.before.id&&r.icsUid===item.before.icsUid));
+  assert(!selected.holidays.some(r=>r.name==='Return Day'||r.name==='Columbus Day'||r.date===year+'-07-04'));
+  assert.equal(selected.holidays.some(r=>r.name==='Election Day'),year===2026);
+  assert.equal(selected.holidays.some(r=>r.date===year+'-12-31'),year===2027);
+  const shift=selected.holidays.find(r=>r.date===year+(year===2026?'-07-03':'-07-05'));
+  assert(shift?.substitute);
+  assert.equal(officialRegionSelection(p,path,'all',blocked),blocked);
+  assert.equal(officialRegionSelection(p,path,'public',blocked,'regional-statutory').status,'unavailable');
+  assert.equal(officialRegionSelection(p,path,'public',blocked,'regional-bank').status,'unavailable');
+  assert(!officialCountryRows(s,p).some(r=>r.officialEvidence?.path===path));
+  assert.deepEqual(s.regionalLedger,before.regionalLedger);assert.deepEqual(s.holidays,before.holidays);
+ }
+ assert(!officialPlans('US',2028).some(p=>p.path===path));
+});
+
+test('Alabama 2026 has two reviewed bases with a statutory default, distinct official names and preserved UIDs',()=>{
+ const path='US/AL',legal='regional-statutory',bank='regional-bank',blocked={status:'unavailable',verification:'rule-predicted',issues:[{code:'gap'}],holidays:[]};
+ const s=rootShard('US',2026),before=structuredClone(s),p=publish(s);
+ assert.deepEqual(availableOfficialScopes(p,path).map(x=>x.basis),[legal,bank]);
+ const a=officialRegionSelection(p,path,'public',blocked),b=officialRegionSelection(p,path,'public',blocked,bank);
+ assert.equal(a.officialScope.basis,legal);assert.equal(b.officialScope.basis,bank);
+ assert.equal(a.holidays.length,13);assert.equal(b.holidays.length,13);
+ assert.deepEqual(a.holidays.map(r=>[r.id,r.icsUid]),b.holidays.map(r=>[r.id,r.icsUid]));
+ assert(a.holidays.every(r=>r.legalNature==='statutory'&&isOfficialRegionRow(r)));
+ assert(b.holidays.every(r=>r.legalNature==='bank'&&isOfficialRegionRow(r)));
+ assert.match(a.holidays.find(r=>r.date==='2026-10-12').name,/Fraternal Day.*American Indian Heritage Day/);
+ assert.equal(b.holidays.find(r=>r.date==='2026-10-12').name,'Columbus Day');
+ for(const result of [a,b]){
+  assert(result.holidays.some(r=>r.name==='Juneteenth'));
+  assert(result.holidays.some(r=>r.date==='2026-07-03'&&r.substitute));
+  assert(!result.holidays.some(r=>['2026-02-17','2026-07-04','2026-11-27','2026-12-01','2026-12-24','2026-12-31'].includes(r.date)));
+ }
+ assert.equal(officialRegionSelection(p,path,'public',blocked,'regional-state-employee').status,'unavailable');
+ assert.equal(officialRegionSelection(p,path,'all',blocked),blocked);
+ assert.deepEqual(s.regionalLedger,before.regionalLedger);assert.deepEqual(s.holidays,before.holidays);
+ assert(!officialCountryRows(s,p).some(r=>r.officialEvidence?.path===path));
+ const next=publish(rootShard('US',2027));
+ for(const basis of [legal,bank,'regional-state-employee'])assert.equal(officialRegionSelection(next,path,'public',blocked,basis).status,'unavailable');
+});
+
+test('Maryland D5 does not change the published employee calendar or promote any diagnostic basis',()=>{
+ const path='US/MD',basis='regional-state-employee',blocked={status:'unavailable',verification:'rule-predicted',issues:[{code:'gap'}],holidays:[]};
+ for(const year of [2026,2027]){
+  const s=rootShard('US',year),p=publish(s),plans=officialPlans('US',year).filter(plan=>plan.path===path);
+  assert.equal(plans.length,1);assert.equal(plans[0].basis,basis);
+  const selection=officialRegionSelection(p,path,'public',blocked);
+  assert.equal(selection.officialScope.basis,basis);assert.equal(selection.holidays.length,13);
+  assert.deepEqual(availableOfficialScopes(p,path).map(e=>e.basis),[basis]);
+  for(const other of ['regional-statutory','regional-bank','regional-court','regional-legal-definition'])assert.equal(officialRegionSelection(p,path,'public',blocked,other).status,'unavailable');
+  assert(!selection.holidays.some(r=>r.date==='2026-12-24'));
+  assert.equal(selection.holidays.some(r=>r.date==='2027-12-31'),year===2027);
+  for(const e of plans[0].events.filter(e=>e.before))assert(selection.holidays.some(r=>r.id===e.before.id&&r.icsUid===e.before.icsUid));
+ }
 });

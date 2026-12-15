@@ -30,3 +30,15 @@ test('legal review rejects mismatched scope, duplicates, unreviewed years and pa
   }
   assert.equal(handleLegalReview(new Request(url+'2026',{method:'POST'})).status,405);
 });
+
+test('D5 keeps additional designation candidates outside the existing legal preview event array',async()=>{
+ for(const year of [2026,2027]){
+  const response=handleLegalReview(new Request(url+year));assert.equal(response.status,200);
+  const data=await response.json();
+  assert.equal(data.designationStatus,'open-review');
+  assert(!data.events.some(e=>e.nominalDate==='2026-12-24'||e.nominalDate==='2027-12-31'));
+  assert(data.sources.some(s=>s.id==='md-court-rule'));
+  assert(data.sources.some(s=>s.id==='md-bank-law'));
+  assert(!('holidays' in data)&&!('qualityByCountry' in data));
+ }
+});

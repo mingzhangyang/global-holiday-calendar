@@ -73,18 +73,41 @@ function legalPriorityStates(slots,years){
  }).sort((a,b)=>Number(a.level==="local")-Number(b.level==="local")||(b.diagnosticFocusBases+b.pendingReviewFocusBases)-(a.diagnosticFocusBases+a.pendingReviewFocusBases)||b.unresolvedFocusBases-a.unresolvedFocusBases||(a.path<b.path?-1:a.path>b.path?1:0));
 }
 
+// A new-state batch is independent of the current cohort's legal follow-up.
+// Use the actual availability queue, not a manual list or a legal-accuracy score.
+function recommendNextStateBatch(slots,years,activeBatch,limit=3){
+ must(Array.isArray(activeBatch)&&unique(activeBatch)&&Number.isSafeInteger(limit)&&limit>=0,"invalid batch request");
+ const assessed=new Set(activeBatch);
+ for(const s of slots.filter(s=>years.includes(s.year))){
+  if(s.published.length||s.diagnostics.length||s.intakes.length)assessed.add(s.path);
+ }
+ return priorityStates(slots,years).filter(p=>/^US\/[A-Z]{2}$/.test(p.path)&&p.path!=="US/DC"&&!assessed.has(p.path)&&p.unpublishedFocusHolds>0).slice(0,limit);
+}
+
 function renderChecklist(report){
  const lines=["# US state governance checklist","","Generated diagnostic report, not a legal certificate.","","Input: "+report.inputHash,"","| Path | Year | Raw public issues | Strict public | Published bases | Diagnostic bases | Pending bases |","| --- | ---: | ---: | --- | --- | --- | --- |"];
  for(const s of report.slots.filter(s=>report.focusYears.includes(s.year)))lines.push("| "+[s.path,s.year,s.raw.public.issues.length,s.served.public,s.published.map(p=>p.basis).join(", ")||"-",s.diagnostics.map(d=>d.basis).join(", ")||"-",s.pendingBases.join(", ")||"-"].join(" | ")+" |");
  lines.push("","## Legal review priority (independent of availability)","","Unassessed bases are not established as applicable or inapplicable.","","| Path | Diagnostic | Pending review | Unassessed | Total unresolved |","| --- | ---: | ---: | ---: | ---: |");
  for(const p of report.legalPriority)lines.push("| "+[p.path,p.diagnosticFocusBases,p.pendingReviewFocusBases,p.unassessedFocusBases,p.unresolvedFocusBases].join(" | ")+" |");
- lines.push("","## Next batch","");
+ lines.push("","## Recommended next new-state batch","","Ranked by unpublished focus-year raw holds, historical public holds, focus issues, unpublished years, then path. Unassessed legal applicability is not an inferred legal omission.","","| Path | Focus holds | Historical holds | Focus issues |","| --- | ---: | ---: | ---: |");
+ for(const p of report.recommendedNextBatch??[])lines.push("| "+[p.path,p.unpublishedFocusHolds,p.historicalRawHolds,p.unpublishedFocusIssues].join(" | ")+" |");
+ if(!(report.recommendedNextBatch??[]).length)lines.push("","No new-state candidate selected.");
+ lines.push("","## Current cohort follow-up","");
  for(const path of report.nextBatch){lines.push("### "+path);for(const s of report.slots.filter(s=>s.path===path&&report.focusYears.includes(s.year))){
   for(const i of s.intakes)lines.push("- [ ] "+s.year+" "+i.basis+" — "+i.scopeNote+" Sources: "+(i.sources.map(x=>x.url).join(", ")||"not established"));
   for(const i of s.raw.public.issues)lines.push("- [ ] "+s.year+" raw: "+i.code+" "+(i.date??"")+" "+(i.name??""));
   for(const d of s.diagnostics)if(d.comparison)for(const k of ["missing","extra","ambiguous"])for(const item of d.comparison.ledger[k])lines.push("- [ ] "+s.year+" "+d.basis+" "+k+": "+(item.event?.name??item.name??item.key??"review identity"));
+  for(const d of s.diagnostics){
+   const sources=new Map((d.sources??[]).map(source=>[source.id,source.url]));
+   const refs=ids=>(ids??[]).map(id=>sources.get(id)??id).join(", ");
+   for(const item of d.dateDisagreements??[]){
+    lines.push("- [ ] "+s.year+" "+d.basis+" date conflict: "+item.name+" — statute "+item.statuteObservedDate+", Manual "+item.manualDate+"; "+(item.assessment?.status??item.reason));
+    for(const sector of item.assessment?.sectorEvidence??[])lines.push("  - "+sector.basis+" "+sector.date+" ("+sector.applicability+"). Sources: "+refs(sector.sourceIds));
+   }
+   for(const candidate of d.designations?.candidates??[])lines.push("- [ ] "+candidate.date+" designation "+candidate.scope+" — "+candidate.statewideLegalStatus+": "+candidate.reason+" Sources: "+refs(candidate.sourceIds));
+  }
  }}
  lines.push("","Hints require human adjudication. Never copy claims into the publication registry automatically.","");return lines.join("\n");
 }
 
-export {scopeKey,validateIntake,compareDiagnostic,summarizeSlots,priorityStates,legalPriorityStates,renderChecklist};
+export {scopeKey,validateIntake,compareDiagnostic,summarizeSlots,priorityStates,legalPriorityStates,recommendNextStateBatch,renderChecklist};
