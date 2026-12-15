@@ -313,3 +313,18 @@ test('Alabama 2026 has two reviewed bases with a statutory default, distinct off
  const next=publish(rootShard('US',2027));
  for(const basis of [legal,bank,'regional-state-employee'])assert.equal(officialRegionSelection(next,path,'public',blocked,basis).status,'unavailable');
 });
+
+test('Maryland D5 does not change the published employee calendar or promote any diagnostic basis',()=>{
+ const path='US/MD',basis='regional-state-employee',blocked={status:'unavailable',verification:'rule-predicted',issues:[{code:'gap'}],holidays:[]};
+ for(const year of [2026,2027]){
+  const s=rootShard('US',year),p=publish(s),plans=officialPlans('US',year).filter(plan=>plan.path===path);
+  assert.equal(plans.length,1);assert.equal(plans[0].basis,basis);
+  const selection=officialRegionSelection(p,path,'public',blocked);
+  assert.equal(selection.officialScope.basis,basis);assert.equal(selection.holidays.length,13);
+  assert.deepEqual(availableOfficialScopes(p,path).map(e=>e.basis),[basis]);
+  for(const other of ['regional-statutory','regional-bank','regional-court','regional-legal-definition'])assert.equal(officialRegionSelection(p,path,'public',blocked,other).status,'unavailable');
+  assert(!selection.holidays.some(r=>r.date==='2026-12-24'));
+  assert.equal(selection.holidays.some(r=>r.date==='2027-12-31'),year===2027);
+  for(const e of plans[0].events.filter(e=>e.before))assert(selection.holidays.some(r=>r.id===e.before.id&&r.icsUid===e.before.icsUid));
+ }
+});

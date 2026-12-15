@@ -1,6 +1,6 @@
 {
   "schema": "global-holiday-us-legal-review-v1",
-  "revision": "h2-6b2-2026-12-14",
+  "revision": "h2-6b2-d5-md-2026-12-14",
   "checkedOn": "2026-12-14",
   "sources": {
     "md-general-provisions": {
@@ -50,6 +50,66 @@
       "url": "https://dbm.maryland.gov/employees/Pages/StateHolidays2027-a.aspx",
       "document": "2027 state employee holiday schedule",
       "checkedOn": "2026-12-14"
+    },
+    "md-employee-definition": {
+      "authority": "Maryland General Assembly",
+      "document": "State Personnel and Pensions §9-201: distinct employee holiday definition",
+      "url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=GSP&enactments=false&section=9-201",
+      "checkedOn": "2026-12-14"
+    },
+    "md-court-calendar": {
+      "authority": "Maryland Judiciary",
+      "document": "Court holidays 2026 and 2027; observed Friday dates and 2027-12-31",
+      "url": "https://www.courts.state.md.us/administration/holidays",
+      "checkedOn": "2026-12-14"
+    },
+    "md-court-rule": {
+      "authority": "Maryland Code and Court Rules (published by Westlaw)",
+      "document": "Rule 1-202(l): judicial rules use the §9-201 employee holiday definition",
+      "url": "https://govt.westlaw.com/mdc/Document/NEF3B6A9090DF11EFB0F8D0C9B6900D31?contextData=%28sc.Default%29&originationContext=documenttoc&viewType=FullText",
+      "checkedOn": "2026-12-14"
+    },
+    "md-bank-law": {
+      "authority": "Maryland General Assembly",
+      "document": "Financial Institutions §5-705: mandatory, optional and alternative federal-date bank closing rules",
+      "url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gfi&enactments=false&section=5-705",
+      "checkedOn": "2026-12-14"
+    },
+    "md-bank-manual": {
+      "authority": "Maryland State Archives",
+      "document": "Maryland Manual bank holiday reference 2026 and 2027; not a list of mandatory universal closures",
+      "url": "https://www.msa.maryland.gov/msa/mdmanual/01glance/html/holidayb.html",
+      "checkedOn": "2026-12-14"
+    },
+    "md-tax-law": {
+      "authority": "Maryland General Assembly",
+      "document": "Tax-General §1-201: separate federal holiday and weekend rules for tax-related deadlines",
+      "url": "https://mgaleg.maryland.gov/mgawebsite/laws/StatuteText?article=gtg&section=1-201",
+      "checkedOn": "2026-12-14"
+    },
+    "md-governor-index": {
+      "authority": "Governor of Maryland",
+      "document": "Published executive orders index, including 2026 emergency and preparedness orders; index is not proof of absence of other designations",
+      "url": "https://governor.maryland.gov/official-actions/executive-orders",
+      "checkedOn": "2026-12-14"
+    },
+    "md-governor-2025-christmas": {
+      "authority": "Governor of Maryland",
+      "document": "December 22, 2025 announcement: December 24 state agency holiday, December 26 liberal leave; historical comparator only",
+      "url": "https://governor.maryland.gov/news/press-releases/governor-moore-declares-state-holiday-christmas-eve-and-issues-liberal-leave-state-employees",
+      "checkedOn": "2026-12-14"
+    },
+    "us-eo-2026-christmas-eve": {
+      "authority": "President of the United States",
+      "document": "December 11, 2026 executive order: federal executive department and agency closure on December 24; necessary personnel exceptions",
+      "url": "https://www.whitehouse.gov/presidential-actions/2026/12/providing-for-the-closing-of-executive-departments-and-agencies-of-the-federal-government-on-december-24-2026/",
+      "checkedOn": "2026-12-14"
+    },
+    "md-frederick-2026": {
+      "authority": "Frederick County Government",
+      "document": "2026 county holidays and closures, including December 24; service-specific scope",
+      "url": "https://frederickcountymd.gov/4367/County-Holidays-Closures",
+      "checkedOn": "2026-12-14"
     }
   },
   "scopes": [
@@ -65,7 +125,46 @@
       "designations": {
         "clause": "1-111(a)(18)",
         "status": "open-review",
-        "note": "President or Governor designations for general cessation of business and other expressly provided rules need independent applicability review; absence and future completeness are not asserted."
+        "note": "Section 1-111(a)(18) requires a separate general cessation designation; annual reference tables, sector leave, local office closures, and emergency/preparedness orders do not by themselves establish this legal scope. Reviewed published sources as of 2026-12-14; future or unindexed designations and authoritative interpretation remain open. The 2025 Christmas Eve declaration concerned state agencies, with distinct liberal leave the next day; it cannot establish a recurring 2026/2027 holiday.",
+        "search": {
+          "checkedOn": "2026-12-14",
+          "status": "not-exhaustive",
+          "sourceIds": [
+            "md-governor-index",
+            "md-governor-2025-christmas",
+            "md-general-provisions",
+            "md-dbm-2026",
+            "md-court-calendar",
+            "md-tax-law"
+          ],
+          "note": "Governor index, annual DBM and judiciary schedules, scope-specific statutes, and dated orders checked. Tax-General §1-201 incorporates federal legal holidays separately for its own deadlines. No claim that all qualifying designations are absent or future coverage complete."
+        },
+        "candidates": [
+          {
+            "id": "us-federal-executive-christmas-eve-2026",
+            "date": "2026-12-24",
+            "scope": "federal-executive",
+            "statewideLegalStatus": "not-established",
+            "sourceIds": [
+              "us-eo-2026-christmas-eve",
+              "md-general-provisions",
+              "md-employee-definition",
+              "md-dbm-2026"
+            ],
+            "reason": "The order issued December 11 covers federal executive departments and agencies and federal pay/leave with necessary-service exceptions. Its applicability to Maryland's general cessation definition and state employee law has not been established; the dated DBM schedule does not list it. No Maryland statewide holiday is allocated."
+          },
+          {
+            "id": "md-frederick-county-christmas-eve-2026",
+            "date": "2026-12-24",
+            "scope": "local-government",
+            "statewideLegalStatus": "not-established",
+            "sourceIds": [
+              "md-frederick-2026",
+              "md-general-provisions"
+            ],
+            "reason": "Frederick County lists a local office holiday, with service-specific exceptions. County closure does not itself establish a presidential or gubernatorial statewide general cessation designation."
+          }
+        ]
       },
       "sourceIds": [
         "md-general-provisions",
@@ -74,7 +173,17 @@
         "us-federal-law",
         "md-employee-law",
         "md-dbm-2026",
-        "md-election-2026"
+        "md-election-2026",
+        "md-employee-definition",
+        "md-court-calendar",
+        "md-court-rule",
+        "md-bank-law",
+        "md-bank-manual",
+        "md-tax-law",
+        "md-governor-index",
+        "md-governor-2025-christmas",
+        "us-eo-2026-christmas-eve",
+        "md-frederick-2026"
       ],
       "events": [
         {
@@ -258,6 +367,50 @@
           "nominalDate": "2026-11-03",
           "manualDate": "2026-11-03"
         }
+      ],
+      "dateAssessments": [
+        {
+          "key": "independence",
+          "statuteObservedDate": "2026-07-04",
+          "manualDate": "2026-07-03",
+          "status": "sector-rules-identified-general-exception-unverified",
+          "reason": "General Provisions §1-111(b) retains the Saturday date unless another Code provision expressly applies. The Friday in the Manual is corroborated as a sector observation, not as a general statutory replacement. The Manual footnote is broader than its cited statute; no general Saturday exception or controlling interpretation was established.",
+          "sourceIds": [
+            "md-general-provisions",
+            "md-manual-legal"
+          ],
+          "sectorEvidence": [
+            {
+              "basis": "regional-state-employee",
+              "date": "2026-07-03",
+              "sourceIds": [
+                "md-employee-definition",
+                "md-employee-law",
+                "md-dbm-2026"
+              ],
+              "applicability": "standard-employee-leave"
+            },
+            {
+              "basis": "regional-court",
+              "date": "2026-07-03",
+              "sourceIds": [
+                "md-court-calendar",
+                "md-court-rule",
+                "md-employee-definition"
+              ],
+              "applicability": "judicial-calendar"
+            },
+            {
+              "basis": "regional-bank",
+              "date": "2026-07-03",
+              "sourceIds": [
+                "md-bank-law",
+                "md-bank-manual"
+              ],
+              "applicability": "alternate-bank-date-reference"
+            }
+          ]
+        }
       ]
     },
     {
@@ -272,7 +425,36 @@
       "designations": {
         "clause": "1-111(a)(18)",
         "status": "open-review",
-        "note": "President or Governor designations for general cessation of business and other expressly provided rules need independent applicability review; absence and future completeness are not asserted."
+        "note": "Section 1-111(a)(18) requires a separate general cessation designation; annual reference tables, sector leave, local office closures, and emergency/preparedness orders do not by themselves establish this legal scope. Reviewed published sources as of 2026-12-14; future or unindexed designations and authoritative interpretation remain open. The 2025 Christmas Eve declaration concerned state agencies, with distinct liberal leave the next day; it cannot establish a recurring 2026/2027 holiday.",
+        "search": {
+          "checkedOn": "2026-12-14",
+          "status": "not-exhaustive",
+          "sourceIds": [
+            "md-governor-index",
+            "md-governor-2025-christmas",
+            "md-general-provisions",
+            "md-dbm-2027",
+            "md-court-calendar",
+            "md-tax-law"
+          ],
+          "note": "Governor index, annual DBM and judiciary schedules, scope-specific statutes, and dated orders checked. Tax-General §1-201 incorporates federal legal holidays separately for its own deadlines. No claim that all qualifying designations are absent or future coverage complete."
+        },
+        "candidates": [
+          {
+            "id": "md-2028-new-year-observation-2027",
+            "date": "2027-12-31",
+            "scope": "sector-observation",
+            "statewideLegalStatus": "not-established",
+            "sourceIds": [
+              "md-employee-definition",
+              "md-employee-law",
+              "md-dbm-2027",
+              "md-court-calendar",
+              "md-general-provisions"
+            ],
+            "reason": "Saturday 2028-01-01 yields Friday employee leave under §9-204, and the judiciary expressly lists December 31, 2027. DBM's 2027 table lists twelve dates and does not include this carry-in; the already published civil-year employee projection derives it from the rule. No new general legal date under §1-111(a)(18) is established."
+          }
+        ]
       },
       "sourceIds": [
         "md-general-provisions",
@@ -280,7 +462,15 @@
         "md-election-law",
         "us-federal-law",
         "md-employee-law",
-        "md-dbm-2027"
+        "md-dbm-2027",
+        "md-employee-definition",
+        "md-court-calendar",
+        "md-court-rule",
+        "md-bank-law",
+        "md-bank-manual",
+        "md-tax-law",
+        "md-governor-index",
+        "md-governor-2025-christmas"
       ],
       "events": [
         {
@@ -454,6 +644,92 @@
           "nominalDate": "2027-12-25",
           "manualDate": "2027-12-24",
           "reviewReason": "manual-saturday-observance-differs-from-general-statute"
+        }
+      ],
+      "dateAssessments": [
+        {
+          "key": "juneteenth",
+          "statuteObservedDate": "2027-06-19",
+          "manualDate": "2027-06-18",
+          "status": "sector-rules-identified-general-exception-unverified",
+          "reason": "General Provisions §1-111(b) retains the Saturday date unless another Code provision expressly applies. The Friday in the Manual is corroborated as a sector observation, not as a general statutory replacement. The Manual footnote is broader than its cited statute; no general Saturday exception or controlling interpretation was established.",
+          "sourceIds": [
+            "md-general-provisions",
+            "md-manual-legal"
+          ],
+          "sectorEvidence": [
+            {
+              "basis": "regional-state-employee",
+              "date": "2027-06-18",
+              "sourceIds": [
+                "md-employee-definition",
+                "md-employee-law",
+                "md-dbm-2027"
+              ],
+              "applicability": "standard-employee-leave"
+            },
+            {
+              "basis": "regional-court",
+              "date": "2027-06-18",
+              "sourceIds": [
+                "md-court-calendar",
+                "md-court-rule",
+                "md-employee-definition"
+              ],
+              "applicability": "judicial-calendar"
+            },
+            {
+              "basis": "regional-bank",
+              "date": "2027-06-18",
+              "sourceIds": [
+                "md-bank-law",
+                "md-bank-manual"
+              ],
+              "applicability": "optional-bank-reference"
+            }
+          ]
+        },
+        {
+          "key": "christmas",
+          "statuteObservedDate": "2027-12-25",
+          "manualDate": "2027-12-24",
+          "status": "sector-rules-identified-general-exception-unverified",
+          "reason": "General Provisions §1-111(b) retains the Saturday date unless another Code provision expressly applies. The Friday in the Manual is corroborated as a sector observation, not as a general statutory replacement. The Manual footnote is broader than its cited statute; no general Saturday exception or controlling interpretation was established.",
+          "sourceIds": [
+            "md-general-provisions",
+            "md-manual-legal"
+          ],
+          "sectorEvidence": [
+            {
+              "basis": "regional-state-employee",
+              "date": "2027-12-24",
+              "sourceIds": [
+                "md-employee-definition",
+                "md-employee-law",
+                "md-dbm-2027"
+              ],
+              "applicability": "standard-employee-leave"
+            },
+            {
+              "basis": "regional-court",
+              "date": "2027-12-24",
+              "sourceIds": [
+                "md-court-calendar",
+                "md-court-rule",
+                "md-employee-definition"
+              ],
+              "applicability": "judicial-calendar"
+            },
+            {
+              "basis": "regional-bank",
+              "date": "2027-12-24",
+              "sourceIds": [
+                "md-bank-law",
+                "md-bank-manual"
+              ],
+              "applicability": "alternate-bank-date-reference"
+            }
+          ]
         }
       ]
     }

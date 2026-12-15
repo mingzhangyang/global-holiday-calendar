@@ -83,6 +83,15 @@ function renderChecklist(report){
   for(const i of s.intakes)lines.push("- [ ] "+s.year+" "+i.basis+" — "+i.scopeNote+" Sources: "+(i.sources.map(x=>x.url).join(", ")||"not established"));
   for(const i of s.raw.public.issues)lines.push("- [ ] "+s.year+" raw: "+i.code+" "+(i.date??"")+" "+(i.name??""));
   for(const d of s.diagnostics)if(d.comparison)for(const k of ["missing","extra","ambiguous"])for(const item of d.comparison.ledger[k])lines.push("- [ ] "+s.year+" "+d.basis+" "+k+": "+(item.event?.name??item.name??item.key??"review identity"));
+  for(const d of s.diagnostics){
+   const sources=new Map((d.sources??[]).map(source=>[source.id,source.url]));
+   const refs=ids=>(ids??[]).map(id=>sources.get(id)??id).join(", ");
+   for(const item of d.dateDisagreements??[]){
+    lines.push("- [ ] "+s.year+" "+d.basis+" date conflict: "+item.name+" — statute "+item.statuteObservedDate+", Manual "+item.manualDate+"; "+(item.assessment?.status??item.reason));
+    for(const sector of item.assessment?.sectorEvidence??[])lines.push("  - "+sector.basis+" "+sector.date+" ("+sector.applicability+"). Sources: "+refs(sector.sourceIds));
+   }
+   for(const candidate of d.designations?.candidates??[])lines.push("- [ ] "+candidate.date+" designation "+candidate.scope+" — "+candidate.statewideLegalStatus+": "+candidate.reason+" Sources: "+refs(candidate.sourceIds));
+  }
  }}
  lines.push("","Hints require human adjudication. Never copy claims into the publication registry automatically.","");return lines.join("\n");
 }

@@ -127,3 +127,33 @@ test('Alabama diagnostics distinguish conditional closures, county-only and comm
  assert(!law.events.some(e=>e.date==='2027-07-04'||e.date==='2027-11-26'||e.date==='2027-12-25'));
  assert.equal(al(2027,'regional-bank').status,'pending-review');assert(validateIntake(config));
 });
+
+test('Maryland court and bank references are isolated diagnostic scopes, not employee or general-law publication',()=>{
+ const md=(year,basis)=>config.intakes.find(s=>s.path==='US/MD'&&s.year===year&&s.basis===basis);
+ for(const year of [2026,2027]){
+  const court=md(year,'regional-court'),bank=md(year,'regional-bank');
+  assert.equal(court.status,'diagnostic-only');assert.equal(court.events.length,13);
+  assert.equal(bank.status,'diagnostic-only');assert.equal(bank.events.length,11);
+  assert.match(bank.scopeNote,/Juneteenth is optional/);
+  assert(!bank.events.some(e=>['good-friday','election','heritage'].includes(e.key)));
+  assert.equal(court.events.some(e=>e.key==='election'),year===2026);
+  assert.equal(court.events.some(e=>e.key==='new-year-2028-observed'),year===2027);
+  assert.equal(md(year,'regional-statutory').status,'pending-review');
+  assert.equal(md(year,'regional-special').events.length,0);
+  assert.equal(md(year,'regional-state-employee'),undefined);
+ }
+ assert.equal(md(2027,'regional-court').events.find(e=>e.key==='new-year-2028-observed').nominalDate,'2028-01-01');
+ assert(!md(2026,'regional-court').events.some(e=>e.date==='2026-12-24'));
+ assert(validateIntake(config));
+});
+test('checklist exposes legal date conflicts and designation review sources without publishing them',()=>{
+ const s=slot('US/MD',2026,{diagnostics:[{basis:'regional-legal-definition',sources:[{id:'law',url:'https://example.test/law'}],
+  dateDisagreements:[{name:'Example',statuteObservedDate:'2026-07-04',manualDate:'2026-07-03',assessment:{status:'unresolved',sectorEvidence:[{basis:'regional-court',date:'2026-07-03',applicability:'court',sourceIds:['law']}]}}],
+  designations:{candidates:[{date:'2026-12-24',scope:'federal-executive',statewideLegalStatus:'not-established',reason:'Federal only',sourceIds:['law']}]} }],pendingBases:[]});
+ const report={slots:[s],focusYears:[2026],nextBatch:['US/MD'],legalPriority:[],inputHash:'fixture'};
+ const text=renderChecklist(report);
+ assert(text.includes('statute 2026-07-04, Manual 2026-07-03'));
+ assert(text.includes('2026-12-24 designation federal-executive'));
+ assert(text.includes('https://example.test/law'));
+ assert.equal(summarizeSlots([s]).officiallyPublishedPathYears,0);
+});
