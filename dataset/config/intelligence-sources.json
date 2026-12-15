@@ -96,23 +96,9 @@
       "years": [
         2026
       ],
-      "status": "approved-for-acquisition",
-      "discovery": "Official catalog links 41 KB XLSX, covers autonomous community, historical territories and municipalities. No exact reviewed comparison scope or mapped worksheet.",
-      "limitations": "Structure inspection only; no extraction of holiday claims, durable raw retention, or publication. No comparison profile.",
-      "review": {
-        "checkedOn": "2026-12-15",
-        "authorityEvidence": "https://opendata.euskadi.eus/catalogo/-/calendario-laboral-de-euskadi-para-el-2026/",
-        "accessEvidence": "https://www.euskadi.eus/informacion/-/informacion-legal/",
-        "license": "Official catalog and linked legal notice reviewed; file-specific raw retention and redistribution not approved here.",
-        "attribution": "Open Data Euskadi — Gobierno Vasco, Calendario laboral de Euskadi para el 2026",
-        "robotsEvidence": "https://opendata.euskadi.eus/robots.txt",
-        "decision": "Only metadata-only structural inspection of the exact catalog download, conditional on existing HTTPS and same-origin robots policy. No approval of calendar scope.",
-        "inspectionOnly": true,
-        "retention": {
-          "mode": "metadata-only",
-          "reason": "Keep structural counts and response hash only; no original workbook retained."
-        }
-      }
+      "status": "pending",
+      "discovery": "Official catalog https://opendata.euskadi.eus/catalogo/-/calendario-laboral-de-euskadi-para-el-2026/ links a 41 KB XLSX covering the autonomous community, historical territories and municipalities. No exact reviewed comparison scope or mapped worksheet.",
+      "limitations": "Structural-inspection approval withdrawn on 2026-12-15: same-origin https://opendata.euskadi.eus/robots.txt is served as text/html and contains a percent-encoded Disallow rule, so the strict robots preflight fails closed (response-media-html; unsupported-policy even if the media type were accepted). No acquisition, structure inspection, retention or publication until a separately reviewed access-policy decision."
     }
   ],
   "profiles": [

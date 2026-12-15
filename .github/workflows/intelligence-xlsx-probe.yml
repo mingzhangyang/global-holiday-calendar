@@ -1,19 +1,21 @@
 name: Holiday intelligence XLSX structure probe
 
+# Manual only: no candidate currently holds a structural-inspection approval
+# (the Euskadi workbook was withdrawn after its robots preflight failed closed).
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - 'dataset/intelligence/**'
-      - 'dataset/config/intelligence-sources.json'
-      - '.github/workflows/intelligence-xlsx-probe.yml'
+    inputs:
+      candidate:
+        description: Approved inspection-only XLSX candidate ID
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 jobs:
   structure-only:
-    if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'h2.7b3.2/archive-operations') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
@@ -24,9 +26,11 @@ jobs:
         with:
           node-version: 22
       - name: Reviewed structure-only acquisition
+        env:
+          CANDIDATE: ${{ inputs.candidate }}
         run: |
           python3 --version
-          node dataset/intelligence/run.mjs probe-xlsx es-pv-2026-open-data-xlsx > "$RUNNER_TEMP/xlsx-probe.json" || { cat "$RUNNER_TEMP/xlsx-probe.json"; exit 1; }
+          node dataset/intelligence/run.mjs probe-xlsx "$CANDIDATE" > "$RUNNER_TEMP/xlsx-probe.json" || { cat "$RUNNER_TEMP/xlsx-probe.json"; exit 1; }
           cat "$RUNNER_TEMP/xlsx-probe.json"
       - uses: actions/upload-artifact@v4
         if: always() && hashFiles('dataset/config/intelligence-sources.json') != ''
