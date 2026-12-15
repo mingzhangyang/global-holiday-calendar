@@ -1,0 +1,91 @@
+{
+  "schema": "holiday-intelligence-sources-v1",
+  "candidates": [
+    {
+      "id": "gb-bank-api",
+      "url": "https://www.gov.uk/bank-holidays.json",
+      "authority": "UK Government Digital Service",
+      "document": "Bank Holidays API",
+      "format": "json",
+      "path": "GB/ENG",
+      "basis": "regional-bank",
+      "years": [
+        2026
+      ],
+      "status": "approved-for-acquisition",
+      "discovery": "Official API Catalogue links the exact endpoint; related reviewed source official-evidence:gb-gov.",
+      "limitations": "Only England 2026 is in this profile. The API combines England and Wales; no other path or year is authorized by this profile. No legal or publication approval.",
+      "review": {
+        "checkedOn": "2026-12-14",
+        "authorityEvidence": "https://www.api.gov.uk/gds/bank-holidays/",
+        "accessEvidence": "https://www.gov.uk/help/reuse-govuk-content",
+        "license": "Open Government Licence; retain attribution and check exceptions",
+        "robotsEvidence": "https://www.gov.uk/robots.txt",
+        "decision": "Manual H2.7A review of API Catalogue, reuse policy, and robots.txt; diagnostic collection only; one request per manual run."
+      }
+    }
+  ],
+  "profiles": [
+    {
+      "id": "md-2026-employee",
+      "sourceRef": "official-evidence:md-dbm-2026",
+      "scopeRef": "official-evidence:us-2026-md-state-employee",
+      "mode": "replay-only",
+      "format": "rendered-table",
+      "parser": {
+        "kind": "rendered-table-v1",
+        "nameColumn": 0,
+        "dateColumn": 2,
+        "weekdayColumn": 1,
+        "columns": 3,
+        "markers": {}
+      },
+      "limitations": "Rendered DBM table projection, not original HTML. Standard employee schedule; alternate days for 24/7 agencies; nominal date/role not inferred."
+    },
+    {
+      "id": "de-2026-employee",
+      "sourceRef": "official-evidence:de-dhr-2026",
+      "scopeRef": "official-evidence:us-2026-de-state-employee",
+      "mode": "replay-only",
+      "format": "rendered-table",
+      "parser": {
+        "kind": "rendered-table-v1",
+        "nameColumn": 0,
+        "dateColumn": 1,
+        "weekdayColumn": 2,
+        "columns": 3,
+        "markers": {
+          "*": {
+            "kind": "full-day-conditional",
+            "note": "Observed date may differ for employees in 24/7 operations/facilities."
+          },
+          "**": {
+            "kind": "part-day-local",
+            "note": "After noon, only state employees living or working in Sussex County."
+          }
+        }
+      },
+      "limitations": "Rendered DHR table projection, not original HTML. Floating days are not dated rows. Part-day/local rows are retained for separate diagnostics."
+    },
+    {
+      "id": "gb-2026-eng-bank",
+      "sourceRef": "candidate:gb-bank-api",
+      "scopeRef": "official-evidence:gb-2026-regional-bank-eng",
+      "mode": "live-json",
+      "format": "json",
+      "parser": {
+        "kind": "json-rows-v1",
+        "rowsPath": [
+          "england-and-wales",
+          "events"
+        ],
+        "nameField": "title",
+        "dateField": "date",
+        "notesField": "notes",
+        "partitionField": "division",
+        "partitionValue": "england-and-wales"
+      },
+      "limitations": "Candidate source is acquisition-reviewed only; exact path/year comparison, no legal interpretation or official promotion."
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "schema": "holiday-intelligence-replay-v1",
+  "retrievedOn": "2026-12-14",
+  "note": "Transcribed rendered table projections and a selected-year JSON projection from the public pages. NOT raw HTTP bodies; no ETag or response hash claims. GOV.UK information under Open Government Licence; retain attribution. All fixtures diagnostic, not publishable.",
+  "fixtures": [
+    {
+      "profile": "md-2026-employee",
+      "file": "md-2026-employee.tsv",
+      "url": "https://dbm.maryland.gov/employees/pages/stateholidays2026.aspx",
+      "kind": "rendered-table-projection",
+      "coverage": "13 rows; footnotes retained in profile; May 9 2025 schedule"
+    },
+    {
+      "profile": "de-2026-employee",
+      "file": "de-2026-employee.tsv",
+      "url": "https://dhr.delaware.gov/holidays/2026.shtml",
+      "kind": "rendered-table-projection",
+      "coverage": "13 dated rows including local half-day Return Day; two floating holidays not dated"
+    },
+    {
+      "profile": "gb-2026-eng-bank",
+      "file": "gb-2026-eng-bank.json",
+      "url": "https://www.gov.uk/bank-holidays.json",
+      "kind": "selected-year-json-projection",
+      "coverage": "8 rows; England and Wales 2026 subset, not the complete API response"
+    }
+  ]
+}

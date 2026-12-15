@@ -1,0 +1,136 @@
+// Manual, offline-from-product acquisition. No redirects, proxy or arbitrary URL inputs.
+import { createHash, randomUUID } from 'node:crypto';
+import { lookup } from 'node:dns/promises';
+import { isIPv4 } from 'node:net';
+import { request } from 'node:https';
+import { mkdir, readFile, writeFile, rename, rm } from 'node:fs/promises';
+import { join } from 'node:path';
+import { parseInput, reconcile } from './pipeline.mjs';
+
+export const MAX_BYTES = 2_000_000;
+const TIMEOUT_MS = 15_000;
+const check = (v,m) => { if (!v) throw new Error(m); };
+export const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
+const hashPattern = /^[a-f0-9]{64}$/;
+const idPattern = /^[a-z0-9][a-z0-9-]{0,100}$/;
+const jsonBytes = v => Buffer.from(JSON.stringify(v,null,2)+'\n');
+const safeHeader = v => typeof v==='string' && v.length<=1024 && !/[\r\n\x00]/.test(v) ? v : null;
+
+// Conservative IPv4-only pilot; reject every special-use / local / reserved block.
+export function publicIPv4(ip) {
+  if (!isIPv4(ip)) return false;
+  const [a,b,c] = ip.split('.').map(Number);
+  return !(a===0 || a===10 || a===127 || a>=224 || a===100&&b>=64&&b<=127 ||
+    a===169&&b===254 || a===172&&b>=16&&b<=31 || a===192&&[0,168].includes(b) ||
+    a===192&&b===88&&c===99 || a===198&&[18,19].includes(b) ||
+    a===198&&b===51&&c===100 || a===203&&b===0&&c===113);
+}
+
+function liveUrl(context) {
+  const {profile,source}=context;
+  check(profile.mode==='live-json'&&source.status==='approved-for-acquisition'&&source.format==='json'&&source.review,'acquisition not approved');
+  const url=new URL(source.url);
+  check(url.protocol==='https:'&&!url.username&&!url.password&&!url.port&&!url.hash&&
+    /^[a-z0-9][a-z0-9.-]*\.[a-z]{2,}$/i.test(url.hostname),'unsafe acquisition URL');
+  return url;
+}
+
+export async function downloadJson(context, previous=null) {
+  const url=liveUrl(context);
+  const signal=AbortSignal.timeout(TIMEOUT_MS);
+  // DNS resolution and connection share a deadline. Pin the checked address
+  // in the TLS connection; do not allow a second resolver lookup or redirects.
+  let abort;
+  const aborted=new Promise((_,reject)=>{abort=()=>reject(new Error('acquisition timeout'));signal.addEventListener('abort',abort,{once:true});});
+  let addresses;
+  try { addresses=await Promise.race([lookup(url.hostname,{family:4,all:true}),aborted]); }
+  finally { signal.removeEventListener('abort',abort); }
+  check(addresses.length>0&&addresses.every(a=>a.family===4&&publicIPv4(a.address)),'nonpublic DNS result');
+  signal.throwIfAborted();
+  const ip=addresses[0].address;
+  const headers={'accept':'application/json','accept-encoding':'identity','user-agent':'GlobalHolidayCalendar-Intelligence/0.1 (manual diagnostic acquisition)'};
+  if (safeHeader(previous?.etag)) headers['if-none-match']=previous.etag;
+  if (safeHeader(previous?.lastModified)) headers['if-modified-since']=previous.lastModified;
+  return new Promise((resolve,reject)=>{
+    const req=request(url,{method:'GET',headers,agent:false,family:4,signal,maxHeaderSize:16_384,
+      lookup:(_host,opts,cb)=>opts.all?cb(null,[{address:ip,family:4}]):cb(null,ip,4)},res=>{
+      const result={status:res.statusCode,etag:safeHeader(res.headers.etag),lastModified:safeHeader(res.headers['last-modified'])};
+      res.on('error',reject);
+      if (res.statusCode===304) { res.destroy(); resolve({...result,body:null}); return; }
+      if (res.statusCode!==200) { res.destroy(); reject(new Error('HTTP '+res.statusCode+' (redirects not followed)')); return; }
+      const media=String(res.headers['content-type']??'').split(';')[0].trim().toLowerCase();
+      if (media!=='application/json'||(res.headers['content-encoding']&&res.headers['content-encoding']!=='identity')||Number(res.headers['content-length'])>MAX_BYTES) {
+        res.destroy(); reject(new Error('unsupported or oversized response')); return;
+      }
+      const chunks=[];let size=0;
+      res.on('data',chunk=>{size+=chunk.length;if(size>MAX_BYTES){res.destroy();reject(new Error('response byte limit'));}else chunks.push(chunk);});
+      res.on('end',()=>{if(!res.complete)reject(new Error('incomplete response'));else resolve({...result,body:Buffer.concat(chunks)});});
+      res.on('aborted',()=>reject(new Error('incomplete response')));
+    });
+    req.on('error',reject);req.end();
+  });
+}
+
+async function atomicWrite(path,bytes) {
+  const tmp=path+'.'+randomUUID()+'.tmp';
+  try {await writeFile(tmp,bytes,{flag:'wx',mode:0o600});await rename(tmp,path);}
+  finally {await rm(tmp,{force:true});}
+}
+async function readMaybe(path) {try{return await readFile(path);}catch(e){if(e.code==='ENOENT')return null;throw e;}}
+async function archive(path,bytes) {
+  const old=await readMaybe(path);
+  if(old){check(old.equals(bytes),'content-addressed archive integrity failure');return;}
+  await atomicWrite(path,bytes);
+}
+function fingerprint(context) {
+  // Include the exact reviewed comparison, source, and parser configuration.
+  return sha256(jsonBytes({parserVersion:'1',profile:context.profile,scope:context.scope,source:context.source,expected:context.expected}));
+}
+async function previousAt(dir,context,kind) {
+  const data=await readMaybe(join(dir,'last.json'));
+  if(!data)return null;
+  const p=JSON.parse(data.toString('utf8'));
+  check(p.schema==='holiday-intelligence-capture-v1'&&p.profileId===context.profile.id&&p.sourceUrl===context.source.url&&p.inputKind===kind&&hashPattern.test(p.sha256)&&hashPattern.test(p.reportSha256),'invalid cached capture');
+  const body=await readFile(join(dir,'raw',p.sha256+'.bin'));
+  const report=await readFile(join(dir,'reports',p.reportSha256+'.json'));
+  check(body.length<=MAX_BYTES&&sha256(body)===p.sha256&&sha256(report)===p.reportSha256,'cached capture integrity failure');
+  return {...p,body};
+}
+
+// A successful parse is not verified or publishable data. A failed fetch or
+// parse may leave an immutable raw snapshot, but cannot replace last.json.
+export async function capture(context,cacheRoot,{kind,body,requestJson=downloadJson,now=()=>new Date().toISOString()}={}) {
+  check(idPattern.test(context.profile.id),'invalid profile ID');
+  check(kind==='live-http'||kind==='source-projection','invalid capture kind');
+  if(kind==='live-http'){liveUrl(context);check(body===undefined,'live bytes must come from request');}
+  else check(Buffer.isBuffer(body),'replay bytes required');
+  const dir=join(cacheRoot,kind,context.profile.id);
+  await mkdir(join(dir,'raw'),{recursive:true});await mkdir(join(dir,'reports'),{recursive:true});
+  const lock=join(dir,'lock');await mkdir(lock);
+  try {
+    const previous=await previousAt(dir,context,kind);
+    const configSha256=fingerprint(context);
+    let etag=null,lastModified=null,notModified=false;
+    if(kind==='live-http'){
+      const conditional=previous?.configSha256===configSha256?previous:null;
+      const response=await requestJson(context,conditional);
+      if(response.status===304){check(conditional&&(safeHeader(conditional.etag)||safeHeader(conditional.lastModified)),'unexpected 304 without conditional capture');body=conditional.body;notModified=true;}
+      else {check(response.status===200&&Buffer.isBuffer(response.body),'invalid download result');body=response.body;}
+      etag=safeHeader(response.etag)??(notModified?conditional.etag:null);
+      lastModified=safeHeader(response.lastModified)??(notModified?conditional.lastModified:null);
+    }
+    check(body.length>0&&body.length<=MAX_BYTES,'invalid snapshot byte size');
+    const hash=sha256(body);
+    await archive(join(dir,'raw',hash+'.bin'),body);
+    const text=new TextDecoder('utf-8',{fatal:true}).decode(body);
+    const report=reconcile(parseInput(text,context),context);
+    const output={...report,inputKind:kind,sourceUrl:context.source.url,snapshotSha256:hash,configSha256,parserVersion:'1'};
+    const reportBytes=jsonBytes(output),reportSha256=sha256(reportBytes);
+    await archive(join(dir,'reports',reportSha256+'.json'),reportBytes);
+    const checkedAt=now();
+    const changed=previous?previous.sha256!==hash:null;
+    const meta={schema:'holiday-intelligence-capture-v1',profileId:context.profile.id,sourceUrl:context.source.url,inputKind:kind,sha256:hash,reportSha256,configSha256,bytes:body.length,etag,lastModified,checkedAt,lastContentChangeAt:changed===false?previous.lastContentChangeAt:checkedAt,changed,notModified,verification:'diagnostic-only'};
+    await atomicWrite(join(dir,'last.json'),jsonBytes(meta));
+    return {meta,report:output};
+  }finally{await rm(lock,{recursive:true,force:true});}
+}
