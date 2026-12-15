@@ -13,10 +13,21 @@ permissions:
 
 jobs:
   live-pilot:
-    # Only the authorized first-party pilot branch, or a manual main run.
-    if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'h2.7/official-source-intelligence') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    # Explicit first-party pilot branch or manual dispatch on main.
+    if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'h2.7b2/multi-format-intelligence') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - profile: gb-2026-eng-bank
+            archive: raw
+          - profile: md-2026-employee-html
+            archive: metadata-only
+          - profile: de-2026-employee-html
+            archive: metadata-only
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,15 +35,26 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Single approved HTTPS acquisition and offline read-back
+      - name: Approved HTTPS acquisition and offline read-back
+        env:
+          PROFILE: ${{ matrix.profile }}
         run: |
-          node dataset/intelligence/run.mjs live gb-2026-eng-bank
-          TZ=Pacific/Niue node dataset/intelligence/run.mjs verify-live gb-2026-eng-bank
+          python3 --version
+          node dataset/intelligence/run.mjs live "$PROFILE"
+          TZ=Pacific/Niue node dataset/intelligence/run.mjs verify-live "$PROFILE"
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: matrix.archive == 'raw' && success()
         with:
-          name: holiday-intelligence-live-pilot
-          path: .cache/intelligence/live-http/
+          name: holiday-intelligence-live-pilot-${{ matrix.profile }}
+          path: .cache/intelligence/live-http/${{ matrix.profile }}/
           include-hidden-files: true
-          if-no-files-found: warn
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: matrix.archive == 'metadata-only' && success()
+        with:
+          name: holiday-intelligence-live-pilot-${{ matrix.profile }}
+          path: .cache/intelligence/live-http/${{ matrix.profile }}/verification.json
+          include-hidden-files: true
+          if-no-files-found: error
           retention-days: 14

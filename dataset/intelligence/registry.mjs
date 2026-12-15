@@ -61,7 +61,17 @@ export function validateCandidate(c){
 }
 
 export function validateParser(p,kind){
-  if(kind==="rendered-table-v1"){
+  if(kind==="html-table-v1"){
+    check(exact(p,["kind","nameColumn","dateColumn","weekdayColumn","markers","columns","header","pageTokens"])&&p.kind===kind&&
+      (p.header===null||Array.isArray(p.header)&&p.header.length===p.columns&&p.header.every(isText))&&
+      unique(p.pageTokens)&&p.pageTokens.length>=2&&p.pageTokens.length<=12&&p.pageTokens.every(isText),"invalid HTML parser configuration");
+    const {header,pageTokens,...table}=p;validateParser({...table,kind:"rendered-table-v1"},"rendered-table-v1");
+  }else if(kind==="csv-rows-v1"){
+    check(exact(p,["kind","header","nameColumn","dateColumn","notesColumn","scopeColumn","scopeValue"])&&p.kind===kind&&unique(p.header)&&p.header.length>=4&&p.header.length<=64&&p.header.every(isText)&&isText(p.scopeValue)&&
+      unique([p.nameColumn,p.dateColumn,p.notesColumn,p.scopeColumn])&&[p.nameColumn,p.dateColumn,p.notesColumn,p.scopeColumn].every(x=>Number.isInteger(x)&&x>=0&&x<p.header.length),"invalid CSV parser configuration");
+  }else if(kind==="ics-events-v1"){
+    check(exact(p,["kind","calendarNameField","calendarName"])&&p.kind===kind&&["X-WR-CALNAME","NAME"].includes(p.calendarNameField)&&isText(p.calendarName),"invalid ICS parser configuration");
+  }else if(kind==="rendered-table-v1"){
     check(exact(p,["kind","nameColumn","dateColumn","weekdayColumn","markers","columns"])&&p.kind===kind&&Number.isInteger(p.columns)&&p.columns>=2&&p.columns<=8&&
       unique([p.nameColumn,p.dateColumn,p.weekdayColumn])&&[p.nameColumn,p.dateColumn,p.weekdayColumn].every(x=>Number.isInteger(x)&&x>=0&&x<p.columns)&&record(p.markers)&&
       Object.entries(p.markers).every(([k,v])=>/^\*{1,3}$/.test(k)&&exact(v,["kind","note"])&&["full-day-conditional","part-day-local","unknown"].includes(v.kind)&&isText(v.note)),"invalid rendered-table parser configuration");
@@ -74,20 +84,43 @@ export function validateParser(p,kind){
   }
 }
 
+const liveKinds=Object.freeze({json:"json-rows-v1",html:"html-table-v1",csv:"csv-rows-v1",ics:"ics-events-v1"});
+export function liveFormat(profile){
+  return Object.hasOwn(liveKinds,profile.format)&&profile.mode==="live-"+profile.format?profile.format:null;
+}
+// Acquisition approval refers to the original legacy evidence; do not duplicate
+// the authority, document, URL or scope in a new competing registry.
+function approvedLegacy(profile,scope,source){
+  check(profile.acquisitionReview?.authorityEvidence===source.url,"legacy endpoint changed; review the exact URL again");
+  const c={id:source.id,url:source.url,authority:source.authority,document:source.document,format:profile.format,path:scope.path,basis:scope.basis,years:[scope.year],status:"approved-for-acquisition",discovery:"Existing evidence reference "+source.ref,limitations:profile.limitations,review:profile.acquisitionReview};
+  validateCandidate(c);return c;
+}
+
 export function validateRegistry(config,catalog){
   check(exact(config,["schema","candidates","profiles"])&&config.schema===schema&&Array.isArray(config.candidates)&&Array.isArray(config.profiles),"invalid intelligence registry schema");
   const refs=new Set(catalog.sources.map(s=>s.ref)), urls=new Set(catalog.sources.map(s=>s.url));
   for(const c of config.candidates){validateCandidate(c);const ref=sourceKey("candidate",c.id);check(!refs.has(ref)&&!urls.has(c.url),"duplicate candidate source "+c.id);refs.add(ref);urls.add(c.url)}
   const ids=new Set(),bindings=new Set();
   for(const p of config.profiles){
-    check(exact(p,["id","sourceRef","scopeRef","mode","format","parser","limitations"])&&isKey(p.id)&&!ids.has(p.id)&&refs.has(p.sourceRef)&&isText(p.limitations),"invalid or duplicate profile");
-    const binding=p.sourceRef+"|"+p.scopeRef;check(!bindings.has(binding),"duplicate profile binding");bindings.add(binding);ids.add(p.id);
+    check(exact(p,["id","sourceRef","scopeRef","mode","format","parser","limitations"],["acquisitionReview"])&&isKey(p.id)&&!ids.has(p.id)&&refs.has(p.sourceRef)&&isText(p.limitations),"invalid or duplicate profile");
+    const binding=p.sourceRef+"|"+p.scopeRef+"|"+p.format;check(!bindings.has(binding),"duplicate profile binding");bindings.add(binding);ids.add(p.id);
     const scope=catalog.scopes.find(s=>s.ref===p.scopeRef);check(scope&&scope.ref.startsWith("official-evidence:")&&scope.status==="reviewed","profile requires an existing exact reviewed comparison scope");
     const c=config.candidates.find(c=>sourceKey("candidate",c.id)===p.sourceRef);
     if(c)check(c.path===scope.path&&c.basis===scope.basis&&c.years.includes(scope.year),"candidate scope mismatch");
     else check(scope.sourceRefs.includes(p.sourceRef),"legacy source outside scope");
-    if(p.mode==="live-json"){check(c?.status==="approved-for-acquisition"&&c.format==="json"&&p.format==="json","live fetch not explicitly approved");validateParser(p.parser,"json-rows-v1")}
-    else{check(p.mode==="replay-only"&&["rendered-table","json-projection"].includes(p.format),"invalid replay mode");validateParser(p.parser,p.format==="rendered-table"?"rendered-table-v1":"json-rows-v1")}
+    const format=liveFormat(p);
+    if(format){
+      if(c)check(c.status==="approved-for-acquisition"&&c.format===format&&!Object.hasOwn(p,"acquisitionReview"),"live fetch not explicitly approved");
+      else{
+        const legacy=catalog.sources.find(s=>s.ref===p.sourceRef);
+        check(legacy&&legacy.retrievalStatus!=="locator-only"&&legacy.authorityStatus!=="third-party-or-hosted-reproduction","legacy source not eligible for acquisition");
+        approvedLegacy(p,scope,legacy);
+      }
+      validateParser(p.parser,liveKinds[format]);
+    }else{
+      check(p.mode==="replay-only"&&!Object.hasOwn(p,"acquisitionReview")&&["rendered-table","json-projection","html","csv","ics"].includes(p.format),"invalid replay mode");
+      validateParser(p.parser,p.format==="rendered-table"?"rendered-table-v1":p.format==="json-projection"?"json-rows-v1":liveKinds[p.format]);
+    }
   }
   return config;
 }
@@ -108,5 +141,5 @@ export function resolveProfile(config,catalog,registries,id){
   const scope=catalog.scopes.find(s=>s.ref===profile.scopeRef);
   const source=catalog.sources.find(s=>s.ref===profile.sourceRef)??config.candidates.find(s=>sourceKey("candidate",s.id)===profile.sourceRef);
   const expected=registries["official-evidence"].scopes.find(s=>sourceKey("official-evidence",s.id)===scope.ref);
-  check(expected&&source,"unresolved profile reference");return {profile,scope,source,expected};
+  check(expected&&source,"unresolved profile reference");return {profile,scope,source:liveFormat(profile)&&source.registry?approvedLegacy(profile,scope,source):source,expected};
 }

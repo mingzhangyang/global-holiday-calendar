@@ -1,3 +1,4 @@
+import { extractHtml, readCsv, readIcs } from "./formats.mjs";
 // H2.7B minimum: pure parsers and reciprocal diagnostic comparison.
 const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 const weekdays = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
@@ -18,15 +19,16 @@ function parseTable(text,context){
   const p=context.profile.parser;check(typeof text==="string"&&text.length<=2_000_000,"invalid table input");
   const lines=text.replace(/^\ufeff/u,"").replace(/\r\n/g,"\n").split("\n");if(lines.at(-1)==="")lines.pop();
   check(lines.length>0&&lines.length<=500,"empty or oversized table");
-  return lines.map((line,i)=>{
-    const cells=line.split("\t");check(cells.length===p.columns,"table column drift at row "+(i+1));
+  return lines.map((line,i)=>tableRow(line.split("\t"),context,"line:"+(i+1)));
+}
+function tableRow(cells,context,locator){
+    const p=context.profile.parser;check(cells.length===p.columns,"table column drift at "+locator);
     const raw=clean(cells[p.dateColumn]);const m=/^([A-Za-z]+) (\d{1,2})(\*{0,3})$/.exec(raw);
-    check(m&&months.includes(m[1]),"invalid table date at row "+(i+1));
+    check(m&&months.includes(m[1]),"invalid table date at "+locator);
     const date=context.scope.year+"-"+String(months.indexOf(m[1])+1).padStart(2,"0")+"-"+m[2].padStart(2,"0");
-    check(validDate(date)&&weekdays[new Date(date+"T00:00:00Z").getUTCDay()]===clean(cells[p.weekdayColumn]),"date/weekday mismatch at row "+(i+1));
+    check(validDate(date)&&weekdays[new Date(date+"T00:00:00Z").getUTCDay()]===clean(cells[p.weekdayColumn]),"date/weekday mismatch at "+locator);
     const marker=m[3];check(!marker||Object.hasOwn(p.markers,marker),"unreviewed table marker "+marker);
-    return makeRow(context,cells[p.nameColumn],date,"line:"+(i+1),marker?p.markers[marker].kind:"full-day-claim",marker?p.markers[marker].note:"");
-  });
+    return makeRow(context,cells[p.nameColumn],date,locator,marker?p.markers[marker].kind:"full-day-claim",marker?p.markers[marker].note:"");
 }
 
 function parseJson(text,context){
@@ -48,8 +50,13 @@ function parseJson(text,context){
 }
 
 export function parseInput(text,context){
-  check(context.profile.parser.kind==="rendered-table-v1"||context.profile.parser.kind==="json-rows-v1","unsupported parser");
-  return context.profile.parser.kind==="rendered-table-v1"?parseTable(text,context):parseJson(text,context);
+  const p=context.profile.parser;
+  if(p.kind==="rendered-table-v1")return parseTable(text,context);
+  if(p.kind==="json-rows-v1")return parseJson(text,context);
+  if(p.kind==="html-table-v1")return extractHtml(text,p).map(({cells,locator})=>tableRow(cells,context,locator));
+  const read=p.kind==="csv-rows-v1"?readCsv:p.kind==="ics-events-v1"?readIcs:null;
+  check(read,"unsupported parser");
+  return read(text,p,context.scope.year).map(r=>makeRow(context,r.name,r.date,r.locator,"full-day-claim",r.note));
 }
 
 export function reconcile(rows,context){

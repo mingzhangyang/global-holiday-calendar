@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
-import { buildCatalog, validateRegistry, resolveProfile, registerCandidate, discoverForScope } from './registry.mjs';
+import { buildCatalog, validateRegistry, resolveProfile, registerCandidate, discoverForScope, liveFormat } from './registry.mjs';
 import { capture, sha256 } from './collector.mjs';
 import { assertPartitionDrift, verifyLive } from './verification.mjs';
 
@@ -25,12 +25,12 @@ function registryChecks(){
   assert.ok(catalog.scopes.every(s=>s.sourceRefs.every(ref=>refs.has(ref))));
   assert.throws(()=>validateRegistry({...config,profiles:[...config.profiles,config.profiles[0]]},catalog));
   const pending=structuredClone(config);
-  pending.candidates[0].status='pending';delete pending.candidates[0].review;
+  const approved=pending.candidates.find(c=>c.id==='gb-bank-api');approved.status='pending';delete approved.review;
   assert.throws(()=>validateRegistry(pending,catalog));
   const wrong=structuredClone(config);
   wrong.profiles.find(p=>p.id==='md-2026-employee').scopeRef='official-evidence:us-2026-de-state-employee';
   assert.throws(()=>validateRegistry(wrong,catalog));
-  const {status,review,...lead}=config.candidates[0];
+  const {status,review,...lead}=config.candidates.find(c=>c.id==='gb-bank-api');
   assert.throws(()=>registerCandidate(config,catalog,{...lead,id:'duplicate-url'}));
   assert.throws(()=>registerCandidate(config,catalog,{...lead,id:'bad-address',url:'https://127.0.0.1/a'}));
   assert.throws(()=>registerCandidate(config,catalog,{...lead,status:'approved-for-acquisition'}));
@@ -45,7 +45,8 @@ async function replay(){
   const manifest=await json(join(root,'dataset','intelligence','fixtures','manifest.json'));
   assert.equal(manifest.schema,'holiday-intelligence-replay-v1');
   assert.equal(new Set(manifest.fixtures.map(f=>f.profile)).size,manifest.fixtures.length);
-  assert.equal(manifest.fixtures.length,config.profiles.length);
+  assert.ok(config.profiles.filter(p=>p.mode==='replay-only').every(p=>manifest.fixtures.some(f=>f.profile===p.id)));
+  assert.ok(manifest.fixtures.some(f=>f.profile==='gb-2026-eng-bank'));
   const expected={'md-2026-employee':[13,12,1,1,0,0],'de-2026-employee':[13,12,0,0,0,1],'gb-2026-eng-bank':[8,8,0,0,0,0]};
   const results=[];
   for(const f of manifest.fixtures){
@@ -71,7 +72,7 @@ const args=process.argv.slice(2);
 if(args.length===1&&args[0]==='catalog'){registryChecks();console.log(JSON.stringify(summary,null,2));}
 else if(args.length===1&&args[0]==='replay')await replay();
 else if(args.length===2&&args[0]==='live'){
-  const c=context(args[1]);assert.equal(c.profile.mode,'live-json');
+  const c=context(args[1]);assert.ok(liveFormat(c.profile),'live profile required');
   const result=await capture(c,cache,{kind:'live-http'});
   console.log(JSON.stringify(result.meta,null,2));
   console.log(JSON.stringify(await verifyLive(c,cache),null,2));

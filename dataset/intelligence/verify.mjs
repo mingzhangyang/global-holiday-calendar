@@ -10,7 +10,7 @@ import { assertPartitionDrift, verifyLive } from './verification.mjs';
 import { validateCandidate, validateParser } from './registry.mjs';
 
 const makeContext = () => ({
-  profile:{id:'test-eng',sourceRef:'candidate:example',mode:'live-json',parser:{kind:'json-rows-v1',rowsPath:['calendar','events'],nameField:'title',dateField:'date',notesField:'notes'}},
+  profile:{id:'test-eng',sourceRef:'candidate:example',mode:'live-json',format:'json',parser:{kind:'json-rows-v1',rowsPath:['calendar','events'],nameField:'title',dateField:'date',notesField:'notes'}},
   scope:{ref:'official-evidence:example-scope',path:'GB/ENG',country:'GB',year:2026,basis:'regional-bank'},
   source:{url:'https://example.com/calendar.json',status:'approved-for-acquisition',format:'json',review:{decision:'test only'}},
   expected:{id:'example-scope',path:'GB/ENG',year:2026,basis:'regional-bank',events:[{key:'new-year',name:"New Year's Day",date:'2026-01-01',aliases:["New Year's Day"],role:'nominal'}]}

@@ -22,8 +22,8 @@ jobs:
       - run: npm test
       - name: Offline holiday intelligence verification
         run: |
-          TZ=Pacific/Kiritimati node --test dataset/intelligence/verify.mjs
-          TZ=Pacific/Niue node --test dataset/intelligence/verify.mjs
+          TZ=Pacific/Kiritimati node --test dataset/intelligence/verify.mjs dataset/intelligence/verify-formats.mjs
+          TZ=Pacific/Niue node --test dataset/intelligence/verify.mjs dataset/intelligence/verify-formats.mjs
           node dataset/intelligence/run.mjs replay
       - run: npm run build
       - name: Verify identity evidence artifact
