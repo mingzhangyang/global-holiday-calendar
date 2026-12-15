@@ -40,7 +40,7 @@ test('read-only APIs reject write methods before any dataset work and keep prefl
 
 test('unknown API paths never fall through to static assets or SPA', async () => {
   const env = datasetEnv([US]);
-  for (const path of ['/api', '/api/no-such-route', '/api/holiday-info/cache-v2']) {
+  for (const path of ['/api', '/api/no-such-route', '/api/holiday-info/cache-v2', '/api/holiday-info/cache-v3']) {
     const response = await call(path, env);
     uncached(response, 404);
     assert.deepEqual(await response.json(), { error: 'API endpoint not found.' });

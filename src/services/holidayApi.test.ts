@@ -5,6 +5,7 @@ import {
   fetchHolidays,
   readCachedHolidayInfo,
   writeCachedHolidayInfo,
+  getHolidayInfoCacheCountry,
   clearCache,
   mergeAcrossCountries,
   getHolidaysForMonth,
@@ -37,7 +38,7 @@ describe('holidayApi - AI info caching', () => {
   });
 
   it('returns null for expired AI info cache entries', () => {
-    const cacheKey = `holiday-info-v2:${JSON.stringify(['Old Holiday', 'US', 'en', String(new Date().getUTCFullYear())])}`;
+    const cacheKey = `holiday-info-v3:${JSON.stringify(['Old Holiday', 'US', 'en', String(new Date().getUTCFullYear())])}`;
     globalThis.localStorage.setItem(cacheKey, 'Old cached info');
     globalThis.localStorage.setItem(
       `${cacheKey}-timestamp`,
@@ -47,18 +48,55 @@ describe('holidayApi - AI info caching', () => {
     expect(readCachedHolidayInfo('Old Holiday', 'US', 'en')).toBeNull();
   });
 
-  it('isolates country and year, and ignores legacy AI entries', () => {
+  it('isolates country and date, and ignores legacy AI entries', () => {
     globalThis.localStorage.setItem('holiday-info-Test Holiday-US-en', 'Old unvalidated background');
     globalThis.localStorage.setItem('holiday-info-Test Holiday-US-en-timestamp', String(Date.now()));
+    const v2 = `holiday-info-v2:${JSON.stringify(['Test Holiday', 'US', 'en', '2026'])}`;
+    globalThis.localStorage.setItem(v2, 'Year-keyed background');
+    globalThis.localStorage.setItem(`${v2}-timestamp`, String(Date.now()));
     expect(readCachedHolidayInfo('Test Holiday', 'US', 'en', '2026-01-01')).toBeNull();
-    writeCachedHolidayInfo('Test Holiday', 'US', 'en', 'US in 2026', '2026-01-01');
-    expect(readCachedHolidayInfo('Test Holiday', 'US', 'en', '2026-01-02')).toBe('US in 2026');
+    writeCachedHolidayInfo('Test Holiday', 'US', 'en', 'US on 1 January', '2026-01-01');
+    expect(readCachedHolidayInfo('Test Holiday', 'US', 'en', '2026-01-01')).toBe('US on 1 January');
+    expect(readCachedHolidayInfo('Test Holiday', 'US', 'en', '2026-01-02')).toBeNull();
     expect(readCachedHolidayInfo('Test Holiday', 'US', 'en', '2027-01-01')).toBeNull();
     expect(readCachedHolidayInfo('Test Holiday', 'GB', 'en', '2026-01-01')).toBeNull();
+    expect(globalThis.localStorage.getItem(v2)).toBeNull();
+  });
+
+  it('keeps one background per date when a name repeats in a year', () => {
+    writeCachedHolidayInfo('Repeated Day', 'US', 'en', 'March background', '2026-03-01');
+    writeCachedHolidayInfo('Repeated Day', 'US', 'en', 'September background', '2026-09-01');
+    expect(readCachedHolidayInfo('Repeated Day', 'US', 'en', '2026-03-01')).toBe('March background');
+    expect(readCachedHolidayInfo('Repeated Day', 'US', 'en', '2026-09-01')).toBe('September background');
+  });
+
+  it('gives a regional-only row its own cache identity in the country view', () => {
+    const national = { name: "Washington's Birthday", date: '2026-02-16', countryCode: 'US', global: true };
+    const georgia = {
+      name: "Washington's Birthday", date: '2026-12-24', countryCode: 'US', global: false,
+      jurisdictions: ['US/GA']
+    };
+    const several = { ...georgia, jurisdictions: ['US/GA', 'US', 'US/AL', 'US/GA'] };
+    const selected = { ...georgia, jurisdiction: 'US/GA' };
+
+    expect(getHolidayInfoCacheCountry(national)).toBe('US');
+    expect(getHolidayInfoCacheCountry(georgia)).toBe('US|US/GA');
+    expect(getHolidayInfoCacheCountry(several)).toBe('US|US/AL|US/GA');
+    expect(getHolidayInfoCacheCountry(selected)).toBe('US');
+
+    // Preseed the national background, then open the Georgia row as the modal
+    // does: its auto-load read and its write go through the same identity.
+    writeCachedHolidayInfo(national.name, getHolidayInfoCacheCountry(national), 'en', 'National background', national.date);
+    expect(readCachedHolidayInfo(georgia.name, getHolidayInfoCacheCountry(georgia), 'en', georgia.date)).toBeNull();
+    writeCachedHolidayInfo(georgia.name, getHolidayInfoCacheCountry(georgia), 'en', 'Georgia background', georgia.date);
+
+    // Reopen both rows.
+    expect(readCachedHolidayInfo(georgia.name, getHolidayInfoCacheCountry(georgia), 'en', georgia.date)).toBe('Georgia background');
+    expect(readCachedHolidayInfo(national.name, getHolidayInfoCacheCountry(national), 'en', national.date)).toBe('National background');
   });
 
   it('rejects missing and invalid timestamps and oversized backgrounds', () => {
-    const key = `holiday-info-v2:${JSON.stringify(['Test Holiday', 'US', 'en', '2026'])}`;
+    const key = `holiday-info-v3:${JSON.stringify(['Test Holiday', 'US', 'en', '2026-01-01'])}`;
     globalThis.localStorage.setItem(key, 'cached');
     expect(readCachedHolidayInfo('Test Holiday', 'US', 'en', '2026-01-01')).toBeNull();
     globalThis.localStorage.setItem(`${key}-timestamp`, 'NaN');

@@ -18,6 +18,7 @@ const MAX_PROVIDER_BYTES = 128 * 1024;
 const MAX_OUTPUT_TOKENS = 4096;
 const MAX_BACKGROUND_LENGTH = 24000;
 const PROVIDER_TIMEOUT_MS = 12000;
+const MAX_PROMPT_REGIONS = 60;
 
 class BodyTooLarge extends Error {}
 class ProviderFailure extends Error {
@@ -214,9 +215,11 @@ function buildPrompt(holiday, country, language, year, { date = '', regions = []
   const languageInstruction = LANGUAGE_INSTRUCTIONS[language] || LANGUAGE_INSTRUCTIONS['en'];
   // Dataset values only (ISO date and subdivision paths), never request text.
   const observed = date ? ` The dataset lists it on ${date}.` : '';
-  const regional = regions.length
-    ? ` It is a regional entry observed only in these subdivisions of ${country}: ${regions.join(', ')}. Explain it for those subdivisions, including why it falls on this date there if that differs from the national date.`
-    : '';
+  const listed = regions.slice(0, MAX_PROMPT_REGIONS);
+  const regional = !regions.length ? ''
+    : listed.length === regions.length
+      ? ` It is a regional entry observed only in these subdivisions of ${country}: ${listed.join(', ')}. Explain it for those subdivisions, including why it falls on this date there if that differs from the national date.`
+      : ` It is a regional entry observed in ${regions.length} subdivisions of ${country}, not nationwide; they include ${listed.join(', ')} (partial list). Explain it for those subdivisions, including why it falls on this date there if that differs from the national date.`;
   return `
     ${languageInstruction}
 
@@ -334,8 +337,10 @@ async function resolveKnownHoliday({ holiday, country, countryCode, date, env })
   }
   const match = data.holidays.find(entry => matchesHolidayName(entry, holiday) && (!date || entry.date === date));
   if (!match) return { error: 'Unknown holiday.', status: 404 };
+  // The complete canonical set: it is part of the cache identity, and the
+  // prompt marks any bounded subset as partial.
   const regions = match.global === false && Array.isArray(match.jurisdictions)
-    ? match.jurisdictions.filter(path => typeof path === 'string' && /^[A-Z]{2}(?:\/[A-Z0-9_-]+){1,2}$/.test(path)).slice(0, 12)
+    ? [...new Set(match.jurisdictions.filter(path => typeof path === 'string' && /^[A-Z]{2}(?:\/[A-Z0-9_-]+){1,2}$/.test(path)))].sort()
     : [];
   return { holidayName: match.name, countryName: getCountryName(code), code, year, date: match.date, regions };
 }
@@ -343,13 +348,15 @@ async function resolveKnownHoliday({ holiday, country, countryCode, date, env })
 // Versioned, canonical key: the resolved country code, year and dataset name
 // are the same values used for generation; aliases cannot create new entries.
 function buildInfoCacheKey(requestUrl, known, language) {
-  const cacheUrl = new URL('/api/holiday-info/cache-v2', requestUrl);
+  // v3: the prompt now depends on the matched date and regions. Two rows may
+  // share a name in one year (US Washington's Birthday in February and
+  // Georgia's on 24 December), so both are part of the identity.
+  const cacheUrl = new URL('/api/holiday-info/cache-v3', requestUrl);
   cacheUrl.searchParams.set('holiday', known.holidayName);
   cacheUrl.searchParams.set('country', known.code);
   cacheUrl.searchParams.set('year', String(known.year));
+  cacheUrl.searchParams.set('date', known.date);
   cacheUrl.searchParams.set('lang', language);
-  // A regional entry can share its name with a national one on another date
-  // (US Washington's Birthday in February and Georgia's on 24 December).
   if (known.regions?.length) cacheUrl.searchParams.set('regions', known.regions.join(','));
   return new Request(cacheUrl.toString(), { method: 'GET' });
 }

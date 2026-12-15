@@ -297,7 +297,7 @@ describe('H3 AI security regression', () => {
     const response = await handleHolidayInfo(makeRequest(), envWith({ GEMINI_API_KEY: 'test-key', ZHIPU_API_KEY: 'id.secret' }));
     expect(response.status).toBe(429);
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(cache.put.mock.calls.filter(([request]) => request.url.includes('cache-v2'))).toHaveLength(0);
+    expect(cache.put.mock.calls.filter(([request]) => request.url.includes('cache-v3'))).toHaveLength(0);
   });
 
   it('rejects oversized model responses and never exposes provider errors in logs', async () => {
@@ -313,7 +313,7 @@ describe('H3 AI security regression', () => {
     expect((await handleHolidayInfo(makeRequest(), env)).status).toBe(502);
     fetchMock.mockImplementation(async () => new Response('x'.repeat(132000)));
     expect((await handleHolidayInfo(makeRequest(), env)).status).toBe(502);
-    expect(cache.put.mock.calls.filter(([request]) => request.url.includes('cache-v2'))).toHaveLength(0);
+    expect(cache.put.mock.calls.filter(([request]) => request.url.includes('cache-v3'))).toHaveLength(0);
   });
 
   it('does not bypass provider safety blocking with the fallback', async () => {
@@ -339,6 +339,6 @@ describe('H3 AI security regression', () => {
     const response = await pending;
     expect(response.status).toBe(502);
     expect(fetchMock.mock.calls[0][1].signal.aborted).toBe(true);
-    expect(cache.put.mock.calls.filter(([request]) => request.url.includes('cache-v2'))).toHaveLength(0);
+    expect(cache.put.mock.calls.filter(([request]) => request.url.includes('cache-v3'))).toHaveLength(0);
   });
 });

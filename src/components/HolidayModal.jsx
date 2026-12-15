@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, lazy, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Calendar, MapPin, Clock, Book, Info, ChevronDown, Loader2, AlertCircle, Share2, Download, ExternalLink, Check } from 'lucide-react';
-import { fetchHolidayInfo, readCachedHolidayInfo, writeCachedHolidayInfo } from '../services/holidayApi';
+import { fetchHolidayInfo, getHolidayInfoCacheCountry, readCachedHolidayInfo, writeCachedHolidayInfo } from '../services/holidayApi';
 import { useI18n, useTranslation } from '../hooks/useI18n';
 import { getLocaleFromLanguage } from '../services/i18nService';
 import { generateGoogleCalendarUrl, downloadIcsFile, shareHoliday, buildHolidayShareUrl } from '../utils/calendarExport';
@@ -47,7 +47,7 @@ const HolidayModal = ({ date, holidays, onClose }) => {
   useEffect(() => {
     holidays.forEach(holiday => {
       if ((holiday.jurisdiction && holiday.verification === 'rule-predicted') || holiday.officialEvidence) return;
-      const cached = readCachedHolidayInfo(holiday.name, holiday.countryCode || holiday.country, language, holiday.date);
+      const cached = readCachedHolidayInfo(holiday.name, getHolidayInfoCacheCountry(holiday), language, holiday.date);
       if (cached) {
         setDetailedInfo(previous => ({ ...previous, [detailKey(holiday, language)]: cached }));
       }
@@ -71,11 +71,7 @@ const HolidayModal = ({ date, holidays, onClose }) => {
     if (loadingInfo[index] || (holiday.jurisdiction && holiday.verification === 'rule-predicted') || holiday.officialEvidence) return;
 
     const isRefresh = Boolean(detailedInfo[index]);
-    // A regional-only row (Georgia's 24 December Washington's Birthday) must not
-    // reuse the cached background of the national day with the same name.
-    const regionalPaths = holiday.global === false && !holiday.jurisdiction
-      ? (holiday.jurisdictions ?? []).filter(path => path.includes('/')) : [];
-    const countryKey = [holiday.countryCode || holiday.country, ...[...regionalPaths].sort()].join('|');
+    const countryKey = getHolidayInfoCacheCountry(holiday);
 
     if (!isRefresh) {
       const cached = readCachedHolidayInfo(holiday.name, countryKey, language, holiday.date);
