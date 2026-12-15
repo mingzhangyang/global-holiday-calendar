@@ -3,6 +3,7 @@
 import { validateCandidate } from './registry.mjs';
 import { downloadJson, sha256, MAX_BYTES } from './collector.mjs';
 import { inspectXlsx } from './documents.mjs';
+import { boundedResponseFailure } from './response-diagnostics.mjs';
 const robotsFailureReasons=new Set(['path-denied','unsupported-policy','rate-restricted','invalid-encoding','policy-too-large','policy-unavailable']);
 export async function probeWorkbookCandidate(source,{acquire=downloadJson,inspect=inspectXlsx,now=()=>new Date().toISOString()}={}){
   validateCandidate(source);
@@ -18,6 +19,8 @@ export async function probeWorkbookCandidate(source,{acquire=downloadJson,inspec
       const p=error.robotsPolicy;
       const reason=error.robotsTransportFailed===true&&p?.reason==='policy-unavailable'?'transport-or-response-failed':robotsFailureReasons.has(p?.reason)?p.reason:'policy-unavailable';
       result.robotsPolicy={status:result.httpStatus,sha256:typeof p?.sha256==='string'&&/^[a-f0-9]{64}$/.test(p.sha256)?p.sha256:null,decision:p?.decision==='denied'?'denied':'unverifiable',reason};
+      const responseFailure=boundedResponseFailure(error.responseFailure);
+      if(error.robotsTransportFailed===true&&responseFailure)result.robotsPolicy.responseFailure=responseFailure;
     }
     return result;
   }

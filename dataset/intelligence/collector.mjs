@@ -10,6 +10,7 @@ import { retryTransient, detectDrift } from './acquisition-policy.mjs';
 import { liveFormat } from './registry.mjs';
 import { robotsDecision } from './robots.mjs';
 import { makeFailureReceipt } from './failure-receipt.mjs';
+import { responseHeaderFailure } from './response-diagnostics.mjs';
 
 export const MAX_BYTES = 2_000_000;
 export const PARSER_VERSION = '6';
@@ -69,19 +70,19 @@ async function download(url,mediaType,previous=null,{robots=false}={}){
     const req=request(url,{method:'GET',headers,agent:false,family:4,signal,maxHeaderSize:16_384,
       lookup:(_host,opts,cb)=>opts.all?cb(null,[{address:ip,family:4}]):cb(null,ip,4)},res=>{
       const result={status:res.statusCode,etag:safeHeader(res.headers.etag),lastModified:safeHeader(res.headers['last-modified'])};
-      const responseError=message=>Object.assign(new Error(message),robots?{httpStatus:res.statusCode}:{});
-      res.on('error',reject);
+      const responseError=(message,responseFailure)=>Object.assign(new Error(message),robots?{httpStatus:res.statusCode,responseFailure}:{});
+      res.on('error',error=>reject(robots?responseError('response stream error','response-stream-error'):error));
       if(robots&&[404,410].includes(res.statusCode)){res.destroy();resolve({...result,body:null});return;}
       if (res.statusCode===304&&!robots) { res.destroy(); resolve({...result,body:null}); return; }
       if (res.statusCode!==200) { res.destroy(); reject(httpResponseError(res.statusCode,res.headers)); return; }
-      const media=String(res.headers['content-type']??'').split(';')[0].trim().toLowerCase();
-      if (media!==mediaType||(res.headers['content-encoding']&&res.headers['content-encoding']!=='identity')||Number(res.headers['content-length'])>MAX_BYTES) {
-        res.destroy(); reject(responseError('unsupported or oversized response')); return;
+      const headerFailure=responseHeaderFailure(res.headers,mediaType,MAX_BYTES);
+      if (headerFailure) {
+        res.destroy(); reject(responseError('unsupported or oversized response',headerFailure)); return;
       }
       const chunks=[];let size=0;
-      res.on('data',chunk=>{size+=chunk.length;if(size>MAX_BYTES){res.destroy();reject(responseError('response byte limit'));}else chunks.push(chunk);});
-      res.on('end',()=>{if(!res.complete)reject(responseError('incomplete response'));else resolve({...result,body:Buffer.concat(chunks)});});
-      res.on('aborted',()=>reject(responseError('incomplete response')));
+      res.on('data',chunk=>{size+=chunk.length;if(size>MAX_BYTES){res.destroy();reject(responseError('response byte limit','response-stream-size'));}else chunks.push(chunk);});
+      res.on('end',()=>{if(!res.complete)reject(responseError('incomplete response','response-incomplete'));else resolve({...result,body:Buffer.concat(chunks)});});
+      res.on('aborted',()=>reject(responseError('incomplete response','response-incomplete')));
     });
     req.on('error',reject);req.end();
   });

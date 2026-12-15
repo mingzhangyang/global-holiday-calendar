@@ -193,6 +193,10 @@ test('XLSX probe retains only bounded robots failure reasons and never fetches a
   const rejected=await run(async()=>{throw Object.assign(Error('private transport detail'),{httpStatus:200});});
   assert.deepEqual(rejected.robotsPolicy,{status:200,sha256:null,decision:'unverifiable',reason:'transport-or-response-failed'});
   assert.ok(!JSON.stringify(rejected).includes('private transport detail'));
+  const diagnosed=await run(async()=>{throw Object.assign(Error('private transport detail'),{httpStatus:200,responseFailure:'response-media-html'});});
+  assert.deepEqual(diagnosed.robotsPolicy,{...rejected.robotsPolicy,responseFailure:'response-media-html'});
+  const untrusted=await run(async()=>{throw Object.assign(Error('private'),{httpStatus:200,responseFailure:'private remote text'});});
+  assert.deepEqual(untrusted.robotsPolicy,rejected.robotsPolicy);
   const unknown=await probeWorkbookCandidate(c,{acquire:async()=>{throw Object.assign(Error('private'),{acquisitionStage:'robots',robotsPolicy:{decision:'unverifiable',reason:'private remote text',sha256:'invalid'}});}});
   assert.deepEqual(unknown.robotsPolicy,{status:null,sha256:null,decision:'unverifiable',reason:'policy-unavailable'});
   assert.ok(!JSON.stringify(unknown).includes('private remote text'));
