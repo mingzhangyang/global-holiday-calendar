@@ -76,10 +76,14 @@ export function validateParser(p,kind){
     const {header,pageTokens,footnotes,...table}=p;validateParser({...table,kind:"rendered-table-v1"},"rendered-table-v1");
     check(exact(footnotes,Object.keys(p.markers))&&Object.values(footnotes).every(isText)&&unique(Object.values(footnotes)),"invalid HTML marker footnote configuration");
   }else if(kind==="csv-rows-v1"){
-    check(exact(p,["kind","header","nameColumn","dateColumn","notesColumn","scopeColumn","scopeValue"])&&p.kind===kind&&unique(p.header)&&p.header.length>=4&&p.header.length<=64&&p.header.every(isText)&&isText(p.scopeValue)&&
+    if(p.scopeMode==="reviewed-endpoint"){
+      check(exact(p,["kind","scopeMode","endpoint","scopeValue","header","nameColumn","dateColumn","encoding","dateEncoding"])&&p.kind===kind&&validUrl(p.endpoint)&&validPath(p.scopeValue)&&unique(p.header)&&p.header.length===2&&p.header.every(isText)&&unique([p.nameColumn,p.dateColumn])&&[p.nameColumn,p.dateColumn].every(x=>x===0||x===1)&&["utf-8","shift_jis"].includes(p.encoding)&&["iso-date","yyyy/M/d"].includes(p.dateEncoding),"invalid endpoint-scoped CSV parser configuration");
+    }else check(exact(p,["kind","header","nameColumn","dateColumn","notesColumn","scopeColumn","scopeValue"])&&p.kind===kind&&unique(p.header)&&p.header.length>=4&&p.header.length<=64&&p.header.every(isText)&&isText(p.scopeValue)&&
       unique([p.nameColumn,p.dateColumn,p.notesColumn,p.scopeColumn])&&[p.nameColumn,p.dateColumn,p.notesColumn,p.scopeColumn].every(x=>Number.isInteger(x)&&x>=0&&x<p.header.length),"invalid CSV parser configuration");
   }else if(kind==="ics-events-v1"){
-    check(exact(p,["kind","calendarNameField","calendarName"])&&p.kind===kind&&["X-WR-CALNAME","NAME"].includes(p.calendarNameField)&&isText(p.calendarName),"invalid ICS parser configuration");
+    if(p.identityMode==="uid-namespace"){
+      check(exact(p,["kind","identityMode","endpoint","prodId","uidPrefix","uidSuffix"])&&p.kind===kind&&validUrl(p.endpoint)&&isText(p.prodId)&&typeof p.uidPrefix==="string"&&/^[a-zA-Z0-9_-]{8,128}-$/.test(p.uidPrefix)&&typeof p.uidSuffix==="string"&&/^@[a-z0-9.-]+\.[a-z]{2,}$/i.test(p.uidSuffix),"invalid namespace ICS parser configuration");
+    }else check(exact(p,["kind","calendarNameField","calendarName"])&&p.kind===kind&&["X-WR-CALNAME","NAME"].includes(p.calendarNameField)&&isText(p.calendarName),"invalid ICS parser configuration");
   }else if(kind==="rendered-table-v1"){
     check(exact(p,["kind","nameColumn","dateColumn","weekdayColumn","markers","columns"])&&p.kind===kind&&Number.isInteger(p.columns)&&p.columns>=2&&p.columns<=8&&
       unique([p.nameColumn,p.dateColumn,p.weekdayColumn])&&[p.nameColumn,p.dateColumn,p.weekdayColumn].every(x=>Number.isInteger(x)&&x>=0&&x<p.columns)&&record(p.markers)&&
@@ -117,6 +121,11 @@ export function validateRegistry(config,catalog){
     const c=config.candidates.find(c=>sourceKey("candidate",c.id)===p.sourceRef);
     if(c)check(c.path===scope.path&&c.basis===scope.basis&&c.years.includes(scope.year),"candidate scope mismatch");
     else check(scope.sourceRefs.includes(p.sourceRef),"legacy source outside scope");
+    if(p.parser?.scopeMode==="reviewed-endpoint"||p.parser?.identityMode==="uid-namespace"){
+      const boundSource=c??catalog.sources.find(s=>s.ref===p.sourceRef);
+      check(boundSource&&p.parser.endpoint===boundSource.url,"parser endpoint does not match source");
+      if(p.parser.scopeMode==="reviewed-endpoint")check(p.parser.scopeValue===scope.path,"CSV reviewed scope mismatch");
+    }
     const format=liveFormat(p);
     if(format){
       if(c)check(c.status==="approved-for-acquisition"&&c.format===format&&!Object.hasOwn(p,"acquisitionReview"),"live fetch not explicitly approved");

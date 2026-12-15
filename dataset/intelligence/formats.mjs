@@ -11,7 +11,7 @@ const selectYear=(rows,year)=>{const chosen=rows.filter(x=>Number(x.date.slice(0
 const headerEq=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
 
 // RFC 4180 subset: exact header, comma, doubled quotes, CRLF/LF, quoted newlines.
-// Never evaluate formulas; scope column is mandatory and checked on every row.
+// Never evaluate formulas. Scope comes from every row or an explicitly reviewed whole-file endpoint.
 export function readCsv(text,p,year){
   bounded(text);text=text.replace(/^\ufeff/,'');
   const rows=[];let row=[],field='',state='start',line=1,startLine=1;
@@ -34,15 +34,21 @@ export function readCsv(text,p,year){
   check(rows.length>=2&&headerEq(rows[0].cells,p.header),'CSV header drift');
   return selectYear(rows.slice(1).map(({cells,line:at})=>{
     check(cells.length===p.header.length,'CSV column drift at '+at);
-    check(cells[p.scopeColumn]===p.scopeValue,'CSV scope drift at '+at);
-    const date=cells[p.dateColumn],name=safe(cells[p.nameColumn]),note=safe(cells[p.notesColumn]);
+    const endpointScoped=p.scopeMode==='reviewed-endpoint';
+    if(!endpointScoped)check(cells[p.scopeColumn]===p.scopeValue,'CSV scope drift at '+at);
+    let date=cells[p.dateColumn];
+    if(endpointScoped&&p.dateEncoding==='yyyy/M/d'){
+      const m=/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/.exec(date);
+      check(m,'invalid CSV civil date at '+at);date=m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');
+    }
+    const name=safe(cells[p.nameColumn]),note=endpointScoped?'':safe(cells[p.notesColumn]);
     check(civil(date)&&name&&!/^[=+@-]/.test(name)&&!/^[=+@-]/.test(note),'invalid CSV event at '+at);
     return {date,name,note,locator:'csv:line:'+at};
   }),year);
 }
 
 // Deliberately narrow RFC 5545 support. Only single-day all-day VEVENTs,
-// explicit calendar name, unique source UID and no recurrence or overrides.
+// explicit calendar name or reviewed endpoint UID namespace, unique source UID and no recurrence or overrides.
 function icsText(value){
   let out='';
   for(let i=0;i<value.length;i++){
@@ -78,6 +84,10 @@ export function readIcs(text,p,year){
       for(const k of ['UID','DTSTART','SUMMARY'])check(f.has(k),'missing ICS '+k);
       const uid=f.get('UID'),date=icsDate(f.get('DTSTART')),name=icsText(f.get('SUMMARY'));
       check(uid.length>0&&uid.length<=1000&&!/[\x00-\x20\x7f<>]/u.test(uid)&&!uids.has(uid)&&name,'duplicate or invalid ICS UID/name');uids.add(uid);
+      if(p.identityMode==='uid-namespace'){
+        check(uid.startsWith(p.uidPrefix+date+'-')&&uid.endsWith(p.uidSuffix)&&uid.length>p.uidPrefix.length+date.length+1+p.uidSuffix.length,'ICS event namespace/date drift');
+        check(f.has('DTEND')&&f.get('SEQUENCE')==='0'&&/^\d{8}T\d{6}Z$/.test(f.get('DTSTAMP')??''),'ICS reviewed event structure drift');
+      }
       const next=new Date(Date.parse(date+'T00:00:00Z')+86400000).toISOString().slice(0,10);
       if(f.has('DTEND'))check(icsDate(f.get('DTEND'))===next,'ICS multi-day or invalid end date');
       check(!f.has('STATUS')||f.get('STATUS')==='CONFIRMED','unsupported ICS event status');
@@ -94,7 +104,9 @@ export function readIcs(text,p,year){
   }
   check(!event&&cal.get('VERSION')==='2.0'&&cal.has('PRODID')&&(!cal.has('METHOD')||cal.get('METHOD')==='PUBLISH'),'invalid ICS metadata');
   check(!cal.has('CALSCALE')||cal.get('CALSCALE')==='GREGORIAN','unsupported ICS calendar scale');
-  check(cal.has(p.calendarNameField)&&icsText(cal.get(p.calendarNameField))===p.calendarName,'ICS calendar identity drift');
+  if(p.identityMode==='uid-namespace'){
+    check(cal.get('PRODID')===p.prodId&&cal.get('METHOD')==='PUBLISH'&&cal.get('CALSCALE')==='GREGORIAN'&&!cal.has('X-WR-CALNAME')&&!cal.has('NAME'),'ICS calendar namespace metadata drift');
+  }else check(cal.has(p.calendarNameField)&&icsText(cal.get(p.calendarNameField))===p.calendarName,'ICS calendar identity drift');
   return selectYear(events,year);
 }
 

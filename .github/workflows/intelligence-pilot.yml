@@ -14,7 +14,7 @@ permissions:
 jobs:
   live-pilot:
     # Explicit first-party pilot branch or manual dispatch on main.
-    if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'h2.7b3/document-evidence') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'h2.7b3.1/source-acceptance') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     strategy:
@@ -29,6 +29,10 @@ jobs:
           - profile: de-2026-employee-html
             archive: metadata-only
           - profile: al-2026-bank-pdf
+            archive: metadata-only
+          - profile: gb-2026-eng-bank-ics
+            archive: raw
+          - profile: jp-2026-national-csv
             archive: metadata-only
     steps:
       - uses: actions/checkout@v4
@@ -111,6 +115,14 @@ jobs:
           path: |
             .cache/intelligence/live-http/${{ matrix.profile }}/raw/*.bin
             ${{ runner.temp }}/pilot-retention.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: failure() && steps.retention.outcome == 'success' && steps.acquisition.outcome == 'failure' && hashFiles(format('.cache/intelligence/live-http/{0}/failures/*.json', matrix.profile)) != ''
+        with:
+          name: holiday-intelligence-failure-receipts-${{ matrix.profile }}
+          path: .cache/intelligence/live-http/${{ matrix.profile }}/failures/*.json
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 14

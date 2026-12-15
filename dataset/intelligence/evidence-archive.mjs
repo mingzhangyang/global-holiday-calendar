@@ -8,6 +8,7 @@ import { fingerprint, sha256, PARSER_VERSION, MAX_BYTES } from './collector.mjs'
 import { parseBody, reconcile } from './pipeline.mjs';
 import { verifyLive } from './verification.mjs';
 import { validateCandidate, validateParser, liveFormat } from './registry.mjs';
+import { validateFailureReceipt } from './failure-receipt.mjs';
 
 const hashPattern=/^[a-f0-9]{64}$/;
 const idPattern=/^[a-z0-9][a-z0-9-]{0,100}$/;
@@ -142,4 +143,24 @@ export async function verifyArchive(c,root,id,{replay=false}={}){
     assert.equal(sha256(jsonBytes(rebuilt)),refs.report);
   }
   return {receiptId:id,metadataIntegrity:true,rawIntegrity:true,replayed:replay,retention:'raw-permitted'};
+}
+
+// Failure receipts never share the successful evidence namespace and never
+// copy raw bytes, even if the source's successful retention permits them.
+export async function archiveFailure(c,cacheRoot,root,id){
+  checkContext(c);hash(id);
+  const bytes=await readChecked(join(cacheRoot,'live-http',c.profile.id,'failures',id+'.json'),64_000,id);
+  const receipt=validateFailureReceipt(JSON.parse(bytes.toString('utf8')),c);
+  check(receipt.configSha256===fingerprint(c),'failure receipt configuration changed');
+  await layout(root,true);
+  const directory=join(root,'failure-receipts');await privateDir(directory,true);
+  assert.equal(await put(directory,bytes,'.json'),id);
+  return {receiptId:id,metadataIntegrity:true,rawStored:false,disposition:'unverified-failure',receipt};
+}
+export async function verifyFailure(c,root,id){
+  checkContext(c);await layout(root,false);
+  const directory=join(root,'failure-receipts');await privateDir(directory,false);
+  const bytes=await readChecked(join(directory,hash(id)+'.json'),64_000,id);
+  const receipt=validateFailureReceipt(JSON.parse(bytes.toString('utf8')),c);
+  return {receiptId:id,metadataIntegrity:true,rawIntegrity:false,replayed:false,disposition:'unverified-failure',receipt};
 }

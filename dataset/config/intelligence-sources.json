@@ -40,9 +40,50 @@
       "years": [
         2026
       ],
-      "status": "pending",
-      "discovery": "Linked directly from https://www.gov.uk/bank-holidays; current raw iCalendar identity and schema not yet verified.",
-      "limitations": "No live acquisition profile until explicit review of current payload and calendar identity; offline adapter tests use synthetic fixtures, not official ICS."
+      "status": "approved-for-acquisition",
+      "discovery": "Official GOV.UK bank holiday page links exact ICS; official alphagov/frontend CalendarController and IcsRenderer source define calendar-path-derived UID namespace and PRODID. Current body still requires live acceptance.",
+      "limitations": "England and Wales feed, compare GB/ENG 2026 only. No inference of substitute/nominal role from ICS (notes absent); same-publisher JSON is a format control, not independent legal proof.",
+      "review": {
+        "checkedOn": "2026-12-15",
+        "authorityEvidence": "https://www.gov.uk/bank-holidays",
+        "accessEvidence": "https://www.gov.uk/help/reuse-govuk-content",
+        "license": "Open Government Licence v3.0; retain attribution and check exceptions",
+        "attribution": "Contains public sector information licensed under the Open Government Licence v3.0 (GOV.UK Bank Holidays ICS).",
+        "robotsEvidence": "https://www.gov.uk/robots.txt",
+        "decision": "Reviewed official link and published generator contract; one diagnostic request, require same-origin robots approval and exact MIME/schema/namespace. No publication approval.",
+        "retention": {
+          "mode": "raw-permitted",
+          "reason": "Reviewed GOV.UK reuse policy under OGL; calendar data from official published download."
+        }
+      }
+    },
+    {
+      "id": "jp-cao-national-holidays-csv",
+      "url": "https://www8.cao.go.jp/chosei/shukujitsu/syukujitsu.csv",
+      "authority": "Japan Cabinet Office",
+      "document": "National holidays and holidays CSV, 1955–2027 (as linked on official Cabinet Office page)",
+      "format": "csv",
+      "path": "JP",
+      "basis": "national-statutory",
+      "years": [
+        2026
+      ],
+      "status": "approved-for-acquisition",
+      "discovery": "Exact CSV linked by existing reviewed jp-cao official evidence page. The national whole-file scope is explicit; reported Shift_JIS/date/header contract awaits direct HTTP acceptance.",
+      "limitations": "Only 2026 is compared; historical rows validate structure but are not promoted. Japanese names retained; generic 休日 does not identify Article 3 subtype. No translated aliases inferred. Original body redistribution not authorized in this increment.",
+      "review": {
+        "checkedOn": "2026-12-15",
+        "authorityEvidence": "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html",
+        "accessEvidence": "https://www.cao.go.jp/notice/rule.html",
+        "license": "Cabinet Office public data terms generally apply; metadata-only pending file-specific retention review.",
+        "attribution": "Japan Cabinet Office, 国民の祝日について (national holidays CSV)",
+        "robotsEvidence": "https://www8.cao.go.jp/robots.txt",
+        "decision": "Reviewed national-scope link, single diagnostic acquisition conditional on fresh same-origin robots policy and exact CSV media type. No publication approval.",
+        "retention": {
+          "mode": "metadata-only",
+          "reason": "Conservative file-specific retention decision; original bytes are temporary runner evidence only."
+        }
+      }
     }
   ],
   "profiles": [
@@ -258,6 +299,44 @@
           "reason": "No durable raw retention or redistribution approval established."
         }
       }
+    },
+    {
+      "id": "gb-2026-eng-bank-ics",
+      "sourceRef": "candidate:gb-bank-ics",
+      "scopeRef": "official-evidence:gb-2026-regional-bank-eng",
+      "mode": "live-ics",
+      "format": "ics",
+      "parser": {
+        "kind": "ics-events-v1",
+        "identityMode": "uid-namespace",
+        "endpoint": "https://www.gov.uk/bank-holidays/england-and-wales.ics",
+        "prodId": "-//uk.gov/GOVUK calendars//EN",
+        "uidPrefix": "ca6af7456b0088abad9a69f9f620f5ac-",
+        "uidSuffix": "@gov.uk"
+      },
+      "limitations": "England and Wales feed, compare GB/ENG 2026 only. No inference of substitute/nominal role from ICS (notes absent); same-publisher JSON is a format control, not independent legal proof."
+    },
+    {
+      "id": "jp-2026-national-csv",
+      "sourceRef": "candidate:jp-cao-national-holidays-csv",
+      "scopeRef": "official-evidence:jp-2026-national-statutory",
+      "mode": "live-csv",
+      "format": "csv",
+      "parser": {
+        "kind": "csv-rows-v1",
+        "scopeMode": "reviewed-endpoint",
+        "endpoint": "https://www8.cao.go.jp/chosei/shukujitsu/syukujitsu.csv",
+        "scopeValue": "JP",
+        "header": [
+          "国民の祝日・休日月日",
+          "国民の祝日・休日名称"
+        ],
+        "nameColumn": 1,
+        "dateColumn": 0,
+        "encoding": "shift_jis",
+        "dateEncoding": "yyyy/M/d"
+      },
+      "limitations": "Only 2026 is compared; historical rows validate structure but are not promoted. Japanese names retained; generic 休日 does not identify Article 3 subtype. No translated aliases inferred. Original body redistribution not authorized in this increment."
     }
   ]
 }

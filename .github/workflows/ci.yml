@@ -24,8 +24,8 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends poppler-utils
       - name: Offline holiday intelligence verification
         run: |
-          TZ=Pacific/Kiritimati node --test dataset/intelligence/verify.mjs dataset/intelligence/verify-formats.mjs dataset/intelligence/verify-documents.mjs
-          TZ=Pacific/Niue node --test dataset/intelligence/verify.mjs dataset/intelligence/verify-formats.mjs dataset/intelligence/verify-documents.mjs
+          TZ=Pacific/Kiritimati node --test dataset/intelligence/verify.mjs dataset/intelligence/verify-formats.mjs dataset/intelligence/verify-documents.mjs dataset/intelligence/verify-source-formats.mjs
+          TZ=Pacific/Niue node --test dataset/intelligence/verify.mjs dataset/intelligence/verify-formats.mjs dataset/intelligence/verify-documents.mjs dataset/intelligence/verify-source-formats.mjs
           node dataset/intelligence/run.mjs replay
       - run: npm run build
       - name: Verify identity evidence artifact
