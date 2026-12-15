@@ -2,9 +2,9 @@
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { fingerprint, sha256 } from './collector.mjs';
+import { fingerprint, sha256, PARSER_VERSION } from './collector.mjs';
 import { parseInput, reconcile } from './pipeline.mjs';
-import { validateCandidate } from './registry.mjs';
+import { validateCandidate, liveFormat } from './registry.mjs';
 
 // Independent traversal of the parent of the row collection, including a root array.
 function partitionParent(root,p){
@@ -28,7 +28,7 @@ export function assertPartitionDrift(text,c){
 }
 
 export async function verifyLive(c,cacheRoot){
-  assert.equal(c.profile.mode,'live-json');
+  assert.ok(liveFormat(c.profile),'live profile required');
   validateCandidate(c.source);assert.equal(c.source.status,'approved-for-acquisition');
   const id=c.profile.id;
   const dir=join(cacheRoot,'live-http',id);
@@ -43,17 +43,21 @@ export async function verifyLive(c,cacheRoot){
   const stored=JSON.parse(reportBytes.toString('utf8'));
   const {inputKind,sourceUrl,snapshotSha256,configSha256,parserVersion,...storedReport}=stored;
   assert.equal(inputKind,'live-http');assert.equal(sourceUrl,c.source.url);assert.equal(snapshotSha256,meta.sha256);
-  assert.equal(configSha256,meta.configSha256);assert.equal(configSha256,fingerprint(c),'reviewed configuration changed; recapture required');assert.equal(parserVersion,'1');
+  assert.equal(configSha256,meta.configSha256);assert.equal(configSha256,fingerprint(c),'reviewed configuration changed; recapture required');assert.equal(parserVersion,PARSER_VERSION);
   assert.deepEqual(storedReport,reconcile(parseInput(text,c),c));
   // Independently traverse the selected partition and compare original fields.
   const p=c.profile.parser;
-  const partition=partitionParent(JSON.parse(text),p);
-  if(p.partitionField){assert.ok(Object.hasOwn(partition,p.partitionField));assert.equal(partition[p.partitionField],p.partitionValue);}
-  const items=p.rowsPath.length?partition[p.rowsPath.at(-1)]:partition;assert.ok(Array.isArray(items));
-  const selected=items.filter(e=>e[p.dateField].startsWith(String(c.scope.year)+'-'));
   const normalized=parseInput(text,c);
-  assert.deepEqual(normalized.map(e=>[e.date,e.sourceName,e.note]),selected.map(e=>[e[p.dateField],normalizedText(e[p.nameField]),normalizedText(e[p.notesField])]));
-  const result={schema:'holiday-intelligence-live-acceptance-v1',profileId:id,sourceUrl:c.source.url,inputKind:'live-http',checkedAt:meta.checkedAt,bytes:body.length,snapshotSha256:meta.sha256,reportSha256:meta.reportSha256,configSha256,etag:meta.etag,lastModified:meta.lastModified,notModified:meta.notModified,partitionRows:items.length,selectedRows:selected.length,counts:stored.counts,independentBodyHash:true,independentPartitionCheck:true,offlineReplayIdentical:true,disposition:'diagnostic-only',authority:c.source.authority,document:c.source.document,license:c.source.review.license,attribution:c.source.review.attribution};
+  let partitionRows=null,independentPartitionCheck=false;
+  if(p.kind==='json-rows-v1'){
+    const partition=partitionParent(JSON.parse(text),p);
+    if(p.partitionField){assert.ok(Object.hasOwn(partition,p.partitionField));assert.equal(partition[p.partitionField],p.partitionValue);}
+    const items=p.rowsPath.length?partition[p.rowsPath.at(-1)]:partition;assert.ok(Array.isArray(items));
+    const selected=items.filter(e=>e[p.dateField].startsWith(String(c.scope.year)+'-'));
+    assert.deepEqual(normalized.map(e=>[e.date,e.sourceName,e.note]),selected.map(e=>[e[p.dateField],normalizedText(e[p.nameField]),normalizedText(e[p.notesField])]));
+    partitionRows=items.length;independentPartitionCheck=true;
+  }
+  const result={schema:'holiday-intelligence-live-acceptance-v1',profileId:id,sourceUrl:c.source.url,inputKind:'live-http',checkedAt:meta.checkedAt,bytes:body.length,snapshotSha256:meta.sha256,reportSha256:meta.reportSha256,configSha256,etag:meta.etag,lastModified:meta.lastModified,notModified:meta.notModified,robotsPolicy:meta.robotsPolicy??null,format:c.profile.format,partitionRows,selectedRows:normalized.length,counts:stored.counts,independentBodyHash:true,independentPartitionCheck,formatScopeCheck:true,offlineReplayIdentical:true,disposition:'diagnostic-only',authority:c.source.authority,document:c.source.document,license:c.source.review.license,attribution:c.source.review.attribution};
   await writeFile(join(dir,'verification.json'),JSON.stringify(result,null,2)+'\n');
   return result;
 }

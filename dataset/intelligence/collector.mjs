@@ -6,8 +6,13 @@ import { request } from 'node:https';
 import { mkdir, readFile, writeFile, rename, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parseInput, reconcile } from './pipeline.mjs';
+import { liveFormat } from './registry.mjs';
+import { robotsAllowed } from './robots.mjs';
 
 export const MAX_BYTES = 2_000_000;
+export const PARSER_VERSION = '3';
+const MEDIA=Object.freeze({json:'application/json',html:'text/html',csv:'text/csv',ics:'text/calendar'});
+const USER_AGENT='GlobalHolidayCalendar-Intelligence/0.2 (manual diagnostic acquisition)';
 const TIMEOUT_MS = 15_000;
 const check = (v,m) => { if (!v) throw new Error(m); };
 export const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -28,15 +33,15 @@ export function publicIPv4(ip) {
 
 function liveUrl(context) {
   const {profile,source}=context;
-  check(profile.mode==='live-json'&&source.status==='approved-for-acquisition'&&source.format==='json'&&source.review,'acquisition not approved');
+  const format=liveFormat(profile);
+  check(format&&source.status==='approved-for-acquisition'&&source.format===format&&source.review,'acquisition not approved');
   const url=new URL(source.url);
   check(url.protocol==='https:'&&!url.username&&!url.password&&!url.port&&!url.hash&&
     /^[a-z0-9][a-z0-9.-]*\.[a-z]{2,}$/i.test(url.hostname),'unsafe acquisition URL');
   return url;
 }
 
-export async function downloadJson(context, previous=null) {
-  const url=liveUrl(context);
+async function download(url,mediaType,previous=null,{robots=false}={}){
   const signal=AbortSignal.timeout(TIMEOUT_MS);
   // DNS resolution and connection share a deadline. Pin the checked address
   // in the TLS connection; do not allow a second resolver lookup or redirects.
@@ -48,7 +53,7 @@ export async function downloadJson(context, previous=null) {
   check(addresses.length>0&&addresses.every(a=>a.family===4&&publicIPv4(a.address)),'nonpublic DNS result');
   signal.throwIfAborted();
   const ip=addresses[0].address;
-  const headers={'accept':'application/json','accept-encoding':'identity','user-agent':'GlobalHolidayCalendar-Intelligence/0.1 (manual diagnostic acquisition)'};
+  const headers={'accept':mediaType,'accept-encoding':'identity','user-agent':USER_AGENT};
   if (safeHeader(previous?.etag)) headers['if-none-match']=previous.etag;
   if (safeHeader(previous?.lastModified)) headers['if-modified-since']=previous.lastModified;
   return new Promise((resolve,reject)=>{
@@ -56,10 +61,11 @@ export async function downloadJson(context, previous=null) {
       lookup:(_host,opts,cb)=>opts.all?cb(null,[{address:ip,family:4}]):cb(null,ip,4)},res=>{
       const result={status:res.statusCode,etag:safeHeader(res.headers.etag),lastModified:safeHeader(res.headers['last-modified'])};
       res.on('error',reject);
-      if (res.statusCode===304) { res.destroy(); resolve({...result,body:null}); return; }
+      if(robots&&[404,410].includes(res.statusCode)){res.destroy();resolve({...result,body:null});return;}
+      if (res.statusCode===304&&!robots) { res.destroy(); resolve({...result,body:null}); return; }
       if (res.statusCode!==200) { res.destroy(); reject(new Error('HTTP '+res.statusCode+' (redirects not followed)')); return; }
       const media=String(res.headers['content-type']??'').split(';')[0].trim().toLowerCase();
-      if (media!=='application/json'||(res.headers['content-encoding']&&res.headers['content-encoding']!=='identity')||Number(res.headers['content-length'])>MAX_BYTES) {
+      if (media!==mediaType||(res.headers['content-encoding']&&res.headers['content-encoding']!=='identity')||Number(res.headers['content-length'])>MAX_BYTES) {
         res.destroy(); reject(new Error('unsupported or oversized response')); return;
       }
       const chunks=[];let size=0;
@@ -69,6 +75,26 @@ export async function downloadJson(context, previous=null) {
     });
     req.on('error',reject);req.end();
   });
+}
+
+// Keep the previous exported name for callers of the B1 transport. New
+// formats require a fresh same-origin robots preflight; no redirect bypass.
+export async function downloadJson(context,previous=null,transport=download){
+  const url=liveUrl(context),format=liveFormat(context.profile);
+  let robotsPolicy=null;
+  if(format!=='json'){
+    const robotsUrl=new URL('/robots.txt',url);
+    check(context.source.review.robotsEvidence===robotsUrl.href,'robots evidence must match source origin');
+    const policy=await transport(robotsUrl,'text/plain',null,{robots:true});
+    if(policy.status===200){
+      check(policy.body.length<=128_000,'robots policy limit');
+      const text=new TextDecoder('utf-8',{fatal:true}).decode(policy.body);
+      check(robotsAllowed(text,url.pathname+url.search),'robots policy disallows or cannot validate source path');
+    }else check([404,410].includes(policy.status),'robots policy unavailable');
+    robotsPolicy={url:robotsUrl.href,status:policy.status,sha256:policy.body?sha256(policy.body):null,checkedAt:new Date().toISOString(),decision:'allowed'};
+  }
+  const response=await transport(url,MEDIA[format],previous);
+  return {...response,robotsPolicy};
 }
 
 async function atomicWrite(path,bytes) {
@@ -84,7 +110,7 @@ async function archive(path,bytes) {
 }
 export function fingerprint(context) {
   // Include the exact reviewed comparison, source, and parser configuration.
-  return sha256(jsonBytes({parserVersion:'1',profile:context.profile,scope:context.scope,source:context.source,expected:context.expected}));
+  return sha256(jsonBytes({parserVersion:PARSER_VERSION,profile:context.profile,scope:context.scope,source:context.source,expected:context.expected}));
 }
 async function previousAt(dir,context,kind) {
   const data=await readMaybe(join(dir,'last.json'));
@@ -114,10 +140,11 @@ export async function capture(context,cacheRoot,{kind,body,requestJson=downloadJ
     const configSha256=fingerprint(context);
     const sourceChanged=previous?previous.sourceUrl!==context.source.url:null;
     const configChanged=previous?previous.configSha256!==configSha256:null;
-    let etag=null,lastModified=null,notModified=false;
+    let etag=null,lastModified=null,notModified=false,robotsPolicy=null;
     if(kind==='live-http'){
       const conditional=previous&&sourceChanged===false&&configChanged===false?previous:null;
       const response=await requestJson(context,conditional);
+      robotsPolicy=response.robotsPolicy??null;
       if(response.status===304){check(conditional&&(safeHeader(conditional.etag)||safeHeader(conditional.lastModified)),'unexpected 304 without conditional capture');body=conditional.body;notModified=true;}
       else {check(response.status===200&&Buffer.isBuffer(response.body),'invalid download result');body=response.body;}
       etag=safeHeader(response.etag)??(notModified?conditional.etag:null);
@@ -128,13 +155,13 @@ export async function capture(context,cacheRoot,{kind,body,requestJson=downloadJ
     await archive(join(dir,'raw',hash+'.bin'),body);
     const text=new TextDecoder('utf-8',{fatal:true}).decode(body);
     const report=reconcile(parseInput(text,context),context);
-    const output={...report,inputKind:kind,sourceUrl:context.source.url,snapshotSha256:hash,configSha256,parserVersion:'1'};
+    const output={...report,inputKind:kind,sourceUrl:context.source.url,snapshotSha256:hash,configSha256,parserVersion:PARSER_VERSION};
     const reportBytes=jsonBytes(output),reportSha256=sha256(reportBytes);
     await archive(join(dir,'reports',reportSha256+'.json'),reportBytes);
     const checkedAt=now();
     // A new endpoint has no same-source content baseline; never inherit its validators or change clock.
     const changed=previous&&sourceChanged===false?previous.sha256!==hash:null;
-    const meta={schema:'holiday-intelligence-capture-v1',profileId:context.profile.id,sourceUrl:context.source.url,inputKind:kind,sha256:hash,reportSha256,configSha256,bytes:body.length,etag,lastModified,checkedAt,lastContentChangeAt:changed===false?previous.lastContentChangeAt:checkedAt,changed,sourceChanged,configChanged,notModified,verification:'diagnostic-only'};
+    const meta={schema:'holiday-intelligence-capture-v1',profileId:context.profile.id,sourceUrl:context.source.url,inputKind:kind,sha256:hash,reportSha256,configSha256,bytes:body.length,etag,lastModified,checkedAt,lastContentChangeAt:changed===false?previous.lastContentChangeAt:checkedAt,changed,sourceChanged,configChanged,notModified,robotsPolicy,verification:'diagnostic-only'};
     await atomicWrite(join(dir,'last.json'),jsonBytes(meta));
     return {meta,report:output};
   }finally{await rm(lock,{recursive:true,force:true});}
