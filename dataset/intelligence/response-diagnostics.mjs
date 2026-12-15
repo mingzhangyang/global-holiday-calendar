@@ -20,3 +20,21 @@ export function responseHeaderFailure(headers, mediaType, maxBytes) {
 export function boundedResponseFailure(value) {
   return typeof value === 'string' && allowed.has(value) ? value : null;
 }
+
+export function readResponseBody(res, maxBytes, failure, resolve, reject) {
+  const incomplete = () => reject(failure('incomplete response', 'response-incomplete'));
+  const chunks = [];
+  let size = 0;
+  res.on('aborted', incomplete);
+  res.on('data', chunk => {
+    size += chunk.length;
+    if (size > maxBytes) {
+      // destroy() can synchronously emit 'aborted'.
+      reject(failure('response byte limit', 'response-stream-size'));
+      res.destroy();
+      return;
+    }
+    chunks.push(chunk);
+  });
+  res.on('end', () => res.complete ? resolve(Buffer.concat(chunks)) : incomplete());
+}

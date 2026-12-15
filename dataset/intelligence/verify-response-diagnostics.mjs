@@ -1,6 +1,7 @@
+import { PassThrough } from 'node:stream';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { responseHeaderFailure, boundedResponseFailure } from './response-diagnostics.mjs';
+import { readResponseBody, responseHeaderFailure, boundedResponseFailure } from './response-diagnostics.mjs';
 
 const check = headers => responseHeaderFailure(headers, 'text/plain', 2_000_000);
 
@@ -31,4 +32,39 @@ test('separates bounded HTTP 200 rejection causes', () => {
 test('only enumerated diagnostic values are retained, never remote strings', () => {
   for (const code of ['response-media-missing','response-media-html','response-media-other','response-content-encoding','response-declared-size','response-stream-size','response-incomplete','response-stream-error']) assert.equal(boundedResponseFailure(code),code);
   for (const value of [null,undefined,{},1,'private response text','response-media-html\nsecret']) assert.equal(boundedResponseFailure(value),null);
+});
+
+function readFourBytes(stream) {
+  const failure = (message, responseFailure) => Object.assign(new Error(message), { responseFailure });
+  return new Promise((resolve, reject) => readResponseBody(stream, 4, failure, resolve, reject));
+}
+
+test('chunked response preserves the size failure across synchronous abort on destroy', async () => {
+  const stream = new PassThrough({
+    destroy(error, done) {
+      this.emit('aborted');
+      done(error);
+    }
+  });
+  const body = readFourBytes(stream);
+  stream.write('1234');
+  assert.equal(stream.destroyed, false);
+  stream.write('5');
+  assert.equal(stream.destroyed, true);
+  await assert.rejects(body, { responseFailure: 'response-stream-size' });
+});
+
+test('remote abort remains incomplete and exact-limit complete bodies succeed', async () => {
+  const interrupted = new PassThrough();
+  const body = readFourBytes(interrupted);
+  interrupted.write('12');
+  interrupted.emit('aborted');
+  interrupted.destroy();
+  await assert.rejects(body, { responseFailure: 'response-incomplete' });
+
+  const complete = new PassThrough();
+  const accepted = readFourBytes(complete);
+  complete.complete = true;
+  complete.end('1234');
+  assert.deepEqual(await accepted, Buffer.from('1234'));
 });

@@ -10,7 +10,7 @@ import { retryTransient, detectDrift } from './acquisition-policy.mjs';
 import { liveFormat } from './registry.mjs';
 import { robotsDecision } from './robots.mjs';
 import { makeFailureReceipt } from './failure-receipt.mjs';
-import { responseHeaderFailure } from './response-diagnostics.mjs';
+import { readResponseBody, responseHeaderFailure } from './response-diagnostics.mjs';
 
 export const MAX_BYTES = 2_000_000;
 export const PARSER_VERSION = '6';
@@ -79,10 +79,7 @@ async function download(url,mediaType,previous=null,{robots=false}={}){
       if (headerFailure) {
         res.destroy(); reject(responseError('unsupported or oversized response',headerFailure)); return;
       }
-      const chunks=[];let size=0;
-      res.on('data',chunk=>{size+=chunk.length;if(size>MAX_BYTES){res.destroy();reject(responseError('response byte limit','response-stream-size'));}else chunks.push(chunk);});
-      res.on('end',()=>{if(!res.complete)reject(responseError('incomplete response','response-incomplete'));else resolve({...result,body:Buffer.concat(chunks)});});
-      res.on('aborted',()=>reject(responseError('incomplete response','response-incomplete')));
+      readResponseBody(res,MAX_BYTES,responseError,body=>resolve({...result,body}),reject);
     });
     req.on('error',reject);req.end();
   });
