@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'vitest';
 import { handleHolidayInfo } from './holiday-info.js';
-import { datasetEnv, holiday, shard } from './test-helpers.js';
+import { aiText, datasetEnv, holiday, shard } from './test-helpers.js';
 
 // Georgia observes its own "Washington's Birthday" on 24 December; the
 // national day with the same name is in February.
@@ -38,13 +38,13 @@ function setup() {
   } };
   const AI = { run: async (_model, inputs) => {
     prompts.push(inputs.messages[0].content);
-    return { choices: [{ message: { content: `answer ${prompts.length}` }, finish_reason: 'stop' }] };
+    return { choices: [{ message: { content: aiText(`answer ${prompts.length}`) }, finish_reason: 'stop' }] };
   } };
   const env = datasetEnv([US], { extra: {
     AI,
     HOLIDAY_INFO_RATE_LIMITER: { limit: async () => ({ success: true }) }
   } });
-  const infoKeys = () => [...entries.keys()].filter(url => url.includes('/api/holiday-info/cache-v4'));
+  const infoKeys = () => [...entries.keys()].filter(url => url.includes('/api/holiday-info/cache-v5'));
   return { env, prompts, infoKeys };
 }
 
@@ -52,15 +52,15 @@ const background = async (env, name, date) => (await (await handleHolidayInfo(re
 
 test('a regional entry tells the model its date and subdivisions and does not reuse the national answer', async () => {
   const { env, prompts, infoKeys } = setup();
-  assert.equal(await background(env, "Washington's Birthday", '2024-02-19'), 'answer 1');
+  assert.equal(await background(env, "Washington's Birthday", '2024-02-19'), aiText('answer 1'));
   assert.doesNotMatch(prompts[0], /subdivisions/);
   assert.match(prompts[0], /Keep the whole answer concise/);
-  assert.equal(await background(env, "Washington's Birthday", '2024-12-24'), 'answer 2');
+  assert.equal(await background(env, "Washington's Birthday", '2024-12-24'), aiText('answer 2'));
   assert.match(prompts[1], /2024-12-24/);
   assert.match(prompts[1], /only in these subdivisions of United States: US\/GA\./);
   // Reopening each one serves its own cached answer.
-  assert.equal(await background(env, "Washington's Birthday", '2024-02-19'), 'answer 1');
-  assert.equal(await background(env, "Washington's Birthday", '2024-12-24'), 'answer 2');
+  assert.equal(await background(env, "Washington's Birthday", '2024-02-19'), aiText('answer 1'));
+  assert.equal(await background(env, "Washington's Birthday", '2024-12-24'), aiText('answer 2'));
   assert.equal(prompts.length, 2);
   const regional = infoKeys().map(url => new URL(url).searchParams).find(params => params.get('date') === '2024-12-24');
   assert.equal(regional.get('regions'), 'US/GA');
@@ -68,9 +68,9 @@ test('a regional entry tells the model its date and subdivisions and does not re
 
 test('same name and regions on two dates get separate cache entries', async () => {
   const { env, prompts, infoKeys } = setup();
-  assert.equal(await background(env, 'Repeated Day', '2024-03-01'), 'answer 1');
-  assert.equal(await background(env, 'Repeated Day', '2024-09-01'), 'answer 2');
-  assert.equal(await background(env, 'Repeated Day', '2024-03-01'), 'answer 1');
+  assert.equal(await background(env, 'Repeated Day', '2024-03-01'), aiText('answer 1'));
+  assert.equal(await background(env, 'Repeated Day', '2024-09-01'), aiText('answer 2'));
+  assert.equal(await background(env, 'Repeated Day', '2024-03-01'), aiText('answer 1'));
   assert.match(prompts[1], /2024-09-01/);
   assert.deepEqual(infoKeys().map(url => new URL(url).searchParams.get('date')).sort(), ['2024-03-01', '2024-09-01']);
 });

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { buildModelInputs, buildPrompt, extractBackground, handleHolidayInfo } from './holiday-info.js';
-import { datasetEnv, holiday, shard } from './test-helpers.js';
+import { buildModelInputs, buildPrompt, classifyRunError, extractBackground, handleHolidayInfo, normalizeBackgroundFormat } from './holiday-info.js';
+import { aiText, datasetEnv, holiday, inPromptLanguage, shard } from './test-helpers.js';
 
 const PRIMARY = '@cf/zai-org/glm-4.7-flash';
 const FALLBACK = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
@@ -10,11 +10,15 @@ const IN_2026 = shard('IN', 2026, [holiday('2026-08-15', 'Independence Day')], '
 const allowRateLimit = () => ({ limit: vi.fn().mockResolvedValue({ success: true }) });
 
 // OpenAI-style output (GLM) and native output (Llama), as Workers AI returns them.
-const chat = (content, finish_reason = 'stop') => ({ choices: [{ index: 0, message: { role: 'assistant', content }, finish_reason }] });
-const native = (response, completion_tokens = 500) => ({ response, usage: { completion_tokens } });
+// Short test strings stand for answers in the required format.
+const fmt = text => (typeof text === 'string' && text ? aiText(text) : text);
+const chat = (content, finish_reason = 'stop') => ({ choices: [{ index: 0, message: { role: 'assistant', content: fmt(content) }, finish_reason }] });
+const native = (response, completion_tokens = 500) => ({ response: fmt(response), usage: { completion_tokens } });
+// Exactly what the model returned, for the parser's own tests.
+const rawChat = (content, finish_reason = 'stop') => ({ choices: [{ index: 0, message: { role: 'assistant', content }, finish_reason }] });
 
 function makeAi(impl = async model => model === PRIMARY ? chat('background') : native('fallback background')) {
-  return { run: vi.fn(impl) };
+  return { run: vi.fn(async (model, inputs) => inPromptLanguage(await impl(model, inputs), inputs)) };
 }
 const promptOf = call => call[1].messages[0].content;
 const envWith = (extra = {}) => datasetEnv([IN_2026], { extra: { HOLIDAY_INFO_RATE_LIMITER: allowRateLimit(), AI: makeAi(), ...extra } });
@@ -56,7 +60,7 @@ describe('handleHolidayInfo Workers AI models', () => {
     const env = envWith();
     const response = await handleHolidayInfo(makeRequest(), env);
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ background: 'background' });
+    expect(await response.json()).toEqual({ background: aiText('background') });
     expect(env.AI.run).toHaveBeenCalledTimes(1);
     const [model, inputs] = env.AI.run.mock.calls[0];
     expect(model).toBe(PRIMARY);
@@ -79,7 +83,7 @@ describe('handleHolidayInfo Workers AI models', () => {
       return native('fallback background');
     });
     const response = await handleHolidayInfo(makeRequest(), envWith({ AI: ai }));
-    expect(await response.json()).toEqual({ background: 'fallback background' });
+    expect(await response.json()).toEqual({ background: aiText('fallback background') });
     expect(ai.run.mock.calls.map(([model]) => model)).toEqual([PRIMARY, FALLBACK]);
     expect(ai.run.mock.calls[1][1]).toEqual({ messages: expect.any(Array), max_tokens: 4096 });
   });
@@ -160,6 +164,56 @@ describe('output format in the prompt', () => {
   });
 });
 
+describe('format validation', () => {
+  const [origin, meaning, customs, modern] = ['Historical Origin & Statutory Status', 'Cultural Significance', 'Customs & Traditions', 'Modern Observance'];
+  const valid = aiText('Lead.');
+
+  it('accepts the exact format unchanged', () => {
+    expect(normalizeBackgroundFormat(valid, 'en')).toBe(valid);
+  });
+
+  it('normalizes near misses: numbered bold or deeper headings, colons, "*" and "•" bullets, one title line', () => {
+    const loose = [
+      '# Diwali', '', 'Lead.', '',
+      `1. **${origin}**`, 'Origin.', '',
+      `### ${meaning}:`, 'Meaning.', '',
+      `**${customs}：**`, '* First custom.', '• Second custom.', '- Third custom.', '',
+      `## ${modern}`, 'Today.'
+    ].join('\n');
+    expect(normalizeBackgroundFormat(loose, 'en')).toBe(valid);
+  });
+
+  it.each([
+    ['no lead sentence', aiText('').trim()],
+    ['a missing section', valid.replace(`## ${meaning}\n\nMeaning.\n\n`, '')],
+    ['sections out of order', valid.replace(`## ${origin}`, '## TMP').replace(`## ${meaning}`, `## ${origin}`).replace('## TMP', `## ${meaning}`)],
+    ['a repeated section', `${valid}\n\n## ${modern}\n\nAgain.`],
+    ['an empty section', valid.replace('Meaning.', '')],
+    ['an extra heading', valid.replace('Origin.', 'Origin.\n\n## Legends\n\nMore.')],
+    ['a customs section without a list', valid.replace('- First custom.\n- Second custom.\n- Third custom.', 'Prose only.')],
+    ['empty text', ''],
+    ['no text', null]
+  ])('rejects %s', (_name, text) => {
+    expect(normalizeBackgroundFormat(text, 'en')).toBeNull();
+  });
+});
+
+describe('Workers AI error classification', () => {
+  it.each([
+    ['3036: You have used up your daily free allocation of 10,000 neurons', 'quota'],
+    ['AiError: 3036: daily free allocation', 'quota'],
+    ['3007: Request timeout', 'timeout'],
+    ['3008: Request was aborted', 'timeout'],
+    ['3040: Capacity temporarily exceeded, please try again.', 'http'],
+    ['5007: No such model', 'provider-error'],
+    ['opaque failure', 'provider-error']
+  ])('%s → %s', (message, kind) => {
+    const failure = classifyRunError(new Error(message));
+    expect(failure.kind).toBe(kind);
+    expect(failure.message).not.toContain(message);
+  });
+});
+
 describe('Workers AI output parsing', () => {
   it('builds inputs per model family', () => {
     expect(buildModelInputs('@cf/qwen/qwen3-30b-a3b-fp8', 'p')).toHaveProperty('max_completion_tokens', 4096);
@@ -167,9 +221,19 @@ describe('Workers AI output parsing', () => {
   });
 
   it('reads both output shapes and strips a leading reasoning block', () => {
-    expect(extractBackground(chat('  text  '))).toBe('text');
-    expect(extractBackground(native('text'))).toBe('text');
-    expect(extractBackground(chat('<think>plan</think>\n\n## Origin'))).toBe('## Origin');
+    expect(extractBackground(rawChat(`  ${aiText('text')}  `))).toBe(aiText('text'));
+    expect(extractBackground({ response: aiText('text'), usage: { completion_tokens: 10 } })).toBe(aiText('text'));
+    expect(extractBackground(rawChat(`<think>plan</think>\n\n${aiText('text')}`))).toBe(aiText('text'));
+    expect(extractBackground(rawChat(aiText('文本', 'zh-CN')), 'zh-CN')).toBe(aiText('文本', 'zh-CN'));
+  });
+
+  it('rejects a complete reply that is not in the requested format, in both output shapes', () => {
+    for (const text of ['One sentence with no sections.', aiText('x', 'fr')]) {
+      expect(() => extractBackground(rawChat(text))).toThrow('invalid-format');
+      expect(() => extractBackground({ response: text, usage: { completion_tokens: 10 } })).toThrow('invalid-format');
+    }
+    // A Chinese answer must carry the Chinese headings.
+    expect(() => extractBackground(rawChat(aiText('x')), 'zh-CN')).toThrow('invalid-format');
   });
 
   it('rejects truncated, filtered, empty and oversized output', () => {
@@ -218,7 +282,7 @@ describe('H3 AI security regression', () => {
     expect(alias.status).toBe(200);
     expect(alias.headers.get('X-Cache-Hit')).toBe('true');
     expect(alias.headers.get('Cache-Control')).toBe('no-store');
-    expect(await alias.json()).toEqual({ background: 'background' });
+    expect(await alias.json()).toEqual({ background: aiText('background') });
     expect(env.AI.run).toHaveBeenCalledTimes(1);
     const wrongDate = await handleHolidayInfo(makeRequest({ date: '2026-11-09' }), env);
     expect(wrongDate.status).toBe(404);
@@ -235,8 +299,8 @@ describe('H3 AI security regression', () => {
     const common = { holiday: 'New Year', country: 'India', date: '2024-01-01' };
     const a = await handleHolidayInfo(makeRequest({ ...common, countryCode: 'JP' }), env);
     const b = await handleHolidayInfo(makeRequest({ ...common, countryCode: 'IN' }), env);
-    expect(await a.json()).toEqual({ background: 'Japan' });
-    expect(await b.json()).toEqual({ background: 'India' });
+    expect(await a.json()).toEqual({ background: aiText('Japan') });
+    expect(await b.json()).toEqual({ background: aiText('India') });
     expect(ai.run).toHaveBeenCalledTimes(2);
   });
 
@@ -298,7 +362,7 @@ describe('H3 AI security regression', () => {
       return native('fallback');
     });
     const response = await handleHolidayInfo(makeRequest(), envWith({ AI: ai, HOLIDAY_INFO_RATE_LIMITER: limiter }));
-    expect(await response.json()).toEqual({ background: 'fallback' });
+    expect(await response.json()).toEqual({ background: aiText('fallback') });
     expect(limiter.limit.mock.calls.map(([arg]) => arg.key)).toEqual([
       'holiday-info:ip:unknown', 'holiday-info:provider-attempts', 'holiday-info:provider-attempts'
     ]);
@@ -319,7 +383,7 @@ describe('H3 AI security regression', () => {
     const response = await handleHolidayInfo(makeRequest(), envWith({ AI: ai }));
     expect(response.status).toBe(429);
     expect(ai.run).toHaveBeenCalledTimes(1);
-    expect(cache.put.mock.calls.filter(([request]) => request.url.includes('cache-v4'))).toHaveLength(0);
+    expect(cache.put.mock.calls.filter(([request]) => request.url.includes('cache-v5'))).toHaveLength(0);
   });
 
   it('logs only the error code, never model error text, and rejects oversized output', async () => {
@@ -334,7 +398,7 @@ describe('H3 AI security regression', () => {
     cache = installMemoryCache();
     const big = makeAi(async () => chat('x'.repeat(24001)));
     expect((await handleHolidayInfo(makeRequest(), envWith({ AI: big }))).status).toBe(502);
-    expect(cache.put.mock.calls.filter(([request]) => request.url.includes('cache-v4'))).toHaveLength(0);
+    expect(cache.put.mock.calls.filter(([request]) => request.url.includes('cache-v5'))).toHaveLength(0);
   });
 
   it('does not bypass content filtering with the fallback', async () => {
@@ -355,9 +419,36 @@ describe('H3 AI security regression', () => {
     await vi.advanceTimersByTimeAsync(1);
     await until(() => ai.run.mock.calls.length === 2);
     const response = await pending;
-    expect(await response.json()).toEqual({ background: 'fallback' });
+    expect(await response.json()).toEqual({ background: aiText('fallback') });
     expect(ai.run.mock.calls.map(([model]) => model)).toEqual([PRIMARY, FALLBACK]);
     expect(cache.put.mock.calls.filter(([request]) => request.url.includes('ai-cooldown'))).toHaveLength(0);
+  });
+
+  it('slow budget checks shorten the attempts instead of passing the 30s request deadline', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    const started = Date.now();
+    // Each provider-attempt check takes 3s.
+    const limiter = { limit: vi.fn(async ({ key }) => {
+      if (key === 'holiday-info:provider-attempts') await new Promise(resolve => setTimeout(resolve, 3000));
+      return { success: true };
+    }) };
+    const ai = makeAi(async () => new Promise(() => {}));
+    let done = false;
+    const pending = handleHolidayInfo(makeRequest(), envWith({ AI: ai, HOLIDAY_INFO_RATE_LIMITER: limiter }))
+      .finally(() => { done = true; });
+    await until(() => limiter.limit.mock.calls.length === 2);
+    await vi.advanceTimersByTimeAsync(3000);              // t=3s: primary starts, 20s
+    await until(() => ai.run.mock.calls.length === 1);
+    await vi.advanceTimersByTimeAsync(20000);             // t=23s: primary times out
+    await until(() => limiter.limit.mock.calls.length === 3);
+    await vi.advanceTimersByTimeAsync(3000);              // t=26s: only 4s left
+    await until(() => done);
+    const response = await pending;
+    expect(response.status).toBe(502);
+    // The fallback would only have had 4s left, under the 5s minimum, so it
+    // is not started; the response is ready by the 30s deadline.
+    expect(ai.run).toHaveBeenCalledTimes(1);
+    expect(Date.now() - started).toBeLessThanOrEqual(30000);
   });
 
   it('fails within the total deadline when both models stall', async () => {
@@ -375,8 +466,13 @@ describe('H3 AI security regression', () => {
 });
 
 // Real async work (dataset read, hashing) is not driven by fake timers.
-async function until(check) {
-  for (let i = 0; i < 500 && !check(); i++) await new Promise(resolve => globalThis.setImmediate(resolve));
+// Waits on real time (performance.now is not faked), and fails loudly.
+async function until(check, ms = 3000) {
+  const end = globalThis.performance.now() + ms;
+  while (!check()) {
+    if (globalThis.performance.now() > end) throw new Error('until: condition not met');
+    await new Promise(resolve => globalThis.setImmediate(resolve));
+  }
 }
 
 function makeKv(initial = {}) {
@@ -406,23 +502,24 @@ describe('durable KV store', () => {
   it('stores a generated background in KV and serves it without the model in another location', async () => {
     const kv = makeKv();
     const env = envWith({ HOLIDAY_INFO_KV: kv });
-    expect(await (await handleHolidayInfo(makeRequest(), env)).json()).toEqual({ background: 'background' });
+    expect(await (await handleHolidayInfo(makeRequest(), env)).json()).toEqual({ background: aiText('background') });
     expect(kv.put).toHaveBeenCalledTimes(1);
     const [key, value, options] = kv.put.mock.calls[0];
-    expect(key).toMatch(/^holiday-info:v4:IN:2026:en:[0-9a-f]{64}$/);
-    expect(JSON.parse(value)).toMatchObject({ background: 'background', model: PRIMARY });
+    expect(key).toMatch(/^holiday-info:v5:IN:2026:en:[0-9a-f]{64}$/);
+    expect(JSON.parse(value)).toMatchObject({ background: aiText('background'), model: PRIMARY });
     expect(options).toEqual({ expirationTtl: 400 * 24 * 60 * 60 });
 
     // A different data center: empty edge cache, same KV.
     cache = installMemoryCache();
     const elsewhere = await handleHolidayInfo(makeRequest(), env);
     expect(elsewhere.headers.get('X-Cache-Hit')).toBe('kv');
-    expect(await elsewhere.json()).toEqual({ background: 'background' });
+    expect(await elsewhere.json()).toEqual({ background: aiText('background') });
     expect(env.AI.run).toHaveBeenCalledTimes(1);
     // The KV hit warms the local edge cache.
     const local = await handleHolidayInfo(makeRequest(), env);
     expect(local.headers.get('X-Cache-Hit')).toBe('true');
-    expect(kv.get).toHaveBeenCalledTimes(2);
+    // First request: lookup + re-check before writing; second: one lookup.
+    expect(kv.get).toHaveBeenCalledTimes(3);
   });
 
   it('serves KV even while every model is cooling and spends no budget', async () => {
@@ -463,6 +560,68 @@ describe('durable KV store', () => {
     expect((await handleHolidayInfo(makeRequest(), second)).status).toBe(502);
     expect(failing.run).toHaveBeenCalledTimes(1);
     expect(junk.put).not.toHaveBeenCalled();
+  });
+
+  it('treats a stored value in the wrong format as a miss and overwrites it', async () => {
+    const kv = makeKv();
+    const env = envWith({ HOLIDAY_INFO_KV: kv });
+    await handleHolidayInfo(makeRequest(), env);
+    const [key] = kv.put.mock.calls[0];
+    kv.entries.set(key, JSON.stringify({ background: 'One sentence with no sections.' }));
+    cache = installMemoryCache();
+    const response = await handleHolidayInfo(makeRequest(), env);
+    expect(await response.json()).toEqual({ background: aiText('background') });
+    expect(env.AI.run).toHaveBeenCalledTimes(2);
+    expect(JSON.parse(kv.entries.get(key)).background).toBe(aiText('background'));
+  });
+
+  it('overlapping cold misses converge on the first stored answer', async () => {
+    const kv = makeKv();
+    let release;
+    const gate = new Promise(resolve => { release = resolve; });
+    let n = 0;
+    const ai = makeAi(async () => { n += 1; const mine = n; if (mine === 1) await gate; return chat(`answer ${mine}`); });
+    const env = envWith({ HOLIDAY_INFO_KV: kv, AI: ai });
+    const first = handleHolidayInfo(makeRequest(), env);
+    await until(() => ai.run.mock.calls.length === 1);
+    // A second location misses the same key while the first is generating.
+    cache = installMemoryCache();
+    const second = await handleHolidayInfo(makeRequest(), env);
+    expect(await second.json()).toEqual({ background: aiText('answer 2') });
+    release();
+    const firstResponse = await first;
+    // The slower request adopts the stored answer instead of overwriting it.
+    expect(await firstResponse.json()).toEqual({ background: aiText('answer 2') });
+    expect(firstResponse.headers.get('X-Cache-Hit')).toBe('kv');
+    expect(kv.put).toHaveBeenCalledTimes(1);
+    expect(ai.run).toHaveBeenCalledTimes(2);
+  });
+
+  it('bounds a slow KV read and still answers from the model', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    const kv = makeKv();
+    kv.get.mockImplementation(() => new Promise(() => {}));
+    const env = envWith({ HOLIDAY_INFO_KV: kv });
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const pending = handleHolidayInfo(makeRequest(), env);
+    await until(() => kv.get.mock.calls.length === 1);
+    await vi.advanceTimersByTimeAsync(2000);
+    await until(() => kv.get.mock.calls.length === 2);
+    await vi.advanceTimersByTimeAsync(2000);
+    const response = await pending;
+    expect(await response.json()).toEqual({ background: aiText('background') });
+    vi.useRealTimers();
+  });
+
+  it('writes KV and the edge cache after the response when the runtime allows it', async () => {
+    const kv = makeKv();
+    const env = envWith({ HOLIDAY_INFO_KV: kv });
+    const pending = [];
+    const response = await handleHolidayInfo(makeRequest(), env, { waitUntil: task => pending.push(task) });
+    expect(response.status).toBe(200);
+    expect(pending).toHaveLength(1);
+    await Promise.all(pending);
+    expect(kv.put).toHaveBeenCalledTimes(1);
   });
 
   it('does not touch KV for a request that fails validation', async () => {

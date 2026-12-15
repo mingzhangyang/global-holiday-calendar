@@ -22,12 +22,15 @@ const MAX_PROVIDER_BYTES = 128 * 1024;
 // below, so a cap close to normal answer length fails most requests.
 const MAX_OUTPUT_TOKENS = 4096;
 const MAX_BACKGROUND_LENGTH = 24000;
-// One deadline for all model attempts, inside the browser's 35s request
-// deadline. A long answer in Korean or German can take well over 10s, so the
-// primary gets most of it; the fallback gets what is left, if enough is.
-const AI_TOTAL_DEADLINE_MS = 30000;
+// One deadline for the whole request, counted from its start, leaving 5s of
+// the browser's 35s abort for the response. A long answer in Korean or German
+// can take well over 10s, so the primary gets most of it; the fallback gets
+// what is left after the primary and the budget checks, if enough is.
+const REQUEST_DEADLINE_MS = 30000;
 const PRIMARY_MAX_MS = 20000;
 const MIN_ATTEMPT_MS = 5000;
+// Optional KV reads are bounded; KV writes run after the response.
+const KV_READ_TIMEOUT_MS = 2000;
 const MAX_PROMPT_REGIONS = 60;
 
 class BodyTooLarge extends Error {}
@@ -86,14 +89,19 @@ export function buildModelInputs(model, prompt) {
     : { messages, max_tokens: MAX_OUTPUT_TOKENS };
 }
 
-// Workers AI errors carry a numeric code ("3040: Capacity temporarily
-// exceeded", "4006: ... daily free allocation ..."). Only that code is logged.
-function classifyRunError(error) {
+// Workers AI errors carry a numeric code
+// (https://developers.cloudflare.com/workers-ai/platform/errors/), e.g.
+// "3040: Capacity temporarily exceeded". Only the code is logged.
+// - 3036: the account's daily free allocation is used up. It is account-wide,
+//   so every model fails until the 00:00 UTC reset: terminal, no fallback.
+// - 3007 / 3008: request timeout / aborted. A slow answer, not an outage.
+// - 3040: out of capacity for this model; try the fallback, cool briefly.
+export function classifyRunError(error) {
   const message = String(error?.message ?? '');
-  const code = /^\s*(\d{4})\b/.exec(message)?.[1] ?? null;
-  if (/capacity|rate.?limit|too many|allocation|neurons|\b429\b/i.test(message) || code === '3040' || code === '4006') {
-    return new ProviderFailure('http', 429, code);
-  }
+  const code = /\b(\d{4})\s*:/.exec(message)?.[1] ?? /^\s*(\d{4})\b/.exec(message)?.[1] ?? null;
+  if (code === '3036' || /daily free allocation|neurons/i.test(message)) return new ProviderFailure('quota', 429, code);
+  if (code === '3007' || code === '3008' || (!code && /timed? ?out|aborted/i.test(message))) return new ProviderFailure('timeout', 408, code);
+  if (code === '3040' || /capacity|rate.?limit|too many|\b429\b/i.test(message)) return new ProviderFailure('http', 429, code);
   return new ProviderFailure('provider-error', null, code);
 }
 
@@ -102,8 +110,57 @@ function stripReasoning(text) {
   return typeof text === 'string' ? text.replace(/^\s*<think>[\s\S]*?<\/think>\s*/, '') : text;
 }
 
+// The answer must have the format the prompt asks for: a lead sentence, then
+// exactly the four localized "## " sections in order, each non-empty, with a
+// bulleted customs list. Near misses a model commonly produces (a "1. **Title**"
+// or "### Title:" line, "*" or "•" bullets, one leading title line) are
+// normalized; anything else is rejected and never cached.
+const LIST_ITEM = /^\s*(?:[-*•]|\d+[.)])\s+\S/;
+
+function headingText(line) {
+  const trimmed = line.trim();
+  if (!/^(?:#{1,6}\s|\*\*|__|\d+[.)、]\s*)/.test(trimmed)) return null;
+  return trimmed
+    .replace(/^#{1,6}\s+/, '')
+    .replace(/^\d+[.)、]\s*/, '')
+    .replace(/^(\*\*|__)(.*)\1$/, '$2')
+    .replace(/^(\*\*|__)/, '').replace(/(\*\*|__)$/, '')
+    .replace(/^\d+[.)、]\s*/, '')
+    .replace(/\s*[:：]\s*$/, '')
+    .trim();
+}
+
+export function normalizeBackgroundFormat(text, language) {
+  if (!validBackground(text)) return null;
+  const titles = SECTION_TITLES[language] || SECTION_TITLES['en'];
+  const wanted = titles.map(title => title.toLowerCase());
+  const lead = [];
+  const sections = [];
+  for (const raw of text.replace(/\r\n?/g, '\n').split('\n')) {
+    const line = raw.replace(/\s+$/, '');
+    const heading = headingText(line);
+    const index = heading === null ? -1 : wanted.indexOf(heading.toLowerCase());
+    if (index !== -1) {
+      if (index !== sections.length) return null; // missing, repeated or out of order
+      sections.push([]);
+      continue;
+    }
+    if (/^\s*#/.test(line)) {
+      // One title line before everything else is dropped; any other heading
+      // is outside the format.
+      if (!sections.length && !lead.some(entry => entry.trim())) continue;
+      return null;
+    }
+    (sections.length ? sections[sections.length - 1] : lead).push(line.replace(/^(\s*)[*•](\s+)/, '$1-$2'));
+  }
+  const body = lines => lines.join('\n').trim();
+  if (sections.length !== titles.length || !body(lead) || sections.some(lines => !body(lines))) return null;
+  if (sections[2].filter(line => LIST_ITEM.test(line)).length < 2) return null;
+  return [body(lead), ...titles.map((title, i) => `## ${title}\n\n${body(sections[i])}`)].join('\n\n');
+}
+
 // Accepts both output shapes: OpenAI-style { choices } and native { response }.
-export function extractBackground(result) {
+export function extractBackground(result, language = 'en') {
   const choice = Array.isArray(result?.choices) ? result.choices[0] : null;
   let content;
   if (choice) {
@@ -119,10 +176,12 @@ export function extractBackground(result) {
   }
   content = stripReasoning(content);
   if (!validBackground(content)) throw new ProviderFailure('invalid-content');
-  return content.trim();
+  const formatted = normalizeBackgroundFormat(content, language);
+  if (!formatted) throw new ProviderFailure('invalid-format');
+  return formatted;
 }
 
-async function runWorkersAi(ai, model, prompt, timeoutMs) {
+async function runWorkersAi(ai, model, prompt, timeoutMs, language) {
   let timer;
   const deadline = new Promise((_, reject) => {
     timer = setTimeout(() => reject(new ProviderFailure('timeout')), timeoutMs);
@@ -135,7 +194,7 @@ async function runWorkersAi(ai, model, prompt, timeoutMs) {
   } finally {
     clearTimeout(timer);
   }
-  return extractBackground(result);
+  return extractBackground(result, language);
 }
 
 // ── Handler ───────────────────────────────────────────────────────────────────
@@ -160,7 +219,7 @@ const LANGUAGE_INSTRUCTIONS = {
 
 // Fixed, localized section headings: every background has the same four
 // "## " sections in the same order, in the reader's language.
-const SECTION_TITLES = {
+export const SECTION_TITLES = {
   'en': ['Historical Origin & Statutory Status', 'Cultural Significance', 'Customs & Traditions', 'Modern Observance'],
   'zh-CN': ['历史起源与法定地位', '文化意义', '传统习俗', '现代庆祝方式'],
   'zh-TW': ['歷史起源與法定地位', '文化意義', '傳統習俗', '現代慶祝方式'],
@@ -213,7 +272,9 @@ export function buildPrompt(holiday, country, language, year, { date = '', regio
 
 const MAX_HOLIDAY_LENGTH = 150;
 const MAX_COUNTRY_LENGTH = 100;
-const INFO_CACHE_TTL_SECONDS = 7 * 24 * 60 * 60; // 7 days
+// KV is the source of truth; a short edge TTL lets every location converge
+// on the KV answer if two locations ever generated different ones.
+const INFO_CACHE_TTL_SECONDS = 24 * 60 * 60; // 1 day
 
 // Best-effort per-location daily budget, NOT an atomic/global quota. Count
 // actual provider attempts (including fallback) and await the cache write.
@@ -248,6 +309,41 @@ async function remainingCooldown(cache, provider) {
     console.warn(JSON.stringify({ event: 'ai_cooldown_read_failed', provider: provider.name }));
     return 0;
   }
+}
+
+// Account-wide marker for an exhausted daily free allocation (3036): no model
+// is called again in this location until the 00:00 UTC reset. Stored
+// backgrounds keep being served from the edge cache and KV.
+const QUOTA_MARKER = new Request('https://holiday-cache.internal/ai-quota-exhausted-v1', { method: 'GET' });
+
+function secondsUntilUtcMidnight(now = Date.now()) {
+  const next = new Date(now);
+  next.setUTCHours(24, 0, 0, 0);
+  return Math.max(1, Math.ceil((next.getTime() - now) / 1000));
+}
+
+async function quotaExhaustedFor(cache) {
+  try {
+    const marker = await cache.match(QUOTA_MARKER);
+    const until = marker?.ok ? Number(marker.headers.get('X-AI-Quota-Until')) : NaN;
+    return Number.isFinite(until) ? Math.max(0, Math.ceil((until - Date.now()) / 1000)) : 0;
+  } catch {
+    console.warn(JSON.stringify({ event: 'ai_quota_read_failed' }));
+    return 0;
+  }
+}
+
+async function markQuotaExhausted(cache) {
+  const seconds = secondsUntilUtcMidnight();
+  try {
+    await cache.put(QUOTA_MARKER, new Response(null, {
+      headers: { 'Content-Type': 'text/plain', 'Cache-Control': `public, max-age=${seconds}`,
+        'X-AI-Quota-Until': String(Date.now() + seconds * 1000) }
+    }));
+  } catch {
+    console.warn(JSON.stringify({ event: 'ai_quota_write_failed' }));
+  }
+  return seconds;
 }
 
 async function markCooldown(cache, provider, failure) {
@@ -320,8 +416,8 @@ async function resolveKnownHoliday({ holiday, country, countryCode, date, env })
 function buildInfoCacheKey(requestUrl, known, language) {
   // The prompt depends on the matched date and regions. Two rows may share a
   // name in one year (US Washington's Birthday in February and Georgia's on
-  // 24 December), so both are part of the identity. v4: fixed output format.
-  const cacheUrl = new URL('/api/holiday-info/cache-v4', requestUrl);
+  // 24 December), so both are part of the identity. v5: validated fixed format.
+  const cacheUrl = new URL('/api/holiday-info/cache-v5', requestUrl);
   cacheUrl.searchParams.set('holiday', known.holidayName);
   cacheUrl.searchParams.set('country', known.code);
   cacheUrl.searchParams.set('year', String(known.year));
@@ -333,11 +429,18 @@ function buildInfoCacheKey(requestUrl, known, language) {
 
 // ── Durable store (Workers KV) ────────────────────────────────────────────────
 // The edge Cache API is per data center and may evict early; KV keeps every
-// generated background globally, so a holiday/language pair is generated once.
+// generated background globally, so a holiday/language pair is normally
+// generated once. This is best effort, not a guarantee: KV is eventually
+// consistent (a new key can take up to about a minute to be visible
+// elsewhere, and misses are cached briefly), and two cold misses for the same
+// key can overlap. Before writing, a request re-reads KV and adopts an answer
+// another request already stored, so overlap costs at most a duplicate model
+// call, and the short edge TTL converges every location on the KV answer.
+// Strict once-only generation would need a Durable Object coordinator.
 // KV is optional: without the binding, or when it fails, the edge cache and
 // the model still work.
 const KV_TTL_SECONDS = 400 * 24 * 60 * 60; // keys carry the year; bounds storage
-const KV_VERSION = 'v4'; // bump with the edge cache version when the prompt changes
+const KV_VERSION = 'v5'; // bump with the edge cache version when the prompt changes
 
 async function sha256Hex(text) {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
@@ -351,11 +454,21 @@ export async function buildKvKey(known, language) {
   return `holiday-info:${KV_VERSION}:${known.code}:${known.year}:${language}:${await sha256Hex(identity)}`;
 }
 
-async function readStoredBackground(kv, key) {
-  if (!kv) return null;
+function withTimeout(promise, ms) {
+  let timer;
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('timeout')), ms); })
+  ]).finally(() => clearTimeout(timer));
+}
+
+// A stored value that no longer passes the format check is a miss: it is
+// regenerated and overwritten.
+async function readStoredBackground(kv, key, language, timeoutMs = KV_READ_TIMEOUT_MS) {
+  if (!kv || timeoutMs <= 0) return null;
   try {
-    const stored = await kv.get(key, { type: 'json' });
-    return validBackground(stored?.background) ? stored.background : null;
+    const stored = await withTimeout(kv.get(key, { type: 'json' }), timeoutMs);
+    return normalizeBackgroundFormat(stored?.background, language);
   } catch {
     console.warn(JSON.stringify({ event: 'ai_kv_read_failed' }));
     return null;
@@ -426,7 +539,16 @@ async function checkProviderBudget(env, cache) {
   }
 }
 
-export async function handleHolidayInfo(request, env) {
+// Writes that do not change the response run after it when the runtime
+// allows it (ctx.waitUntil), so they cannot push the response past the
+// deadline; without a context they are awaited.
+function afterResponse(ctx, task) {
+  if (typeof ctx?.waitUntil === 'function') ctx.waitUntil(task);
+  else return task;
+}
+
+export async function handleHolidayInfo(request, env, ctx) {
+  const deadline = Date.now() + REQUEST_DEADLINE_MS;
   if (request.method === 'OPTIONS') {
     return new Response(null, { status: 204, headers: CORS_HEADERS });
   }
@@ -470,7 +592,8 @@ export async function handleHolidayInfo(request, env) {
     const cached = await cache.match(cacheKey);
     if (cached?.ok) {
       const { background } = await readBoundedJson(cached, MAX_PROVIDER_BYTES);
-      if (validBackground(background)) return jsonResponse({ background }, 200, { 'X-Cache-Hit': 'true' });
+      const formatted = normalizeBackgroundFormat(background, language);
+      if (formatted) return jsonResponse({ background: formatted }, 200, { 'X-Cache-Hit': 'true' });
     }
   } catch {
     console.warn(JSON.stringify({ event: 'ai_cache_unavailable' }));
@@ -478,10 +601,15 @@ export async function handleHolidayInfo(request, env) {
   }
 
   const kvKey = await buildKvKey(known, language);
-  const stored = await readStoredBackground(env.HOLIDAY_INFO_KV, kvKey);
+  const stored = await readStoredBackground(env.HOLIDAY_INFO_KV, kvKey, language);
   if (stored) {
-    await putEdgeCache(cache, cacheKey, stored);
+    await afterResponse(ctx, putEdgeCache(cache, cacheKey, stored));
     return jsonResponse({ background: stored }, 200, { 'X-Cache-Hit': 'kv' });
+  }
+
+  const quotaWait = await quotaExhaustedFor(cache);
+  if (quotaWait > 0) {
+    return errorResponse('Holiday background is temporarily unavailable.', 503, { 'Retry-After': String(quotaWait) });
   }
 
   if (!env.AI || typeof env.AI.run !== 'function') {
@@ -496,34 +624,49 @@ export async function handleHolidayInfo(request, env) {
   const providers = [...new Set([primary, fallback].filter(Boolean))]
     .map(model => ({ name: 'workers-ai', model }));
   let retryAfter = Infinity;
-  const started = Date.now();
   for (const [index, provider] of providers.entries()) {
     const cooling = await remainingCooldown(cache, provider);
     if (cooling > 0) {
       retryAfter = Math.min(retryAfter, cooling);
       continue;
     }
-    const remaining = AI_TOTAL_DEADLINE_MS - (Date.now() - started);
-    const timeoutMs = index === providers.length - 1 ? remaining : Math.min(PRIMARY_MAX_MS, remaining);
-    if (timeoutMs < MIN_ATTEMPT_MS) break;
+    if (deadline - Date.now() < MIN_ATTEMPT_MS) break;
     const denied = await checkProviderBudget(env, cache);
     if (denied) return denied;
+    // Measured after the budget I/O, so slow checks shorten the attempt
+    // instead of pushing the response past the deadline.
+    const remaining = deadline - Date.now();
+    const timeoutMs = index === providers.length - 1 ? remaining : Math.min(PRIMARY_MAX_MS, remaining);
+    if (timeoutMs < MIN_ATTEMPT_MS) break;
     let content;
     try {
-      content = await runWorkersAi(env.AI, provider.model, prompt, timeoutMs);
+      content = await runWorkersAi(env.AI, provider.model, prompt, timeoutMs, language);
     } catch (error) {
       const failure = error instanceof ProviderFailure ? error : new ProviderFailure('configuration-or-request');
       console.warn(JSON.stringify({ event: 'ai_provider_failed', provider: provider.name, model: provider.model, kind: failure.kind, status: failure.status, code: failure.code }));
       // Do not use a second provider to evade a content/safety rejection.
       if (failure.kind === 'blocked') return errorResponse('Holiday background is temporarily unavailable.', 502);
+      // The allocation is per account: every model would fail the same way.
+      if (failure.kind === 'quota') {
+        const seconds = await markQuotaExhausted(cache);
+        return errorResponse('Holiday background is temporarily unavailable.', 503, { 'Retry-After': String(seconds) });
+      }
       await markCooldown(cache, provider, failure);
       continue;
     }
-    // Store only a successful, complete, bounded background.
-    await Promise.all([
+    // A concurrent request may have stored this key meanwhile: adopt its
+    // answer so every location converges on one background.
+    const winner = await readStoredBackground(env.HOLIDAY_INFO_KV, kvKey, language,
+      Math.min(KV_READ_TIMEOUT_MS, deadline - Date.now()));
+    if (winner) {
+      await afterResponse(ctx, putEdgeCache(cache, cacheKey, winner));
+      return jsonResponse({ background: winner }, 200, { 'X-Cache-Hit': 'kv' });
+    }
+    // Store only a successful, complete, validated background.
+    await afterResponse(ctx, Promise.all([
       storeBackground(env.HOLIDAY_INFO_KV, kvKey, content, provider.model),
       putEdgeCache(cache, cacheKey, content)
-    ]);
+    ]));
     return jsonResponse({ background: content });
   }
   return Number.isFinite(retryAfter)
