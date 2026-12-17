@@ -11,6 +11,11 @@ import { evaluateRuleSet, validateRuleRegistry, legalRoleClass } from './semanti
 import { digest as evidenceDigest } from '../lib/official-evidence.mjs';
 import { eventUid } from '../lib/contract.mjs';
 import { validCivilDate, dayNumber } from './calendar-rules.mjs';
+import { generateCountryYear, appendObservances } from '../lib/generator.mjs';
+import { buildIdentityShard } from '../lib/identity-candidates.mjs';
+import { adoptIdentityRows } from '../lib/identity-adoption.mjs';
+import { buildRegionalLedger, regionalReviewIndex } from '../lib/regional-adoption.mjs';
+import { getCulturalObservances } from '../../worker/observances.js';
 
 export const COMPARISON_SCHEMA = 'holiday-intelligence-layer-comparison-v1';
 export const LAYERS = ['engine', 'source', 'evidence', 'regional-evidence', 'rules', 'publication'];
@@ -28,12 +33,45 @@ const unitId = u => `${u.path}|${u.year}|${u.basis}`;
 // Every layer is reduced to the same item shape. `roles` is the set of role
 // readings the layer itself accepts; `identity` holds only identifiers that
 // the layer actually carries.
+// `requires` lists identity fields the layer must carry: an absent required
+// identifier is a finding, never an agreement.
 function item(layer, fields) {
   const names = [...new Set(fields.names.filter(Boolean))];
   check(validCivilDate(fields.date) && names.length > 0, `invalid ${layer} item`);
   const roles = Object.fromEntries(Object.entries(fields.roles ?? {}).filter(([, v]) => v).sort(([p], [q]) => order(p, q)));
-  return { layer, key: fields.key ?? null, date: fields.date, names, roles,
-    engineNames: fields.engineNames ?? [], dayPart: fields.dayPart ?? 'full', identity: fields.identity ?? {}, binding: fields.binding ?? null, ref: fields.ref ?? null };
+  return { layer, key: fields.key ?? null, date: fields.date, names, roles, engineNames: fields.engineNames ?? [], dayPart: fields.dayPart ?? 'full',
+    identity: fields.identity ?? {}, requires: fields.requires ?? [], binding: fields.binding ?? null, requiresBinding: fields.requiresBinding ?? false, ref: fields.ref ?? null };
+}
+
+// ---- Published identity derivation ----------------------------------------------
+// The engine row's published event ID and ICS UID are derived with the build's
+// own identity chain (generator, identity candidates, adoption and regional
+// ledger), not re-implemented. publicShardRow mirrors build.mjs toShardRow;
+// adoptIdentityRows asserts identity and UID consistency, so a drift fails closed.
+function publicShardRow(h) {
+  const row = { id: h.id, name: h.name, localName: h.localName, date: h.date, type: h.type, legalNature: h.legalNature, scope: h.scope,
+    source: h.source, global: h.global, substitute: h.substitute, subdivisionCodes: h.subdivisionCodes, jurisdictions: h.jurisdictions };
+  for (const k of ['providerType', 'subtype', 'description']) if (h[k]) row[k] = h[k];
+  return row;
+}
+const ledgerCache = new Map();
+export function publishedIdentityLedger(country, year, regionalReviews) {
+  const k = country + '|' + year;
+  if (!ledgerCache.has(k)) {
+    const claims = [], calculated = getCulturalObservances(year, country);
+    const candidate = appendObservances(generateCountryYear(Holidays, country, year, country, { onClaim: c => claims.push(c) }), calculated);
+    const shard = buildIdentityShard(candidate, claims, calculated);
+    const rows = adoptIdentityRows(candidate.holidays.map(publicShardRow), shard);
+    ledgerCache.set(k, buildRegionalLedger(shard, rows, regionalReviewIndex(regionalReviews).get(country + '/' + year) ?? []));
+  }
+  return ledgerCache.get(k);
+}
+/** Published event IDs and UIDs the build derives for one engine row on one exact path. */
+export function engineIdentity(ledger, path, date, name) {
+  const records = ledger.records.filter(r => r.date === date && r.paths.includes(path) && r.labels.some(l => l.paths.includes(path) && l.name === name));
+  if (records.length !== 1) return { eventId: [], icsUid: [], derivation: records.length ? 'ambiguous' : 'none' };
+  const r = records[0], legacy = new Map(ledger.legacyDecisions.map(d => [d.legacyId, d.publishedUid]));
+  return { eventId: [r.id, ...r.legacyIds], icsUid: [r.icsUid, ...r.legacyIds.map(id => legacy.get(id)).filter(Boolean)], derivation: 'unique' };
 }
 
 const engineCache = new Map();
@@ -57,7 +95,7 @@ export function engineItems(path, year, basis, Engine = Holidays) {
     rows.set(k, item('engine', { date, names: [name], roles: { engine: h.substitute ? 'substitute' : 'nominal' },
       // A rule with a clock time (for example "12-24 18:00") is a part-day holiday.
       dayPart: /\b\d{2}:\d{2}\b/.test(h.rule) ? 'part' : 'full',
-      identity: { icsUid: eventUid({ date, name, countryCode: country }) }, ref: { rule: h.rule, type: h.type } }));
+      identity: { icsUid: [eventUid({ date, name, countryCode: country })] }, ref: { rule: h.rule, type: h.type } }));
   }
   const out = [...rows.values()].sort(byItem);
   if (Engine === Holidays) engineCache.set(cacheKey, out);
@@ -65,9 +103,15 @@ export function engineItems(path, year, basis, Engine = Holidays) {
 }
 
 const officialIdFor = (scope, key) => 'of1-' + evidenceDigest([scope.country, scope.path, scope.basis, scope.year, key]);
+// Role readings: 'legal' (reduced to nominal/substitute), 'designation' (the
+// raw reviewed role, so additional/announced/one-off changes are visible) and
+// 'engine' (the engine encoding or the reviewed expectation of it).
 export function evidenceItems(scope, layer = 'evidence') {
   return scope.events.map(e => item(layer, { key: e.key, date: e.date, names: [e.name, ...e.aliases],
-    roles: { legal: legalRoleClass(e.role), engine: e.engineRole }, identity: layer === 'evidence' ? { officialId: officialIdFor(scope, e.key) } : {},
+    roles: { legal: legalRoleClass(e.role), designation: e.role, engine: e.engineRole },
+    // A new official allocation's event ID is derived from the official ID (official-publication.mjs).
+    identity: layer === 'evidence' ? { officialId: officialIdFor(scope, e.key), newEventId: 'ev1-' + officialIdFor(scope, e.key).slice(4) } : {},
+    requires: layer === 'evidence' ? ['officialId'] : [],
     ref: { role: e.role, engineRole: e.engineRole ?? null } })).sort(byItem);
 }
 export function ruleItems(claims) {
@@ -77,10 +121,17 @@ export function ruleItems(claims) {
 export function publicationItems(plan) {
   // The engine name an event is explicitly bound to counts as a name only
   // against the engine layer; the binding itself is verified separately.
-  return plan.events.map(e => item('publication', { key: e.key, date: e.date, names: [e.name], engineNames: e.before ? [e.before.name] : [],
-    roles: { legal: legalRoleClass(e.role), engine: e.before?.role ?? e.newIdentity?.role },
-    identity: { officialId: e.officialId, eventId: e.before?.id ?? e.newIdentity?.id ?? null, icsUid: e.before?.icsUid ?? null },
-    binding: e.before ? { date: e.before.date, name: e.before.name } : null, ref: { correctionId: e.correctionId ?? null } })).sort(byItem);
+  return plan.events.map(e => {
+    const eventId = e.before?.id ?? e.newIdentity?.id ?? null;
+    return item('publication', { key: e.key, date: e.date, names: [e.name], engineNames: e.before ? [e.before.name] : [],
+      roles: { legal: legalRoleClass(e.role), designation: e.role, engine: e.before?.role ?? e.newIdentity?.role },
+      // A new allocation's UID is its ID at the calendar domain (shared/official-publication.js).
+      identity: { officialId: e.officialId, eventId, icsUid: e.before?.icsUid ?? (e.newIdentity ? e.newIdentity.id + '@global-holiday-calendar' : null),
+        ...(e.newIdentity ? { newEventId: e.newIdentity.id } : {}) },
+      requires: ['officialId', 'eventId', 'icsUid'],
+      // An event without a reviewed addition must be bound to an engine event.
+      binding: e.before ? { date: e.before.date, name: e.before.name } : null, requiresBinding: !e.correctionId, ref: { correctionId: e.correctionId ?? null } });
+  }).sort(byItem);
 }
 export function sourceItems(report) {
   const rows = [...report.matched.map(m => m.row), ...report.extra.map(m => m.row), ...report.ambiguous.map(m => m.row), ...report.exceptions];
@@ -96,22 +147,29 @@ export function sourceItems(report) {
 export function roleConflict(p, q) {
   const shared = Object.keys(p).filter(k => Object.hasOwn(q, k));
   if (shared.length) return shared.some(k => p[k] !== q[k]);
-  const pv = Object.values(p), qv = Object.values(q);
+  // The raw designation has its own vocabulary and is compared only with itself.
+  const reading = r => Object.entries(r).filter(([k]) => k !== 'designation').map(([, v]) => v);
+  const pv = reading(p), qv = reading(q);
   return pv.length > 0 && qv.length > 0 && !pv.some(v => qv.includes(v));
 }
-const legacyUid = uid => typeof uid === 'string' && !uid.startsWith('ev1-');
 const brief = x => ({ key: x.key, date: x.date, name: x.names[0] });
-function identityConflicts(a, b) {
+export const IDENTITY_FIELDS = ['officialId', 'eventId', 'icsUid', 'newEventId'];
+const valuesOf = v => v == null ? [] : Array.isArray(v) ? v : [v];
+export function identityConflicts(a, b) {
   const out = [];
-  for (const field of ['officialId', 'eventId']) {
-    if (a.identity[field] && b.identity[field] && a.identity[field] !== b.identity[field]) out.push({ field, a: a.identity[field], b: b.identity[field] });
+  for (const field of IDENTITY_FIELDS) {
+    const p = valuesOf(a.identity[field]), q = valuesOf(b.identity[field]);
+    // Several values are the IDs a build derives for one row (adopted ID plus retained legacy IDs).
+    if (p.length && q.length) { if (!p.some(v => q.includes(v))) out.push({ field, a: a.identity[field], b: b.identity[field] }); }
+    // A required identifier that is absent is a finding when the other side has one.
+    else if ((p.length || q.length) && (a.requires.includes(field) && !p.length || b.requires.includes(field) && !q.length))
+      out.push({ field, missing: p.length ? b.layer : a.layer, a: a.identity[field] ?? null, b: b.identity[field] ?? null });
   }
-  // Legacy UIDs are name/date strings; ev1 UIDs are opaque and are checked
-  // through the publication's bound engine event instead.
-  if (legacyUid(a.identity.icsUid) && legacyUid(b.identity.icsUid) && a.identity.icsUid !== b.identity.icsUid) out.push({ field: 'icsUid', a: a.identity.icsUid, b: b.identity.icsUid });
   for (const [pub, other] of [[a, b], [b, a]]) {
-    if (pub.layer === 'publication' && other.layer === 'engine' && pub.binding && (pub.binding.date !== other.date || !other.names.includes(pub.binding.name)))
+    if (pub.layer !== 'publication' || other.layer !== 'engine') continue;
+    if (pub.binding && (pub.binding.date !== other.date || !other.names.includes(pub.binding.name)))
       out.push({ field: 'engineBinding', a: pub === a ? pub.binding : brief(other), b: pub === a ? brief(other) : pub.binding });
+    else if (!pub.binding && pub.requiresBinding) out.push({ field: 'engineBinding', missing: 'publication', a: null, b: null });
   }
   return out;
 }
@@ -173,7 +231,7 @@ export function compareLayers(A, B, { a, b, elsewhereInA = () => [], elsewhereIn
 
 // ---- Units ---------------------------------------------------------------------
 /** Read-only inputs; nothing here is written back. */
-export function buildUnits({ evidence, regional, publication, rules, sources = [] }) {
+export function buildUnits({ evidence, regional, publication, rules, regionalReviews, sources = [] }) {
   validateRuleRegistry(rules, evidence);
   const units = new Map();
   const unit = (path, year, basis, country) => {
@@ -199,18 +257,30 @@ export function buildUnits({ evidence, regional, publication, rules, sources = [
     try { u.layers.rules = ruleItems(evaluateRuleSet(rs, y)); } catch (error) { u.meta.rules.evaluationError = error.message; }
     u.declarations = (rs.discrepancies ?? []).filter(d => d.scopeRef === u.meta.evidence?.scopeRef);
   }
+  const notCompared = [];
   for (const s of sources) {
     const u = units.get(unitId(s));
     check(u, 'acquired source without a matching evidence scope: ' + s.profileId);
-    // Several acquisition profiles may read the same scope; each is a separate source layer instance.
-    if (u.layers.source) continue;
+    // One source layer per unit (sources arrive live captures first). A
+    // further capture of the same scope is reported, never silently dropped.
+    if (u.layers.source) { notCompared.push({ path: u.path, year: u.year, basis: u.basis, profileId: s.profileId, inputKind: s.inputKind, comparedProfileId: u.meta.source.profileId }); continue; }
     u.layers.source = s.items; u.meta.source = { profileId: s.profileId, snapshotSha256: s.snapshotSha256, inputKind: s.inputKind };
   }
   for (const u of units.values()) {
-    const e = engineItems(u.path, u.year, u.basis);
-    if (e) u.layers.engine = e; else u.meta.engine = { unavailable: 'path not in engine catalog' };
+    let e = engineItems(u.path, u.year, u.basis);
+    if (!e) { u.meta.engine = { unavailable: 'path not in engine catalog' }; continue; }
+    // Where a publication exists, give engine rows the published identity the
+    // build derives for them, so event IDs and UIDs can be compared.
+    if (u.layers.publication && regionalReviews) {
+      const ledger = publishedIdentityLedger(u.country, u.year, regionalReviews);
+      e = e.map(x => { const id = engineIdentity(ledger, u.path, x.date, x.names[0]);
+        return { ...x, identity: { eventId: id.eventId, icsUid: id.icsUid }, requires: ['eventId', 'icsUid'], ref: { ...x.ref, identityDerivation: id.derivation } }; });
+    }
+    u.layers.engine = e;
   }
-  return [...units.values()].sort((p, q) => order(p.path, q.path) || p.year - q.year || order(p.basis, q.basis));
+  const out = [...units.values()].sort((p, q) => order(p.path, q.path) || p.year - q.year || order(p.basis, q.basis));
+  out.notCompared = notCompared;
+  return out;
 }
 
 function scopeFinder(units, unit, layer) {
@@ -227,7 +297,9 @@ function authorityFor(unit, a, b) {
   const pair = [a, b];
   if (pair.includes('evidence') && unit.meta.evidence.comparisonPolicy === 'reviewed') return 'reviewed-official-evidence';
   if (pair.some(l => ['evidence', 'regional-evidence', 'source'].includes(l))) return 'diagnostic-official-material';
-  return unit.meta.evidence ? 'reviewed-scope-without-official-layer-in-pair' : 'no-official-evidence-for-path-year';
+  // Diagnostic evidence is not reviewed authority, also for pairs without it.
+  if (unit.meta.evidence?.comparisonPolicy === 'reviewed') return 'reviewed-scope-without-official-layer-in-pair';
+  return unit.meta.evidence || unit.meta['regional-evidence'] ? 'diagnostic-scope-without-official-layer-in-pair' : 'no-official-evidence-for-path-year';
 }
 
 function annotateDeclared(unit, result) {
@@ -253,8 +325,12 @@ export function compareUnit(unit, units) {
     // the pair, and every finding stays pending review.
     pairs.push({ ...result, authority: authorityFor(unit, a, b), findings, disposition: findings ? 'pending-review' : 'agrees' });
   }
+  // `occurrences` counts holidays, not rows: an engine substitute row is the
+  // observed date of a holiday already counted, so it is left out.
+  const full = l => unit.layers[l].filter(x => x.dayPart === 'full');
   return { path: unit.path, year: unit.year, basis: unit.basis, layers: present, meta: unit.meta,
-    counts: Object.fromEntries(present.map(l => [l, unit.layers[l].filter(x => x.dayPart === 'full').length])), pairs };
+    counts: Object.fromEntries(present.map(l => [l, full(l).length])),
+    occurrences: Object.fromEntries(present.map(l => [l, full(l).filter(x => !(l === 'engine' && x.roles.engine === 'substitute')).length])), pairs };
 }
 
 // ---- Volume ------------------------------------------------------------------
@@ -263,7 +339,7 @@ const isDrop = (prev, cur) => prev > 0 && cur < prev && (prev - cur >= VOLUME_DR
 export function volumeAnomalies(results, previous = null) {
   const out = [];
   const series = new Map();
-  for (const r of results) for (const [layer, n] of Object.entries(r.counts)) {
+  for (const r of results) for (const [layer, n] of Object.entries(r.occurrences ?? r.counts)) {
     const k = [layer, r.path, r.basis].join('|');
     series.set(k, [...(series.get(k) ?? []), { year: r.year, n }]);
   }
@@ -274,6 +350,14 @@ export function volumeAnomalies(results, previous = null) {
       if (points[i].year !== points[i - 1].year + 1) continue;
       if (isDrop(points[i - 1].n, points[i].n)) out.push({ kind: 'year-over-year-drop', layer, path, basis, year: points[i].year, previous: points[i - 1].n, current: points[i].n, disposition: 'pending-review' });
     }
+  }
+  // Same-year baseline: a layer with far fewer rows than the official evidence
+  // of its own unit (rows, since evidence lists observed days as rows too).
+  for (const r of results) {
+    const base = r.counts.evidence;
+    if (!base) continue;
+    for (const [layer, n] of Object.entries(r.counts).sort(([x], [y]) => order(x, y))) if (layer !== 'evidence' && isDrop(base, n))
+      out.push({ kind: 'below-official-baseline', layer, path: r.path, basis: r.basis, year: r.year, previous: base, current: n, baseline: 'evidence', disposition: 'pending-review' });
   }
   if (previous) {
     check(previous.schema === COMPARISON_SCHEMA && Array.isArray(previous.units), 'previous comparison report has the wrong schema');
@@ -345,10 +429,11 @@ export function compareAll(inputs, { asOf, previous = null, captures = [] } = {}
   // Prefer a live capture over a projection of the same scope.
   usable.sort((p, q) => (p.inputKind === 'live-http' ? 0 : 1) - (q.inputKind === 'live-http' ? 0 : 1));
   const units = buildUnits({ ...inputs, sources: usable.map(c => c.source) });
+  const notCompared = units.notCompared.map(n => ({ kind: 'additional-capture-not-compared', subject: 'capture', ...n, disposition: 'pending-review' }));
   const results = units.map(u => compareUnit(u, units));
   const volume = volumeAnomalies(results, previous);
   const unevaluable = results.filter(r => r.meta.rules?.evaluationError).map(r => ({ kind: 'rule-evaluation-failure', path: r.path, year: r.year, basis: r.basis, ruleSetId: r.meta.rules.ruleSetId, error: r.meta.rules.evaluationError, disposition: 'pending-review' }));
-  const sources = sourceAnomalies({ ...inputs, captures }, { asOf });
+  const sources = [...sourceAnomalies({ ...inputs, captures }, { asOf }), ...notCompared];
   const totals = {}, byAuthority = {};
   for (const r of results) for (const p of r.pairs) {
     const k = p.a + '~' + p.b;

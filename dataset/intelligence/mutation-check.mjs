@@ -1,5 +1,5 @@
 // H2.7D mutation self-check (developer tool, not a CI gate). Each mutation is
-// applied to a temporary copy of dataset/ and shared/; the H2.7C/H2.7D suites
+// applied to a temporary copy of dataset/, shared/ and worker/; the H2.7C/H2.7D suites
 // and the `rules` gate must then fail. A surviving mutation means a check
 // that no test can observe. The repository itself is never modified.
 //   node dataset/intelligence/mutation-check.mjs
@@ -15,11 +15,6 @@ export const MUTATIONS = [
   ['key conflict ignored', C, 'if (x.key && y.key && x.key !== y.key)', 'if (false)'],
   ['role conflict ignored', C, 'if (roleConflict(x.roles, y.roles))', 'if (false)'],
   ['shared role fields not compared', C, 'if (shared.length) return shared.some(k => p[k] !== q[k]);', ''],
-  ['official ID not compared', C, "for (const field of ['officialId', 'eventId'])", "for (const field of ['eventId'])"],
-  ['event ID not compared', C, "for (const field of ['officialId', 'eventId'])", "for (const field of ['officialId'])"],
-  ['legacy UID not compared', C, 'a.identity.icsUid !== b.identity.icsUid) out.push', 'false) out.push'],
-  ['engine binding not checked', C, "if (pub.layer === 'publication' && other.layer === 'engine' && pub.binding", 'if (false'],
-  ['opaque UIDs compared as strings', C, "typeof uid === 'string' && !uid.startsWith('ev1-')", "typeof uid === 'string'"],
   ['no key pairing', C, "pairOff(x => x.key ? [x.key] : [], (x, y) => x.date === y.date ? 'name' : 'date', differ);", ''],
   ['no same-date pairing', C, "pairOff(x => [x.date], () => 'name', differ);", ''],
   ['no same-name pairing', C, "pairOff(x => x.names.map(nameKey), () => 'date', differ);", ''],
@@ -42,6 +37,34 @@ export const MUTATIONS = [
   ['findings marked as agreement', C, "disposition: findings ? 'pending-review' : 'agrees'", "disposition: 'agrees'"],
   ['declared discrepancies not annotated', C, 'if (!unit.declarations?.length) return;', 'return;'],
   ['bound engine name used against every layer', C, "const namesOf = (x, other) => other === 'engine' ? [...x.names, ...(x.engineNames ?? [])] : x.names;", 'const namesOf = x => [...x.names, ...(x.engineNames ?? [])];'],
+  ['official ID not compared', C, "export const IDENTITY_FIELDS = ['officialId', 'eventId', 'icsUid', 'newEventId'];", "export const IDENTITY_FIELDS = ['eventId', 'icsUid', 'newEventId'];"],
+  ['event ID not compared', C, "export const IDENTITY_FIELDS = ['officialId', 'eventId', 'icsUid', 'newEventId'];", "export const IDENTITY_FIELDS = ['officialId', 'icsUid', 'newEventId'];"],
+  ['UID not compared', C, "export const IDENTITY_FIELDS = ['officialId', 'eventId', 'icsUid', 'newEventId'];", "export const IDENTITY_FIELDS = ['officialId', 'eventId', 'newEventId'];"],
+  ['new allocation ID not compared', C, "export const IDENTITY_FIELDS = ['officialId', 'eventId', 'icsUid', 'newEventId'];", "export const IDENTITY_FIELDS = ['officialId', 'eventId', 'icsUid'];"],
+  ['only the first derived ID counts', C, 'if (!p.some(v => q.includes(v)))', 'if (p[0] !== q[0])'],
+  ['missing required identity is agreement', C, 'else if ((p.length || q.length) && (a.requires.includes(field)', 'else if (false && (a.requires.includes(field)'],
+  ['engine binding not checked', C, 'if (pub.binding && (pub.binding.date !== other.date || !other.names.includes(pub.binding.name)))', 'if (false)'],
+  ['missing binding ignored', C, 'else if (!pub.binding && pub.requiresBinding)', 'else if (false)'],
+  ['engine identity not derived', C, 'if (u.layers.publication && regionalReviews) {', 'if (false) {'],
+  ['designation not compared', C, 'roles: { legal: legalRoleClass(e.role), designation: e.role, engine: e.engineRole },', 'roles: { legal: legalRoleClass(e.role), engine: e.engineRole },'],
+  ['designation leaks into fallback', C, ".filter(([k]) => k !== 'designation')", '.filter(() => true)'],
+  ['diagnostic scope treated as reviewed', C, "if (unit.meta.evidence?.comparisonPolicy === 'reviewed') return 'reviewed-scope-without-official-layer-in-pair';", "if (unit.meta.evidence) return 'reviewed-scope-without-official-layer-in-pair';"],
+  ['report bound to another snapshot accepted', C, 'if (report.snapshotSha256 !== meta.sha256)', 'if (false)'],
+  ['live capture not preferred', C, "usable.sort((p, q) => (p.inputKind === 'live-http' ? 0 : 1) - (q.inputKind === 'live-http' ? 0 : 1));", ''],
+  ['future capture time ignored', C, "else if (ageDays(checked, asOf) < 0) out.push({ kind: 'capture-time-in-future'", "else if (false) out.push({ kind: 'capture-time-in-future'"],
+  ['unevaluable years not reported', C, 'const unevaluable = results.filter(r => r.meta.rules?.evaluationError)', 'const unevaluable = [].filter(r => r.meta.rules?.evaluationError)'],
+  ['evaluation error swallowed', C, 'catch (error) { u.meta.rules.evaluationError = error.message; }', 'catch { /* swallowed */ }'],
+  ['source without a unit accepted', C, "check(u, 'acquired source without a matching evidence scope: ' + s.profileId);", 'if (!u) continue;'],
+  ['second capture silently dropped', C, 'if (u.layers.source) { notCompared.push(', 'if (u.layers.source) { void ('],
+  ['engine substitutes counted as occurrences', C, ".filter(x => !(l === 'engine' && x.roles.engine === 'substitute'))", ''],
+  ['official baseline not checked', C, "if (layer !== 'evidence' && isDrop(base, n))", 'if (false)'],
+  ['declaration ignores name', S, '&& f.date === d.date && f.name === d.name);', '&& f.date === d.date);'],
+  ['open declarations accepted by the registry', S, 'accepted: reports.every(r => r.accepted),', 'accepted: reports.every(r => r.accepted || r.acceptedWithDeclaredDiscrepancies),'],
+  ['declaration source not resolved', S, "check(Object.hasOwn(evidence.sources, d.source.split(':')[1]), 'declared discrepancy cites an unknown evidence source');", ''],
+  ['relocated holiday becomes a substitute', S, "[o.relocated ? 'nominal' : 'substitute', o.observed]", "['substitute', o.observed]"],
+  ['relocate combined with keepNominal', S, 'o.relocate === true && o.keepNominal !== true', 'o.relocate === true'],
+  ['substitute labels on a relocated holiday', S, "check(!((r.observance ?? rs.observance).relocate && r.substitute), 'relocated holiday cannot carry substitute labels');", ''],
+  ['one-off dates unordered', R, 'spec.dates.every((d, i) => i === 0 || spec.dates[i - 1] < d)', 'true'],
   ['bank rows never compared', C, "basis.includes('bank') ? ['public', 'bank'] : ['public']", "['public']"],
   ['engine part-day not detected', C, "dayPart: /\\b\\d{2}:\\d{2}\\b/.test(h.rule) ? 'part' : 'full'", "dayPart: 'full'"],
   ['stale declaration accepted', S, 'if (index < 0) { staleDeclarations.push(d); continue; }', 'if (index < 0) continue;'],
@@ -59,7 +82,7 @@ async function run() {
   for (const [label, file, from, to] of [['control (no mutation)', C, '', ''], ...MUTATIONS]) {
     const dir = await mkdtemp(join(tmpdir(), 'h27d-mutation-'));
     try {
-      for (const d of ['dataset', 'shared']) await cp(join(root, d), join(dir, d), { recursive: true });
+      for (const d of ['dataset', 'shared', 'worker']) await cp(join(root, d), join(dir, d), { recursive: true });
       await cp(join(root, 'package.json'), join(dir, 'package.json'));
       await symlink(join(root, 'node_modules'), join(dir, 'node_modules'));
       const text = await readFile(join(dir, file), 'utf8');

@@ -1901,7 +1901,7 @@
       "country": "AU",
       "path": "AU/ACT",
       "basis": "regional-statutory",
-      "legalScope": "Australian Capital Territory Holidays Act 1958 public holidays and the NI2026-154 additional Anzac Day holiday, as territory-wide full-day entries in the Fair Work Ombudsman guide; excludes part-day, local and employer-specific arrangements.",
+      "legalScope": "ACT Holidays Act 1958 public holidays (a Sunday Anzac Day holiday is on the following Monday) and separately declared additional Anzac Day holidays (NI2026-154; the 2027 Sunday declaration cited by the FWO 2027 guide); territory-wide full days, no part-day or local holidays.",
       "weekend": [
         "saturday",
         "sunday"
@@ -2048,6 +2048,14 @@
             "kind": "fixed",
             "month": 4,
             "day": 25
+          },
+          "observance": {
+            "shift": "fixed-direction",
+            "previous": [],
+            "next": [
+              "sunday"
+            ],
+            "relocate": true
           }
         },
         {
@@ -2056,33 +2064,12 @@
             "en": "Additional public holiday for Anzac Day"
           },
           "date": {
-            "kind": "conditional-weekday",
-            "anchor": {
-              "kind": "fixed",
-              "month": 4,
-              "day": 25
-            },
-            "weekdays": [
-              "sunday"
-            ],
-            "target": {
-              "kind": "weekday-relative",
-              "anchor": {
-                "kind": "fixed",
-                "month": 4,
-                "day": 25
-              },
-              "weekday": "monday",
-              "direction": "after"
-            }
-          },
-          "exceptions": [
-            {
-              "year": 2026,
-              "date": "2026-04-27",
-              "reason": "NI2026-154 section 3 declares Monday 27 April 2026 an additional public holiday for Anzac Day falling on a Saturday."
-            }
-          ]
+            "kind": "one-off",
+            "dates": [
+              "2026-04-27",
+              "2027-04-25"
+            ]
+          }
         },
         {
           "key": "reconciliation",
@@ -2183,39 +2170,9 @@
           }
         }
       ],
-      "discrepancies": [
-        {
-          "scopeRef": "official-evidence:au-2027-regional-statutory-act",
-          "finding": "extra",
-          "key": "anzac",
-          "date": "2027-04-25",
-          "reason": "Reviewed 2027 evidence names Sunday 25 April the additional holiday and Monday 26 April Anzac Day; the transcribed rule has Anzac Day on 25 April and the additional Monday. The FWO page could not be re-read here (HTTP 403); pending review."
-        },
-        {
-          "scopeRef": "official-evidence:au-2027-regional-statutory-act",
-          "finding": "extra",
-          "key": "anzac-add",
-          "date": "2027-04-26",
-          "reason": "Same 2027 ACT Anzac naming conflict: the rule names Monday 26 April the additional holiday; evidence names it Anzac Day. Pending review."
-        },
-        {
-          "scopeRef": "official-evidence:au-2027-regional-statutory-act",
-          "finding": "missing",
-          "key": "anzac-add",
-          "date": "2027-04-25",
-          "reason": "Evidence row \"Additional public holiday for Anzac Day\" on Sunday 25 April has no rule counterpart under that name. Pending review."
-        },
-        {
-          "scopeRef": "official-evidence:au-2027-regional-statutory-act",
-          "finding": "missing",
-          "key": "anzac",
-          "date": "2027-04-26",
-          "reason": "Evidence row \"Anzac Day\" on Monday 26 April has no rule counterpart under that name. Pending review."
-        }
-      ],
       "review": {
         "checkedOn": "2026-12-17",
-        "rulesSha256": "64d21bf45de8e087218ee3ca3279173494cbfaba45e9048038f8170be5f3e939"
+        "rulesSha256": "1ad33ff0007b96c1c173c9af0e34aaaab8c977eec9cfe37b59b37fec87432a03"
       }
     },
     {
@@ -3925,7 +3882,7 @@
       },
       "validYears": {
         "from": 2026,
-        "to": 2030
+        "to": 2026
       },
       "scopeRefs": [
         "official-evidence:us-2026-al-enumerated-statutory"
@@ -4123,7 +4080,7 @@
       ],
       "review": {
         "checkedOn": "2026-12-17",
-        "rulesSha256": "dbc8b48798dd53ba5432089ae2e54b5b5ad6203e98c4d99ec87da828e4e6c998"
+        "rulesSha256": "0e1c26f34bebe4a5b8403494cf2b91001a2c444dd2b911135cc50dc600f662d0"
       }
     },
     {
@@ -4157,7 +4114,7 @@
       },
       "validYears": {
         "from": 2026,
-        "to": 2030
+        "to": 2026
       },
       "scopeRefs": [
         "official-evidence:us-2026-al-authorized-bank"
@@ -4355,7 +4312,7 @@
       ],
       "review": {
         "checkedOn": "2026-12-17",
-        "rulesSha256": "a16187b99295fb859a87175ab8f3c730beb10c3a3ee62338b66cc1a9c206c96b"
+        "rulesSha256": "5e54e31a011702e29b9406c0a00e69b521f2765b0a56dfe931b61546bee31756"
       }
     }
   ]

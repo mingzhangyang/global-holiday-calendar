@@ -8,17 +8,18 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { evaluateDateSpec, validateDateSpec } from './calendar-rules.mjs';
 import { validateRuleSet, evaluateRuleSet, compareClaims, acceptRuleRegistry, ruleSetDigest, legalRoleClass } from './semantics.mjs';
-import { compareLayers, compareAll, volumeAnomalies, sourceAnomalies, readCapture, roleConflict, engineItems, COMPARISON_SCHEMA, FINDINGS } from './comparison.mjs';
+import { compareLayers, compareAll, buildUnits, volumeAnomalies, sourceAnomalies, readCapture, roleConflict, engineItems, COMPARISON_SCHEMA, FINDINGS } from './comparison.mjs';
 
 const config = name => JSON.parse(readFileSync(new URL('../config/' + name + '.json', import.meta.url), 'utf8'));
 const rules = config('holiday-rules'), evidence = config('official-evidence'), publication = config('official-publication');
 const regional = config('regional-official-evidence'), sources = config('intelligence-sources');
-const inputs = () => ({ evidence: structuredClone(evidence), regional: structuredClone(regional), publication: structuredClone(publication), rules: structuredClone(rules), candidates: structuredClone(sources.candidates) });
+const regionalReviews = config('regional-reviews');
+const inputs = () => ({ evidence: structuredClone(evidence), regional: structuredClone(regional), publication: structuredClone(publication), rules: structuredClone(rules), candidates: structuredClone(sources.candidates), regionalReviews: structuredClone(regionalReviews) });
 const AS_OF = '2026-12-17';
 const set = id => structuredClone(rules.ruleSets.find(r => r.id === id));
 const scope = id => evidence.scopes.find(s => s.id === id);
 const resign = rs => { rs.review.rulesSha256 = ruleSetDigest(rs); return rs; };
-const it = (layer, date, name, extra = {}) => ({ layer, key: null, date, names: [name], roles: {}, dayPart: 'full', identity: {}, binding: null, ref: null, ...extra });
+const it = (layer, date, name, extra = {}) => ({ layer, key: null, date, names: [name], roles: {}, dayPart: 'full', identity: {}, requires: [], binding: null, requiresBinding: false, engineNames: [], ref: null, ...extra });
 const cmp = (A, B, extra = {}) => compareLayers(A, B, { a: A[0]?.layer ?? 'a', b: B[0]?.layer ?? 'b', ...extra });
 const unitOf = (report, path, year, basis) => report.units.find(u => u.path === path && u.year === year && u.basis === basis);
 const pairOf = (unit, a, b) => unit.pairs.find(p => p.a === a && p.b === b);
@@ -69,17 +70,29 @@ test('role conflicts compare shared role fields, and otherwise need one agreeing
   assert.equal(r.role.length, 1);
   assert.equal(legalRoleClass('observed'), 'substitute');
   assert.equal(legalRoleClass('additional'), null);
+  // The raw designation is compared only with itself: additional/announced changes are visible
+  // between evidence layers, but never against an engine or claim reading.
+  assert.equal(roleConflict({ legal: null, designation: 'additional', engine: 'nominal' }, { designation: 'nominal', engine: 'nominal' }), true);
+  assert.equal(roleConflict({ engine: 'nominal' }, { designation: 'announced' }), false);
+  assert.equal(roleConflict({ claim: 'nominal' }, { designation: 'additional', engine: 'nominal' }), false);
 });
 
 test('identity conflicts: official ID, event ID, legacy UID and the bound engine event', () => {
   const id = (identity, extra = {}) => ({ identity, ...extra });
   const off = cmp([it('evidence', '2026-01-01', 'X', id({ officialId: 'of1-a' }))], [it('publication', '2026-01-01', 'X', id({ officialId: 'of1-b' }))]);
   assert.deepEqual(off.identity[0].fields.map(f => f.field), ['officialId']);
-  const uid = cmp([it('engine', '2026-01-01', 'X', id({ icsUid: '20260101-X-AU@g' }))], [it('publication', '2026-01-01', 'X', id({ icsUid: '20260101-Y-AU@g' }))]);
+  const uid = cmp([it('engine', '2026-01-01', 'X', id({ icsUid: ['20260101-X-AU@g'] }))], [it('publication', '2026-01-01', 'X', id({ icsUid: '20260101-Y-AU@g' }))]);
   assert.deepEqual(uid.identity[0].fields.map(f => f.field), ['icsUid']);
-  // Opaque ev1 UIDs are not compared as strings, only through the bound engine event.
-  const opaque = cmp([it('engine', '2026-01-01', 'X', id({ icsUid: '20260101-X-AU@g' }))], [it('publication', '2026-01-01', 'X', id({ icsUid: 'ev1-abc@g' }, { binding: { date: '2026-01-01', name: 'X' } }))]);
-  assert.equal(opaque.identity.length, 0);
+  // Several derived values (adopted ID plus retained legacy IDs): one must agree.
+  const legacy = cmp([it('engine', '2026-01-01', 'X', id({ eventId: ['ev1-new', 'dataset-old'] }))], [it('publication', '2026-01-01', 'X', id({ eventId: 'dataset-old' }))]);
+  assert.equal(legacy.identity.length, 0);
+  // A required identifier that is absent is a finding, never agreement.
+  const missing = cmp([it('evidence', '2026-01-01', 'X', id({ officialId: 'of1-a' }, { requires: ['officialId'] }))], [it('publication', '2026-01-01', 'X', id({}, { requires: ['officialId'] }))]);
+  assert.deepEqual(missing.identity[0].fields.map(f => [f.field, f.missing]), [['officialId', 'publication']]);
+  const optional = cmp([it('evidence', '2026-01-01', 'X', id({ officialId: 'of1-a' }))], [it('source', '2026-01-01', 'X')]);
+  assert.equal(optional.identity.length, 0, 'a layer that never carries the field is not required to');
+  const unbound = cmp([it('engine', '2026-01-01', 'X')], [it('publication', '2026-01-01', 'X', { requiresBinding: true })]);
+  assert.deepEqual(unbound.identity[0].fields.map(f => [f.field, f.missing]), [['engineBinding', 'publication']]);
   const bound = cmp([it('engine', '2026-01-01', 'X')], [it('publication', '2026-01-01', 'X', { binding: { date: '2026-01-01', name: 'Other' } })]);
   assert.deepEqual(bound.identity[0].fields.map(f => f.field), ['engineBinding']);
   const ev = cmp([it('publication', '2026-01-01', 'X', id({ eventId: 'ev1-a' }))], [it('publication', '2026-01-01', 'X', id({ eventId: 'ev1-b' }))]);
@@ -126,6 +139,21 @@ test('an error injected into the publication is caught against evidence and rule
   assert.equal(delta(uid, 'AU/ACT', 2026, 'regional-statutory', 'engine', 'publication', 'identity'), 1);
   const binding = mutated(i => { pub('gb-2026-regional-bank-eng', 'early-may')(i).before.name = 'Spring holiday'; });
   assert.equal(delta(binding, 'GB/ENG', 2026, 'regional-bank', 'engine', 'publication', 'identity'), 1);
+  // Reviewer probes: each change previously produced zero findings.
+  const eventId = mutated(i => { pub('jp-2026-national-statutory', 'new-year')(i).before.id = 'ev1-' + 'a'.repeat(64); });
+  assert.equal(delta(eventId, 'JP', 2026, 'national-statutory', 'engine', 'publication', 'identity'), 1);
+  const icsUid = mutated(i => { pub('jp-2026-national-statutory', 'new-year')(i).before.icsUid = 'ev1-' + 'a'.repeat(64) + '@global-holiday-calendar'; });
+  assert.equal(delta(icsUid, 'JP', 2026, 'national-statutory', 'engine', 'publication', 'identity'), 1);
+  const additional = mutated(i => { const e = pub('au-2026-regional-statutory-act', 'anzac-add')(i); assert.equal(e.role, 'additional'); e.role = 'nominal'; });
+  assert.equal(delta(additional, 'AU/ACT', 2026, 'regional-statutory', 'evidence', 'publication', 'role'), 1);
+  const evidenceRole = mutated(i => { const e = i.evidence.scopes.find(s => s.id === 'au-2026-regional-statutory-nsw').events.find(e => e.key === 'boxing-add'); assert.equal(e.role, 'additional'); e.role = 'nominal'; });
+  assert.equal(delta(evidenceRole, 'AU/NSW', 2026, 'regional-statutory', 'evidence', 'publication', 'role'), 1);
+  const noOfficialId = mutated(i => { delete pub('de-2027-national-statutory', 'christmas')(i).officialId; });
+  assert.equal(delta(noOfficialId, 'DE', 2027, 'national-statutory', 'evidence', 'publication', 'identity'), 1);
+  const noBinding = mutated(i => { delete pub('fr-2026-national-statutory', 'new-year')(i).before; });
+  assert.ok(delta(noBinding, 'FR', 2026, 'national-statutory', 'engine', 'publication', 'identity') >= 1);
+  const newEvent = mutated(i => { pub('au-2026-regional-statutory-act', 'anzac-add')(i).newIdentity.id = 'ev1-' + 'b'.repeat(64); });
+  assert.equal(delta(newEvent, 'AU/ACT', 2026, 'regional-statutory', 'evidence', 'publication', 'identity'), 1);
   const removed = mutated(i => { const s = i.publication.scopes.find(s => s.id === 'cn-2026-national-statutory'); assert.ok(s.events.some(e => e.key === 'national-1')); s.events = s.events.filter(e => e.key !== 'national-1'); });
   assert.equal(delta(removed, 'CN', 2026, 'national-statutory', 'evidence', 'publication', 'onlyInA'), 1);
   assert.equal(delta(removed, 'CN', 2026, 'national-statutory', 'rules', 'publication', 'onlyInA'), 1);
@@ -164,6 +192,21 @@ test('the source layer reproduces the known Maryland naming difference', () => {
   const bad = readCapture({ meta, reportBytes: Buffer.from('{}') }, evidence);
   assert.match(bad.integrityError, /SHA-256/);
   assert.ok(compareAll(inputs(), { asOf: AS_OF, captures: [bad] }).sources.some(s => s.kind === 'capture-integrity-failure'));
+  // A report bound to another snapshot, or to a scope outside official evidence, is rejected.
+  assert.match(readCapture({ meta: { ...meta, sha256: 'e'.repeat(64) }, reportBytes: bytes }, evidence).integrityError, /another snapshot/);
+  const foreign = Buffer.from(JSON.stringify({ ...report, scopeRef: 'official-evidence:nowhere' }));
+  assert.match(readCapture({ meta: { ...meta, reportSha256: createHash('sha256').update(foreign).digest('hex') }, reportBytes: foreign }, evidence).integrityError, /scope/);
+  // A live capture of the same scope is compared before a projection; the other one is reported, not dropped.
+  const liveReport = { ...report, matched: report.matched.map((m, n) => n === 1 ? { row: { ...m.row, sourceName: 'Live Name' } } : m) };
+  const liveBytes = Buffer.from(JSON.stringify(liveReport));
+  const live = readCapture({ meta: { ...meta, inputKind: 'live-http', profileId: 'md-2026-employee-html', reportSha256: createHash('sha256').update(liveBytes).digest('hex') }, reportBytes: liveBytes }, evidence);
+  const both = compareAll(inputs(), { asOf: AS_OF, captures: [capture, live] });
+  const unit = unitOf(both, 'US/MD', 2026, 'regional-state-employee');
+  assert.equal(unit.meta.source.inputKind, 'live-http');
+  assert.ok(pairOf(unit, 'source', 'evidence').name.some(f => f.a.name === 'Live Name'));
+  assert.deepEqual(both.sources.filter(x => x.kind === 'additional-capture-not-compared').map(x => [x.profileId, x.comparedProfileId]), [['md-2026-employee', 'md-2026-employee-html']]);
+  // A source whose scope has no comparison unit fails closed.
+  assert.throws(() => buildUnits({ ...inputs(), sources: [{ path: 'ZZ/X', year: 2026, basis: 'b', profileId: 'p', items: [] }] }), /without a matching evidence scope/);
 });
 
 // ---- Real findings on the committed data ----------------------------------------------
@@ -172,11 +215,10 @@ test('committed layers: real cross-layer disagreements are reported and none is 
   assert.equal(baseline.automaticVerdict, 'none');
   // Evidence and publication agree everywhere, as the publication audit requires.
   assert.ok(baseline.units.every(u => !pairOf(u, 'evidence', 'publication')?.findings));
-  // ACT 2027 Anzac: rule and evidence disagree; the declared discrepancy is annotated, not hidden.
-  const act = pairOf(unitOf(baseline, 'AU/ACT', 2027, 'regional-statutory'), 'evidence', 'rules');
-  assert.deepEqual(act.date.map(f => f.a.key), ['anzac', 'anzac-add']);
-  assert.ok(act.date.every(f => f.declaredDiscrepancy?.length));
-  assert.equal(act.disposition, 'pending-review');
+  // ACT 2027 Anzac: the relocated holiday and the declared Sunday additional day agree with evidence and publication.
+  for (const b of ['evidence', 'publication']) assert.equal(pairOf(unitOf(baseline, 'AU/ACT', 2027, 'regional-statutory'), 'rules', b)?.findings ?? pairOf(unitOf(baseline, 'AU/ACT', 2027, 'regional-statutory'), 'evidence', 'rules').findings, 0);
+  // Engine identity: every engine-publication match carries the event ID and UID the build derives.
+  for (const u of baseline.units) { const p = pairOf(u, 'engine', 'publication'); if (p) assert.equal(p.identity.length, 0, u.path + u.year); }
   // Queensland 2027 Anzac and Tasmania 2027 Boxing Day: the two evidence registries record different engine roles.
   for (const [path, date] of [['AU/QLD', '2027-04-26'], ['AU/TAS', '2027-12-28']]) {
     const p = pairOf(unitOf(baseline, path, 2027, 'regional-statutory'), 'evidence', 'regional-evidence');
@@ -186,8 +228,12 @@ test('committed layers: real cross-layer disagreements are reported and none is 
   const tas = pairOf(unitOf(baseline, 'AU/TAS', 2027, 'regional-statutory'), 'engine', 'evidence');
   assert.deepEqual(tas.onlyInB.map(x => x.name), ['Easter Sunday']);
   assert.ok(!pairOf(unitOf(baseline, 'AU/TAS', 2026, 'regional-statutory'), 'regional-evidence', 'rules').findings, 'effective interval honoured in 2026');
-  // Rules agree with every bound evidence scope except the declared one.
-  assert.deepEqual(baseline.units.filter(u => pairOf(u, 'evidence', 'rules')?.findings).map(u => u.path + ' ' + u.year), ['AU/ACT 2027']);
+  // Rules agree with every bound evidence scope.
+  assert.deepEqual(baseline.units.filter(u => pairOf(u, 'evidence', 'rules')?.findings).map(u => u.path + ' ' + u.year), []);
+  // Diagnostic evidence is not reviewed authority, also where the pair holds no evidence layer.
+  for (const year of [2026, 2027]) assert.equal(pairOf(unitOf(baseline, 'CA', year, 'federal-entitlement-nominal'), 'engine', 'rules').authority, 'diagnostic-scope-without-official-layer-in-pair');
+  // Unevaluable years: none on the committed rules.
+  assert.deepEqual(baseline.unevaluable, []);
   // Deterministic.
   assert.deepEqual(compareAll(inputs(), { asOf: AS_OF }), baseline);
 });
@@ -203,6 +249,12 @@ test('comparison is diagnostic: no score, no verdict, no mutation of its inputs'
   // Rules against the engine in a year without official evidence are never more than pending review.
   const noEvidence = r.units.filter(u => !u.meta.evidence && !u.meta['regional-evidence']).flatMap(u => u.pairs);
   assert.ok(noEvidence.length > 50 && noEvidence.every(p => p.authority === 'no-official-evidence-for-path-year'));
+  // An unevaluable rule year is reported and its rules layer is absent, never guessed.
+  const broken = mutated(i => { const rs = i.rules.ruleSets.find(r => r.id === 'us-de-state-employee'); delete rs.rules.find(r => r.key === 'new-year').crossYear; resign(rs); });
+  assert.deepEqual(broken.unevaluable.map(u => [u.path, u.year, u.ruleSetId]), [['US/DE', 2027, 'us-de-state-employee']]);
+  assert.match(broken.unevaluable[0].error, /cross-year/);
+  assert.ok(!unitOf(broken, 'US/DE', 2027, 'regional-state-employee').layers.includes('rules'));
+  assert.ok(unitOf(broken, 'US/DE', 2026, 'regional-state-employee').layers.includes('rules'));
   // Intelligence never reaches the build or the Worker.
   for (const file of ['../build.mjs', '../../worker/index.js']) {
     let text = ''; try { text = readFileSync(new URL(file, import.meta.url), 'utf8'); } catch { continue; }
@@ -223,6 +275,13 @@ test('sudden volume loss is flagged year over year and against a previous versio
   assert.deepEqual(flagged.map(x => x.kind).sort(), ['drop-since-previous-version', 'layer-removed-since-previous-version']);
   assert.throws(() => volumeAnomalies([], { schema: 'other', units: [] }), /schema/);
   // Real data: a published scope losing most of its events is reported against the previous report.
+  // Engine substitute rows are observed dates of holidays already counted: no drop from them alone.
+  const occ = (year, counts, occurrences) => ({ path: 'XX', basis: 'b', year, counts, occurrences });
+  assert.deepEqual(volumeAnomalies([occ(2027, { engine: 15 }, { engine: 11 }), occ(2028, { engine: 11 }, { engine: 11 })]), []);
+  // Same-year baseline: a layer far below the evidence rows of its own unit.
+  assert.deepEqual(volumeAnomalies([occ(2026, { evidence: 17, engine: 6 }, { evidence: 17, engine: 6 })]).map(x => [x.kind, x.layer]), [['below-official-baseline', 'engine']]);
+  assert.deepEqual(volumeAnomalies([occ(2026, { evidence: 14, engine: 14 }, { evidence: 14, engine: 11 })]), []);
+  assert.deepEqual(baseline.volume.map(v => [v.kind, v.path, v.year]), [['below-official-baseline', 'IN/DL', 2026], ['below-official-baseline', 'IN/DL', 2027]]);
   const now = mutated(i => { const s = i.publication.scopes.find(s => s.id === 'jp-2026-national-statutory'); s.events = s.events.slice(0, 5); }, { previous: baseline });
   assert.ok(now.volume.some(v => v.kind === 'drop-since-previous-version' && v.layer === 'publication' && v.path === 'JP' && v.current === 5));
   assert.ok(now.volume.some(v => v.kind === 'drop-since-previous-version' && v.layer === 'evidence') === false);
@@ -247,6 +306,7 @@ test('stale or changed sources and evidence drift are reported, not swallowed', 
   assert.deepEqual(kinds({ drift: { status: 'review-required', flags: ['row-count-drop'] } }), ['acquisition-drift']);
   assert.deepEqual(kinds({ checkedAt: '2025-01-01T00:00:00Z' }), ['stale-capture']);
   assert.deepEqual(kinds({ checkedAt: null }), ['missing-capture-time']);
+  assert.deepEqual(kinds({ checkedAt: '2027-02-01T00:00:00Z' }), ['capture-time-in-future']);
   assert.throws(() => sourceAnomalies(i, { asOf: '2026-13-01' }), /policy/);
 });
 
@@ -272,6 +332,17 @@ test('new rule sets: wrong transcriptions of the expanded regions fail acceptanc
     assert.equal(r.accepted || r.acceptedWithDeclaredDiscrepancies, false, id);
     if (field) assert.ok(r.counts[field] > 0, id + ' ' + field);
   };
+  // ACT: the NSW reading (Anzac Day stays on Sunday 25 April, Monday is an additional day) must fail.
+  fails('au-act-statutory', 'au-2027-regional-statutory-act', rs => {
+    rs.rules.find(r => r.key === 'anzac').observance = { shift: 'none' };
+    rs.rules.find(r => r.key === 'anzac-add').date = { kind: 'conditional-weekday', anchor: { kind: 'fixed', month: 4, day: 25 }, weekdays: ['sunday'],
+      target: { kind: 'weekday-relative', anchor: { kind: 'fixed', month: 4, day: 25 }, weekday: 'monday', direction: 'after' } };
+    rs.rules.find(r => r.key === 'anzac-add').exceptions = [{ year: 2026, date: '2026-04-27', reason: 'NI2026-154' }];
+  }, 'missing');
+  // ACT: the moved Monday as a substitute day is not the relocated holiday the evidence records.
+  fails('au-act-statutory', 'au-2027-regional-statutory-act', rs => { delete rs.rules.find(r => r.key === 'anzac').observance.relocate; }, 'roleConflicts');
+  // AL rules predict only the reviewed year.
+  assert.deepEqual([set('us-al-statutory').validYears, set('us-al-bank').validYears], [{ from: 2026, to: 2026 }, { from: 2026, to: 2026 }]);
   // NSW: an Anzac additional day that also fires on weekdays, or never fires.
   fails('au-nsw-statutory', 'au-2026-regional-statutory-nsw', rs => { rs.rules.find(r => r.key === 'anzac-add').date.weekdays = ['sunday']; }, 'missing');
   // QLD: keeping the nominal Sunday Anzac Day adds a row the statewide list lacks.
@@ -301,27 +372,60 @@ test('new rule sets: wrong transcriptions of the expanded regions fail acceptanc
   assert.deepEqual(pairOf(unitOf(tas, 'AU/TAS', 2026, 'regional-statutory'), 'regional-evidence', 'rules').onlyInB.map(x => x.name), ['Easter Sunday']);
 });
 
-test('declared discrepancies must match an observed finding exactly and stay visible', () => {
-  const act = set('au-act-statutory');
-  const run = rs => compareClaims(rs, evaluateRuleSet(rs, 2027), scope('au-2027-regional-statutory-act'), publication);
-  const ok = run(act);
-  assert.deepEqual([ok.accepted, ok.acceptedWithDeclaredDiscrepancies, ok.counts.declaredDiscrepancies, ok.counts.missing, ok.counts.extra], [false, true, 4, 0, 0]);
-  // Without the declarations the same rule set is rejected outright.
-  const none = set('au-act-statutory'); delete none.discrepancies; resign(none);
-  assert.deepEqual([run(none).accepted, run(none).acceptedWithDeclaredDiscrepancies, run(none).counts.missing, run(none).counts.extra], [false, false, 2, 2]);
-  // A declaration that no longer matches anything is stale and blocks acceptance.
-  const stale = set('au-act-statutory'); stale.discrepancies[0].date = '2027-04-24'; resign(stale);
-  assert.deepEqual([run(stale).acceptedWithDeclaredDiscrepancies, run(stale).counts.staleDeclarations, run(stale).counts.extra], [false, 1, 1]);
-  // Declarations cannot point outside the rule set's bound scopes, and are digest-bound.
-  const outside = set('au-act-statutory'); outside.discrepancies[0].scopeRef = 'official-evidence:au-2026-regional-statutory-nsw'; resign(outside);
+test('declared discrepancies must match an observed finding exactly, cite a source and keep the registry open', () => {
+  // A deliberately wrong NSW rule (Labour Day in May) with declarations for the two resulting findings.
+  const base = () => { const rs = set('au-nsw-statutory'); rs.rules.find(r => r.key === 'labour').date.month = 5; return rs; };
+  const decl = (finding, key, date, name) => ({ scopeRef: 'official-evidence:au-2026-regional-statutory-nsw', finding, key, date, name, source: 'official-evidence-source:au-2026', reason: 'synthetic test declaration' });
+  const declared = () => { const rs = base(); rs.discrepancies = [decl('extra', 'labour', '2026-05-04', 'Labour Day'), decl('missing', 'labour', '2026-10-05', 'Labour Day')]; return resign(rs); };
+  const run = rs => compareClaims(rs, evaluateRuleSet(rs, 2026), scope('au-2026-regional-statutory-nsw'), publication);
+  const ok = run(declared());
+  assert.deepEqual([ok.accepted, ok.acceptedWithDeclaredDiscrepancies, ok.counts.declaredDiscrepancies, ok.counts.missing, ok.counts.extra], [false, true, 2, 0, 0]);
+  // Without declarations the same rule set is rejected outright.
+  assert.deepEqual([run(resign(base())).acceptedWithDeclaredDiscrepancies, run(resign(base())).counts.missing, run(resign(base())).counts.extra], [false, 1, 1]);
+  // The name must match too; a wrong date or name makes the declaration stale and blocks acceptance.
+  for (const field of ['date', 'name']) {
+    const stale = declared(); stale.discrepancies[0][field] = field === 'date' ? '2026-05-05' : 'Labor Day'; resign(stale);
+    assert.deepEqual([run(stale).acceptedWithDeclaredDiscrepancies, run(stale).counts.staleDeclarations, run(stale).counts.extra], [false, 1, 1], field);
+  }
+  // Each declaration cites a source; an unknown evidence source or a missing one is rejected.
+  const noSource = declared(); delete noSource.discrepancies[0].source; resign(noSource);
+  assert.throws(() => validateRuleSet(noSource, evidence.scopes), /declared discrepancy/);
+  const unknown = structuredClone(rules); const u = declared(); u.discrepancies[0].source = 'official-evidence-source:no-such-source'; resign(u);
+  unknown.ruleSets = unknown.ruleSets.map(r => r.id === u.id ? u : r);
+  assert.throws(() => acceptRuleRegistry(unknown, evidence, publication), /unknown evidence source/);
+  // Declarations stay inside the rule set's scopes, are digest-bound and unique.
+  const outside = declared(); outside.discrepancies[0].scopeRef = 'official-evidence:au-2026-regional-statutory-act'; resign(outside);
   assert.throws(() => validateRuleSet(outside, evidence.scopes), /declared discrepancy/);
-  const unsigned = set('au-act-statutory'); unsigned.discrepancies.pop();
+  const unsigned = declared(); unsigned.discrepancies.pop();
   assert.throws(() => validateRuleSet(unsigned, evidence.scopes), /changed after review/);
-  const dup = set('au-act-statutory'); dup.discrepancies.push(dup.discrepancies[0]); resign(dup);
+  const dup = declared(); dup.discrepancies.push(dup.discrepancies[0]); resign(dup);
   assert.throws(() => validateRuleSet(dup, evidence.scopes), /duplicate declared/);
-  // The registry acceptance lists every declaration for review.
-  const all = acceptRuleRegistry(rules, evidence, publication);
-  assert.deepEqual(all.declaredDiscrepancies.map(d => d.key + '@' + d.date), ['anzac@2027-04-25', 'anzac-add@2027-04-26', 'anzac-add@2027-04-25', 'anzac@2027-04-26']);
+  // Any open declaration keeps the whole registry unaccepted, so the CI rules gate fails.
+  const open = structuredClone(rules); open.ruleSets = open.ruleSets.map(r => r.id === 'au-nsw-statutory' ? declared() : r);
+  const all = acceptRuleRegistry(open, evidence, publication);
+  assert.equal(all.accepted, false);
+  assert.deepEqual(all.declaredDiscrepancies.map(d => d.finding + ':' + d.key + '@' + d.date), ['extra:labour@2026-05-04', 'missing:labour@2026-10-05']);
+  // The committed registry has no declaration.
+  assert.ok(rules.ruleSets.every(r => !r.discrepancies));
+});
+
+test('relocated holidays and multi-date one-offs are generic, validated rule data', () => {
+  const act = set('au-act-statutory');
+  const rows = y => evaluateRuleSet(act, y).filter(c => c.ruleKey.startsWith('anzac')).flatMap(c => c.rows.map(r => [r.date, r.key, r.dateRole, c.relocated ?? false, c.designation]));
+  // Claims are ordered by nominal date, then key: the relocated holiday's nominal date is 25 April.
+  assert.deepEqual(rows(2027), [['2027-04-26', 'anzac', 'nominal', true, 'recurring'], ['2027-04-25', 'anzac-add', 'nominal', false, 'one-off']]);
+  assert.deepEqual(rows(2026), [['2026-04-25', 'anzac', 'nominal', false, 'recurring'], ['2026-04-27', 'anzac-add', 'nominal', false, 'one-off']]);
+  assert.deepEqual(rows(2028), [['2028-04-25', 'anzac', 'nominal', false, 'recurring']]);
+  // Claims without relocation keep their H2.7C content (no new field), so their IDs are unchanged.
+  assert.ok(evaluateRuleSet(set('us-federal-observed'), 2027).every(c => !Object.hasOwn(c, 'relocated')));
+  const bad = (edit, pattern) => { const rs = set('au-act-statutory'); edit(rs); resign(rs); assert.throws(() => validateRuleSet(rs, evidence.scopes), pattern); };
+  bad(rs => { rs.rules.find(r => r.key === 'anzac').observance.keepNominal = true; }, /fixed-direction/);
+  bad(rs => { rs.rules.find(r => r.key === 'anzac').observance.relocate = false; }, /fixed-direction/);
+  bad(rs => { rs.rules.find(r => r.key === 'anzac').substitute = { key: 'anzac-sub' }; }, /relocated holiday/);
+  for (const dates of [['2026-04-27'], ['2027-04-25', '2026-04-27'], ['2026-04-27', '2026-05-01'], ['2026-02-30', '2027-01-01']])
+    assert.throws(() => validateDateSpec({ kind: 'one-off', dates }), /one-off/, JSON.stringify(dates));
+  assert.throws(() => validateDateSpec({ kind: 'one-off', date: '2026-01-01', dates: ['2026-01-01', '2027-01-01'] }), /one-off/);
+  assert.deepEqual(evaluateDateSpec({ kind: 'one-off', dates: ['2026-04-27', '2027-04-25'] }, 2027), ['2027-04-25']);
 });
 
 test('engine layer: exact path, part-day detection and unknown paths', () => {

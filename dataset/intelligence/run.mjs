@@ -81,7 +81,7 @@ else if(args[0]==='compare'){
     }
   }
   const previous=opts['--previous']?await json(opts['--previous']):null;
-  const result=compareAll({evidence,regional:regs['regional-official-evidence'],publication,rules,candidates:config.candidates},{asOf,previous,captures});
+  const result=compareAll({evidence,regional:regs['regional-official-evidence'],publication,rules,candidates:config.candidates,regionalReviews:await json(join(root,'dataset','config','regional-reviews.json'))},{asOf,previous,captures});
   await mkdir(cache,{recursive:true});
   await writeFile(join(cache,'layer-comparison.json'),JSON.stringify(result,null,2)+'\n');
   console.log(JSON.stringify({schema:result.schema,asOf,summary:result.summary,totals:result.totals,reviewedConflicts:result.reviewedConflicts,volume:result.volume,sources:result.sources,unevaluable:result.unevaluable},null,2));
