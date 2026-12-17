@@ -10,6 +10,7 @@ import { replayFixtures } from './replay.mjs';
 import { archiveDirectory, archiveCapture, verifyArchive, pilotSourceRetention, archiveFailure, verifyFailure } from './evidence-archive.mjs';
 import { auditArchive, copyArchive, newArchiveTarget } from './archive-operations.mjs';
 import { probeWorkbookCandidate } from './xlsx-probe.mjs';
+import { acceptRuleRegistry, validateRuleRegistry, evaluateRuleSet, ruleSetDigest } from './semantics.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const cache=join(root,'.cache','intelligence');
@@ -57,8 +58,24 @@ async function replay(){
 }
 const operations={contextFor:context,verifySuccess:verifyArchive,verifyFailure};
 const args=process.argv.slice(2);
+const ruleInputs=async()=>({rules:await json(join(root,'dataset','config','holiday-rules.json')),evidence:regs['official-evidence'],publication:await json(join(root,'dataset','config','official-publication.json'))});
 if(args.length===1&&args[0]==='catalog'){registryChecks();console.log(JSON.stringify(summary,null,2));}
 else if(args.length===1&&args[0]==='replay')await replay();
+else if(args.length===1&&args[0]==='rules'){
+  const {rules,evidence,publication}=await ruleInputs();
+  const result=acceptRuleRegistry(rules,evidence,publication);
+  await mkdir(cache,{recursive:true});
+  await writeFile(join(cache,'rule-acceptance.json'),JSON.stringify(result,null,2)+'\n');
+  const {reports,...summary}=result;
+  console.log(JSON.stringify({...summary,scopesNotAccepted:reports.filter(r=>!r.accepted).map(r=>({scopeRef:r.scopeRef,counts:r.counts}))},null,2));
+  if(!result.accepted)process.exitCode=1;
+}else if((args.length===3&&args[0]==='rule-claims')||(args.length===2&&args[0]==='rule-digest')){
+  const {rules,evidence}=await ruleInputs();
+  const rs=rules.ruleSets.find(r=>r.id===args[1]);assert.ok(rs,'unknown rule set');
+  // A digest is printed for deliberate re-review; it is never written back.
+  if(args[0]==='rule-digest')console.log(ruleSetDigest(rs));
+  else{validateRuleRegistry(rules,evidence);assert.match(args[2],/^\d{4}$/);console.log(JSON.stringify(evaluateRuleSet(rs,Number(args[2])),null,2));}
+}
 else if(args.length===3&&args[0]==='pilot-retention')console.log(JSON.stringify(pilotSourceRetention(context(args[1]),args[2]),null,2));
 else if(args.length===2&&args[0]==='probe-xlsx'){
   const source=config.candidates.find(c=>c.id===args[1]);
@@ -95,4 +112,4 @@ else if(args.length===3&&args[0]==='archive'){
 }else if(args.length===4&&['verify-archive','replay-archive'].includes(args[0])){
   const c=context(args[1]);assert.ok(liveFormat(c.profile),'live profile required');
   console.log(JSON.stringify(await verifyArchive(c,await archiveDirectory(args[2],root),args[3],{replay:args[0]==='replay-archive'}),null,2));
-}else throw Error('usage: node dataset/intelligence/run.mjs catalog | replay | pilot-retention PROFILE EXPECTED_MODE | live PROFILE | verify-live PROFILE | archive PROFILE ABSOLUTE_DIRECTORY | verify-archive PROFILE ABSOLUTE_DIRECTORY RECEIPT_SHA256 | replay-archive PROFILE ABSOLUTE_DIRECTORY RECEIPT_SHA256 | archive-failure PROFILE ABSOLUTE_DIRECTORY RECEIPT_SHA256 | verify-failure PROFILE ABSOLUTE_DIRECTORY RECEIPT_SHA256 | audit-archive ABSOLUTE_DIRECTORY | backup-archive SOURCE NEW_DESTINATION | restore-archive BACKUP NEW_DESTINATION MANIFEST_SHA256 | probe-xlsx CANDIDATE');
+}else throw Error('usage: node dataset/intelligence/run.mjs catalog | replay | pilot-retention PROFILE EXPECTED_MODE | live PROFILE | verify-live PROFILE | archive PROFILE ABSOLUTE_DIRECTORY | verify-archive PROFILE ABSOLUTE_DIRECTORY RECEIPT_SHA256 | replay-archive PROFILE ABSOLUTE_DIRECTORY RECEIPT_SHA256 | archive-failure PROFILE ABSOLUTE_DIRECTORY RECEIPT_SHA256 | verify-failure PROFILE ABSOLUTE_DIRECTORY RECEIPT_SHA256 | audit-archive ABSOLUTE_DIRECTORY | backup-archive SOURCE NEW_DESTINATION | restore-archive BACKUP NEW_DESTINATION MANIFEST_SHA256 | probe-xlsx CANDIDATE | rules | rule-claims RULE_SET YEAR | rule-digest RULE_SET');

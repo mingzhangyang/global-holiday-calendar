@@ -1,0 +1,151 @@
+// H2.7C date-rule evaluation. Pure, host-timezone independent civil-date
+// arithmetic on integer day numbers. Traditional (lunisolar, lunar, solar-term
+// and equinox) dates reuse the pinned date-holidays calendar algorithms through
+// a closed grammar; arbitrary provider rule strings are never accepted.
+import { createRequire } from 'node:module';
+import Holidays from 'date-holidays';
+import { SOURCE_VERSION } from '../lib/contract.mjs';
+
+const require = createRequire(import.meta.url);
+export const WEEKDAYS = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+export const MIN_RULE_YEAR = 1900, MAX_RULE_YEAR = 2100;
+const MAX_DEPTH = 3, MAX_OFFSET = 400;
+const check = (ok, message) => { if (!ok) throw new Error(message); };
+const own = (value, keys) => value && typeof value === 'object' && !Array.isArray(value) &&
+  Object.keys(value).every(k => keys.includes(k));
+const int = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi;
+
+export function dayNumber(date) {
+  check(validCivilDate(date), 'invalid civil date ' + date);
+  return Date.UTC(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8, 10)) / 86_400_000;
+}
+export function civilDate(day) {
+  check(Number.isInteger(day), 'invalid day number');
+  return new Date(day * 86_400_000).toISOString().slice(0, 10);
+}
+export function validCivilDate(x) {
+  if (typeof x !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(x)) return false;
+  const d = new Date(x + 'T00:00:00Z');
+  return !Number.isNaN(d.valueOf()) && d.toISOString().slice(0, 10) === x;
+}
+export const weekdayOf = date => WEEKDAYS[((dayNumber(date) % 7) + 11) % 7];
+const ymd = (y, m, d) => `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+const daysInMonth = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+
+// Anonymous Gregorian computus; Julian computus converted to the Gregorian
+// civil date (valid 1900-2099, where the calendars differ by 13 days).
+export function easter(year, calendar = 'gregorian') {
+  check(int(year, MIN_RULE_YEAR, 2099), 'easter year out of range');
+  if (calendar === 'julian') {
+    const a = year % 4, b = year % 7, c = year % 19, d = (19 * c + 15) % 30, e = (2 * a + 4 * b - d + 34) % 7;
+    const month = Math.floor((d + e + 114) / 31), day = ((d + e + 114) % 31) + 1;
+    return civilDate(dayNumber(ymd(year, month, day)) + 13);
+  }
+  check(calendar === 'gregorian', 'unsupported easter calendar');
+  const a = year % 19, b = Math.floor(year / 100), c = year % 100, d = Math.floor(b / 4), e = b % 4;
+  const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+  return ymd(year, month, day);
+}
+
+// ---- Traditional calendars -------------------------------------------------
+const HEBREW = ['Nisan','Iyyar','Sivan','Tamuz','Av','Elul','Tishrei','Cheshvan','Kislev','Tevet','Shvat','Adar','Adar 1','Adar 2'];
+const ISLAMIC = ['Muharram','Safar','Rabi al-awwal','Rabi al-thani','Jumada al-awwal','Jumada al-thani','Rajab','Shaban','Ramadan','Shawwal','Dhu al-Qidah','Dhu al-Hijjah'];
+export const TRADITIONAL_ALGORITHM = 'date-holidays@' + SOURCE_VERSION;
+let versionChecked = false;
+function providerRule(spec) {
+  if (spec.calendar === 'chinese') {
+    check(own(spec, ['kind','calendar','month','day','leapMonth']) && int(spec.month, 1, 12) && int(spec.day, 1, 30) &&
+      (spec.leapMonth === undefined || typeof spec.leapMonth === 'boolean'), 'invalid chinese date rule');
+    return `chinese ${String(spec.month).padStart(2, '0')}-${spec.leapMonth ? 1 : 0}-${String(spec.day).padStart(2, '0')}`;
+  }
+  if (spec.calendar === 'chinese-solar-term') {
+    check(own(spec, ['kind','calendar','term']) && int(spec.term, 1, 24), 'invalid solar term rule');
+    return `chinese ${spec.term}-01 solarterm`;
+  }
+  if (spec.calendar === 'hebrew' || spec.calendar === 'islamic') {
+    const months = spec.calendar === 'hebrew' ? HEBREW : ISLAMIC;
+    check(own(spec, ['kind','calendar','month','day']) && months.includes(spec.month) && int(spec.day, 1, 30), 'invalid ' + spec.calendar + ' date rule');
+    return `${spec.day} ${spec.month}`;
+  }
+  if (spec.calendar === 'equinox' || spec.calendar === 'solstice') {
+    const events = spec.calendar === 'equinox' ? ['march','september'] : ['june','december'];
+    check(own(spec, ['kind','calendar','event','utcOffset']) && events.includes(spec.event) &&
+      /^[+-](0\d|1[0-4]):[0-5]\d$/.test(spec.utcOffset), 'invalid astronomical date rule');
+    return `${spec.event} ${spec.calendar} in ${spec.utcOffset}`;
+  }
+  throw new Error('unsupported traditional calendar');
+}
+export function traditionalDates(spec, year) {
+  if (!versionChecked) {
+    check(require('date-holidays/package.json').version === SOURCE_VERSION, 'traditional calendar algorithm version drift');
+    versionChecked = true;
+  }
+  check(int(year, MIN_RULE_YEAR, MAX_RULE_YEAR), 'traditional year out of range');
+  const rule = providerRule(spec), engine = new Holidays();
+  engine.init();
+  check(engine.setHoliday(rule, { name: 'h27c', type: 'public' }) === true, 'traditional rule rejected by algorithm');
+  const dates = engine.getHolidays(year).filter(h => h.name === 'h27c').map(h => h.date.slice(0, 10));
+  check(dates.every(d => validCivilDate(d) && +d.slice(0, 4) === year) && new Set(dates).size === dates.length, 'invalid traditional calendar output');
+  return dates.sort();
+}
+
+// ---- Date specifications ---------------------------------------------------
+export function validateDateSpec(spec, depth = 0) {
+  check(depth <= MAX_DEPTH && spec && typeof spec === 'object' && !Array.isArray(spec), 'invalid or too deeply nested date rule');
+  switch (spec.kind) {
+    case 'fixed':
+      check(own(spec, ['kind','month','day']) && int(spec.month, 1, 12) && int(spec.day, 1, daysInMonth(2024, spec.month)), 'invalid fixed date rule'); return;
+    case 'nth-weekday':
+      check(own(spec, ['kind','month','weekday','n']) && int(spec.month, 1, 12) && WEEKDAYS.includes(spec.weekday) && int(spec.n, 1, 5), 'invalid nth-weekday rule'); return;
+    case 'last-weekday':
+      check(own(spec, ['kind','month','weekday']) && int(spec.month, 1, 12) && WEEKDAYS.includes(spec.weekday), 'invalid last-weekday rule'); return;
+    case 'weekday-relative':
+      check(own(spec, ['kind','anchor','weekday','direction']) && WEEKDAYS.includes(spec.weekday) &&
+        ['before','after','on-or-before','on-or-after'].includes(spec.direction), 'invalid weekday-relative rule');
+      validateDateSpec(spec.anchor, depth + 1); return;
+    case 'easter':
+      check(own(spec, ['kind','calendar']) && ['gregorian','julian'].includes(spec.calendar), 'invalid easter rule'); return;
+    case 'relative':
+      check(own(spec, ['kind','anchor','offset']) && int(spec.offset, -MAX_OFFSET, MAX_OFFSET) && spec.offset !== 0, 'invalid relative rule');
+      validateDateSpec(spec.anchor, depth + 1); return;
+    case 'traditional':
+      providerRule(spec); return;
+    case 'one-off':
+      check(own(spec, ['kind','date']) && validCivilDate(spec.date), 'invalid one-off date rule'); return;
+    default:
+      throw new Error('unsupported date rule kind');
+  }
+}
+
+/** All nominal dates the specification yields when evaluated for one year. */
+export function evaluateDateSpec(spec, year) {
+  check(int(year, MIN_RULE_YEAR, MAX_RULE_YEAR), 'rule year out of range');
+  switch (spec.kind) {
+    case 'fixed': return spec.day <= daysInMonth(year, spec.month) ? [ymd(year, spec.month, spec.day)] : [];
+    case 'nth-weekday': {
+      const first = ymd(year, spec.month, 1), shift = (WEEKDAYS.indexOf(spec.weekday) - WEEKDAYS.indexOf(weekdayOf(first)) + 7) % 7;
+      const day = 1 + shift + 7 * (spec.n - 1);
+      check(day <= daysInMonth(year, spec.month), 'nth weekday does not exist in ' + year);
+      return [ymd(year, spec.month, day)];
+    }
+    case 'last-weekday': {
+      const last = ymd(year, spec.month, daysInMonth(year, spec.month));
+      const back = (WEEKDAYS.indexOf(weekdayOf(last)) - WEEKDAYS.indexOf(spec.weekday) + 7) % 7;
+      return [civilDate(dayNumber(last) - back)];
+    }
+    case 'weekday-relative': return evaluateDateSpec(spec.anchor, year).map(anchor => {
+      const target = WEEKDAYS.indexOf(spec.weekday), base = dayNumber(anchor), now = WEEKDAYS.indexOf(weekdayOf(anchor));
+      const forward = spec.direction.endsWith('after');
+      let delta = forward ? (target - now + 7) % 7 : -((now - target + 7) % 7);
+      if (delta === 0 && !spec.direction.startsWith('on-or')) delta = forward ? 7 : -7;
+      return civilDate(base + delta);
+    });
+    case 'easter': return [easter(year, spec.calendar)];
+    case 'relative': return evaluateDateSpec(spec.anchor, year).map(d => civilDate(dayNumber(d) + spec.offset));
+    case 'traditional': return traditionalDates(spec, year);
+    case 'one-off': return +spec.date.slice(0, 4) === year ? [spec.date] : [];
+    default: throw new Error('unsupported date rule kind');
+  }
+}

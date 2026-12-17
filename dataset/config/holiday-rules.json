@@ -1,0 +1,1899 @@
+{
+  "schema": "holiday-intelligence-rules-v1",
+  "ruleSets": [
+    {
+      "id": "gb-eng-bank",
+      "version": 1,
+      "country": "GB",
+      "path": "GB/ENG",
+      "basis": "regional-bank",
+      "legalScope": "UK bank holidays for the named region (Banking and Financial Dealings Act 1971 schedule and royal proclamations); neither guaranteed days off nor national legal entitlement; local holidays excluded.",
+      "weekend": [
+        "saturday",
+        "sunday"
+      ],
+      "observance": {
+        "shift": "next-free-day",
+        "triggers": [
+          "saturday",
+          "sunday"
+        ],
+        "skip": [
+          "saturday",
+          "sunday"
+        ]
+      },
+      "substitute": {
+        "keyTemplate": "{key}",
+        "aliasTemplates": [
+          {
+            "lang": "en",
+            "template": "{name} (substitute day)"
+          }
+        ]
+      },
+      "validYears": {
+        "from": 2023,
+        "to": 2030
+      },
+      "scopeRefs": [
+        "official-evidence:gb-2023-regional-bank-eng",
+        "official-evidence:gb-2026-regional-bank-eng",
+        "official-evidence:gb-2027-regional-bank-eng"
+      ],
+      "rules": [
+        {
+          "key": "new-year",
+          "names": {
+            "en": "New Year's Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 1,
+            "day": 1
+          }
+        },
+        {
+          "key": "good-friday",
+          "names": {
+            "en": "Good Friday"
+          },
+          "date": {
+            "kind": "relative",
+            "anchor": {
+              "kind": "easter",
+              "calendar": "gregorian"
+            },
+            "offset": -2
+          }
+        },
+        {
+          "key": "easter-monday",
+          "names": {
+            "en": "Easter Monday"
+          },
+          "date": {
+            "kind": "relative",
+            "anchor": {
+              "kind": "easter",
+              "calendar": "gregorian"
+            },
+            "offset": 1
+          }
+        },
+        {
+          "key": "early-may",
+          "names": {
+            "en": "Early May bank holiday"
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 5,
+            "weekday": "monday",
+            "n": 1
+          }
+        },
+        {
+          "key": "coronation",
+          "names": {
+            "en": "Coronation bank holiday"
+          },
+          "date": {
+            "kind": "one-off",
+            "date": "2023-05-08"
+          },
+          "aliases": [
+            {
+              "lang": "en",
+              "text": "King Charles III's Coronation"
+            }
+          ]
+        },
+        {
+          "key": "spring",
+          "names": {
+            "en": "Spring bank holiday"
+          },
+          "date": {
+            "kind": "last-weekday",
+            "month": 5,
+            "weekday": "monday"
+          }
+        },
+        {
+          "key": "summer",
+          "names": {
+            "en": "Summer bank holiday"
+          },
+          "date": {
+            "kind": "last-weekday",
+            "month": 8,
+            "weekday": "monday"
+          }
+        },
+        {
+          "key": "christmas",
+          "names": {
+            "en": "Christmas Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 12,
+            "day": 25
+          }
+        },
+        {
+          "key": "boxing",
+          "names": {
+            "en": "Boxing Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 12,
+            "day": 26
+          }
+        }
+      ],
+      "review": {
+        "checkedOn": "2026-12-16",
+        "rulesSha256": "1c4c9c5e9700a1ad31c413aab7704abe09930657cc49e54a9819e80468a60f74"
+      }
+    },
+    {
+      "id": "gb-wls-bank",
+      "version": 1,
+      "country": "GB",
+      "path": "GB/WLS",
+      "basis": "regional-bank",
+      "legalScope": "UK bank holidays for the named region (Banking and Financial Dealings Act 1971 schedule and royal proclamations); neither guaranteed days off nor national legal entitlement; local holidays excluded.",
+      "weekend": [
+        "saturday",
+        "sunday"
+      ],
+      "observance": {
+        "shift": "next-free-day",
+        "triggers": [
+          "saturday",
+          "sunday"
+        ],
+        "skip": [
+          "saturday",
+          "sunday"
+        ]
+      },
+      "substitute": {
+        "keyTemplate": "{key}",
+        "aliasTemplates": [
+          {
+            "lang": "en",
+            "template": "{name} (substitute day)"
+          }
+        ]
+      },
+      "validYears": {
+        "from": 2026,
+        "to": 2030
+      },
+      "scopeRefs": [
+        "official-evidence:gb-2026-regional-bank-wls",
+        "official-evidence:gb-2027-regional-bank-wls"
+      ],
+      "rules": [
+        {
+          "key": "new-year",
+          "names": {
+            "en": "New Year's Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 1,
+            "day": 1
+          }
+        },
+        {
+          "key": "good-friday",
+          "names": {
+            "en": "Good Friday"
+          },
+          "date": {
+            "kind": "relative",
+            "anchor": {
+              "kind": "easter",
+              "calendar": "gregorian"
+            },
+            "offset": -2
+          }
+        },
+        {
+          "key": "easter-monday",
+          "names": {
+            "en": "Easter Monday"
+          },
+          "date": {
+            "kind": "relative",
+            "anchor": {
+              "kind": "easter",
+              "calendar": "gregorian"
+            },
+            "offset": 1
+          }
+        },
+        {
+          "key": "early-may",
+          "names": {
+            "en": "Early May bank holiday"
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 5,
+            "weekday": "monday",
+            "n": 1
+          }
+        },
+        {
+          "key": "spring",
+          "names": {
+            "en": "Spring bank holiday"
+          },
+          "date": {
+            "kind": "last-weekday",
+            "month": 5,
+            "weekday": "monday"
+          }
+        },
+        {
+          "key": "summer",
+          "names": {
+            "en": "Summer bank holiday"
+          },
+          "date": {
+            "kind": "last-weekday",
+            "month": 8,
+            "weekday": "monday"
+          }
+        },
+        {
+          "key": "christmas",
+          "names": {
+            "en": "Christmas Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 12,
+            "day": 25
+          }
+        },
+        {
+          "key": "boxing",
+          "names": {
+            "en": "Boxing Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 12,
+            "day": 26
+          }
+        }
+      ],
+      "review": {
+        "checkedOn": "2026-12-16",
+        "rulesSha256": "53dad0442a65d1ad4b6cd444957e40441aecbcbce5c88665cdc08566e21fcd9c"
+      }
+    },
+    {
+      "id": "gb-sct-bank",
+      "version": 1,
+      "country": "GB",
+      "path": "GB/SCT",
+      "basis": "regional-bank",
+      "legalScope": "UK bank holidays for the named region (Banking and Financial Dealings Act 1971 schedule and royal proclamations); neither guaranteed days off nor national legal entitlement; local holidays excluded.",
+      "weekend": [
+        "saturday",
+        "sunday"
+      ],
+      "observance": {
+        "shift": "next-free-day",
+        "triggers": [
+          "saturday",
+          "sunday"
+        ],
+        "skip": [
+          "saturday",
+          "sunday"
+        ]
+      },
+      "substitute": {
+        "keyTemplate": "{key}",
+        "aliasTemplates": [
+          {
+            "lang": "en",
+            "template": "{name} (substitute day)"
+          }
+        ]
+      },
+      "validYears": {
+        "from": 2026,
+        "to": 2030
+      },
+      "scopeRefs": [
+        "official-evidence:gb-2026-regional-bank-sct",
+        "official-evidence:gb-2027-regional-bank-sct"
+      ],
+      "rules": [
+        {
+          "key": "new-year",
+          "names": {
+            "en": "New Year's Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 1,
+            "day": 1
+          }
+        },
+        {
+          "key": "jan2",
+          "names": {
+            "en": "2nd January"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 1,
+            "day": 2
+          },
+          "aliases": [
+            {
+              "lang": "en",
+              "text": "January 2nd"
+            }
+          ]
+        },
+        {
+          "key": "good-friday",
+          "names": {
+            "en": "Good Friday"
+          },
+          "date": {
+            "kind": "relative",
+            "anchor": {
+              "kind": "easter",
+              "calendar": "gregorian"
+            },
+            "offset": -2
+          }
+        },
+        {
+          "key": "early-may",
+          "names": {
+            "en": "Early May bank holiday"
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 5,
+            "weekday": "monday",
+            "n": 1
+          }
+        },
+        {
+          "key": "spring",
+          "names": {
+            "en": "Spring bank holiday"
+          },
+          "date": {
+            "kind": "last-weekday",
+            "month": 5,
+            "weekday": "monday"
+          }
+        },
+        {
+          "key": "world-cup",
+          "names": {
+            "en": "World Cup bank holiday"
+          },
+          "date": {
+            "kind": "one-off",
+            "date": "2026-06-15"
+          }
+        },
+        {
+          "key": "summer",
+          "names": {
+            "en": "Summer bank holiday"
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 8,
+            "weekday": "monday",
+            "n": 1
+          }
+        },
+        {
+          "key": "standrew",
+          "names": {
+            "en": "St Andrew's Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 11,
+            "day": 30
+          }
+        },
+        {
+          "key": "christmas",
+          "names": {
+            "en": "Christmas Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 12,
+            "day": 25
+          }
+        },
+        {
+          "key": "boxing",
+          "names": {
+            "en": "Boxing Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 12,
+            "day": 26
+          }
+        }
+      ],
+      "review": {
+        "checkedOn": "2026-12-16",
+        "rulesSha256": "105b40ac8974a4fa6146f8c07514c2c14c5f936679b449665b43216c7dcf7a54"
+      }
+    },
+    {
+      "id": "gb-nir-bank",
+      "version": 1,
+      "country": "GB",
+      "path": "GB/NIR",
+      "basis": "regional-bank",
+      "legalScope": "UK bank holidays for the named region (Banking and Financial Dealings Act 1971 schedule and royal proclamations); neither guaranteed days off nor national legal entitlement; local holidays excluded.",
+      "weekend": [
+        "saturday",
+        "sunday"
+      ],
+      "observance": {
+        "shift": "next-free-day",
+        "triggers": [
+          "saturday",
+          "sunday"
+        ],
+        "skip": [
+          "saturday",
+          "sunday"
+        ]
+      },
+      "substitute": {
+        "keyTemplate": "{key}",
+        "aliasTemplates": [
+          {
+            "lang": "en",
+            "template": "{name} (substitute day)"
+          }
+        ]
+      },
+      "validYears": {
+        "from": 2026,
+        "to": 2030
+      },
+      "scopeRefs": [
+        "official-evidence:gb-2026-regional-bank-nir",
+        "official-evidence:gb-2027-regional-bank-nir"
+      ],
+      "rules": [
+        {
+          "key": "new-year",
+          "names": {
+            "en": "New Year's Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 1,
+            "day": 1
+          }
+        },
+        {
+          "key": "stpatrick",
+          "names": {
+            "en": "St Patrick's Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 3,
+            "day": 17
+          }
+        },
+        {
+          "key": "good-friday",
+          "names": {
+            "en": "Good Friday"
+          },
+          "date": {
+            "kind": "relative",
+            "anchor": {
+              "kind": "easter",
+              "calendar": "gregorian"
+            },
+            "offset": -2
+          }
+        },
+        {
+          "key": "easter-monday",
+          "names": {
+            "en": "Easter Monday"
+          },
+          "date": {
+            "kind": "relative",
+            "anchor": {
+              "kind": "easter",
+              "calendar": "gregorian"
+            },
+            "offset": 1
+          }
+        },
+        {
+          "key": "early-may",
+          "names": {
+            "en": "Early May bank holiday"
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 5,
+            "weekday": "monday",
+            "n": 1
+          }
+        },
+        {
+          "key": "spring",
+          "names": {
+            "en": "Spring bank holiday"
+          },
+          "date": {
+            "kind": "last-weekday",
+            "month": 5,
+            "weekday": "monday"
+          }
+        },
+        {
+          "key": "boyne",
+          "names": {
+            "en": "Battle of the Boyne"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 7,
+            "day": 12
+          },
+          "aliases": [
+            {
+              "lang": "en",
+              "text": "Orangemen’s Day"
+            }
+          ]
+        },
+        {
+          "key": "summer",
+          "names": {
+            "en": "Summer bank holiday"
+          },
+          "date": {
+            "kind": "last-weekday",
+            "month": 8,
+            "weekday": "monday"
+          }
+        },
+        {
+          "key": "christmas",
+          "names": {
+            "en": "Christmas Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 12,
+            "day": 25
+          }
+        },
+        {
+          "key": "boxing",
+          "names": {
+            "en": "Boxing Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 12,
+            "day": 26
+          }
+        }
+      ],
+      "review": {
+        "checkedOn": "2026-12-16",
+        "rulesSha256": "21f8bb2d81d754f6cb1f3d43b7b46eea3505b70a0e919f81e7a0124e408be0ca"
+      }
+    },
+    {
+      "id": "us-federal-observed",
+      "version": 1,
+      "country": "US",
+      "path": "US",
+      "basis": "federal-observed",
+      "legalScope": "5 U.S.C. 6103 federal holidays as observed by full-time Monday-Friday federal employees (Executive Order 11582 Saturday/Sunday rule); excludes DC-area Inauguration Day; not state law or private employment.",
+      "weekend": [
+        "saturday",
+        "sunday"
+      ],
+      "observance": {
+        "shift": "fixed-direction",
+        "previous": [
+          "saturday"
+        ],
+        "next": [
+          "sunday"
+        ]
+      },
+      "substitute": {
+        "keyTemplate": "{key}",
+        "aliasTemplates": [
+          {
+            "lang": "en",
+            "template": "{name} (substitute day)"
+          }
+        ]
+      },
+      "validYears": {
+        "from": 2020,
+        "to": 2030
+      },
+      "scopeRefs": [
+        "official-evidence:us-2020-federal-observed",
+        "official-evidence:us-2021-federal-observed",
+        "official-evidence:us-2026-federal-observed",
+        "official-evidence:us-2027-federal-observed"
+      ],
+      "rules": [
+        {
+          "key": "new-year",
+          "names": {
+            "en": "New Year's Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 1,
+            "day": 1
+          },
+          "crossYear": {
+            "key": "next-new-year",
+            "names": {
+              "en": "New Year's Day (observed for following year)"
+            }
+          }
+        },
+        {
+          "key": "mlk",
+          "names": {
+            "en": "Birthday of Martin Luther King, Jr."
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 1,
+            "weekday": "monday",
+            "n": 3
+          },
+          "aliases": [
+            {
+              "lang": "en",
+              "text": "Martin Luther King Jr. Day"
+            }
+          ]
+        },
+        {
+          "key": "washington",
+          "names": {
+            "en": "Washington's Birthday"
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 2,
+            "weekday": "monday",
+            "n": 3
+          }
+        },
+        {
+          "key": "memorial",
+          "names": {
+            "en": "Memorial Day"
+          },
+          "date": {
+            "kind": "last-weekday",
+            "month": 5,
+            "weekday": "monday"
+          }
+        },
+        {
+          "key": "juneteenth",
+          "names": {
+            "en": "Juneteenth National Independence Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 6,
+            "day": 19
+          },
+          "aliases": [
+            {
+              "lang": "en",
+              "text": "Juneteenth"
+            }
+          ],
+          "effective": {
+            "from": "2021-06-17"
+          }
+        },
+        {
+          "key": "independence",
+          "names": {
+            "en": "Independence Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 7,
+            "day": 4
+          }
+        },
+        {
+          "key": "labor",
+          "names": {
+            "en": "Labor Day"
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 9,
+            "weekday": "monday",
+            "n": 1
+          },
+          "aliases": [
+            {
+              "lang": "en",
+              "text": "Labour Day"
+            }
+          ]
+        },
+        {
+          "key": "columbus",
+          "names": {
+            "en": "Columbus Day"
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 10,
+            "weekday": "monday",
+            "n": 2
+          }
+        },
+        {
+          "key": "veterans",
+          "names": {
+            "en": "Veterans Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 11,
+            "day": 11
+          }
+        },
+        {
+          "key": "thanksgiving",
+          "names": {
+            "en": "Thanksgiving Day"
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 11,
+            "weekday": "thursday",
+            "n": 4
+          }
+        },
+        {
+          "key": "christmas",
+          "names": {
+            "en": "Christmas Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 12,
+            "day": 25
+          }
+        }
+      ],
+      "review": {
+        "checkedOn": "2026-12-16",
+        "rulesSha256": "3862925770934f5b59087c0fed728b828733e545ee1301be0e9c2b44278237c0"
+      }
+    },
+    {
+      "id": "us-md-state-employee",
+      "version": 1,
+      "country": "US",
+      "path": "US/MD",
+      "basis": "regional-state-employee",
+      "legalScope": "Maryland State Personnel Management System observed employee holiday leave (State Personnel and Pensions 9-201, 9-204); not the General Provisions 1-111 legal-holiday list, court, school, bank or private-employer calendar.",
+      "weekend": [
+        "saturday",
+        "sunday"
+      ],
+      "observance": {
+        "shift": "fixed-direction",
+        "previous": [
+          "saturday"
+        ],
+        "next": [
+          "sunday"
+        ]
+      },
+      "substitute": {
+        "keyTemplate": "{key}",
+        "aliasTemplates": [
+          {
+            "lang": "en",
+            "template": "{name} (observed)"
+          },
+          {
+            "lang": "en",
+            "template": "{name} (substitute day)"
+          }
+        ]
+      },
+      "validYears": {
+        "from": 2026,
+        "to": 2030
+      },
+      "scopeRefs": [
+        "official-evidence:us-2026-md-state-employee",
+        "official-evidence:us-2027-md-state-employee"
+      ],
+      "rules": [
+        {
+          "key": "new-year",
+          "names": {
+            "en": "New Year's Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 1,
+            "day": 1
+          },
+          "crossYear": {
+            "key": "new-year-{nominalYear}-observed"
+          }
+        },
+        {
+          "key": "mlk",
+          "names": {
+            "en": "Birthday of Dr. Martin Luther King, Jr."
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 1,
+            "weekday": "monday",
+            "n": 3
+          },
+          "aliases": [
+            {
+              "lang": "en",
+              "text": "Martin Luther King Jr. Day"
+            }
+          ]
+        },
+        {
+          "key": "presidents",
+          "names": {
+            "en": "Presidents' Day"
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 2,
+            "weekday": "monday",
+            "n": 3
+          },
+          "aliases": [
+            {
+              "lang": "en",
+              "text": "President's Day"
+            }
+          ]
+        },
+        {
+          "key": "memorial",
+          "names": {
+            "en": "Memorial Day"
+          },
+          "date": {
+            "kind": "last-weekday",
+            "month": 5,
+            "weekday": "monday"
+          }
+        },
+        {
+          "key": "juneteenth",
+          "names": {
+            "en": "Juneteenth"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 6,
+            "day": 19
+          }
+        },
+        {
+          "key": "independence",
+          "names": {
+            "en": "Independence Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 7,
+            "day": 4
+          }
+        },
+        {
+          "key": "labor",
+          "names": {
+            "en": "Labor Day"
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 9,
+            "weekday": "monday",
+            "n": 1
+          },
+          "aliases": [
+            {
+              "lang": "en",
+              "text": "Labour Day"
+            }
+          ]
+        },
+        {
+          "key": "columbus",
+          "names": {
+            "en": "Columbus Day"
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 10,
+            "weekday": "monday",
+            "n": 2
+          }
+        },
+        {
+          "key": "election",
+          "names": {
+            "en": "Election Day"
+          },
+          "date": {
+            "kind": "relative",
+            "anchor": {
+              "kind": "nth-weekday",
+              "month": 11,
+              "weekday": "monday",
+              "n": 1
+            },
+            "offset": 1
+          },
+          "cycle": {
+            "interval": 2,
+            "anchorYear": 2026
+          }
+        },
+        {
+          "key": "veterans",
+          "names": {
+            "en": "Veterans Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 11,
+            "day": 11
+          }
+        },
+        {
+          "key": "thanksgiving",
+          "names": {
+            "en": "Thanksgiving Day"
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 11,
+            "weekday": "thursday",
+            "n": 4
+          }
+        },
+        {
+          "key": "heritage",
+          "names": {
+            "en": "American Indian Heritage Day"
+          },
+          "date": {
+            "kind": "relative",
+            "anchor": {
+              "kind": "nth-weekday",
+              "month": 11,
+              "weekday": "thursday",
+              "n": 4
+            },
+            "offset": 1
+          },
+          "aliases": [
+            {
+              "lang": "en",
+              "text": "Native American Heritage Day"
+            }
+          ]
+        },
+        {
+          "key": "christmas",
+          "names": {
+            "en": "Christmas Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 12,
+            "day": 25
+          }
+        }
+      ],
+      "review": {
+        "checkedOn": "2026-12-16",
+        "rulesSha256": "30129f685d9d9b28374a1810a3327f60804fba38855aa7326dc82582bc4b0bf0"
+      }
+    },
+    {
+      "id": "de-national-statutory",
+      "version": 1,
+      "country": "DE",
+      "path": "DE",
+      "basis": "national-statutory",
+      "legalScope": "Public holidays in force throughout the whole federal republic; state and municipal holidays and bank closure schedules excluded.",
+      "weekend": [
+        "saturday",
+        "sunday"
+      ],
+      "observance": {
+        "shift": "none"
+      },
+      "substitute": {
+        "keyTemplate": "{key}",
+        "aliasTemplates": []
+      },
+      "validYears": {
+        "from": 2026,
+        "to": 2030
+      },
+      "scopeRefs": [
+        "official-evidence:de-2026-national-statutory",
+        "official-evidence:de-2027-national-statutory"
+      ],
+      "rules": [
+        {
+          "key": "new-year",
+          "names": {
+            "en": "New Year's Day",
+            "de": "Neujahr"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 1,
+            "day": 1
+          }
+        },
+        {
+          "key": "good-friday",
+          "names": {
+            "en": "Good Friday",
+            "de": "Karfreitag"
+          },
+          "date": {
+            "kind": "relative",
+            "anchor": {
+              "kind": "easter",
+              "calendar": "gregorian"
+            },
+            "offset": -2
+          }
+        },
+        {
+          "key": "easter-monday",
+          "names": {
+            "en": "Easter Monday",
+            "de": "Ostermontag"
+          },
+          "date": {
+            "kind": "relative",
+            "anchor": {
+              "kind": "easter",
+              "calendar": "gregorian"
+            },
+            "offset": 1
+          }
+        },
+        {
+          "key": "labour",
+          "names": {
+            "en": "Labour Day",
+            "de": "Tag der Arbeit"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 5,
+            "day": 1
+          }
+        },
+        {
+          "key": "ascension",
+          "names": {
+            "en": "Ascension Day",
+            "de": "Christi Himmelfahrt"
+          },
+          "date": {
+            "kind": "relative",
+            "anchor": {
+              "kind": "easter",
+              "calendar": "gregorian"
+            },
+            "offset": 39
+          }
+        },
+        {
+          "key": "whit",
+          "names": {
+            "en": "Whit Monday",
+            "de": "Pfingstmontag"
+          },
+          "date": {
+            "kind": "relative",
+            "anchor": {
+              "kind": "easter",
+              "calendar": "gregorian"
+            },
+            "offset": 50
+          }
+        },
+        {
+          "key": "unity",
+          "names": {
+            "en": "National Holiday",
+            "de": "Tag der Deutschen Einheit"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 10,
+            "day": 3
+          },
+          "aliases": [
+            {
+              "lang": "en",
+              "text": "German Unity Day"
+            }
+          ]
+        },
+        {
+          "key": "christmas",
+          "names": {
+            "en": "Christmas Day",
+            "de": "Erster Weihnachtsfeiertag"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 12,
+            "day": 25
+          }
+        },
+        {
+          "key": "christmas-2",
+          "names": {
+            "en": "Boxing Day",
+            "de": "Zweiter Weihnachtsfeiertag"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 12,
+            "day": 26
+          }
+        }
+      ],
+      "review": {
+        "checkedOn": "2026-12-16",
+        "rulesSha256": "5ad0e357439f7e006f346bc2d6fbae319625770a591e9e290abbbd0d1632ef52"
+      }
+    },
+    {
+      "id": "fr-national-statutory",
+      "version": 1,
+      "country": "FR",
+      "path": "FR",
+      "basis": "national-statutory",
+      "legalScope": "General legal holidays of the Labour Code (L3133-1); local, overseas and sector entitlements excluded; not guaranteed days off.",
+      "weekend": [
+        "saturday",
+        "sunday"
+      ],
+      "observance": {
+        "shift": "none"
+      },
+      "substitute": {
+        "keyTemplate": "{key}",
+        "aliasTemplates": []
+      },
+      "validYears": {
+        "from": 2026,
+        "to": 2030
+      },
+      "scopeRefs": [
+        "official-evidence:fr-2026-national-statutory",
+        "official-evidence:fr-2027-national-statutory"
+      ],
+      "rules": [
+        {
+          "key": "new-year",
+          "names": {
+            "en": "New Year's Day",
+            "fr": "Jour de l'an"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 1,
+            "day": 1
+          }
+        },
+        {
+          "key": "easter-monday",
+          "names": {
+            "en": "Easter Monday",
+            "fr": "Lundi de Pâques"
+          },
+          "date": {
+            "kind": "relative",
+            "anchor": {
+              "kind": "easter",
+              "calendar": "gregorian"
+            },
+            "offset": 1
+          }
+        },
+        {
+          "key": "labour",
+          "names": {
+            "en": "Labour Day",
+            "fr": "Fête du Travail"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 5,
+            "day": 1
+          }
+        },
+        {
+          "key": "victory",
+          "names": {
+            "en": "Victory Day",
+            "fr": "Victoire 1945"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 5,
+            "day": 8
+          }
+        },
+        {
+          "key": "ascension",
+          "names": {
+            "en": "Ascension Day",
+            "fr": "Ascension"
+          },
+          "date": {
+            "kind": "relative",
+            "anchor": {
+              "kind": "easter",
+              "calendar": "gregorian"
+            },
+            "offset": 39
+          }
+        },
+        {
+          "key": "whit",
+          "names": {
+            "en": "Whit Monday",
+            "fr": "Lundi de Pentecôte"
+          },
+          "date": {
+            "kind": "relative",
+            "anchor": {
+              "kind": "easter",
+              "calendar": "gregorian"
+            },
+            "offset": 50
+          }
+        },
+        {
+          "key": "national",
+          "names": {
+            "en": "Bastille Day",
+            "fr": "Fête nationale"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 7,
+            "day": 14
+          }
+        },
+        {
+          "key": "assumption",
+          "names": {
+            "en": "Assumption",
+            "fr": "Assomption"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 8,
+            "day": 15
+          }
+        },
+        {
+          "key": "all-saints",
+          "names": {
+            "en": "All Saints' Day",
+            "fr": "Toussaint"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 11,
+            "day": 1
+          }
+        },
+        {
+          "key": "armistice",
+          "names": {
+            "en": "Armistice Day",
+            "fr": "Armistice 1918"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 11,
+            "day": 11
+          }
+        },
+        {
+          "key": "christmas",
+          "names": {
+            "en": "Christmas Day",
+            "fr": "Noël"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 12,
+            "day": 25
+          }
+        }
+      ],
+      "review": {
+        "checkedOn": "2026-12-16",
+        "rulesSha256": "769efb62e9a8cfcd14fbc400f4cd934b656eea2e4d22588858d225cff6a1c9e8"
+      }
+    },
+    {
+      "id": "cn-national-statutory",
+      "version": 1,
+      "country": "CN",
+      "path": "CN",
+      "basis": "national-statutory",
+      "legalScope": "All-citizen statutory holiday dates (National Holidays and Commemorative Days regulation, article 2, as revised effective 2025-01-01); annual rest-block adjustments and partial-population entitlements excluded.",
+      "weekend": [
+        "saturday",
+        "sunday"
+      ],
+      "observance": {
+        "shift": "none"
+      },
+      "substitute": {
+        "keyTemplate": "{key}",
+        "aliasTemplates": []
+      },
+      "validYears": {
+        "from": 2024,
+        "to": 2030
+      },
+      "scopeRefs": [
+        "official-evidence:cn-2024-national-statutory",
+        "official-evidence:cn-2026-national-statutory",
+        "official-evidence:cn-2027-national-statutory"
+      ],
+      "rules": [
+        {
+          "key": "new-year",
+          "names": {
+            "en": "New Year's Day",
+            "zh": "元旦"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 1,
+            "day": 1
+          }
+        },
+        {
+          "key": "spring-eve",
+          "names": {
+            "en": "Spring Festival",
+            "zh": "春节"
+          },
+          "date": {
+            "kind": "relative",
+            "anchor": {
+              "kind": "traditional",
+              "calendar": "chinese",
+              "month": 1,
+              "day": 1
+            },
+            "offset": -1
+          },
+          "aliases": [
+            {
+              "lang": "zh",
+              "text": "除夕"
+            }
+          ],
+          "effective": {
+            "from": "2025-01-01"
+          }
+        },
+        {
+          "key": "spring-day1",
+          "names": {
+            "en": "Spring Festival",
+            "zh": "春节"
+          },
+          "date": {
+            "kind": "traditional",
+            "calendar": "chinese",
+            "month": 1,
+            "day": 1
+          }
+        },
+        {
+          "key": "spring-day2",
+          "names": {
+            "en": "Spring Festival",
+            "zh": "春节"
+          },
+          "date": {
+            "kind": "relative",
+            "anchor": {
+              "kind": "traditional",
+              "calendar": "chinese",
+              "month": 1,
+              "day": 1
+            },
+            "offset": 1
+          }
+        },
+        {
+          "key": "spring-day3",
+          "names": {
+            "en": "Spring Festival",
+            "zh": "春节"
+          },
+          "date": {
+            "kind": "relative",
+            "anchor": {
+              "kind": "traditional",
+              "calendar": "chinese",
+              "month": 1,
+              "day": 1
+            },
+            "offset": 2
+          }
+        },
+        {
+          "key": "qingming",
+          "names": {
+            "en": "Qingming Festival",
+            "zh": "清明节"
+          },
+          "date": {
+            "kind": "traditional",
+            "calendar": "chinese-solar-term",
+            "term": 5
+          }
+        },
+        {
+          "key": "labor-1",
+          "names": {
+            "en": "Labour Day",
+            "zh": "劳动节"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 5,
+            "day": 1
+          }
+        },
+        {
+          "key": "labor-2",
+          "names": {
+            "en": "Labour Day",
+            "zh": "劳动节"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 5,
+            "day": 2
+          },
+          "effective": {
+            "from": "2025-01-01"
+          }
+        },
+        {
+          "key": "dragon-boat",
+          "names": {
+            "en": "Dragon Boat Festival",
+            "zh": "端午节"
+          },
+          "date": {
+            "kind": "traditional",
+            "calendar": "chinese",
+            "month": 5,
+            "day": 5
+          }
+        },
+        {
+          "key": "mid-autumn",
+          "names": {
+            "en": "Mid-Autumn Festival",
+            "zh": "中秋节"
+          },
+          "date": {
+            "kind": "traditional",
+            "calendar": "chinese",
+            "month": 8,
+            "day": 15
+          }
+        },
+        {
+          "key": "national-1",
+          "names": {
+            "en": "National Day",
+            "zh": "国庆节"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 10,
+            "day": 1
+          }
+        },
+        {
+          "key": "national-2",
+          "names": {
+            "en": "National Day",
+            "zh": "国庆节"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 10,
+            "day": 2
+          }
+        },
+        {
+          "key": "national-3",
+          "names": {
+            "en": "National Day",
+            "zh": "国庆节"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 10,
+            "day": 3
+          }
+        }
+      ],
+      "review": {
+        "checkedOn": "2026-12-16",
+        "rulesSha256": "805cdb7a8eb9bcc8b2c60bf08935e7a89f93b0153dbccda35ca805ef0e310385"
+      }
+    },
+    {
+      "id": "jp-national-statutory",
+      "version": 1,
+      "country": "JP",
+      "path": "JP",
+      "basis": "national-statutory",
+      "legalScope": "National holidays under the Act on National Holidays including Article 3(2) substitute and Article 3(3) citizens’ holidays; traditional observances excluded.",
+      "weekend": [
+        "saturday",
+        "sunday"
+      ],
+      "observance": {
+        "shift": "next-free-day",
+        "triggers": [
+          "sunday"
+        ],
+        "skip": [],
+        "keepNominal": true
+      },
+      "substitute": {
+        "keyTemplate": "{key}-substitute",
+        "names": {
+          "en": "Holiday (Article 3(2))",
+          "ja": "休日"
+        },
+        "aliasTemplates": [
+          {
+            "lang": "en",
+            "template": "{name} (substitute day)"
+          }
+        ]
+      },
+      "validYears": {
+        "from": 2026,
+        "to": 2030
+      },
+      "scopeRefs": [
+        "official-evidence:jp-2026-national-statutory",
+        "official-evidence:jp-2027-national-statutory"
+      ],
+      "rules": [
+        {
+          "key": "new-year",
+          "names": {
+            "en": "New Year's Day",
+            "ja": "元日"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 1,
+            "day": 1
+          }
+        },
+        {
+          "key": "coming-of-age",
+          "names": {
+            "en": "Coming of Age Day",
+            "ja": "成人の日"
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 1,
+            "weekday": "monday",
+            "n": 2
+          }
+        },
+        {
+          "key": "foundation",
+          "names": {
+            "en": "Foundation Day",
+            "ja": "建国記念の日"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 2,
+            "day": 11
+          }
+        },
+        {
+          "key": "emperor",
+          "names": {
+            "en": "Emperor's Birthday",
+            "ja": "天皇誕生日"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 2,
+            "day": 23
+          }
+        },
+        {
+          "key": "spring-equinox",
+          "names": {
+            "en": "Spring Equinox Day",
+            "ja": "春分の日"
+          },
+          "date": {
+            "kind": "traditional",
+            "calendar": "equinox",
+            "event": "march",
+            "utcOffset": "+09:00"
+          }
+        },
+        {
+          "key": "showa",
+          "names": {
+            "en": "Showa Day",
+            "ja": "昭和の日"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 4,
+            "day": 29
+          }
+        },
+        {
+          "key": "constitution",
+          "names": {
+            "en": "Constitution Day",
+            "ja": "憲法記念日"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 5,
+            "day": 3
+          }
+        },
+        {
+          "key": "greenery",
+          "names": {
+            "en": "Greenery Day",
+            "ja": "みどりの日"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 5,
+            "day": 4
+          }
+        },
+        {
+          "key": "children",
+          "names": {
+            "en": "Children's Day",
+            "ja": "こどもの日"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 5,
+            "day": 5
+          }
+        },
+        {
+          "key": "marine",
+          "names": {
+            "en": "Marine Day",
+            "ja": "海の日"
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 7,
+            "weekday": "monday",
+            "n": 3
+          }
+        },
+        {
+          "key": "mountain",
+          "names": {
+            "en": "Mountain Day",
+            "ja": "山の日"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 8,
+            "day": 11
+          }
+        },
+        {
+          "key": "respect-aged",
+          "names": {
+            "en": "Respect-for-the-Aged Day",
+            "ja": "敬老の日"
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 9,
+            "weekday": "monday",
+            "n": 3
+          }
+        },
+        {
+          "key": "autumn-equinox",
+          "names": {
+            "en": "Autumnal Equinox Day",
+            "ja": "秋分の日"
+          },
+          "date": {
+            "kind": "traditional",
+            "calendar": "equinox",
+            "event": "september",
+            "utcOffset": "+09:00"
+          }
+        },
+        {
+          "key": "sports",
+          "names": {
+            "en": "Sports Day",
+            "ja": "スポーツの日"
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 10,
+            "weekday": "monday",
+            "n": 2
+          }
+        },
+        {
+          "key": "culture",
+          "names": {
+            "en": "Culture Day",
+            "ja": "文化の日"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 11,
+            "day": 3
+          }
+        },
+        {
+          "key": "labor-thanks",
+          "names": {
+            "en": "Labor Thanksgiving Day",
+            "ja": "勤労感謝の日"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 11,
+            "day": 23
+          }
+        },
+        {
+          "key": "citizens-holiday",
+          "names": {
+            "en": "Holiday (Article 3(3))",
+            "ja": "休日"
+          },
+          "date": {
+            "kind": "bridge",
+            "skip": [
+              "sunday"
+            ]
+          },
+          "aliases": [
+            {
+              "lang": "en",
+              "text": "Citizens' Holiday"
+            },
+            {
+              "lang": "ja",
+              "text": "国民の休日"
+            }
+          ],
+          "observance": {
+            "shift": "none"
+          }
+        }
+      ],
+      "review": {
+        "checkedOn": "2026-12-16",
+        "rulesSha256": "230767bca7904748d79f27b102c942a61c9de485a975623950ab239d5bbaef07"
+      }
+    }
+  ]
+}

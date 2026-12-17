@@ -9,7 +9,7 @@ function validDate(x){if(typeof x!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(x))ret
 
 function clean(x){check(typeof x==="string"&&x.length<=1000&&!/[\u0000-\u001f\u007f<>]/u.test(x),"unsafe text field");return x.replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/gu,"").replace(/\s+/gu," ").trim()}
 
-function nameKey(x){return clean(x).normalize("NFC").replace(/['’]/gu,"").toLowerCase()}
+export function nameKey(x){return clean(x).normalize("NFC").replace(/['’]/gu,"").toLowerCase()}
 
 function makeRow(context,name,date,locator,kind="full-day-claim",note=""){
   const {profile,scope}=context;const sourceName=clean(name);check(sourceName&&validDate(date)&&Number(date.slice(0,4))===scope.year,"invalid source row "+locator);
@@ -71,14 +71,24 @@ export function parseInput(text,context){
   return read(text,p,context.scope.year).map(r=>makeRow(context,r.name,r.date,r.locator,r.kind??"full-day-claim",r.note));
 }
 
+// Shared reciprocal graph: an edge needs the same civil date and a normalized
+// name/alias in common. Same date alone is never an edge. Callers accept only
+// one-to-one components; duplicate edges remain ambiguous.
+export function reciprocalEdges(candidates,events){
+  check(Array.isArray(candidates)&&Array.isArray(events),"invalid comparison input");
+  const eventNames=events.map(e=>new Set([e.name,...e.aliases].map(nameKey)));
+  const edges=candidates.map(c=>{const names=c.names.map(nameKey);return events.map((e,i)=>e.date===c.date&&names.some(n=>eventNames[i].has(n))?i:-1).filter(i=>i>=0);});
+  const reverse=events.map((_,i)=>edges.map((es,j)=>es.includes(i)?j:-1).filter(j=>j>=0));
+  return {edges,reverse};
+}
+
 export function reconcile(rows,context){
   const {scope,expected,profile}=context;
   check(expected.id===scope.ref.split(":")[1]&&expected.path===scope.path&&expected.year===scope.year&&expected.basis===scope.basis,"scope drift");
   check(Array.isArray(rows)&&rows.length&&rows.every(r=>r.path===scope.path&&r.year===scope.year&&r.basis===scope.basis&&r.sourceRef===profile.sourceRef&&r.verification==="diagnostic-only"),"mixed-scope source rows");
   const candidates=rows.filter(r=>["full-day-claim","full-day-conditional"].includes(r.kind));
   const exceptions=rows.filter(r=>!candidates.includes(r));
-  const edges=candidates.map(row=>expected.events.map((e,i)=>e.date===row.date&&[e.name,...e.aliases].some(n=>nameKey(n)===nameKey(row.sourceName))?i:-1).filter(i=>i>=0));
-  const reverse=expected.events.map((_,i)=>edges.map((es,j)=>es.includes(i)?j:-1).filter(j=>j>=0));
+  const {edges,reverse}=reciprocalEdges(candidates.map(r=>({date:r.date,names:[r.sourceName]})),expected.events);
   const matched=[],missing=[],extra=[],ambiguous=[];
   for(let i=0;i<candidates.length;i++){
     const row=candidates[i],es=edges[i];
