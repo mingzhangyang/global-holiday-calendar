@@ -192,6 +192,22 @@ test('findings from a unit without an exact reviewed scope are never eligible', 
   assert.notEqual(listed[0].fingerprint, listed[1].fingerprint);
 });
 
+test('fingerprints keep the layer pair: one difference seen in two pairs gets two fingerprints', () => {
+  const entry = { a: { key: null, date: '2026-07-03', name: 'Independence Day' }, b: { key: 'independence', date: '2026-07-03', name: 'Independence Day (observed)' }, nameDiffers: true, dateDiffers: false };
+  const unit = { path: 'US/MD', year: 2026, basis: 'regional-state-employee', pairs: [
+    { a: 'source', b: 'evidence', findings: 1, authority: 'reviewed-official-evidence', name: [entry] },
+    { a: 'source', b: 'publication', findings: 1, authority: 'reviewed-official-evidence', name: [entry] }] };
+  const listed = listFindings({ schema: 'holiday-intelligence-layer-comparison-v1', units: [unit] }, parsed().evidence);
+  assert.equal(listed.length, 2);
+  assert.notEqual(listed[0].fingerprint, listed[1].fingerprint);
+  assert.ok(listed.every(f => /^f2-[a-f0-9]{24}$/.test(f.fingerprint)));
+  assert.deepEqual(listed.map(f => f.eligibility.kind ?? f.eligibility.status), ['evidence-alias', 'not-eligible']);
+  // The same finding in the same pair keeps its fingerprint; a duplicate entry is a collision and fails closed.
+  assert.equal(findingFingerprint(unit, unit.pairs[0], 'name', entry), listed[0].fingerprint);
+  const dup = { ...unit, pairs: [{ ...unit.pairs[0], name: [entry, entry] }] };
+  assert.throws(() => listFindings({ schema: 'holiday-intelligence-layer-comparison-v1', units: [dup] }, parsed().evidence), /fingerprint collision/);
+});
+
 // ---- Negative: published identities are only ever added --------------------------
 test('an evidence edit that would remove, move or rebind a published identity is blocked', () => {
   const edit = mutate => { const e = parsed().evidence; mutate(e); return JSON.stringify(e, null, 2) + '\n'; };

@@ -47,7 +47,9 @@ const brief = x => x ? { key: x.key ?? null, date: x.date, name: x.name } : null
 export function findingFingerprint(unit, pair, category, entry) {
   const items = category === 'scope' ? { side: entry.side, item: brief(entry.item) }
     : entry.a || entry.b ? { a: brief(entry.a), b: brief(entry.b) } : { item: brief(entry) };
-  return 'f1-' + digest({ path: unit.path, year: unit.year, basis: unit.basis, a: pair.a, b: pair.b, category, ...items }).slice(0, 24);
+  // f2: the items are nested, so an item's own a/b fields can never replace the layer pair
+  // (f1 spread them over `a` and `b`, so one difference seen in two pairs shared a fingerprint).
+  return 'f2-' + digest({ path: unit.path, year: unit.year, basis: unit.basis, pair: [pair.a, pair.b], category, items }).slice(0, 24);
 }
 const exactScope = (evidence, unit) => evidence.scopes.filter(s => s.path === unit.path && s.year === unit.year && s.basis === unit.basis);
 
@@ -63,6 +65,12 @@ export function listFindings(report, evidence) {
           a: pair.a, b: pair.b, category, entry, authority: pair.authority, eligibility: eligibility(evidence, unit, pair, category, entry) });
       }
     }
+  }
+  // A fingerprint names exactly one finding; a collision fails closed instead of selecting the wrong one.
+  const seen = new Map();
+  for (const f of out) {
+    check(!seen.has(f.fingerprint), `finding fingerprint collision ${f.fingerprint}: ${seen.get(f.fingerprint)} and ${f.a}~${f.b}/${f.category}`);
+    seen.set(f.fingerprint, `${f.a}~${f.b}/${f.category}`);
   }
   return out;
 }

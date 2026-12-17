@@ -81,6 +81,8 @@ export const MUTATIONS = [
   ['conditional weekday always fires', R, "if (!anchors.length || !spec.weekdays.includes(weekdayOf(anchors[0]))) return [];", 'if (!anchors.length) return [];'],
   ['conditional target not validated', R, 'validateDateSpec(spec.anchor, depth + 1); validateDateSpec(spec.target, depth + 1); return;', 'validateDateSpec(spec.anchor, depth + 1); return;'],
   // H2.7F candidate generation, review and rollback.
+  ['F: fingerprint loses the layer pair', K, "pair: [pair.a, pair.b], category, items })", "a: pair.a, b: pair.b, category, ...items })"],
+  ['F: fingerprint collision accepted', K, "check(!seen.has(f.fingerprint), `finding fingerprint collision", "check(true, `finding fingerprint collision"],
   ['F: new allocation role not derived', K, "role: event.engineRole ?? (['substitute', 'observed'].includes(event.role) ? 'substitute' : 'nominal'), slot: 1 };", "role: 'nominal', slot: 1 };"],
   ['F: new allocation holiday key without basis', K, "holidayKey: hashed('hk1', ['official', scope.country, scope.path, scope.basis, event.key])", "holidayKey: hashed('hk1', ['official', scope.country, scope.path, event.key])"],
   ['F: corrections digest not rebound', K, "setTop(publication, pEdits, 'correctionsSha256', digest(corrections));", ''],
