@@ -12,6 +12,7 @@ import { auditArchive, copyArchive, newArchiveTarget } from './archive-operation
 import { probeWorkbookCandidate } from './xlsx-probe.mjs';
 import { acceptRuleRegistry, validateRuleRegistry, evaluateRuleSet, ruleSetDigest } from './semantics.mjs';
 import { compareAll, readCaptureDirectory } from './comparison.mjs';
+import { candidateCommand } from './candidate-cli.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const cache=join(root,'.cache','intelligence');
@@ -62,12 +63,17 @@ const args=process.argv.slice(2);
 const ruleInputs=async()=>({rules:await json(join(root,'dataset','config','holiday-rules.json')),evidence:regs['official-evidence'],publication:await json(join(root,'dataset','config','official-publication.json'))});
 if(args.length===1&&args[0]==='catalog'){registryChecks();console.log(JSON.stringify(summary,null,2));}
 else if(args.length===1&&args[0]==='replay')await replay();
+else if(['candidates','apply-candidate','rollback-candidate','candidate-acceptance'].includes(args[0])){
+  // H2.7F: candidates are written under .cache/intelligence only; applying is
+  // an explicit, reviewed command that runs every independent release gate.
+  process.exitCode=await candidateCommand(args,{root,cache});
+}
 else if(args[0]==='compare'){
   // Two-way layer comparison (H2.7D). Reads committed configuration and any
   // local capture pointers; writes only .cache/intelligence. Exit code 0 means
   // the report was produced, not that the layers agree.
   const opts={};
-  for(let i=1;i<args.length;i+=2){assert.ok(['--as-of','--previous'].includes(args[i])&&args[i+1],'usage: compare [--as-of YYYY-MM-DD] [--previous REPORT]');opts[args[i]]=args[i+1];}
+  for(let i=1;i<args.length;i+=2){assert.ok(['--as-of','--previous'].includes(args[i])&&args[i+1],'usage: compare [--as-of YYYY-MM-DD] [--previous REPORT] | candidates [--finding FP]... [--sync] [--key KEY --role ROLE] | apply-candidate ID --reviewed-by NAME --confirm SHA256 [--attest-source SOURCE] | rollback-candidate ID --confirm SHA256 | candidate-acceptance');opts[args[i]]=args[i+1];}
   const asOf=opts['--as-of']??new Date().toISOString().slice(0,10);
   const {rules,evidence,publication}=await ruleInputs();
   const captures=await readCaptureDirectory(cache,evidence);
@@ -128,4 +134,4 @@ else if(args.length===3&&args[0]==='archive'){
 }else if(args.length===4&&['verify-archive','replay-archive'].includes(args[0])){
   const c=context(args[1]);assert.ok(liveFormat(c.profile),'live profile required');
   console.log(JSON.stringify(await verifyArchive(c,await archiveDirectory(args[2],root),args[3],{replay:args[0]==='replay-archive'}),null,2));
-}else throw Error('usage: node dataset/intelligence/run.mjs catalog | replay | pilot-retention PROFILE EXPECTED_MODE | live PROFILE | verify-live PROFILE | archive PROFILE ABSOLUTE_DIRECTORY | verify-archive PROFILE ABSOLUTE_DIRECTORY RECEIPT_SHA256 | replay-archive PROFILE ABSOLUTE_DIRECTORY RECEIPT_SHA256 | archive-failure PROFILE ABSOLUTE_DIRECTORY RECEIPT_SHA256 | verify-failure PROFILE ABSOLUTE_DIRECTORY RECEIPT_SHA256 | audit-archive ABSOLUTE_DIRECTORY | backup-archive SOURCE NEW_DESTINATION | restore-archive BACKUP NEW_DESTINATION MANIFEST_SHA256 | probe-xlsx CANDIDATE | rules | rule-claims RULE_SET YEAR | rule-digest RULE_SET | compare [--as-of YYYY-MM-DD] [--previous REPORT]');
+}else throw Error('usage: node dataset/intelligence/run.mjs catalog | replay | pilot-retention PROFILE EXPECTED_MODE | live PROFILE | verify-live PROFILE | archive PROFILE ABSOLUTE_DIRECTORY | verify-archive PROFILE ABSOLUTE_DIRECTORY RECEIPT_SHA256 | replay-archive PROFILE ABSOLUTE_DIRECTORY RECEIPT_SHA256 | archive-failure PROFILE ABSOLUTE_DIRECTORY RECEIPT_SHA256 | verify-failure PROFILE ABSOLUTE_DIRECTORY RECEIPT_SHA256 | audit-archive ABSOLUTE_DIRECTORY | backup-archive SOURCE NEW_DESTINATION | restore-archive BACKUP NEW_DESTINATION MANIFEST_SHA256 | probe-xlsx CANDIDATE | rules | rule-claims RULE_SET YEAR | rule-digest RULE_SET | compare [--as-of YYYY-MM-DD] [--previous REPORT] | candidates [--finding FP]... [--sync] [--key KEY --role ROLE] | apply-candidate ID --reviewed-by NAME --confirm SHA256 [--attest-source SOURCE] | rollback-candidate ID --confirm SHA256 | candidate-acceptance');
