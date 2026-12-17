@@ -260,8 +260,11 @@ export function evaluateRuleSet(rs, year) {
     // claimId binds the whole versioned content; occurrenceKey is the stable
     // fingerprint of the same occurrence across rule edits and versions.
     claims.push({ ...claim, claimId: 'sc1-' + digest(claim),
-      occurrenceKey: 'so1-' + digest({ ruleSetId: rs.id, path: rs.path, basis: rs.basis, ruleKey: o.rule.key, nominalYear: o.nominalYear, designation }) });
+      // Bridge days have no rule date of their own, so their date is their identity.
+      occurrenceKey: 'so1-' + digest({ ruleSetId: rs.id, path: rs.path, basis: rs.basis, ruleKey: o.rule.key, nominalYear: o.nominalYear, designation,
+        bridgeDate: designation === 'bridge' ? o.nominal : null }) });
   }
+  check(new Set(claims.map(c => c.occurrenceKey)).size === claims.length, 'duplicate occurrence key');
   return claims;
 }
 

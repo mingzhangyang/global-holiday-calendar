@@ -91,13 +91,17 @@ function providerRule(spec) {
   }
   throw new Error('unsupported traditional calendar');
 }
+/** Provider output must be distinct valid civil dates inside the requested year. */
+export function checkProviderOutput(dates, year) {
+  check(Array.isArray(dates) && dates.every(d => validCivilDate(d) && +d.slice(0, 4) === year) && new Set(dates).size === dates.length, 'invalid traditional calendar output');
+  return [...dates].sort();
+}
 function providerDates(spec, year) {
   const engine = new Holidays();
   engine.init();
   check(engine.setHoliday(providerRule(spec), { name: 'h27c', type: 'public' }) === true, 'traditional rule rejected by algorithm');
   const dates = engine.getHolidays(year).filter(h => h.name === 'h27c').map(h => h.date.slice(0, 10));
-  check(dates.every(d => validCivilDate(d) && +d.slice(0, 4) === year) && new Set(dates).size === dates.length, 'invalid traditional calendar output');
-  return dates.sort();
+  return checkProviderOutput(dates, year);
 }
 // Month starts of the same calendar in this Gregorian year. Lunar months have
 // 29 or 30 days, so the only possible overflow is day 30 of a 29-day month,
@@ -114,12 +118,12 @@ export function traditionalDates(spec, year) {
   if (!dates.length) throw new NoOccurrence(`traditional date does not occur in ${year}`);
   if (spec.day === 30) {
     const starts = new Set([...monthStarts(spec, year, false), ...(spec.calendar === 'chinese' ? monthStarts(spec, year, true) : [])]);
-    check(dates.every(d => !starts.has(d)), `day 30 does not exist in that month in ${year}`);
+    if (dates.some(d => starts.has(d))) throw new NoOccurrence(`day 30 does not exist in that month in ${year}`);
   }
   if (spec.calendar === 'chinese' && spec.leapMonth) {
     // A missing leap month is resolved by the provider to a regular month.
     const regular = new Set(Array.from({ length: 12 }, (_, i) => providerDates({ ...spec, month: i + 1, leapMonth: false }, year)).flat());
-    check(dates.every(d => !regular.has(d)), `leap month ${spec.month} does not exist in ${year}`);
+    if (dates.some(d => regular.has(d))) throw new NoOccurrence(`leap month ${spec.month} does not exist in ${year}`);
   }
   return dates;
 }

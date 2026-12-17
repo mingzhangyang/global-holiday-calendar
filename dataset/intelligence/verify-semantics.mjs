@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import Holidays from 'date-holidays';
-import { easter, evaluateDateSpec, validateDateSpec, traditionalDates, weekdayOf, dayNumber, civilDate, NoOccurrence, TRADITIONAL_ALGORITHM, checkAlgorithmVersions } from './calendar-rules.mjs';
+import { easter, evaluateDateSpec, validateDateSpec, traditionalDates, weekdayOf, dayNumber, civilDate, NoOccurrence, TRADITIONAL_ALGORITHM, checkAlgorithmVersions, checkProviderOutput } from './calendar-rules.mjs';
 import { validateRuleRegistry, validateRuleSet, evaluateRuleSet, compareClaims, acceptRuleRegistry, ruleSetDigest } from './semantics.mjs';
 import { reconcile } from './pipeline.mjs';
 
@@ -298,4 +298,36 @@ test('claim IDs bind all content while occurrence keys stay stable; published da
   assert.equal(r.accepted, true);
   assert.equal(evaluateRuleSet(set('jp-national-statutory'), 2026).find(c => c.ruleKey === 'spring-equinox').dateCertainty, 'astronomical-prediction-pending-announcement');
   assert.equal(evaluateRuleSet(set('cn-national-statutory'), 2026).find(c => c.ruleKey === 'mid-autumn').dateCertainty, 'calendrical-calculation');
+});
+
+test('missing lunar days and leap months are NoOccurrence, skipped only in neighbouring years', () => {
+  const t = (spec, year) => traditionalDates({ kind: 'traditional', ...spec }, year);
+  // 2017: the regular sixth month has 29 days and is followed by the leap sixth month.
+  assert.throws(() => t({ calendar: 'chinese', month: 6, day: 30 }, 2017), e => e instanceof NoOccurrence && /day 30/.test(e.message));
+  assert.throws(() => t({ calendar: 'chinese', month: 6, day: 1, leapMonth: true }, 2026), e => e instanceof NoOccurrence);
+  const cn = (key, date) => { const rs = { ...set('cn-national-statutory'), scopeRefs: [], rules: [{ key, names: { en: key }, date }] }; return resign(rs); };
+  const leap = cn('leap-six', { kind: 'traditional', calendar: 'chinese', month: 6, day: 1, leapMonth: true });
+  assert.deepEqual(rowsOf(leap, 2025), [['2025-07-25', 'leap-six', 'nominal']]);
+  assert.throws(() => evaluateRuleSet(leap, 2026), /leap month 6 does not exist in 2026/);
+  const eve = cn('last-day', { kind: 'traditional', calendar: 'chinese', month: 12, day: 30 });
+  assert.deepEqual(rowsOf(eve, 2024), [['2024-02-09', 'last-day', 'nominal']]);
+  assert.deepEqual(rowsOf(eve, 2030), [['2030-02-02', 'last-day', 'nominal']]);
+  assert.throws(() => evaluateRuleSet(eve, 2027), /day 30 does not exist in that month in 2027/);
+});
+
+test('provider output and occurrence keys are checked', () => {
+  assert.deepEqual(checkProviderOutput(['2026-03-02', '2026-01-05'], 2026), ['2026-01-05', '2026-03-02']);
+  for (const bad of [['2027-01-01'], ['2026-02-30'], ['2026-01-01', '2026-01-01'], 'x']) assert.throws(() => checkProviderOutput(bad, 2026), /invalid traditional calendar output/);
+  // Two bridge days from one rule in a year need distinct occurrence keys.
+  const jp = { ...set('jp-national-statutory'), id: 'synthetic-two-bridges' };
+  jp.rules = [['a', 3, 2], ['b', 3, 4], ['c', 10, 6], ['d', 10, 8]].map(([key, month, day]) => ({ key, names: { en: key }, date: { kind: 'fixed', month, day } }))
+    .concat([{ key: 'bridge', names: { en: 'Bridge' }, date: { kind: 'bridge', skip: ['sunday'] }, observance: { shift: 'none' } }]);
+  resign(jp);
+  const bridges = evaluateRuleSet(jp, 2026).filter(c => c.ruleKey === 'bridge');
+  assert.deepEqual(bridges.map(c => c.nominalDate), ['2026-03-03', '2026-10-07']);
+  assert.notEqual(bridges[0].occurrenceKey, bridges[1].occurrenceKey);
+  // The same rule observed in two nominal years (cross-year) also keeps distinct keys.
+  const us = evaluateRuleSet(set('us-federal-observed'), 2027).filter(c => c.ruleKey === 'new-year');
+  assert.deepEqual(us.map(c => c.nominalYear), [2027, 2028]);
+  assert.notEqual(us[0].occurrenceKey, us[1].occurrenceKey);
 });
