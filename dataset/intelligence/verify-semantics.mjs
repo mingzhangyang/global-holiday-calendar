@@ -64,13 +64,17 @@ test('traditional calendars reuse the pinned algorithm and match reviewed sample
 test('every reviewed rule set reproduces each bound evidence scope exactly, with published identities', () => {
   const result = acceptRuleRegistry(rules, evidence, publication);
   assert.equal(result.accepted, true);
-  assert.equal(result.scopes, 24);
-  assert.equal(result.totals.reviewedRows, 263);
-  assert.equal(result.totals.matched, 263);
-  assert.equal(result.totals.publishedIdentities, 263);
+  assert.deepEqual([result.ruleSets, result.scopes, result.acceptedScopes, result.scopesWithDeclaredDiscrepancies, result.reviewedScopes, result.diagnosticScopes], [21, 42, 41, 1, 40, 2]);
+  assert.equal(result.totals.reviewedRows, 481);
+  assert.equal(result.totals.matched, 479);
+  assert.equal(result.totals.publishedIdentities, 459);
+  assert.equal(result.totals.declaredDiscrepancies, 4);
+  assert.equal(result.totals.exceptions, 2);
   for (const r of result.reports) for (const m of r.matched) {
     assert.equal(m.key, m.evidenceKey);
-    assert.match(m.publishedIdentity.officialId, /^of1-[a-f0-9]{64}$/);
+    // Diagnostic scopes have no publication plan, so no identity to report.
+    if (r.comparisonPolicy === 'reviewed') assert.match(m.publishedIdentity.officialId, /^of1-[a-f0-9]{64}$/);
+    else assert.equal(m.publishedIdentity, null);
   }
   // Repeated evaluation is byte-identical.
   assert.deepEqual(acceptRuleRegistry(rules, evidence, publication), result);
@@ -257,8 +261,11 @@ test('validation rejects ignored or unevaluable configuration', () => {
   tamper('de-national-statutory', rs => { rs.validYears = { from: 2060, to: 2099 }; rs.scopeRefs = []; }, /evaluation window/);
   tamper('de-national-statutory', rs => { rs.validYears = { from: 2026, to: 2077 }; }, /evaluation window/);
   tamper('gb-eng-bank', rs => { rs.scopeRefs = rs.scopeRefs.filter(r => !r.includes('2026')); }, /omits reviewed scopes: gb-2026-regional-bank-eng/);
-  const diagnostic = structuredClone(evidence.scopes); diagnostic.find(s => s.id === 'gb-2026-regional-bank-eng').comparisonPolicy = 'diagnostic';
-  tamper('gb-eng-bank', () => {}, /scope mismatch/, diagnostic);
+  // Only reviewed or diagnostic evidence can be bound; a diagnostic scope is
+  // bound like a reviewed one and cannot be cherry-picked away either.
+  const unknown = structuredClone(evidence.scopes); unknown.find(s => s.id === 'gb-2026-regional-bank-eng').comparisonPolicy = 'pending';
+  tamper('gb-eng-bank', () => {}, /scope mismatch/, unknown);
+  tamper('ca-federal-entitlement-nominal', rs => { rs.scopeRefs = rs.scopeRefs.filter(r => !r.includes('2027')); }, /omits reviewed scopes: ca-2027-federal-entitlement-nominal/);
   assert.throws(() => validateDateSpec({ kind: 'nth-weekday', month: 1, weekday: 'monday', n: 6 }), /nth-weekday/);
 });
 

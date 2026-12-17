@@ -1894,6 +1894,2469 @@
         "checkedOn": "2026-12-16",
         "rulesSha256": "230767bca7904748d79f27b102c942a61c9de485a975623950ab239d5bbaef07"
       }
+    },
+    {
+      "id": "au-act-statutory",
+      "version": 1,
+      "country": "AU",
+      "path": "AU/ACT",
+      "basis": "regional-statutory",
+      "legalScope": "Australian Capital Territory Holidays Act 1958 public holidays and the NI2026-154 additional Anzac Day holiday, as territory-wide full-day entries in the Fair Work Ombudsman guide; excludes part-day, local and employer-specific arrangements.",
+      "weekend": [
+        "saturday",
+        "sunday"
+      ],
+      "observance": {
+        "shift": "none"
+      },
+      "substitute": {
+        "keyTemplate": "{key}",
+        "aliasTemplates": [
+          {
+            "lang": "en",
+            "template": "{name} (substitute day)"
+          }
+        ]
+      },
+      "validYears": {
+        "from": 2026,
+        "to": 2030
+      },
+      "scopeRefs": [
+        "official-evidence:au-2026-regional-statutory-act",
+        "official-evidence:au-2027-regional-statutory-act"
+      ],
+      "rules": [
+        {
+          "key": "new-year",
+          "names": {
+            "en": "New Year's Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 1,
+            "day": 1
+          },
+          "observance": {
+            "shift": "next-free-day",
+            "triggers": [
+              "saturday",
+              "sunday"
+            ],
+            "skip": [
+              "saturday",
+              "sunday"
+            ],
+            "keepNominal": true
+          },
+          "substitute": {
+            "key": "new-year-add",
+            "names": {
+              "en": "Additional public holiday for New Year's Day"
+            }
+          }
+        },
+        {
+          "key": "australia",
+          "names": {
+            "en": "Australia Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 1,
+            "day": 26
+          },
+          "observance": {
+            "shift": "fixed-direction",
+            "previous": [],
+            "next": [
+              "saturday",
+              "sunday"
+            ]
+          }
+        },
+        {
+          "key": "good-friday",
+          "names": {
+            "en": "Good Friday"
+          },
+          "date": {
+            "kind": "relative",
+            "anchor": {
+              "kind": "easter",
+              "calendar": "gregorian"
+            },
+            "offset": -2
+          }
+        },
+        {
+          "key": "easter-saturday",
+          "names": {
+            "en": "Easter Saturday"
+          },
+          "date": {
+            "kind": "relative",
+            "anchor": {
+              "kind": "easter",
+              "calendar": "gregorian"
+            },
+            "offset": -1
+          }
+        },
+        {
+          "key": "easter-sunday",
+          "names": {
+            "en": "Easter Sunday"
+          },
+          "date": {
+            "kind": "easter",
+            "calendar": "gregorian"
+          }
+        },
+        {
+          "key": "easter-monday",
+          "names": {
+            "en": "Easter Monday"
+          },
+          "date": {
+            "kind": "relative",
+            "anchor": {
+              "kind": "easter",
+              "calendar": "gregorian"
+            },
+            "offset": 1
+          }
+        },
+        {
+          "key": "canberra",
+          "names": {
+            "en": "Canberra Day"
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 3,
+            "weekday": "monday",
+            "n": 2
+          }
+        },
+        {
+          "key": "anzac",
+          "names": {
+            "en": "Anzac Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 4,
+            "day": 25
+          }
+        },
+        {
+          "key": "anzac-add",
+          "names": {
+            "en": "Additional public holiday for Anzac Day"
+          },
+          "date": {
+            "kind": "conditional-weekday",
+            "anchor": {
+              "kind": "fixed",
+              "month": 4,
+              "day": 25
+            },
+            "weekdays": [
+              "sunday"
+            ],
+            "target": {
+              "kind": "weekday-relative",
+              "anchor": {
+                "kind": "fixed",
+                "month": 4,
+                "day": 25
+              },
+              "weekday": "monday",
+              "direction": "after"
+            }
+          },
+          "exceptions": [
+            {
+              "year": 2026,
+              "date": "2026-04-27",
+              "reason": "NI2026-154 section 3 declares Monday 27 April 2026 an additional public holiday for Anzac Day falling on a Saturday."
+            }
+          ]
+        },
+        {
+          "key": "reconciliation",
+          "names": {
+            "en": "Reconciliation Day"
+          },
+          "date": {
+            "kind": "weekday-relative",
+            "anchor": {
+              "kind": "fixed",
+              "month": 5,
+              "day": 27
+            },
+            "weekday": "monday",
+            "direction": "on-or-after"
+          }
+        },
+        {
+          "key": "king",
+          "names": {
+            "en": "King's Birthday"
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 6,
+            "weekday": "monday",
+            "n": 2
+          }
+        },
+        {
+          "key": "labour",
+          "names": {
+            "en": "Labour Day"
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 10,
+            "weekday": "monday",
+            "n": 1
+          }
+        },
+        {
+          "key": "christmas",
+          "names": {
+            "en": "Christmas Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 12,
+            "day": 25
+          },
+          "observance": {
+            "shift": "next-free-day",
+            "triggers": [
+              "saturday",
+              "sunday"
+            ],
+            "skip": [
+              "saturday",
+              "sunday"
+            ],
+            "keepNominal": true
+          },
+          "substitute": {
+            "key": "christmas-add",
+            "names": {
+              "en": "Additional public holiday for Christmas Day"
+            }
+          }
+        },
+        {
+          "key": "boxing",
+          "names": {
+            "en": "Boxing Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 12,
+            "day": 26
+          },
+          "observance": {
+            "shift": "next-free-day",
+            "triggers": [
+              "saturday",
+              "sunday"
+            ],
+            "skip": [
+              "saturday",
+              "sunday"
+            ],
+            "keepNominal": true
+          },
+          "substitute": {
+            "key": "boxing-add",
+            "names": {
+              "en": "Additional public holiday for Boxing Day"
+            }
+          }
+        }
+      ],
+      "discrepancies": [
+        {
+          "scopeRef": "official-evidence:au-2027-regional-statutory-act",
+          "finding": "extra",
+          "key": "anzac",
+          "date": "2027-04-25",
+          "reason": "Reviewed 2027 evidence names Sunday 25 April the additional holiday and Monday 26 April Anzac Day; the transcribed rule has Anzac Day on 25 April and the additional Monday. The FWO page could not be re-read here (HTTP 403); pending review."
+        },
+        {
+          "scopeRef": "official-evidence:au-2027-regional-statutory-act",
+          "finding": "extra",
+          "key": "anzac-add",
+          "date": "2027-04-26",
+          "reason": "Same 2027 ACT Anzac naming conflict: the rule names Monday 26 April the additional holiday; evidence names it Anzac Day. Pending review."
+        },
+        {
+          "scopeRef": "official-evidence:au-2027-regional-statutory-act",
+          "finding": "missing",
+          "key": "anzac-add",
+          "date": "2027-04-25",
+          "reason": "Evidence row \"Additional public holiday for Anzac Day\" on Sunday 25 April has no rule counterpart under that name. Pending review."
+        },
+        {
+          "scopeRef": "official-evidence:au-2027-regional-statutory-act",
+          "finding": "missing",
+          "key": "anzac",
+          "date": "2027-04-26",
+          "reason": "Evidence row \"Anzac Day\" on Monday 26 April has no rule counterpart under that name. Pending review."
+        }
+      ],
+      "review": {
+        "checkedOn": "2026-12-17",
+        "rulesSha256": "64d21bf45de8e087218ee3ca3279173494cbfaba45e9048038f8170be5f3e939"
+      }
+    },
+    {
+      "id": "au-nsw-statutory",
+      "version": 1,
+      "country": "AU",
+      "path": "AU/NSW",
+      "basis": "regional-statutory",
+      "legalScope": "New South Wales Public Holidays Act 2010 state-wide full-day public holidays as listed in the Fair Work Ombudsman guide; excludes the Bank Holiday, part-day and local holidays.",
+      "weekend": [
+        "saturday",
+        "sunday"
+      ],
+      "observance": {
+        "shift": "none"
+      },
+      "substitute": {
+        "keyTemplate": "{key}",
+        "aliasTemplates": [
+          {
+            "lang": "en",
+            "template": "{name} (substitute day)"
+          }
+        ]
+      },
+      "validYears": {
+        "from": 2026,
+        "to": 2030
+      },
+      "scopeRefs": [
+        "official-evidence:au-2026-regional-statutory-nsw",
+        "official-evidence:au-2027-regional-statutory-nsw"
+      ],
+      "rules": [
+        {
+          "key": "new-year",
+          "names": {
+            "en": "New Year's Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 1,
+            "day": 1
+          },
+          "observance": {
+            "shift": "next-free-day",
+            "triggers": [
+              "saturday",
+              "sunday"
+            ],
+            "skip": [
+              "saturday",
+              "sunday"
+            ],
+            "keepNominal": true
+          },
+          "substitute": {
+            "key": "new-year-add",
+            "names": {
+              "en": "Additional public holiday for New Year's Day"
+            }
+          }
+        },
+        {
+          "key": "australia",
+          "names": {
+            "en": "Australia Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 1,
+            "day": 26
+          },
+          "observance": {
+            "shift": "fixed-direction",
+            "previous": [],
+            "next": [
+              "saturday",
+              "sunday"
+            ]
+          }
+        },
+        {
+          "key": "good-friday",
+          "names": {
+            "en": "Good Friday"
+          },
+          "date": {
+            "kind": "relative",
+            "anchor": {
+              "kind": "easter",
+              "calendar": "gregorian"
+            },
+            "offset": -2
+          }
+        },
+        {
+          "key": "easter-saturday",
+          "names": {
+            "en": "Easter Saturday"
+          },
+          "date": {
+            "kind": "relative",
+            "anchor": {
+              "kind": "easter",
+              "calendar": "gregorian"
+            },
+            "offset": -1
+          }
+        },
+        {
+          "key": "easter-sunday",
+          "names": {
+            "en": "Easter Sunday"
+          },
+          "date": {
+            "kind": "easter",
+            "calendar": "gregorian"
+          }
+        },
+        {
+          "key": "easter-monday",
+          "names": {
+            "en": "Easter Monday"
+          },
+          "date": {
+            "kind": "relative",
+            "anchor": {
+              "kind": "easter",
+              "calendar": "gregorian"
+            },
+            "offset": 1
+          }
+        },
+        {
+          "key": "anzac",
+          "names": {
+            "en": "Anzac Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 4,
+            "day": 25
+          }
+        },
+        {
+          "key": "anzac-add",
+          "names": {
+            "en": "Additional public holiday for Anzac Day"
+          },
+          "date": {
+            "kind": "conditional-weekday",
+            "anchor": {
+              "kind": "fixed",
+              "month": 4,
+              "day": 25
+            },
+            "weekdays": [
+              "saturday",
+              "sunday"
+            ],
+            "target": {
+              "kind": "weekday-relative",
+              "anchor": {
+                "kind": "fixed",
+                "month": 4,
+                "day": 25
+              },
+              "weekday": "monday",
+              "direction": "after"
+            }
+          }
+        },
+        {
+          "key": "king",
+          "names": {
+            "en": "King's Birthday"
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 6,
+            "weekday": "monday",
+            "n": 2
+          }
+        },
+        {
+          "key": "labour",
+          "names": {
+            "en": "Labour Day"
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 10,
+            "weekday": "monday",
+            "n": 1
+          }
+        },
+        {
+          "key": "christmas",
+          "names": {
+            "en": "Christmas Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 12,
+            "day": 25
+          },
+          "observance": {
+            "shift": "next-free-day",
+            "triggers": [
+              "saturday",
+              "sunday"
+            ],
+            "skip": [
+              "saturday",
+              "sunday"
+            ],
+            "keepNominal": true
+          },
+          "substitute": {
+            "key": "christmas-add",
+            "names": {
+              "en": "Additional public holiday for Christmas Day"
+            }
+          }
+        },
+        {
+          "key": "boxing",
+          "names": {
+            "en": "Boxing Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 12,
+            "day": 26
+          },
+          "observance": {
+            "shift": "next-free-day",
+            "triggers": [
+              "saturday",
+              "sunday"
+            ],
+            "skip": [
+              "saturday",
+              "sunday"
+            ],
+            "keepNominal": true
+          },
+          "substitute": {
+            "key": "boxing-add",
+            "names": {
+              "en": "Additional public holiday for Boxing Day"
+            }
+          }
+        }
+      ],
+      "review": {
+        "checkedOn": "2026-12-17",
+        "rulesSha256": "800eed6bdc213150bbd9107e0062d203adae1e5cc83c782fb7adf2ecad2735f7"
+      }
+    },
+    {
+      "id": "au-qld-statutory",
+      "version": 1,
+      "country": "AU",
+      "path": "AU/QLD",
+      "basis": "regional-statutory",
+      "legalScope": "Queensland Holidays Act 1983 statewide full-day public holidays; the Christmas Eve 18:00-midnight part-day holiday is an exception, local show holidays are excluded.",
+      "weekend": [
+        "saturday",
+        "sunday"
+      ],
+      "observance": {
+        "shift": "none"
+      },
+      "substitute": {
+        "keyTemplate": "{key}",
+        "aliasTemplates": [
+          {
+            "lang": "en",
+            "template": "{name} (substitute day)"
+          }
+        ]
+      },
+      "validYears": {
+        "from": 2026,
+        "to": 2030
+      },
+      "scopeRefs": [
+        "official-evidence:au-2026-regional-expansion-qld",
+        "official-evidence:au-2027-regional-expansion-qld"
+      ],
+      "rules": [
+        {
+          "key": "new-year",
+          "names": {
+            "en": "New Year's Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 1,
+            "day": 1
+          },
+          "observance": {
+            "shift": "next-free-day",
+            "triggers": [
+              "saturday",
+              "sunday"
+            ],
+            "skip": [
+              "saturday",
+              "sunday"
+            ],
+            "keepNominal": true
+          },
+          "substitute": {
+            "key": "new-year-add",
+            "names": {
+              "en": "Additional public holiday for New Year's Day"
+            }
+          }
+        },
+        {
+          "key": "australia",
+          "names": {
+            "en": "Australia Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 1,
+            "day": 26
+          },
+          "observance": {
+            "shift": "fixed-direction",
+            "previous": [],
+            "next": [
+              "saturday",
+              "sunday"
+            ]
+          }
+        },
+        {
+          "key": "good-friday",
+          "names": {
+            "en": "Good Friday"
+          },
+          "date": {
+            "kind": "relative",
+            "anchor": {
+              "kind": "easter",
+              "calendar": "gregorian"
+            },
+            "offset": -2
+          }
+        },
+        {
+          "key": "easter-saturday",
+          "names": {
+            "en": "Easter Saturday"
+          },
+          "date": {
+            "kind": "relative",
+            "anchor": {
+              "kind": "easter",
+              "calendar": "gregorian"
+            },
+            "offset": -1
+          }
+        },
+        {
+          "key": "easter-sunday",
+          "names": {
+            "en": "Easter Sunday"
+          },
+          "date": {
+            "kind": "easter",
+            "calendar": "gregorian"
+          }
+        },
+        {
+          "key": "easter-monday",
+          "names": {
+            "en": "Easter Monday"
+          },
+          "date": {
+            "kind": "relative",
+            "anchor": {
+              "kind": "easter",
+              "calendar": "gregorian"
+            },
+            "offset": 1
+          }
+        },
+        {
+          "key": "anzac",
+          "names": {
+            "en": "Anzac Day"
+          },
+          "aliases": [
+            {
+              "lang": "en",
+              "text": "ANZAC Day"
+            }
+          ],
+          "date": {
+            "kind": "fixed",
+            "month": 4,
+            "day": 25
+          },
+          "observance": {
+            "shift": "fixed-direction",
+            "previous": [],
+            "next": [
+              "sunday"
+            ]
+          },
+          "substitute": {
+            "key": "anzac-substitute",
+            "names": {
+              "en": "Anzac Day (substitute day)"
+            }
+          }
+        },
+        {
+          "key": "labour",
+          "names": {
+            "en": "Labour Day"
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 5,
+            "weekday": "monday",
+            "n": 1
+          }
+        },
+        {
+          "key": "king",
+          "names": {
+            "en": "King's Birthday"
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 10,
+            "weekday": "monday",
+            "n": 1
+          }
+        },
+        {
+          "key": "christmas-eve",
+          "names": {
+            "en": "Christmas Eve"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 12,
+            "day": 24
+          },
+          "dayPart": {
+            "kind": "part",
+            "from": "18:00",
+            "to": "24:00"
+          }
+        },
+        {
+          "key": "christmas",
+          "names": {
+            "en": "Christmas Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 12,
+            "day": 25
+          },
+          "observance": {
+            "shift": "next-free-day",
+            "triggers": [
+              "saturday",
+              "sunday"
+            ],
+            "skip": [
+              "saturday",
+              "sunday"
+            ],
+            "keepNominal": true
+          },
+          "substitute": {
+            "key": "christmas-additional",
+            "names": {
+              "en": "Christmas Day (additional day)"
+            }
+          }
+        },
+        {
+          "key": "boxing",
+          "names": {
+            "en": "Boxing Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 12,
+            "day": 26
+          },
+          "observance": {
+            "shift": "next-free-day",
+            "triggers": [
+              "saturday",
+              "sunday"
+            ],
+            "skip": [
+              "saturday",
+              "sunday"
+            ],
+            "keepNominal": true
+          },
+          "substitute": {
+            "key": "boxing-additional",
+            "names": {
+              "en": "Boxing Day (additional day)"
+            }
+          }
+        }
+      ],
+      "review": {
+        "checkedOn": "2026-12-17",
+        "rulesSha256": "d49cfd60cf99cad149f1695e8e8b75e092b9b9f6b6b0aae79646ce3bd6aeae49"
+      }
+    },
+    {
+      "id": "au-tas-statutory",
+      "version": 1,
+      "country": "AU",
+      "path": "AU/TAS",
+      "basis": "regional-statutory",
+      "legalScope": "Tasmania Statutory Holidays Act 2000 statewide full-day holidays, with Easter Sunday statutory from 9 October 2026; Easter Tuesday, Recreation Day regional holidays and local show days are excluded.",
+      "weekend": [
+        "saturday",
+        "sunday"
+      ],
+      "observance": {
+        "shift": "none"
+      },
+      "substitute": {
+        "keyTemplate": "{key}",
+        "aliasTemplates": [
+          {
+            "lang": "en",
+            "template": "{name} (substitute day)"
+          }
+        ]
+      },
+      "validYears": {
+        "from": 2026,
+        "to": 2030
+      },
+      "scopeRefs": [
+        "official-evidence:au-2027-regional-expansion-tas"
+      ],
+      "rules": [
+        {
+          "key": "new-year",
+          "names": {
+            "en": "New Year's Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 1,
+            "day": 1
+          },
+          "observance": {
+            "shift": "next-free-day",
+            "triggers": [
+              "saturday",
+              "sunday"
+            ],
+            "skip": [
+              "saturday",
+              "sunday"
+            ],
+            "keepNominal": true
+          },
+          "substitute": {
+            "key": "new-year-add",
+            "names": {
+              "en": "Additional public holiday for New Year's Day"
+            }
+          }
+        },
+        {
+          "key": "australia",
+          "names": {
+            "en": "Australia Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 1,
+            "day": 26
+          },
+          "observance": {
+            "shift": "fixed-direction",
+            "previous": [],
+            "next": [
+              "saturday",
+              "sunday"
+            ]
+          }
+        },
+        {
+          "key": "good-friday",
+          "names": {
+            "en": "Good Friday"
+          },
+          "date": {
+            "kind": "relative",
+            "anchor": {
+              "kind": "easter",
+              "calendar": "gregorian"
+            },
+            "offset": -2
+          }
+        },
+        {
+          "key": "easter-sunday",
+          "names": {
+            "en": "Easter Sunday"
+          },
+          "date": {
+            "kind": "easter",
+            "calendar": "gregorian"
+          },
+          "effective": {
+            "from": "2026-10-09"
+          }
+        },
+        {
+          "key": "easter-monday",
+          "names": {
+            "en": "Easter Monday"
+          },
+          "date": {
+            "kind": "relative",
+            "anchor": {
+              "kind": "easter",
+              "calendar": "gregorian"
+            },
+            "offset": 1
+          }
+        },
+        {
+          "key": "eight-hours",
+          "names": {
+            "en": "Eight Hours Day"
+          },
+          "aliases": [
+            {
+              "lang": "en",
+              "text": "Labour Day"
+            }
+          ],
+          "date": {
+            "kind": "nth-weekday",
+            "month": 3,
+            "weekday": "monday",
+            "n": 2
+          }
+        },
+        {
+          "key": "anzac",
+          "names": {
+            "en": "Anzac Day"
+          },
+          "aliases": [
+            {
+              "lang": "en",
+              "text": "ANZAC Day"
+            }
+          ],
+          "date": {
+            "kind": "fixed",
+            "month": 4,
+            "day": 25
+          }
+        },
+        {
+          "key": "king",
+          "names": {
+            "en": "King's Birthday"
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 6,
+            "weekday": "monday",
+            "n": 2
+          }
+        },
+        {
+          "key": "christmas",
+          "names": {
+            "en": "Christmas Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 12,
+            "day": 25
+          },
+          "observance": {
+            "shift": "next-free-day",
+            "triggers": [
+              "saturday",
+              "sunday"
+            ],
+            "skip": [
+              "saturday",
+              "sunday"
+            ],
+            "keepNominal": true
+          },
+          "substitute": {
+            "key": "christmas-additional",
+            "names": {
+              "en": "Christmas Day (additional day)"
+            }
+          }
+        },
+        {
+          "key": "boxing",
+          "names": {
+            "en": "Boxing Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 12,
+            "day": 26
+          },
+          "observance": {
+            "shift": "next-free-day",
+            "triggers": [
+              "saturday",
+              "sunday"
+            ],
+            "skip": [
+              "saturday",
+              "sunday"
+            ]
+          },
+          "substitute": {
+            "key": "boxing-substitute",
+            "names": {
+              "en": "Boxing Day (substitute day)"
+            }
+          }
+        }
+      ],
+      "review": {
+        "checkedOn": "2026-12-17",
+        "rulesSha256": "c4e5c16e53fd9ebe70ecc1a1df5eeeeca47d34850974aaf8288a38d9677a296e"
+      }
+    },
+    {
+      "id": "ca-federal-entitlement-nominal",
+      "version": 1,
+      "country": "CA",
+      "path": "CA",
+      "basis": "federal-entitlement-nominal",
+      "legalScope": "Canada Labour Code section 166 general holidays for federally regulated employment at nominal dates; substitution under sections 195-197 depends on employment arrangements and is not modelled; no provincial inference.",
+      "weekend": [
+        "saturday",
+        "sunday"
+      ],
+      "observance": {
+        "shift": "none"
+      },
+      "substitute": {
+        "keyTemplate": "{key}",
+        "aliasTemplates": [
+          {
+            "lang": "en",
+            "template": "{name} (substitute day)"
+          }
+        ]
+      },
+      "validYears": {
+        "from": 2026,
+        "to": 2030
+      },
+      "scopeRefs": [
+        "official-evidence:ca-2026-federal-entitlement-nominal",
+        "official-evidence:ca-2027-federal-entitlement-nominal"
+      ],
+      "rules": [
+        {
+          "key": "new-year",
+          "names": {
+            "en": "New Year's Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 1,
+            "day": 1
+          }
+        },
+        {
+          "key": "good-friday",
+          "names": {
+            "en": "Good Friday"
+          },
+          "date": {
+            "kind": "relative",
+            "anchor": {
+              "kind": "easter",
+              "calendar": "gregorian"
+            },
+            "offset": -2
+          }
+        },
+        {
+          "key": "victoria",
+          "names": {
+            "en": "Victoria Day"
+          },
+          "date": {
+            "kind": "weekday-relative",
+            "anchor": {
+              "kind": "fixed",
+              "month": 5,
+              "day": 25
+            },
+            "weekday": "monday",
+            "direction": "before"
+          }
+        },
+        {
+          "key": "canada",
+          "names": {
+            "en": "Canada Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 7,
+            "day": 1
+          }
+        },
+        {
+          "key": "labour",
+          "names": {
+            "en": "Labour Day"
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 9,
+            "weekday": "monday",
+            "n": 1
+          }
+        },
+        {
+          "key": "truth-reconciliation",
+          "names": {
+            "en": "National Day for Truth and Reconciliation"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 9,
+            "day": 30
+          },
+          "effective": {
+            "from": "2021-09-30"
+          }
+        },
+        {
+          "key": "thanksgiving",
+          "names": {
+            "en": "Thanksgiving"
+          },
+          "aliases": [
+            {
+              "lang": "en",
+              "text": "Thanksgiving Day"
+            }
+          ],
+          "date": {
+            "kind": "nth-weekday",
+            "month": 10,
+            "weekday": "monday",
+            "n": 2
+          }
+        },
+        {
+          "key": "remembrance",
+          "names": {
+            "en": "Remembrance Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 11,
+            "day": 11
+          }
+        },
+        {
+          "key": "christmas",
+          "names": {
+            "en": "Christmas Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 12,
+            "day": 25
+          }
+        },
+        {
+          "key": "boxing",
+          "names": {
+            "en": "Boxing Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 12,
+            "day": 26
+          }
+        }
+      ],
+      "review": {
+        "checkedOn": "2026-12-17",
+        "rulesSha256": "12457ad47aa26de6cee196d5ba5caeb4ecaba82e85b400cfc6ab5d2460db66db"
+      }
+    },
+    {
+      "id": "us-nh-statutory",
+      "version": 1,
+      "country": "US",
+      "path": "US/NH",
+      "basis": "regional-statutory",
+      "legalScope": "New Hampshire RSA 288:1 legal holidays with the RSA 288:2 following-Monday observation of a Sunday holiday and the biennial RSA 653:7 election; Saturday dates are retained; Thanksgiving follows the federal date and annual appointment changes require review.",
+      "weekend": [
+        "saturday",
+        "sunday"
+      ],
+      "observance": {
+        "shift": "fixed-direction",
+        "previous": [],
+        "next": [
+          "sunday"
+        ],
+        "keepNominal": true
+      },
+      "substitute": {
+        "keyTemplate": "{key}-observed",
+        "aliasTemplates": [
+          {
+            "lang": "en",
+            "template": "{name} (observed)"
+          },
+          {
+            "lang": "en",
+            "template": "{name} (substitute day)"
+          }
+        ]
+      },
+      "validYears": {
+        "from": 2026,
+        "to": 2030
+      },
+      "scopeRefs": [
+        "official-evidence:us-2026-nh-statutory",
+        "official-evidence:us-2027-nh-statutory"
+      ],
+      "rules": [
+        {
+          "key": "new-year",
+          "names": {
+            "en": "New Year's Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 1,
+            "day": 1
+          }
+        },
+        {
+          "key": "mlk",
+          "names": {
+            "en": "Martin Luther King, Jr. Civil Rights Day"
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 1,
+            "weekday": "monday",
+            "n": 3
+          }
+        },
+        {
+          "key": "washington",
+          "names": {
+            "en": "Washington's Birthday"
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 2,
+            "weekday": "monday",
+            "n": 3
+          }
+        },
+        {
+          "key": "memorial",
+          "names": {
+            "en": "Memorial Day"
+          },
+          "date": {
+            "kind": "last-weekday",
+            "month": 5,
+            "weekday": "monday"
+          }
+        },
+        {
+          "key": "independence",
+          "names": {
+            "en": "Independence Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 7,
+            "day": 4
+          }
+        },
+        {
+          "key": "labor",
+          "names": {
+            "en": "Labor Day"
+          },
+          "aliases": [
+            {
+              "lang": "en",
+              "text": "Labour Day"
+            }
+          ],
+          "date": {
+            "kind": "nth-weekday",
+            "month": 9,
+            "weekday": "monday",
+            "n": 1
+          }
+        },
+        {
+          "key": "columbus",
+          "names": {
+            "en": "Columbus Day"
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 10,
+            "weekday": "monday",
+            "n": 2
+          }
+        },
+        {
+          "key": "election",
+          "names": {
+            "en": "Election Day"
+          },
+          "date": {
+            "kind": "relative",
+            "anchor": {
+              "kind": "nth-weekday",
+              "month": 11,
+              "weekday": "monday",
+              "n": 1
+            },
+            "offset": 1
+          },
+          "cycle": {
+            "interval": 2,
+            "anchorYear": 2026
+          }
+        },
+        {
+          "key": "veterans",
+          "names": {
+            "en": "Veterans Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 11,
+            "day": 11
+          }
+        },
+        {
+          "key": "thanksgiving",
+          "names": {
+            "en": "Thanksgiving Day"
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 11,
+            "weekday": "thursday",
+            "n": 4
+          }
+        },
+        {
+          "key": "christmas",
+          "names": {
+            "en": "Christmas Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 12,
+            "day": 25
+          }
+        }
+      ],
+      "review": {
+        "checkedOn": "2026-12-17",
+        "rulesSha256": "5e5d126fc0e07b785349c880fc28dae964b0bea5960a9c472e0483dcff7b3cc1"
+      }
+    },
+    {
+      "id": "us-nh-state-employee",
+      "version": 1,
+      "country": "US",
+      "path": "US/NH",
+      "basis": "regional-state-employee",
+      "legalScope": "New Hampshire Per 1301.02 named holidays observed under Per 1302.01 by full-time Monday-Friday state employees (Saturday to Friday, Sunday to Monday); excludes floating holidays, executive designations, alternate shifts and bargaining agreements.",
+      "weekend": [
+        "saturday",
+        "sunday"
+      ],
+      "observance": {
+        "shift": "fixed-direction",
+        "previous": [
+          "saturday"
+        ],
+        "next": [
+          "sunday"
+        ]
+      },
+      "substitute": {
+        "keyTemplate": "{key}-observed",
+        "aliasTemplates": [
+          {
+            "lang": "en",
+            "template": "{name} (substitute day)"
+          }
+        ]
+      },
+      "validYears": {
+        "from": 2026,
+        "to": 2030
+      },
+      "scopeRefs": [
+        "official-evidence:us-2026-nh-named-employee",
+        "official-evidence:us-2027-nh-named-employee"
+      ],
+      "rules": [
+        {
+          "key": "new-year",
+          "names": {
+            "en": "New Year's Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 1,
+            "day": 1
+          },
+          "crossYear": {
+            "key": "next-new-year",
+            "names": {
+              "en": "New Year's Day (observed)"
+            }
+          }
+        },
+        {
+          "key": "mlk",
+          "names": {
+            "en": "Martin Luther King, Jr. Civil Rights Day"
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 1,
+            "weekday": "monday",
+            "n": 3
+          }
+        },
+        {
+          "key": "washington",
+          "names": {
+            "en": "President's Day"
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 2,
+            "weekday": "monday",
+            "n": 3
+          }
+        },
+        {
+          "key": "memorial",
+          "names": {
+            "en": "Memorial Day"
+          },
+          "date": {
+            "kind": "last-weekday",
+            "month": 5,
+            "weekday": "monday"
+          }
+        },
+        {
+          "key": "independence",
+          "names": {
+            "en": "Independence Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 7,
+            "day": 4
+          }
+        },
+        {
+          "key": "labor",
+          "names": {
+            "en": "Labor Day"
+          },
+          "aliases": [
+            {
+              "lang": "en",
+              "text": "Labour Day"
+            }
+          ],
+          "date": {
+            "kind": "nth-weekday",
+            "month": 9,
+            "weekday": "monday",
+            "n": 1
+          }
+        },
+        {
+          "key": "veterans",
+          "names": {
+            "en": "Veterans Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 11,
+            "day": 11
+          }
+        },
+        {
+          "key": "thanksgiving",
+          "names": {
+            "en": "Thanksgiving Day"
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 11,
+            "weekday": "thursday",
+            "n": 4
+          }
+        },
+        {
+          "key": "thanksgiving-after",
+          "names": {
+            "en": "Day after Thanksgiving"
+          },
+          "date": {
+            "kind": "relative",
+            "anchor": {
+              "kind": "nth-weekday",
+              "month": 11,
+              "weekday": "thursday",
+              "n": 4
+            },
+            "offset": 1
+          }
+        },
+        {
+          "key": "christmas",
+          "names": {
+            "en": "Christmas Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 12,
+            "day": 25
+          },
+          "substitute": {
+            "key": "christmas"
+          }
+        }
+      ],
+      "review": {
+        "checkedOn": "2026-12-17",
+        "rulesSha256": "292293717ff082f83265af7456b1c8ed022723d728621ab72d1cea7fd44199c3"
+      }
+    },
+    {
+      "id": "us-ca-state-employee",
+      "version": 1,
+      "country": "US",
+      "path": "US/CA",
+      "basis": "regional-state-employee",
+      "legalScope": "California Government Code 19853 and CalHR Human Resources Manual 2109 named holidays for excluded state employees: a Sunday holiday is observed the following Monday, a Saturday holiday earns holiday credit without a Friday closure; excludes bargaining-unit agreements and personal leave.",
+      "weekend": [
+        "saturday",
+        "sunday"
+      ],
+      "observance": {
+        "shift": "fixed-direction",
+        "previous": [],
+        "next": [
+          "sunday"
+        ]
+      },
+      "substitute": {
+        "keyTemplate": "{key}",
+        "aliasTemplates": [
+          {
+            "lang": "en",
+            "template": "{name} (substitute day)"
+          }
+        ]
+      },
+      "validYears": {
+        "from": 2026,
+        "to": 2030
+      },
+      "scopeRefs": [
+        "official-evidence:us-2026-ca-excluded-employee"
+      ],
+      "rules": [
+        {
+          "key": "new-year",
+          "names": {
+            "en": "New Year's Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 1,
+            "day": 1
+          }
+        },
+        {
+          "key": "mlk",
+          "names": {
+            "en": "Martin Luther King Jr. Day"
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 1,
+            "weekday": "monday",
+            "n": 3
+          }
+        },
+        {
+          "key": "presidents",
+          "names": {
+            "en": "Presidents' Day"
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 2,
+            "weekday": "monday",
+            "n": 3
+          }
+        },
+        {
+          "key": "farmworkers",
+          "names": {
+            "en": "Farmworkers Day"
+          },
+          "aliases": [
+            {
+              "lang": "en",
+              "text": "César Chávez Day"
+            }
+          ],
+          "date": {
+            "kind": "fixed",
+            "month": 3,
+            "day": 31
+          }
+        },
+        {
+          "key": "memorial",
+          "names": {
+            "en": "Memorial Day"
+          },
+          "date": {
+            "kind": "last-weekday",
+            "month": 5,
+            "weekday": "monday"
+          }
+        },
+        {
+          "key": "independence",
+          "names": {
+            "en": "Independence Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 7,
+            "day": 4
+          }
+        },
+        {
+          "key": "labor",
+          "names": {
+            "en": "Labor Day"
+          },
+          "aliases": [
+            {
+              "lang": "en",
+              "text": "Labour Day"
+            }
+          ],
+          "date": {
+            "kind": "nth-weekday",
+            "month": 9,
+            "weekday": "monday",
+            "n": 1
+          }
+        },
+        {
+          "key": "veterans",
+          "names": {
+            "en": "Veterans Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 11,
+            "day": 11
+          }
+        },
+        {
+          "key": "thanksgiving",
+          "names": {
+            "en": "Thanksgiving Day"
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 11,
+            "weekday": "thursday",
+            "n": 4
+          }
+        },
+        {
+          "key": "thanksgiving-after",
+          "names": {
+            "en": "Day after Thanksgiving"
+          },
+          "date": {
+            "kind": "relative",
+            "anchor": {
+              "kind": "nth-weekday",
+              "month": 11,
+              "weekday": "thursday",
+              "n": 4
+            },
+            "offset": 1
+          }
+        },
+        {
+          "key": "christmas",
+          "names": {
+            "en": "Christmas Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 12,
+            "day": 25
+          }
+        }
+      ],
+      "review": {
+        "checkedOn": "2026-12-17",
+        "rulesSha256": "d712c426bf51c040d800be40794649995f2bd046996c5d70241f7ca29447655e"
+      }
+    },
+    {
+      "id": "us-de-state-employee",
+      "version": 1,
+      "country": "US",
+      "path": "US/DE",
+      "basis": "regional-state-employee",
+      "legalScope": "Delaware 1 Del. C. 501 legal holidays as observed on the DHR standard full-day state-employee schedule (Saturday to Friday, Sunday to Monday), with the biennial general Election Day; excludes Sussex County half-day Return Day, floating leave and alternative schedules.",
+      "weekend": [
+        "saturday",
+        "sunday"
+      ],
+      "observance": {
+        "shift": "fixed-direction",
+        "previous": [
+          "saturday"
+        ],
+        "next": [
+          "sunday"
+        ]
+      },
+      "substitute": {
+        "keyTemplate": "{key}",
+        "aliasTemplates": [
+          {
+            "lang": "en",
+            "template": "{name} (substitute day)"
+          }
+        ]
+      },
+      "validYears": {
+        "from": 2026,
+        "to": 2030
+      },
+      "scopeRefs": [
+        "official-evidence:us-2026-de-state-employee",
+        "official-evidence:us-2027-de-state-employee"
+      ],
+      "rules": [
+        {
+          "key": "new-year",
+          "names": {
+            "en": "New Year's Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 1,
+            "day": 1
+          },
+          "crossYear": {
+            "key": "new-year-next"
+          }
+        },
+        {
+          "key": "mlk",
+          "names": {
+            "en": "Martin Luther King Jr. Day"
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 1,
+            "weekday": "monday",
+            "n": 3
+          }
+        },
+        {
+          "key": "good-friday",
+          "names": {
+            "en": "Good Friday"
+          },
+          "date": {
+            "kind": "relative",
+            "anchor": {
+              "kind": "easter",
+              "calendar": "gregorian"
+            },
+            "offset": -2
+          }
+        },
+        {
+          "key": "memorial",
+          "names": {
+            "en": "Memorial Day"
+          },
+          "date": {
+            "kind": "last-weekday",
+            "month": 5,
+            "weekday": "monday"
+          }
+        },
+        {
+          "key": "juneteenth",
+          "names": {
+            "en": "Juneteenth"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 6,
+            "day": 19
+          }
+        },
+        {
+          "key": "independence",
+          "names": {
+            "en": "Independence Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 7,
+            "day": 4
+          }
+        },
+        {
+          "key": "labor",
+          "names": {
+            "en": "Labor Day"
+          },
+          "aliases": [
+            {
+              "lang": "en",
+              "text": "Labour Day"
+            }
+          ],
+          "date": {
+            "kind": "nth-weekday",
+            "month": 9,
+            "weekday": "monday",
+            "n": 1
+          }
+        },
+        {
+          "key": "election",
+          "names": {
+            "en": "Election Day"
+          },
+          "date": {
+            "kind": "relative",
+            "anchor": {
+              "kind": "nth-weekday",
+              "month": 11,
+              "weekday": "monday",
+              "n": 1
+            },
+            "offset": 1
+          },
+          "cycle": {
+            "interval": 2,
+            "anchorYear": 2026
+          }
+        },
+        {
+          "key": "veterans",
+          "names": {
+            "en": "Veterans Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 11,
+            "day": 11
+          }
+        },
+        {
+          "key": "thanksgiving",
+          "names": {
+            "en": "Thanksgiving Day"
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 11,
+            "weekday": "thursday",
+            "n": 4
+          }
+        },
+        {
+          "key": "day-after",
+          "names": {
+            "en": "Day After Thanksgiving"
+          },
+          "date": {
+            "kind": "relative",
+            "anchor": {
+              "kind": "nth-weekday",
+              "month": 11,
+              "weekday": "thursday",
+              "n": 4
+            },
+            "offset": 1
+          }
+        },
+        {
+          "key": "christmas",
+          "names": {
+            "en": "Christmas Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 12,
+            "day": 25
+          }
+        }
+      ],
+      "review": {
+        "checkedOn": "2026-12-17",
+        "rulesSha256": "50b54a54cb03dd7baeed791b051fb66b37ad321ae6462cddd3b081dfe7f6facc"
+      }
+    },
+    {
+      "id": "us-al-statutory",
+      "version": 1,
+      "country": "US",
+      "path": "US/AL",
+      "basis": "regional-statutory",
+      "legalScope": "Alabama Code 1-3-8(a) statewide full-day holidays with the 1-3-8(b) Saturday-to-Friday and Sunday-to-Monday rule; Thanksgiving follows the federal date and the annual Governor designation requires review; excludes county Mardi Gras, optional Rosa Parks Day and additional closures.",
+      "weekend": [
+        "saturday",
+        "sunday"
+      ],
+      "observance": {
+        "shift": "fixed-direction",
+        "previous": [
+          "saturday"
+        ],
+        "next": [
+          "sunday"
+        ]
+      },
+      "substitute": {
+        "keyTemplate": "{key}",
+        "aliasTemplates": [
+          {
+            "lang": "en",
+            "template": "{name} (substitute day)"
+          }
+        ]
+      },
+      "validYears": {
+        "from": 2026,
+        "to": 2030
+      },
+      "scopeRefs": [
+        "official-evidence:us-2026-al-enumerated-statutory"
+      ],
+      "rules": [
+        {
+          "key": "newyear",
+          "names": {
+            "en": "New Year's Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 1,
+            "day": 1
+          },
+          "crossYear": {
+            "key": "newyear-{nominalYear}-observed"
+          }
+        },
+        {
+          "key": "mlk",
+          "names": {
+            "en": "Martin Luther King, Jr. & Robert E. Lee’s Birthday"
+          },
+          "aliases": [
+            {
+              "lang": "en",
+              "text": "Robert E. Lee/Martin Luther King Birthday"
+            }
+          ],
+          "date": {
+            "kind": "nth-weekday",
+            "month": 1,
+            "weekday": "monday",
+            "n": 3
+          }
+        },
+        {
+          "key": "washington",
+          "names": {
+            "en": "George Washington & Thomas Jefferson’s Birthday"
+          },
+          "aliases": [
+            {
+              "lang": "en",
+              "text": "George Washington/Thomas Jefferson Birthday"
+            }
+          ],
+          "date": {
+            "kind": "nth-weekday",
+            "month": 2,
+            "weekday": "monday",
+            "n": 3
+          }
+        },
+        {
+          "key": "confederate",
+          "names": {
+            "en": "Confederate Memorial Day"
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 4,
+            "weekday": "monday",
+            "n": 4
+          }
+        },
+        {
+          "key": "memorial",
+          "names": {
+            "en": "National Memorial Day"
+          },
+          "aliases": [
+            {
+              "lang": "en",
+              "text": "Memorial Day"
+            }
+          ],
+          "date": {
+            "kind": "last-weekday",
+            "month": 5,
+            "weekday": "monday"
+          }
+        },
+        {
+          "key": "jefferson",
+          "names": {
+            "en": "Jefferson Davis’ Birthday"
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 6,
+            "weekday": "monday",
+            "n": 1
+          }
+        },
+        {
+          "key": "juneteenth",
+          "names": {
+            "en": "Juneteenth"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 6,
+            "day": 19
+          }
+        },
+        {
+          "key": "independence",
+          "names": {
+            "en": "Independence Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 7,
+            "day": 4
+          }
+        },
+        {
+          "key": "labor",
+          "names": {
+            "en": "Labor Day"
+          },
+          "aliases": [
+            {
+              "lang": "en",
+              "text": "Labour Day"
+            }
+          ],
+          "date": {
+            "kind": "nth-weekday",
+            "month": 9,
+            "weekday": "monday",
+            "n": 1
+          }
+        },
+        {
+          "key": "columbus",
+          "names": {
+            "en": "Columbus Day, Fraternal Day & American Indian Heritage Day"
+          },
+          "aliases": [
+            {
+              "lang": "en",
+              "text": "Columbus Day"
+            }
+          ],
+          "date": {
+            "kind": "nth-weekday",
+            "month": 10,
+            "weekday": "monday",
+            "n": 2
+          }
+        },
+        {
+          "key": "veterans",
+          "names": {
+            "en": "Veterans’ Day"
+          },
+          "aliases": [
+            {
+              "lang": "en",
+              "text": "Veterans Day"
+            }
+          ],
+          "date": {
+            "kind": "fixed",
+            "month": 11,
+            "day": 11
+          }
+        },
+        {
+          "key": "thanksgiving",
+          "names": {
+            "en": "Thanksgiving Day"
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 11,
+            "weekday": "thursday",
+            "n": 4
+          }
+        },
+        {
+          "key": "christmas",
+          "names": {
+            "en": "Christmas Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 12,
+            "day": 25
+          }
+        }
+      ],
+      "review": {
+        "checkedOn": "2026-12-17",
+        "rulesSha256": "dbc8b48798dd53ba5432089ae2e54b5b5ad6203e98c4d99ec87da828e4e6c998"
+      }
+    },
+    {
+      "id": "us-al-bank",
+      "version": 1,
+      "country": "US",
+      "path": "US/AL",
+      "basis": "regional-bank",
+      "legalScope": "Alabama State Banking Department authorized optional bank closing days, which follow the Code 1-3-8 statewide holidays and observation rule; closure is optional; excludes local Mardi Gras and optional noon closings.",
+      "weekend": [
+        "saturday",
+        "sunday"
+      ],
+      "observance": {
+        "shift": "fixed-direction",
+        "previous": [
+          "saturday"
+        ],
+        "next": [
+          "sunday"
+        ]
+      },
+      "substitute": {
+        "keyTemplate": "{key}",
+        "aliasTemplates": [
+          {
+            "lang": "en",
+            "template": "{name} (substitute day)"
+          }
+        ]
+      },
+      "validYears": {
+        "from": 2026,
+        "to": 2030
+      },
+      "scopeRefs": [
+        "official-evidence:us-2026-al-authorized-bank"
+      ],
+      "rules": [
+        {
+          "key": "newyear",
+          "names": {
+            "en": "New Year's Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 1,
+            "day": 1
+          },
+          "crossYear": {
+            "key": "newyear-{nominalYear}-observed"
+          }
+        },
+        {
+          "key": "mlk",
+          "names": {
+            "en": "Martin Luther King, Jr. & Robert E. Lee’s Birthday"
+          },
+          "aliases": [
+            {
+              "lang": "en",
+              "text": "Robert E. Lee/Martin Luther King Birthday"
+            }
+          ],
+          "date": {
+            "kind": "nth-weekday",
+            "month": 1,
+            "weekday": "monday",
+            "n": 3
+          }
+        },
+        {
+          "key": "washington",
+          "names": {
+            "en": "George Washington & Thomas Jefferson’s Birthday"
+          },
+          "aliases": [
+            {
+              "lang": "en",
+              "text": "George Washington/Thomas Jefferson Birthday"
+            }
+          ],
+          "date": {
+            "kind": "nth-weekday",
+            "month": 2,
+            "weekday": "monday",
+            "n": 3
+          }
+        },
+        {
+          "key": "confederate",
+          "names": {
+            "en": "Confederate Memorial Day"
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 4,
+            "weekday": "monday",
+            "n": 4
+          }
+        },
+        {
+          "key": "memorial",
+          "names": {
+            "en": "National Memorial Day"
+          },
+          "aliases": [
+            {
+              "lang": "en",
+              "text": "Memorial Day"
+            }
+          ],
+          "date": {
+            "kind": "last-weekday",
+            "month": 5,
+            "weekday": "monday"
+          }
+        },
+        {
+          "key": "jefferson",
+          "names": {
+            "en": "Jefferson Davis’ Birthday"
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 6,
+            "weekday": "monday",
+            "n": 1
+          }
+        },
+        {
+          "key": "juneteenth",
+          "names": {
+            "en": "Juneteenth"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 6,
+            "day": 19
+          }
+        },
+        {
+          "key": "independence",
+          "names": {
+            "en": "Independence Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 7,
+            "day": 4
+          }
+        },
+        {
+          "key": "labor",
+          "names": {
+            "en": "Labor Day"
+          },
+          "aliases": [
+            {
+              "lang": "en",
+              "text": "Labour Day"
+            }
+          ],
+          "date": {
+            "kind": "nth-weekday",
+            "month": 9,
+            "weekday": "monday",
+            "n": 1
+          }
+        },
+        {
+          "key": "columbus",
+          "names": {
+            "en": "Columbus Day, Fraternal Day & American Indian Heritage Day"
+          },
+          "aliases": [
+            {
+              "lang": "en",
+              "text": "Columbus Day"
+            }
+          ],
+          "date": {
+            "kind": "nth-weekday",
+            "month": 10,
+            "weekday": "monday",
+            "n": 2
+          }
+        },
+        {
+          "key": "veterans",
+          "names": {
+            "en": "Veterans’ Day"
+          },
+          "aliases": [
+            {
+              "lang": "en",
+              "text": "Veterans Day"
+            }
+          ],
+          "date": {
+            "kind": "fixed",
+            "month": 11,
+            "day": 11
+          }
+        },
+        {
+          "key": "thanksgiving",
+          "names": {
+            "en": "Thanksgiving Day"
+          },
+          "date": {
+            "kind": "nth-weekday",
+            "month": 11,
+            "weekday": "thursday",
+            "n": 4
+          }
+        },
+        {
+          "key": "christmas",
+          "names": {
+            "en": "Christmas Day"
+          },
+          "date": {
+            "kind": "fixed",
+            "month": 12,
+            "day": 25
+          }
+        }
+      ],
+      "review": {
+        "checkedOn": "2026-12-17",
+        "rulesSha256": "a16187b99295fb859a87175ab8f3c730beb10c3a3ee62338b66cc1a9c206c96b"
+      }
     }
   ]
 }

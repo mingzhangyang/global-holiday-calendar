@@ -11,6 +11,8 @@ import { archiveDirectory, archiveCapture, verifyArchive, pilotSourceRetention, 
 import { auditArchive, copyArchive, newArchiveTarget } from './archive-operations.mjs';
 import { probeWorkbookCandidate } from './xlsx-probe.mjs';
 import { acceptRuleRegistry, validateRuleRegistry, evaluateRuleSet, ruleSetDigest } from './semantics.mjs';
+import { compareAll, readCapture } from './comparison.mjs';
+import { readdir } from 'node:fs/promises';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const cache=join(root,'.cache','intelligence');
@@ -61,6 +63,29 @@ const args=process.argv.slice(2);
 const ruleInputs=async()=>({rules:await json(join(root,'dataset','config','holiday-rules.json')),evidence:regs['official-evidence'],publication:await json(join(root,'dataset','config','official-publication.json'))});
 if(args.length===1&&args[0]==='catalog'){registryChecks();console.log(JSON.stringify(summary,null,2));}
 else if(args.length===1&&args[0]==='replay')await replay();
+else if(args[0]==='compare'){
+  // Two-way layer comparison (H2.7D). Reads committed configuration and any
+  // local capture pointers; writes only .cache/intelligence. Exit code 0 means
+  // the report was produced, not that the layers agree.
+  const opts={};
+  for(let i=1;i<args.length;i+=2){assert.ok(['--as-of','--previous'].includes(args[i])&&args[i+1],'usage: compare [--as-of YYYY-MM-DD] [--previous REPORT]');opts[args[i]]=args[i+1];}
+  const asOf=opts['--as-of']??new Date().toISOString().slice(0,10);
+  const {rules,evidence,publication}=await ruleInputs();
+  const captures=[];
+  for(const kind of ['live-http','source-projection']){
+    let dirs=[];try{dirs=await readdir(join(cache,kind));}catch{}
+    for(const id of dirs.sort()){
+      let meta;try{meta=await json(join(cache,kind,id,'last.json'));}catch{continue;}
+      let reportBytes=null;try{reportBytes=await readFile(join(cache,kind,id,'reports',meta.reportSha256+'.json'));}catch{}
+      captures.push(readCapture({meta,reportBytes},evidence));
+    }
+  }
+  const previous=opts['--previous']?await json(opts['--previous']):null;
+  const result=compareAll({evidence,regional:regs['regional-official-evidence'],publication,rules,candidates:config.candidates},{asOf,previous,captures});
+  await mkdir(cache,{recursive:true});
+  await writeFile(join(cache,'layer-comparison.json'),JSON.stringify(result,null,2)+'\n');
+  console.log(JSON.stringify({schema:result.schema,asOf,summary:result.summary,totals:result.totals,reviewedConflicts:result.reviewedConflicts,volume:result.volume,sources:result.sources,unevaluable:result.unevaluable},null,2));
+}
 else if(args.length===1&&args[0]==='rules'){
   const {rules,evidence,publication}=await ruleInputs();
   const result=acceptRuleRegistry(rules,evidence,publication);
@@ -112,4 +137,4 @@ else if(args.length===3&&args[0]==='archive'){
 }else if(args.length===4&&['verify-archive','replay-archive'].includes(args[0])){
   const c=context(args[1]);assert.ok(liveFormat(c.profile),'live profile required');
   console.log(JSON.stringify(await verifyArchive(c,await archiveDirectory(args[2],root),args[3],{replay:args[0]==='replay-archive'}),null,2));
-}else throw Error('usage: node dataset/intelligence/run.mjs catalog | replay | pilot-retention PROFILE EXPECTED_MODE | live PROFILE | verify-live PROFILE | archive PROFILE ABSOLUTE_DIRECTORY | verify-archive PROFILE ABSOLUTE_DIRECTORY RECEIPT_SHA256 | replay-archive PROFILE ABSOLUTE_DIRECTORY RECEIPT_SHA256 | archive-failure PROFILE ABSOLUTE_DIRECTORY RECEIPT_SHA256 | verify-failure PROFILE ABSOLUTE_DIRECTORY RECEIPT_SHA256 | audit-archive ABSOLUTE_DIRECTORY | backup-archive SOURCE NEW_DESTINATION | restore-archive BACKUP NEW_DESTINATION MANIFEST_SHA256 | probe-xlsx CANDIDATE | rules | rule-claims RULE_SET YEAR | rule-digest RULE_SET');
+}else throw Error('usage: node dataset/intelligence/run.mjs catalog | replay | pilot-retention PROFILE EXPECTED_MODE | live PROFILE | verify-live PROFILE | archive PROFILE ABSOLUTE_DIRECTORY | verify-archive PROFILE ABSOLUTE_DIRECTORY RECEIPT_SHA256 | replay-archive PROFILE ABSOLUTE_DIRECTORY RECEIPT_SHA256 | archive-failure PROFILE ABSOLUTE_DIRECTORY RECEIPT_SHA256 | verify-failure PROFILE ABSOLUTE_DIRECTORY RECEIPT_SHA256 | audit-archive ABSOLUTE_DIRECTORY | backup-archive SOURCE NEW_DESTINATION | restore-archive BACKUP NEW_DESTINATION MANIFEST_SHA256 | probe-xlsx CANDIDATE | rules | rule-claims RULE_SET YEAR | rule-digest RULE_SET | compare [--as-of YYYY-MM-DD] [--previous REPORT]');

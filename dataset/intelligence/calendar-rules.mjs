@@ -151,6 +151,13 @@ export function validateDateSpec(spec, depth = 0) {
       providerRule(spec); return;
     case 'one-off':
       check(own(spec, ['kind','date']) && validCivilDate(spec.date), 'invalid one-off date rule'); return;
+    case 'conditional-weekday':
+      // A day that exists only when the anchor falls on listed weekdays, for
+      // example an additional Monday holiday when 25 April is a weekend day.
+      check(own(spec, ['kind','anchor','weekdays','target']) && Array.isArray(spec.weekdays) && spec.weekdays.length > 0 &&
+        spec.weekdays.length < 7 && new Set(spec.weekdays).size === spec.weekdays.length && spec.weekdays.every(d => WEEKDAYS.includes(d)),
+        'invalid conditional-weekday rule');
+      validateDateSpec(spec.anchor, depth + 1); validateDateSpec(spec.target, depth + 1); return;
     default:
       throw new Error('unsupported date rule kind');
   }
@@ -183,6 +190,12 @@ export function evaluateDateSpec(spec, year) {
     case 'relative': return evaluateDateSpec(spec.anchor, year).map(d => civilDate(dayNumber(d) + spec.offset));
     case 'traditional': return traditionalDates(spec, year);
     case 'one-off': return +spec.date.slice(0, 4) === year ? [spec.date] : [];
+    case 'conditional-weekday': {
+      const anchors = evaluateDateSpec(spec.anchor, year);
+      check(anchors.length <= 1, 'conditional anchor yields several dates');
+      if (!anchors.length || !spec.weekdays.includes(weekdayOf(anchors[0]))) return [];
+      return evaluateDateSpec(spec.target, year);
+    }
     default: throw new Error('unsupported date rule kind');
   }
 }

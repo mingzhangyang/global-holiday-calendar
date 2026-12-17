@@ -52,8 +52,12 @@ function validObservance(o, weekend) {
     days(o.skip) && o.skip.length < 7 && (o.keepNominal === undefined || typeof o.keepNominal === 'boolean'), 'invalid next-free-day observance');
 }
 
+const COMPARABLE = ['reviewed', 'diagnostic'];
+export const DISCREPANCY_FINDINGS = ['missing', 'extra', 'keyConflicts', 'roleConflicts'];
+const discrepancyId = d => [d.scopeRef, d.finding, d.key, d.date].join('|');
+
 export function validateRuleSet(rs, evidenceScopes) {
-  check(exact(rs, ['id', 'version', 'country', 'path', 'basis', 'legalScope', 'weekend', 'observance', 'substitute', 'validYears', 'scopeRefs', 'rules', 'review']) &&
+  check(exact(rs, ['id', 'version', 'country', 'path', 'basis', 'legalScope', 'weekend', 'observance', 'substitute', 'validYears', 'scopeRefs', 'rules', 'review'], ['discrepancies']) &&
     keyPattern.test(rs.id) && Number.isInteger(rs.version) && rs.version >= 1 && /^[A-Z]{2}$/.test(rs.country) &&
     typeof rs.path === 'string' && /^[A-Z]{2}(\/[A-Z0-9-]{1,10}){0,3}$/.test(rs.path) && rs.path.split('/')[0] === rs.country &&
     keyPattern.test(rs.basis) && isText(rs.legalScope), 'invalid rule set header');
@@ -72,15 +76,24 @@ export function validateRuleSet(rs, evidenceScopes) {
   for (const ref of rs.scopeRefs) {
     const scope = evidenceScopes.find(s => 'official-evidence:' + s.id === ref);
     check(scope && scope.path === rs.path && scope.basis === rs.basis && scope.country === rs.country &&
-      scope.year >= from && scope.year <= to && scope.comparisonPolicy === 'reviewed', 'rule set scope mismatch: ' + ref);
+      scope.year >= from && scope.year <= to && COMPARABLE.includes(scope.comparisonPolicy), 'rule set scope mismatch: ' + ref);
   }
-  // No cherry-picking: every reviewed scope of this path and basis inside the
-  // evaluation window must be reproduced.
-  const unbound = evidenceScopes.filter(s => s.path === rs.path && s.basis === rs.basis && s.comparisonPolicy === 'reviewed' &&
+  // No cherry-picking: every reviewed or diagnostic scope of this path and
+  // basis inside the evaluation window must be reproduced.
+  const unbound = evidenceScopes.filter(s => s.path === rs.path && s.basis === rs.basis && COMPARABLE.includes(s.comparisonPolicy) &&
     s.year >= from && s.year <= to && !rs.scopeRefs.includes('official-evidence:' + s.id));
   check(!unbound.length, 'rule set omits reviewed scopes: ' + unbound.map(s => s.id).join(','));
   check(Array.isArray(rs.rules) && rs.rules.length > 0 && rs.rules.length <= 80 && new Set(rs.rules.map(r => r.key)).size === rs.rules.length, 'invalid rule list');
   for (const r of rs.rules) validateRule(r, rs);
+  if (rs.discrepancies !== undefined) {
+    // A reviewed, digest-bound statement that a bound scope disagrees with the
+    // transcribed rule. It never makes a row match; it is reported as an open
+    // review item and must correspond exactly to an observed finding.
+    check(Array.isArray(rs.discrepancies) && rs.discrepancies.length > 0 && rs.discrepancies.length <= 20, 'invalid declared discrepancies');
+    for (const d of rs.discrepancies) check(exact(d, ['scopeRef', 'finding', 'key', 'date', 'reason']) && rs.scopeRefs.includes(d.scopeRef) &&
+      DISCREPANCY_FINDINGS.includes(d.finding) && keyPattern.test(d.key) && validCivilDate(d.date) && isText(d.reason), 'invalid declared discrepancy');
+    check(new Set(rs.discrepancies.map(discrepancyId)).size === rs.discrepancies.length, 'duplicate declared discrepancy');
+  }
   check(exact(rs.review, ['checkedOn', 'rulesSha256']) && validCivilDate(rs.review.checkedOn) && /^[a-f0-9]{64}$/.test(rs.review.rulesSha256), 'invalid rule set review');
   check(rs.review.rulesSha256 === ruleSetDigest(rs), 'rule set changed after review: ' + rs.id);
 }
@@ -135,7 +148,8 @@ export function validateRuleRegistry(config, evidence) {
 
 // ---- Evaluation ------------------------------------------------------------
 function chainIncludes(spec, predicate) {
-  return predicate(spec) || (spec.anchor ? chainIncludes(spec.anchor, predicate) : false);
+  return predicate(spec) || (spec.anchor ? chainIncludes(spec.anchor, predicate) : false) ||
+    (spec.target ? chainIncludes(spec.target, predicate) : false);
 }
 const onCycle = (cycle, year) => ((year - cycle.anchorYear) % cycle.interval + cycle.interval) % cycle.interval === 0;
 const fill = (template, vars) => template.replace(/\{(key|name|nominalYear)\}/g, (_, k) => String(vars[k]));
@@ -270,6 +284,9 @@ export function evaluateRuleSet(rs, year) {
 
 // ---- Comparison against reviewed evidence -------------------------------------
 const engineRoleOf = e => e.engineRole ?? (['nominal', 'substitute'].includes(e.role) ? e.role : null);
+// The reviewed legal role, reduced to the claim vocabulary. 'additional',
+// 'announced' and other designations carry no nominal/substitute meaning.
+export const legalRoleClass = role => role === 'nominal' ? 'nominal' : ['substitute', 'observed'].includes(role) ? 'substitute' : null;
 
 export function compareClaims(rs, claims, scope, publication = null) {
   check(scope.path === rs.path && scope.basis === rs.basis && rs.scopeRefs.includes('official-evidence:' + scope.id), 'scope not bound to rule set');
@@ -286,24 +303,41 @@ export function compareClaims(rs, claims, scope, publication = null) {
     if (es.length !== 1 || reverse[es[0]].length !== 1) { ambiguous.push({ ...brief, evidenceKeys: es.map(j => scope.events[j].key) }); return; }
     const e = scope.events[es[0]];
     if (row.key !== e.key) keyConflicts.push({ ...brief, evidenceKey: e.key });
-    const role = engineRoleOf(e);
-    if (role && role !== row.dateRole) roleConflicts.push({ ...brief, evidenceKey: e.key, evidenceRole: role });
+    // A claim role agrees when it equals the engine encoding or the reviewed
+    // legal role; it conflicts only when neither is satisfied.
+    const role = engineRoleOf(e), legal = legalRoleClass(e.role);
+    if ((role || legal) && role !== row.dateRole && legal !== row.dateRole) roleConflicts.push({ ...brief, evidenceKey: e.key, evidenceRole: role, legalRole: legal });
     const p = published?.events?.filter(x => x.key === e.key) ?? [];
     check(p.length <= 1, 'duplicate published evidence key');
     if (p[0] && p[0].date !== e.date) publishedConflicts.push({ ...brief, evidenceKey: e.key, publishedDate: p[0].date });
-    matched.push({ ...brief, evidenceKey: e.key, reviewedName: e.name, reviewedRole: e.role,
+    matched.push({ ...brief, evidenceKey: e.key, reviewedName: e.name, reviewedRole: e.role, engineRoleDiffers: !!role && role !== row.dateRole,
       publishedIdentity: p[0] ? { officialId: p[0].officialId, eventId: p[0].before?.id ?? null, icsUid: p[0].before?.icsUid ?? null } : null });
   });
   scope.events.forEach((e, i) => { if (!reverse[i].length) missing.push({ evidenceKey: e.key, date: e.date, name: e.name, role: e.role }); });
+  // Declared discrepancies are removed from the blocking lists only when they
+  // match an observed finding exactly; a declaration that matches nothing is
+  // stale and fails acceptance.
+  const scopeRef = 'official-evidence:' + scope.id, declarations = (rs.discrepancies ?? []).filter(d => d.scopeRef === scopeRef);
+  const findingKey = { missing: f => f.evidenceKey, extra: f => f.key, keyConflicts: f => f.key, roleConflicts: f => f.key };
+  const lists = { missing, extra, keyConflicts, roleConflicts }, declared = [], staleDeclarations = [];
+  for (const d of declarations) {
+    const list = lists[d.finding], index = list.findIndex(f => findingKey[d.finding](f) === d.key && f.date === d.date);
+    if (index < 0) { staleDeclarations.push(d); continue; }
+    declared.push({ ...d, observed: list.splice(index, 1)[0] });
+  }
   const counts = { claims: claims.length, rows: rows.length, comparedRows: compared.length, reviewedRows: scope.events.length, matched: matched.length,
     missing: missing.length, extra: extra.length, ambiguous: ambiguous.length, keyConflicts: keyConflicts.length, roleConflicts: roleConflicts.length,
-    publishedConflicts: publishedConflicts.length, exceptions: exceptions.length, publishedIdentities: matched.filter(m => m.publishedIdentity).length };
+    publishedConflicts: publishedConflicts.length, exceptions: exceptions.length, publishedIdentities: matched.filter(m => m.publishedIdentity).length,
+    declaredDiscrepancies: declared.length, staleDeclarations: staleDeclarations.length };
+  const blocking = missing.length + extra.length + ambiguous.length + keyConflicts.length + roleConflicts.length + publishedConflicts.length + staleDeclarations.length;
   return {
     schema: ACCEPTANCE_SCHEMA, ruleSetId: rs.id, ruleSetVersion: rs.version, rulesSha256: rs.review.rulesSha256, engineVersion: ENGINE_VERSION,
-    scopeRef: 'official-evidence:' + scope.id, path: scope.path, year: scope.year, basis: scope.basis, disposition: 'diagnostic-only',
+    scopeRef, path: scope.path, year: scope.year, basis: scope.basis, comparisonPolicy: scope.comparisonPolicy, disposition: 'diagnostic-only',
     comparison: 'reciprocal unique date+name/alias match, then evidence-key, engine-role and published-date agreement; no identity allocation, legal determination or publication',
-    accepted: missing.length + extra.length + ambiguous.length + keyConflicts.length + roleConflicts.length + publishedConflicts.length === 0,
-    counts, matched, missing, extra, ambiguous, keyConflicts, roleConflicts, publishedConflicts,
+    // Fully accepted only without any finding; declared discrepancies leave the
+    // scope open for review, never silently accepted.
+    accepted: blocking === 0 && declared.length === 0, acceptedWithDeclaredDiscrepancies: blocking === 0 && declared.length > 0,
+    counts, matched, missing, extra, ambiguous, keyConflicts, roleConflicts, publishedConflicts, declared, staleDeclarations,
     exceptions: exceptions.map(r => ({ key: r.key, date: r.date, dayPart: r.dayPart, claimId: r.claimId }))
   };
 }
@@ -320,9 +354,13 @@ export function acceptRuleRegistry(config, evidence, publication) {
   const total = k => reports.reduce((n, r) => n + r.counts[k], 0);
   return {
     schema: 'holiday-intelligence-rule-registry-acceptance-v1', engineVersion: ENGINE_VERSION, traditionalAlgorithm: TRADITIONAL_ALGORITHM,
-    disposition: 'diagnostic-only', ruleSets: config.ruleSets.length, scopes: reports.length, accepted: reports.every(r => r.accepted),
+    disposition: 'diagnostic-only', ruleSets: config.ruleSets.length, scopes: reports.length,
+    accepted: reports.every(r => r.accepted || r.acceptedWithDeclaredDiscrepancies),
     acceptedScopes: reports.filter(r => r.accepted).length,
-    totals: Object.fromEntries(['claims', 'reviewedRows', 'matched', 'missing', 'extra', 'ambiguous', 'keyConflicts', 'roleConflicts', 'publishedConflicts', 'exceptions', 'publishedIdentities'].map(k => [k, total(k)])),
+    scopesWithDeclaredDiscrepancies: reports.filter(r => r.acceptedWithDeclaredDiscrepancies).length,
+    reviewedScopes: reports.filter(r => r.comparisonPolicy === 'reviewed').length, diagnosticScopes: reports.filter(r => r.comparisonPolicy === 'diagnostic').length,
+    totals: Object.fromEntries(['claims', 'reviewedRows', 'matched', 'missing', 'extra', 'ambiguous', 'keyConflicts', 'roleConflicts', 'publishedConflicts', 'exceptions', 'publishedIdentities', 'declaredDiscrepancies', 'staleDeclarations'].map(k => [k, total(k)])),
+    declaredDiscrepancies: reports.flatMap(r => r.declared.map(d => ({ scopeRef: r.scopeRef, finding: d.finding, key: d.key, date: d.date, reason: d.reason }))),
     reports
   };
 }
