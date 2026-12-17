@@ -320,8 +320,9 @@ export function cohortReport(c, { discovery, plan, ledger = null, acceptance, co
   };
   // Exceptions: distinct H2.7D finding fingerprints in cohort path-years, and the reviewed declarations among them.
   const findings = listFindings(comparison, evidence).filter(f => inCohort.has(pyKey(f.unit.path, f.unit.year)));
-  // Distinct by fingerprint and layer pair: H2.7F fingerprints can coincide
-  // for the same items in two pairs (reported as fingerprintCollisions).
+  // Distinct by fingerprint and layer pair. H2.7F f2 fingerprints keep the pair
+  // and listFindings fails closed on a collision, so fingerprintCollisions stays
+  // a guard that must read 0.
   const distinct = new Map(findings.map(f => [f.fingerprint + '|' + f.a + '~' + f.b, f]));
   const pairsOf = new Map();
   for (const f of distinct.values()) pairsOf.set(f.fingerprint, (pairsOf.get(f.fingerprint) ?? 0) + 1);

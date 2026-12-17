@@ -289,7 +289,7 @@ test('exceptions are distinct fingerprints in cohort path-years; declared discre
   assert.equal(report({ comparison: marked }).exceptions.reviewedDecisions, 1);
   // Candidate findings are listed for review with their fingerprints, never applied.
   assert.equal(r.exceptions.candidateFindings.length, r.exceptions.candidateEligible + r.exceptions.candidateNeedsInput);
-  assert.ok(r.exceptions.candidateFindings.every(f => /^f1-[a-f0-9]{24}$/.test(f.fingerprint) && cohort.paths.includes(f.path)));
+  assert.ok(r.exceptions.candidateFindings.every(f => /^f2-[a-f0-9]{24}$/.test(f.fingerprint) && cohort.paths.includes(f.path)));
 });
 
 test('published and served path-years come only from the governance audit and must match the cohort', () => {
@@ -346,10 +346,11 @@ test('third-party reproductions and locator-only references are discovered but n
   assert.equal(r.sources.eligible + found.length + locator.length, r.sources.discovered);
 });
 
-test('two layer pairs with one H2.7F fingerprint are two exceptions, and the collision is reported', () => {
+test('the same difference in two layer pairs is two exceptions with two fingerprints; a true duplicate fails closed', () => {
   const r = report();
-  // H2.7F fingerprints of a two-sided finding do not separate the layer pair:
-  // copy a cohort name finding into a second pair with the same items.
+  assert.equal(r.exceptions.fingerprintCollisions, 0);
+  // Copy a cohort name finding into a second pair with the same items: H2.7F f2
+  // fingerprints keep the layer pair, so it is a separate exception, not a collision.
   const dup = structuredClone(comparison);
   const unit = dup.units.find(u => cohort.paths.includes(u.path) && cohort.years.includes(u.year) && u.pairs.some(p => p.findings && p.name.length));
   assert.ok(unit, 'a cohort name finding exists');
@@ -358,5 +359,10 @@ test('two layer pairs with one H2.7F fingerprint are two exceptions, and the col
   unit.pairs.push({ ...structuredClone(pair), ...empty, b: pair.b + '-copy', name: [structuredClone(pair.name[0])], findings: 1 });
   const d = report({ comparison: dup });
   assert.equal(d.exceptions.distinct, r.exceptions.distinct + 1);
-  assert.equal(d.exceptions.fingerprintCollisions, r.exceptions.fingerprintCollisions + 1);
+  assert.equal(d.exceptions.fingerprintCollisions, 0);
+  // The same entry twice in one pair is a real collision: listFindings refuses it.
+  const twice = structuredClone(comparison);
+  const p2 = twice.units.find(u => cohort.paths.includes(u.path) && cohort.years.includes(u.year) && u.pairs.some(p => p.findings && p.name.length)).pairs.find(p => p.findings && p.name.length);
+  p2.name.push(structuredClone(p2.name[0]));
+  assert.throws(() => report({ comparison: twice }), /fingerprint collision/);
 });
