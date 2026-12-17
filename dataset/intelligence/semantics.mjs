@@ -4,7 +4,7 @@
 // acquisition pipeline and the evidence keys the publication layer already
 // binds to official IDs and ICS UIDs.
 import { createHash } from 'node:crypto';
-import { WEEKDAYS, MIN_RULE_YEAR, MAX_RULE_YEAR, TRADITIONAL_ALGORITHM, validCivilDate, dayNumber, civilDate, weekdayOf, validateDateSpec, evaluateDateSpec } from './calendar-rules.mjs';
+import { WEEKDAYS, MIN_RULE_YEAR, MAX_RULE_YEAR, TRADITIONAL_ALGORITHM, validCivilDate, dayNumber, civilDate, weekdayOf, validateDateSpec, evaluateDateSpec, NoOccurrence } from './calendar-rules.mjs';
 import { reciprocalEdges, nameKey } from './pipeline.mjs';
 
 export const RULES_SCHEMA = 'holiday-intelligence-rules-v1';
@@ -67,13 +67,18 @@ export function validateRuleSet(rs, evidenceScopes) {
   rs.substitute.aliasTemplates.forEach(t => validTemplate(t.template, 'name'));
   const { from, to } = rs.validYears ?? {};
   check(exact(rs.validYears, ['from', 'to']) && Number.isInteger(from) && Number.isInteger(to) && from >= MIN_RULE_YEAR + 1 &&
-    to <= MAX_RULE_YEAR - 1 && from <= to && to - from <= 50, 'invalid rule set evaluation window');
+    to <= MAX_RULE_YEAR - 2 && from <= to && to - from <= 50, 'invalid rule set evaluation window');
   check(uniqueList(rs.scopeRefs, r => typeof r === 'string' && r.startsWith('official-evidence:')) && rs.scopeRefs.length > 0, 'rule set requires reviewed evidence scopes');
   for (const ref of rs.scopeRefs) {
     const scope = evidenceScopes.find(s => 'official-evidence:' + s.id === ref);
     check(scope && scope.path === rs.path && scope.basis === rs.basis && scope.country === rs.country &&
       scope.year >= from && scope.year <= to && scope.comparisonPolicy === 'reviewed', 'rule set scope mismatch: ' + ref);
   }
+  // No cherry-picking: every reviewed scope of this path and basis inside the
+  // evaluation window must be reproduced.
+  const unbound = evidenceScopes.filter(s => s.path === rs.path && s.basis === rs.basis && s.comparisonPolicy === 'reviewed' &&
+    s.year >= from && s.year <= to && !rs.scopeRefs.includes('official-evidence:' + s.id));
+  check(!unbound.length, 'rule set omits reviewed scopes: ' + unbound.map(s => s.id).join(','));
   check(Array.isArray(rs.rules) && rs.rules.length > 0 && rs.rules.length <= 80 && new Set(rs.rules.map(r => r.key)).size === rs.rules.length, 'invalid rule list');
   for (const r of rs.rules) validateRule(r, rs);
   check(exact(rs.review, ['checkedOn', 'rulesSha256']) && validCivilDate(rs.review.checkedOn) && /^[a-f0-9]{64}$/.test(rs.review.rulesSha256), 'invalid rule set review');
@@ -105,9 +110,13 @@ function validateRule(r, rs) {
     if (r[field].aliases !== undefined) validAliases(r[field].aliases);
   }
   if (r.exceptions !== undefined) {
-    check(Array.isArray(r.exceptions) && r.exceptions.length <= 20 && new Set(r.exceptions.map(e => e?.year)).size === r.exceptions.length, 'invalid rule exceptions');
-    for (const e of r.exceptions) check((exact(e, ['year', 'date', 'reason']) && validCivilDate(e.date) && Math.abs(+e.date.slice(0, 4) - e.year) <= 1 ||
-      exact(e, ['year', 'omit', 'reason']) && e.omit === true) && Number.isInteger(e.year) && isText(e.reason), 'invalid rule exception');
+    // Bridge days are derived, never individually moved; an exception must fall
+    // in an on-cycle year and keep the date inside its own civil year.
+    check(r.date.kind !== 'bridge' && Array.isArray(r.exceptions) && r.exceptions.length <= 20 &&
+      new Set(r.exceptions.map(e => e?.year)).size === r.exceptions.length, 'invalid rule exceptions');
+    for (const e of r.exceptions) check((exact(e, ['year', 'date', 'reason']) && validCivilDate(e.date) && +e.date.slice(0, 4) === e.year ||
+      exact(e, ['year', 'omit', 'reason']) && e.omit === true) && Number.isInteger(e.year) && isText(e.reason) &&
+      (!r.cycle || onCycle(r.cycle, e.year)), 'invalid rule exception');
   }
 }
 
@@ -128,15 +137,23 @@ export function validateRuleRegistry(config, evidence) {
 function chainIncludes(spec, predicate) {
   return predicate(spec) || (spec.anchor ? chainIncludes(spec.anchor, predicate) : false);
 }
+const onCycle = (cycle, year) => ((year - cycle.anchorYear) % cycle.interval + cycle.interval) % cycle.interval === 0;
 const fill = (template, vars) => template.replace(/\{(key|name|nominalYear)\}/g, (_, k) => String(vars[k]));
-function nominalOccurrences(rs, year) {
+function nominalOccurrences(rs, year, evaluatedYear) {
   const out = [];
   for (const rule of rs.rules) {
     if (rule.date.kind === 'bridge') continue;
-    if (rule.cycle && ((year - rule.cycle.anchorYear) % rule.cycle.interval + rule.cycle.interval) % rule.cycle.interval !== 0) continue;
+    if (rule.cycle && !onCycle(rule.cycle, year)) continue;
     const exception = rule.exceptions?.find(e => e.year === year);
     if (exception?.omit) continue;
-    const dates = exception ? [exception.date] : evaluateDateSpec(rule.date, year);
+    let dates;
+    try { dates = exception ? [exception.date] : evaluateDateSpec(rule.date, year); }
+    catch (error) {
+      // A neighbouring year without any occurrence cannot place a row anywhere.
+      // Every other failure, and any failure in the evaluated year, is fatal.
+      if (error instanceof NoOccurrence && year !== evaluatedYear) continue;
+      throw error;
+    }
     check(dates.length <= 1, `rule ${rule.key} yields several dates in ${year}`);
     for (const date of dates) {
       if (rule.effective?.from && date < rule.effective.from || rule.effective?.to && date > rule.effective.to) continue;
@@ -176,7 +193,7 @@ function assignObservance(rs, occurrences) {
 function bridgeOccurrences(rs, year, nominalDays, taken) {
   const out = [];
   for (const rule of rs.rules.filter(r => r.date.kind === 'bridge')) {
-    if (rule.cycle && ((year - rule.cycle.anchorYear) % rule.cycle.interval + rule.cycle.interval) % rule.cycle.interval !== 0) continue;
+    if (rule.cycle && !onCycle(rule.cycle, year)) continue;
     for (let day = dayNumber(`${year}-01-01`); day <= dayNumber(`${year}-12-31`); day++) {
       const date = civilDate(day);
       if (taken.has(date) || rule.date.skip.includes(weekdayOf(date)) || !nominalDays.has(civilDate(day - 1)) || !nominalDays.has(civilDate(day + 1))) continue;
@@ -207,7 +224,7 @@ function labels(rs, rule, role, nominalYear) {
 /** Versioned semantic claims for one civil year of one reviewed rule set. */
 export function evaluateRuleSet(rs, year) {
   check(Number.isInteger(year) && year >= rs.validYears.from && year <= rs.validYears.to, `year ${year} outside reviewed evaluation window of ${rs.id}`);
-  const occurrences = [year - 1, year, year + 1].flatMap(y => nominalOccurrences(rs, y));
+  const occurrences = [year - 1, year, year + 1].flatMap(y => nominalOccurrences(rs, y, year));
   const { nominalDays, taken } = assignObservance(rs, occurrences);
   occurrences.push(...bridgeOccurrences(rs, year, nominalDays, taken));
   const rulesSha256 = rs.review.rulesSha256, claims = [];
@@ -234,10 +251,16 @@ export function evaluateRuleSet(rs, year) {
       ruleKey: o.rule.key, nominalYear: o.nominalYear, nominalDate: o.nominal, observedDate: o.observed,
       designation, dayPart: o.rule.dayPart ?? { kind: 'full' }, effective: o.rule.effective ?? null, exception: o.exception,
       dateAlgorithm: traditional ? TRADITIONAL_ALGORITHM : 'gregorian-arithmetic',
-      dateCertainty: traditional && chainIncludes(spec, s => s.calendar === 'islamic') ? 'calculated-may-differ-from-announcement' : 'deterministic',
+      dateCertainty: !traditional ? 'deterministic'
+        : chainIncludes(spec, s => s.calendar === 'islamic') ? 'calculated-may-differ-from-announcement'
+        : chainIncludes(spec, s => ['equinox', 'solstice', 'chinese-solar-term'].includes(s.calendar)) ? 'astronomical-prediction-pending-announcement'
+        : 'calendrical-calculation',
       rows, verification: 'rule-predicted'
     };
-    claims.push({ ...claim, claimId: 'sc1-' + digest(claim) });
+    // claimId binds the whole versioned content; occurrenceKey is the stable
+    // fingerprint of the same occurrence across rule edits and versions.
+    claims.push({ ...claim, claimId: 'sc1-' + digest(claim),
+      occurrenceKey: 'so1-' + digest({ ruleSetId: rs.id, path: rs.path, basis: rs.basis, ruleKey: o.rule.key, nominalYear: o.nominalYear, designation }) });
   }
   return claims;
 }
@@ -253,7 +276,7 @@ export function compareClaims(rs, claims, scope, publication = null) {
   const allNames = r => [...Object.values(r.names), ...r.aliases.map(a => a.text)];
   const { edges, reverse } = reciprocalEdges(compared.map(r => ({ date: r.date, names: allNames(r) })), scope.events);
   const published = publication?.scopes?.find(s => s.id === scope.id) ?? null;
-  const matched = [], missing = [], extra = [], ambiguous = [], keyConflicts = [], roleConflicts = [];
+  const matched = [], missing = [], extra = [], ambiguous = [], keyConflicts = [], roleConflicts = [], publishedConflicts = [];
   compared.forEach((row, i) => {
     const es = edges[i], brief = { key: row.key, date: row.date, dateRole: row.dateRole, claimId: row.claimId };
     if (!es.length) { extra.push({ ...brief, sameDateEvidenceKeys: scope.events.filter(e => e.date === row.date).map(e => e.key) }); return; }
@@ -264,19 +287,20 @@ export function compareClaims(rs, claims, scope, publication = null) {
     if (role && role !== row.dateRole) roleConflicts.push({ ...brief, evidenceKey: e.key, evidenceRole: role });
     const p = published?.events?.filter(x => x.key === e.key) ?? [];
     check(p.length <= 1, 'duplicate published evidence key');
+    if (p[0] && p[0].date !== e.date) publishedConflicts.push({ ...brief, evidenceKey: e.key, publishedDate: p[0].date });
     matched.push({ ...brief, evidenceKey: e.key, reviewedName: e.name, reviewedRole: e.role,
       publishedIdentity: p[0] ? { officialId: p[0].officialId, eventId: p[0].before?.id ?? null, icsUid: p[0].before?.icsUid ?? null } : null });
   });
   scope.events.forEach((e, i) => { if (!reverse[i].length) missing.push({ evidenceKey: e.key, date: e.date, name: e.name, role: e.role }); });
   const counts = { claims: claims.length, rows: rows.length, comparedRows: compared.length, reviewedRows: scope.events.length, matched: matched.length,
     missing: missing.length, extra: extra.length, ambiguous: ambiguous.length, keyConflicts: keyConflicts.length, roleConflicts: roleConflicts.length,
-    exceptions: exceptions.length, publishedIdentities: matched.filter(m => m.publishedIdentity).length };
+    publishedConflicts: publishedConflicts.length, exceptions: exceptions.length, publishedIdentities: matched.filter(m => m.publishedIdentity).length };
   return {
     schema: ACCEPTANCE_SCHEMA, ruleSetId: rs.id, ruleSetVersion: rs.version, rulesSha256: rs.review.rulesSha256, engineVersion: ENGINE_VERSION,
     scopeRef: 'official-evidence:' + scope.id, path: scope.path, year: scope.year, basis: scope.basis, disposition: 'diagnostic-only',
-    comparison: 'reciprocal unique date+name/alias match, then evidence-key and engine-role agreement; no identity allocation, legal determination or publication',
-    accepted: missing.length + extra.length + ambiguous.length + keyConflicts.length + roleConflicts.length === 0,
-    counts, matched, missing, extra, ambiguous, keyConflicts, roleConflicts,
+    comparison: 'reciprocal unique date+name/alias match, then evidence-key, engine-role and published-date agreement; no identity allocation, legal determination or publication',
+    accepted: missing.length + extra.length + ambiguous.length + keyConflicts.length + roleConflicts.length + publishedConflicts.length === 0,
+    counts, matched, missing, extra, ambiguous, keyConflicts, roleConflicts, publishedConflicts,
     exceptions: exceptions.map(r => ({ key: r.key, date: r.date, dayPart: r.dayPart, claimId: r.claimId }))
   };
 }
@@ -295,7 +319,7 @@ export function acceptRuleRegistry(config, evidence, publication) {
     schema: 'holiday-intelligence-rule-registry-acceptance-v1', engineVersion: ENGINE_VERSION, traditionalAlgorithm: TRADITIONAL_ALGORITHM,
     disposition: 'diagnostic-only', ruleSets: config.ruleSets.length, scopes: reports.length, accepted: reports.every(r => r.accepted),
     acceptedScopes: reports.filter(r => r.accepted).length,
-    totals: Object.fromEntries(['claims', 'reviewedRows', 'matched', 'missing', 'extra', 'ambiguous', 'keyConflicts', 'roleConflicts', 'exceptions', 'publishedIdentities'].map(k => [k, total(k)])),
+    totals: Object.fromEntries(['claims', 'reviewedRows', 'matched', 'missing', 'extra', 'ambiguous', 'keyConflicts', 'roleConflicts', 'publishedConflicts', 'exceptions', 'publishedIdentities'].map(k => [k, total(k)])),
     reports
   };
 }

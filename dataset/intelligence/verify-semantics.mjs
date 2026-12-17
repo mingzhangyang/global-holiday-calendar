@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import Holidays from 'date-holidays';
-import { easter, evaluateDateSpec, validateDateSpec, traditionalDates, weekdayOf, dayNumber, civilDate } from './calendar-rules.mjs';
+import { easter, evaluateDateSpec, validateDateSpec, traditionalDates, weekdayOf, dayNumber, civilDate, NoOccurrence, TRADITIONAL_ALGORITHM, checkAlgorithmVersions } from './calendar-rules.mjs';
 import { validateRuleRegistry, validateRuleSet, evaluateRuleSet, compareClaims, acceptRuleRegistry, ruleSetDigest } from './semantics.mjs';
 import { reconcile } from './pipeline.mjs';
 
@@ -21,7 +21,7 @@ test('civil date arithmetic and computus are host-timezone independent', () => {
   assert.equal(weekdayOf('1970-01-01'), 'thursday');
   assert.equal(weekdayOf('1969-12-31'), 'wednesday');
   assert.equal(civilDate(dayNumber('2028-02-29') + 1), '2028-03-01');
-  for (let y = 1990; y <= 2035; y++) {
+  for (let y = 1900; y <= 2099; y++) {
     for (const [calendar, rule] of [['gregorian', 'easter'], ['julian', 'orthodox']]) {
       const hd = new Holidays(); hd.init(); hd.setHoliday(rule, { name: 'x', type: 'public' });
       assert.equal(easter(y, calendar), hd.getHolidays(y)[0].date.slice(0, 10), `${calendar} easter ${y}`);
@@ -186,7 +186,7 @@ test('partial days are claims but never full-day matches; Islamic dates carry th
   const eid = { ...set('de-national-statutory'), rules: [{ key: 'eid', names: { en: 'Eid al-Fitr' }, date: { kind: 'traditional', calendar: 'islamic', month: 'Shawwal', day: 1 } }] };
   resign(eid);
   const claim = evaluateRuleSet(eid, 2026)[0];
-  assert.deepEqual([claim.nominalDate, claim.dateCertainty, claim.dateAlgorithm], ['2026-03-20', 'calculated-may-differ-from-announcement', 'date-holidays@3.26.0']);
+  assert.deepEqual([claim.nominalDate, claim.dateCertainty, claim.dateAlgorithm], ['2026-03-20', 'calculated-may-differ-from-announcement', TRADITIONAL_ALGORITHM]);
 });
 
 test('claims are versioned content-addressed records', () => {
@@ -207,4 +207,95 @@ test('the acquisition reconcile output is unchanged by the shared matcher', () =
   const r = reconcile([row('New Year’s Day', '2026-01-01'), row('Good Friday', '2026-04-03'), row('Good Friday', '2026-04-03'), row('Other', '2026-05-01')], context);
   assert.deepEqual([r.counts.matched, r.counts.ambiguous, r.counts.extra, r.counts.missing], [1, 2, 1, 7]);
   assert.deepEqual(r.extra[0].sameDateEvidenceKeys, ['labour']);
+});
+
+test('a wrong observance role fails even when every date and name matches', () => {
+  // Boxing Day written as a fixed 28 December reproduces the 2026 dates exactly;
+  // only the engine-role check can tell it is not the reviewed substitute rule.
+  const gb = set('gb-eng-bank'); gb.rules.find(r => r.key === 'boxing').date = { kind: 'fixed', month: 12, day: 28 }; resign(gb);
+  const r = run(gb, 'gb-2026-regional-bank-eng');
+  assert.deepEqual([r.accepted, r.counts.matched, r.counts.missing, r.counts.extra, r.counts.keyConflicts], [false, 8, 0, 0, 0]);
+  assert.deepEqual(r.roleConflicts.map(c => [c.key, c.dateRole, c.evidenceRole]), [['boxing', 'nominal', 'substitute']]);
+});
+
+test('traditional adapter fails closed on dates that do not exist', () => {
+  const t = (spec, year) => traditionalDates({ kind: 'traditional', ...spec }, year);
+  assert.throws(() => t({ calendar: 'chinese', month: 6, day: 1, leapMonth: true }, 2026), /leap month 6 does not exist in 2026/);
+  assert.deepEqual(t({ calendar: 'chinese', month: 6, day: 1, leapMonth: true }, 2025), ['2025-07-25']);
+  assert.throws(() => t({ calendar: 'chinese', month: 12, day: 30 }, 2025), /day 30 does not exist/);
+  assert.throws(() => t({ calendar: 'islamic', month: 'Ramadan', day: 30 }, 2027), /day 30 does not exist/);
+  assert.throws(() => t({ calendar: 'hebrew', month: 'Cheshvan', day: 30 }, 2025), /day 30 does not exist/);
+  assert.deepEqual(t({ calendar: 'islamic', month: 'Ramadan', day: 30 }, 2026), ['2026-03-19']);
+  for (const month of ['Adar', 'Adar 1', 'Adar 2']) assert.throws(() => validateDateSpec({ kind: 'traditional', calendar: 'hebrew', month, day: 14 }), /hebrew/);
+  // A Hebrew date can be absent from a Gregorian year: that is NoOccurrence, never an empty success.
+  assert.throws(() => t({ calendar: 'hebrew', month: 'Tevet', day: 10 }, 2003), e => e instanceof NoOccurrence);
+  assert.deepEqual(t({ calendar: 'hebrew', month: 'Tevet', day: 10 }, 2004).length, 2);
+  assert.doesNotThrow(() => checkAlgorithmVersions());
+  assert.throws(() => checkAlgorithmVersions(name => name === 'date-chinese' ? '2.2.3' : { 'date-holidays': '3.26.0', 'date-holidays-parser': '3.7.0', astronomia: '4.3.1', caldate: '2.1.0' }[name]), /version drift: date-chinese/);
+  assert.match(TRADITIONAL_ALGORITHM, /^date-holidays@3\.26\.0\+date-holidays-parser@3\.7\.0\+date-chinese@2\.2\.2\+astronomia@4\.3\.1\+caldate@2\.1\.0$/);
+  // An Islamic date can occur twice in one Gregorian year: that fails closed.
+  assert.equal(t({ calendar: 'islamic', month: 'Muharram', day: 1 }, 2008).length, 2);
+  const twice = { ...set('de-national-statutory'), validYears: { from: 2008, to: 2010 }, scopeRefs: [],
+    rules: [{ key: 'hijri-new-year', names: { en: 'Islamic New Year' }, date: { kind: 'traditional', calendar: 'islamic', month: 'Muharram', day: 1 } }] };
+  resign(twice);
+  assert.throws(() => evaluateRuleSet(twice, 2008), /several dates/);
+});
+
+test('a missing occurrence only in a neighbouring year does not block the evaluated year', () => {
+  const fifth = { ...set('de-national-statutory'), rules: [{ key: 'fifth', names: { en: 'Fifth Thursday' }, date: { kind: 'nth-weekday', month: 10, weekday: 'thursday', n: 5 } }] };
+  resign(fifth);
+  assert.throws(() => evaluateDateSpec(fifth.rules[0].date, 2027), e => e instanceof NoOccurrence);
+  assert.deepEqual(rowsOf(fifth, 2026), [['2026-10-29', 'fifth', 'nominal']]);
+  assert.throws(() => evaluateRuleSet(fifth, 2027), /does not exist in 2027/);
+});
+
+test('validation rejects ignored or unevaluable configuration', () => {
+  const tamper = (id, fn, pattern, scopes = evidence.scopes) => { const rs = set(id); fn(rs); resign(rs); assert.throws(() => validateRuleSet(rs, scopes), pattern); };
+  tamper('jp-national-statutory', rs => { rs.rules.at(-1).exceptions = [{ year: 2026, omit: true, reason: 'x' }]; }, /exceptions/);
+  tamper('us-md-state-employee', rs => { rs.rules.find(r => r.key === 'election').exceptions = [{ year: 2027, date: '2027-11-02', reason: 'x' }]; }, /exception/);
+  tamper('de-national-statutory', rs => { rs.rules[0].exceptions = [{ year: 2026, date: '2027-01-01', reason: 'x' }]; }, /exception/);
+  tamper('de-national-statutory', rs => { rs.validYears = { from: 2060, to: 2099 }; rs.scopeRefs = []; }, /evaluation window/);
+  tamper('de-national-statutory', rs => { rs.validYears = { from: 2026, to: 2077 }; }, /evaluation window/);
+  tamper('gb-eng-bank', rs => { rs.scopeRefs = rs.scopeRefs.filter(r => !r.includes('2026')); }, /omits reviewed scopes: gb-2026-regional-bank-eng/);
+  const diagnostic = structuredClone(evidence.scopes); diagnostic.find(s => s.id === 'gb-2026-regional-bank-eng').comparisonPolicy = 'diagnostic';
+  tamper('gb-eng-bank', () => {}, /scope mismatch/, diagnostic);
+  assert.throws(() => validateDateSpec({ kind: 'nth-weekday', month: 1, weekday: 'monday', n: 6 }), /nth-weekday/);
+});
+
+test('bridge days need nominal holidays on both sides and honour skip days; effective.to ends a rule', () => {
+  const base = { ...set('jp-national-statutory'), id: 'synthetic-bridge' };
+  const bridge = { key: 'bridge', names: { en: 'Bridge' }, date: { kind: 'bridge', skip: ['sunday'] }, observance: { shift: 'none' } };
+  // 2026-01-04 is a Sunday: its substitute is Monday 5; Tuesday 6 lies between a substitute and a nominal day.
+  base.rules = [{ key: 'a', names: { en: 'A' }, date: { kind: 'fixed', month: 1, day: 4 } }, { key: 'b', names: { en: 'B' }, date: { kind: 'fixed', month: 1, day: 7 } }, bridge];
+  resign(base);
+  assert.deepEqual(rowsOf(base, 2026), [['2026-01-04', 'a', 'nominal'], ['2026-01-05', 'a-substitute', 'substitute'], ['2026-01-07', 'b', 'nominal']]);
+  // Saturday 3 and Monday 5 sandwich Sunday 4, which the skip list excludes.
+  base.rules = [{ key: 'a', names: { en: 'A' }, date: { kind: 'fixed', month: 1, day: 3 } }, { key: 'b', names: { en: 'B' }, date: { kind: 'fixed', month: 1, day: 5 } }, bridge];
+  resign(base);
+  assert.equal(rowsOf(base, 2026).some(r => r[1] === 'bridge'), false);
+  base.rules[2] = { ...bridge, date: { kind: 'bridge', skip: [] } }; resign(base);
+  assert.deepEqual(rowsOf(base, 2026).find(r => r[1] === 'bridge'), ['2026-01-04', 'bridge', 'nominal']);
+  const ending = set('de-national-statutory'); ending.rules[0].effective = { to: '2026-12-31' }; resign(ending);
+  assert.equal(rowsOf(ending, 2026).some(r => r[1] === 'new-year'), true);
+  assert.equal(rowsOf(ending, 2027).some(r => r[1] === 'new-year'), false);
+});
+
+test('claim IDs bind all content while occurrence keys stay stable; published dates must agree', () => {
+  const a = evaluateRuleSet(set('fr-national-statutory'), 2026);
+  const edited = set('fr-national-statutory'); edited.legalScope += ' Edited.'; resign(edited);
+  const b = evaluateRuleSet(edited, 2026);
+  assert.ok(a.every((c, i) => c.claimId !== b[i].claimId && c.occurrenceKey === b[i].occurrenceKey && /^so1-[a-f0-9]{64}$/.test(c.occurrenceKey)));
+  assert.equal(new Set(a.map(c => c.occurrenceKey)).size, a.length);
+  const pub = structuredClone(publication);
+  pub.scopes.find(s => s.id === 'fr-2026-national-statutory').events.find(e => e.key === 'victory').date = '2026-05-09';
+  const fr = set('fr-national-statutory'), sc = scope('fr-2026-national-statutory');
+  let r = compareClaims(fr, evaluateRuleSet(fr, 2026), sc, pub);
+  assert.deepEqual([r.accepted, r.publishedConflicts.map(c => [c.key, c.publishedDate])], [false, [['victory', '2026-05-09']]]);
+  const dup = structuredClone(publication), events = dup.scopes.find(s => s.id === 'fr-2026-national-statutory').events;
+  events.push(structuredClone(events[0]));
+  assert.throws(() => compareClaims(fr, evaluateRuleSet(fr, 2026), sc, dup), /duplicate published evidence key/);
+  r = compareClaims(fr, evaluateRuleSet(fr, 2026), sc, publication);
+  assert.equal(r.accepted, true);
+  assert.equal(evaluateRuleSet(set('jp-national-statutory'), 2026).find(c => c.ruleKey === 'spring-equinox').dateCertainty, 'astronomical-prediction-pending-announcement');
+  assert.equal(evaluateRuleSet(set('cn-national-statutory'), 2026).find(c => c.ruleKey === 'mid-autumn').dateCertainty, 'calendrical-calculation');
 });
