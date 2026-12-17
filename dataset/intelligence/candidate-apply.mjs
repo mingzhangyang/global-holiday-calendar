@@ -20,6 +20,8 @@ const AUTOMATED_REVIEWERS = /^(?:ci|bot|auto|automatic|automation|github-actions
 /** Write candidate.json, the after files, the base copies and a unified diff. */
 export async function writeCandidate(dir, { manifest, files }, texts) {
   check(manifest.status === 'ready' || !files, 'only a ready candidate has files');
+  // Never discard an apply record or its rollback snapshot by regenerating over it.
+  check(!existsSync(join(dir, 'apply-report.json')), `${dir} holds an apply report; keep it, or move it away deliberately before regenerating`);
   await rm(dir, { recursive: true, force: true });
   await mkdir(join(dir, 'after'), { recursive: true }); await mkdir(join(dir, 'base'), { recursive: true });
   const bytes = JSON.stringify(manifest, null, 2) + '\n';
@@ -62,6 +64,11 @@ export async function applyCandidate({ root, dir, reviewedBy, confirm, attestSou
   // No automatic publishing: CI may only exercise a disposable acceptance copy.
   if (env.CI || env.GITHUB_ACTIONS) check(existsSync(join(root, ACCEPTANCE_SENTINEL)), 'apply-candidate refuses to modify a real checkout in CI');
   if (manifest.evidenceOps.length) check(manifest.citeableSources.includes(attestSource), `evidence changes need --attest-source naming one of: ${manifest.citeableSources.join(', ')}`);
+  const reportPath = join(dir, 'apply-report.json');
+  if (existsSync(reportPath)) {
+    const previous = JSON.parse(await readFile(reportPath, 'utf8')).status;
+    check(!['applying', 'applied', 'needs-manual-recovery'].includes(previous), `candidate is already ${previous}; roll it back or recover it first`);
+  }
   const base = await readTexts(root);
   for (const k of FILE_KEYS) check(sha256(base[k]) === manifest.base[k], `${CONFIG_FILES[k]} changed since the candidate was generated; regenerate it`);
   const files = {};
@@ -97,37 +104,48 @@ export async function applyCandidate({ root, dir, reviewedBy, confirm, attestSou
   await mkdir(snapshotDir, { recursive: true });
   for (const k of FILE_KEYS) await writeFile(join(snapshotDir, CONFIG_FILES[k].split('/').pop()), base[k]);
   for (const k of FILE_KEYS) check(await readFile(join(snapshotDir, CONFIG_FILES[k].split('/').pop()), 'utf8') === base[k], 'rollback snapshot is not byte-identical');
+  // Recorded before the first write, so an interrupted apply (Ctrl-C, OOM) can still be rolled back by the tool.
+  const record = { schema: 'holiday-intelligence-candidate-apply-v1', candidateId: manifest.id, candidateSha256: confirm, reviewedBy, attestSource,
+    base: manifest.base, after: manifest.after };
+  const saveReport = async report => { await writeFile(reportPath + '.tmp', JSON.stringify(report, null, 2) + '\n'); await rename(reportPath + '.tmp', reportPath); return report; };
+  await saveReport({ ...record, status: 'applying', startedAt: new Date().toISOString(), gates: results });
   try {
     for (const k of FILE_KEYS) {
       if (faults.failWrite === k) throw new Error(`injected write failure on ${CONFIG_FILES[k]}`);
       await writeAtomic(join(root, CONFIG_FILES[k]), files[k]);
     }
   } catch (error) {
+    // Each file is either still the base bytes or exactly the candidate's; anything else is not ours to overwrite.
+    const now = await readTexts(root);
+    const ours = FILE_KEYS.every(k => now[k] === base[k] || now[k] === files[k]);
+    if (!ours) return saveReport({ ...record, status: 'needs-manual-recovery', failedGate: 'write', error: error.message, gates: results });
     const rollback = await restore(root, base, manifest.base);
-    return { status: 'rolled-back', failedGate: 'write', error: error.message, gates: results, rollback };
+    return saveReport({ ...record, status: 'rolled-back', failedGate: 'write', error: error.message, gates: results, rollback });
   }
   for (const gate of gates.post ?? []) {
     const r = await runGate(gate);
     if (!r.ok) {
+      // The gates take minutes: never restore over a file someone edited meanwhile.
+      const now = await readTexts(root);
+      const changed = FILE_KEYS.filter(k => sha256(now[k]) !== manifest.after[k]);
+      if (changed.length) return saveReport({ ...record, status: 'needs-manual-recovery', failedGate: r.name, gates: results,
+        error: `${changed.map(k => CONFIG_FILES[k]).join(', ')} changed while the gates ran; not restored. Snapshot: ${snapshotDir}` });
       const rollback = await restore(root, base, manifest.base);
-      const report = { schema: 'holiday-intelligence-candidate-apply-v1', candidateId: manifest.id, candidateSha256: confirm, reviewedBy, attestSource,
-        status: 'rolled-back', failedGate: r.name, gates: results, rollback };
-      await writeFile(join(dir, 'apply-report.json'), JSON.stringify(report, null, 2) + '\n');
-      return report;
+      return saveReport({ ...record, status: 'rolled-back', failedGate: r.name, gates: results, rollback });
     }
   }
-  const report = { schema: 'holiday-intelligence-candidate-apply-v1', candidateId: manifest.id, candidateSha256: confirm, reviewedBy, attestSource,
-    status: 'applied', appliedAt: new Date().toISOString(), base: manifest.base, after: manifest.after, gates: results };
-  await writeFile(join(dir, 'apply-report.json'), JSON.stringify(report, null, 2) + '\n');
-  return report;
+  return saveReport({ ...record, status: 'applied', appliedAt: new Date().toISOString(), gates: results });
 }
 
 /** Undo an applied candidate: only if the files are still exactly what it wrote. */
 export async function rollbackCandidate({ root, dir, confirm }) {
   const report = JSON.parse(await readFile(join(dir, 'apply-report.json'), 'utf8'));
-  check(report.status === 'applied' && report.candidateSha256 === confirm, 'no applied candidate with this confirmation digest');
+  // 'applying' is an apply that was interrupted after the first write.
+  check(['applied', 'applying'].includes(report.status) && report.candidateSha256 === confirm, 'no applied candidate with this confirmation digest');
   const current = await readTexts(root);
-  for (const k of FILE_KEYS) check(sha256(current[k]) === report.after[k], `${CONFIG_FILES[k]} changed after the candidate was applied; refusing to overwrite`);
+  // An interrupted apply may have written only some files; each must be the base or the candidate bytes.
+  for (const k of FILE_KEYS) check(sha256(current[k]) === report.after[k] || (report.status === 'applying' && sha256(current[k]) === report.base[k]),
+    `${CONFIG_FILES[k]} changed after the candidate was applied; refusing to overwrite`);
   const snapshot = Object.fromEntries(await Promise.all(FILE_KEYS.map(async k => [k, await readFile(join(dir, 'rollback', CONFIG_FILES[k].split('/').pop()), 'utf8')])));
   for (const k of FILE_KEYS) check(sha256(snapshot[k]) === report.base[k], 'rollback snapshot does not match the recorded base');
   const rollback = await restore(root, snapshot, report.base);

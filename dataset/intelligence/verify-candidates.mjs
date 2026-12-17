@@ -16,6 +16,7 @@ import { digest } from '../lib/official-evidence.mjs';
 import { patchJsonText, parseSpans, sameJson } from './json-text.mjs';
 import { CONFIG_FILES, FILE_KEYS, sha256, listFindings, evidenceOpsFor, generateCandidate, planPublication, expectedNewIdentity,
   identityRetentionViolations, bindingViolations, findingFingerprint } from './candidates.mjs';
+import { dedicatedWorkDir } from './candidate-cli.mjs';
 import { ACCEPTANCE_SENTINEL, writeCandidate, applyCandidate, rollbackCandidate, snapshotRetention } from './candidate-apply.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -267,7 +268,7 @@ function workspace() {
   return { dir, target, candidate: join(dir, 'candidate'), cleanup: () => rmSync(dir, { recursive: true, force: true }) };
 }
 const regenerate = async (base, manifest) => generateCandidate({ texts: base, ops: manifest.evidenceOps, provenance: manifest.provenance, ctx: CTX,
-  revision: manifest.evidenceOps.length ? manifest.revision : null, reason: manifest.correctionReason });
+  revision: manifest.revisionOverride, reason: manifest.correctionReason });
 const NOENV = {};
 async function prepared() {
   const ws = workspace(), generated = gen([addOp()]);
@@ -356,6 +357,7 @@ test('apply refuses tampered, forged, stale, unconfirmed or unattested candidate
     await assert.rejects(applyCandidate({ ...args, confirm: sha256(forged2) }), /differs/);
     // Stale base: the registry changed after generation.
     writeFileSync(pubPath, original); writeFileSync(join(ws.candidate, 'candidate.json'), JSON.stringify(JSON.parse(readFileSync(join(ws.candidate, 'candidate.json'), 'utf8')), null, 2) + '\n');
+    rmSync(join(ws.candidate, 'apply-report.json'));
     await writeCandidate(ws.candidate, gen([addOp()]), TEXTS);
     writeFileSync(join(ws.target, CONFIG_FILES.evidence), TEXTS.evidence + '\n');
     await assert.rejects(applyCandidate({ ...args, confirm: written.sha256 }), /changed since the candidate was generated/);
@@ -376,6 +378,61 @@ test('rollback on request refuses when the files changed after the apply', async
     await writeFile(path, (await readFile(path, 'utf8')) + ' ');
     await assert.rejects(rollbackCandidate({ root: ws.target, dir: ws.candidate, confirm: args.confirm }), /changed after the candidate was applied/);
   } finally { ws.cleanup(); }
+});
+
+test('review fixes: no restore over edits made during the gates, interrupted applies can be rolled back, records are never overwritten', async () => {
+  // A hand edit while the gates run is never overwritten by the automatic rollback.
+  {
+    const { ws, args } = await prepared();
+    try {
+      const path = join(ws.target, CONFIG_FILES.corrections);
+      const editing = { name: 'build', run: async () => { await writeFile(path, (await readFile(path, 'utf8')) + '\n'); return { ok: false, detail: 'failed' }; } };
+      const report = await applyCandidate({ ...args, gates: { post: [editing] } });
+      assert.equal(report.status, 'needs-manual-recovery');
+      assert.match(report.error, /changed while the gates ran/);
+      assert.ok((await readFile(path, 'utf8')).endsWith('\n\n'), 'the hand edit was overwritten');
+      await assert.rejects(applyCandidate(args), /already needs-manual-recovery/);
+    } finally { ws.cleanup(); }
+  }
+  // A process killed during the gates leaves an 'applying' record; rollback-candidate restores byte for byte.
+  {
+    const { ws, args, current } = await prepared();
+    try {
+      const script = join(ws.dir, 'killed.mjs');
+      const manifest = JSON.parse(readFileSync(join(ws.candidate, 'candidate.json'), 'utf8'));
+      const files = Object.fromEntries(FILE_KEYS.map(k => [k, readFileSync(join(ws.candidate, 'after', CONFIG_FILES[k].split('/').pop()), 'utf8')]));
+      writeFileSync(join(ws.dir, 'killed.json'), JSON.stringify({ manifest, files, root: ws.target, dir: ws.candidate, confirm: args.confirm, attestSource: args.attestSource }));
+      writeFileSync(script, `import { readFileSync } from 'node:fs';
+import { applyCandidate } from ${JSON.stringify(new URL('./candidate-apply.mjs', import.meta.url).href)};
+const c = JSON.parse(readFileSync(${JSON.stringify(join(ws.dir, 'killed.json'))}, 'utf8'));
+await applyCandidate({ root: c.root, dir: c.dir, reviewedBy: 'reviewer-a', confirm: c.confirm, attestSource: c.attestSource, env: {},
+  regenerate: async () => ({ manifest: c.manifest, files: c.files }), gates: { post: [{ name: 'build', run: async () => process.exit(137) }] } });
+`);
+      const { spawnSync } = await import('node:child_process');
+      assert.equal(spawnSync(process.execPath, [script]).status, 137);
+      const record = JSON.parse(readFileSync(join(ws.candidate, 'apply-report.json'), 'utf8'));
+      assert.equal(record.status, 'applying');
+      for (const k of FILE_KEYS) assert.equal(sha256((await current())[k]), record.after[k], 'the interrupted apply had written the candidate');
+      await assert.rejects(applyCandidate(args), /already applying/);
+      const rolled = await rollbackCandidate({ root: ws.target, dir: ws.candidate, confirm: args.confirm });
+      assert.equal(rolled.rollback.byteIdentical, true);
+      for (const k of FILE_KEYS) assert.equal((await current())[k], TEXTS[k]);
+      // The apply record and snapshot survive: regenerating into the same directory is refused.
+      await assert.rejects(writeCandidate(ws.candidate, gen([addOp()]), TEXTS), /holds an apply report/);
+    } finally { ws.cleanup(); }
+  }
+  // Reason and revision are part of the candidate identity.
+  const a = gen([addOp()]).manifest, b = gen([addOp()], { reason: 'Another reviewed reason.' }).manifest, c = gen([addOp()], { revision: 'h2-7f-explicit' }).manifest;
+  assert.equal(new Set([a.id, b.id, c.id]).size, 3);
+  assert.equal(c.revision, 'h2-7f-explicit');
+});
+
+test('the gate work directory must be a dedicated directory inside the intelligence cache', () => {
+  const cache = '/repo/.cache/intelligence', dir = cache + '/candidates/c1-x';
+  assert.equal(dedicatedWorkDir(cache, dir, dir + '/gates'), true);
+  assert.equal(dedicatedWorkDir(cache, dir, cache + '/my-gates'), true);
+  for (const work of ['/repo', '/repo/public', '/repo/.cache', cache, cache + '/candidates', dir, '/tmp/elsewhere', cache + '/../dataset'])
+    assert.equal(dedicatedWorkDir(cache, dir, work), false, work);
 });
 
 test('snapshot retention gate detects lost UIDs, raw row changes and default changes', async () => {
