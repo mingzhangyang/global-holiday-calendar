@@ -24,8 +24,8 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends poppler-utils
       - name: Offline holiday intelligence verification
         run: |
-          TZ=Pacific/Kiritimati node --test dataset/intelligence/verify.mjs dataset/intelligence/verify-formats.mjs dataset/intelligence/verify-documents.mjs dataset/intelligence/verify-source-formats.mjs dataset/intelligence/verify-archive-operations.mjs dataset/intelligence/verify-response-diagnostics.mjs dataset/intelligence/verify-semantics.mjs dataset/intelligence/verify-comparison.mjs
-          TZ=Pacific/Niue node --test dataset/intelligence/verify.mjs dataset/intelligence/verify-formats.mjs dataset/intelligence/verify-documents.mjs dataset/intelligence/verify-source-formats.mjs dataset/intelligence/verify-archive-operations.mjs dataset/intelligence/verify-response-diagnostics.mjs dataset/intelligence/verify-semantics.mjs dataset/intelligence/verify-comparison.mjs
+          TZ=Pacific/Kiritimati node --test dataset/intelligence/verify.mjs dataset/intelligence/verify-formats.mjs dataset/intelligence/verify-documents.mjs dataset/intelligence/verify-source-formats.mjs dataset/intelligence/verify-archive-operations.mjs dataset/intelligence/verify-response-diagnostics.mjs dataset/intelligence/verify-semantics.mjs dataset/intelligence/verify-comparison.mjs dataset/intelligence/verify-candidates.mjs
+          TZ=Pacific/Niue node --test dataset/intelligence/verify.mjs dataset/intelligence/verify-formats.mjs dataset/intelligence/verify-documents.mjs dataset/intelligence/verify-source-formats.mjs dataset/intelligence/verify-archive-operations.mjs dataset/intelligence/verify-response-diagnostics.mjs dataset/intelligence/verify-semantics.mjs dataset/intelligence/verify-comparison.mjs dataset/intelligence/verify-candidates.mjs
           node dataset/intelligence/run.mjs replay
           node dataset/intelligence/run.mjs rules
           # Two-way layer comparison: a diagnostic report, not a pass/fail on agreement.
@@ -43,6 +43,11 @@ jobs:
         run: node dataset/us-state-governance-audit.mjs
       - name: Verify calculated date corrections and UID preservation
         run: node dataset/calculated-date-audit.mjs
+      - name: H2.7F candidate pipeline acceptance (disposable copies only)
+        # Generates candidates from a real finding and an injected reverse case,
+        # applies each to a throwaway copy behind every gate above, and rolls
+        # back. Nothing is ever applied to this checkout or published.
+        run: node dataset/intelligence/run.mjs candidate-acceptance
       - name: Verify real scope or public identity migration
         if: github.event_name == 'pull_request'
         shell: bash
@@ -95,6 +100,11 @@ jobs:
             .cache/intelligence/replay-acceptance.json
             .cache/intelligence/rule-acceptance.json
             .cache/intelligence/layer-comparison.json
+            .cache/intelligence/candidate-acceptance.json
+            .cache/intelligence/candidate-acceptance/*/candidate.json
+            .cache/intelligence/candidate-acceptance/*/patch.diff
+            .cache/intelligence/candidate-acceptance/*/apply-report.json
+            .cache/intelligence/candidate-acceptance/*/gates/migration.json
             .cache/dataset/report.json
             .cache/dataset/official-evidence-audit.json
             .cache/dataset/official-publication-audit.json

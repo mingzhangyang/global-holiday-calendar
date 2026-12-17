@@ -1,8 +1,8 @@
-// H2.7D mutation self-check (developer tool, not a CI gate). Each mutation is
-// applied to a temporary copy of dataset/, shared/ and worker/; the H2.7C/H2.7D suites
+// H2.7D/H2.7F mutation self-check (developer tool, not a CI gate). Each mutation is
+// applied to a temporary copy of dataset/, shared/, worker/, src/ and .github/; the H2.7C/H2.7D suites
 // and the `rules` gate must then fail. A surviving mutation means a check
 // that no test can observe. The repository itself is never modified.
-//   node dataset/intelligence/mutation-check.mjs
+//   node dataset/intelligence/mutation-check.mjs [--only 'F: ']
 import { cp, mkdtemp, readFile, writeFile, rm, symlink } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const C = 'dataset/intelligence/comparison.mjs', S = 'dataset/intelligence/semantics.mjs', R = 'dataset/intelligence/calendar-rules.mjs';
+const K = 'dataset/intelligence/candidates.mjs', A = 'dataset/intelligence/candidate-apply.mjs', J = 'dataset/intelligence/json-text.mjs';
 export const MUTATIONS = [
   ['key conflict ignored', C, 'if (x.key && y.key && x.key !== y.key)', 'if (false)'],
   ['role conflict ignored', C, 'if (roleConflict(x.roles, y.roles))', 'if (false)'],
@@ -77,24 +78,64 @@ export const MUTATIONS = [
   ['legal role ignored', S, '(role || legal) && role !== row.dateRole && legal !== row.dateRole', 'role && role !== row.dateRole'],
   ['diagnostic scopes may be cherry-picked', S, 's.basis === rs.basis && COMPARABLE.includes(s.comparisonPolicy) &&', "s.basis === rs.basis && s.comparisonPolicy === 'reviewed' &&"],
   ['conditional weekday always fires', R, "if (!anchors.length || !spec.weekdays.includes(weekdayOf(anchors[0]))) return [];", 'if (!anchors.length) return [];'],
-  ['conditional target not validated', R, 'validateDateSpec(spec.anchor, depth + 1); validateDateSpec(spec.target, depth + 1); return;', 'validateDateSpec(spec.anchor, depth + 1); return;']
+  ['conditional target not validated', R, 'validateDateSpec(spec.anchor, depth + 1); validateDateSpec(spec.target, depth + 1); return;', 'validateDateSpec(spec.anchor, depth + 1); return;'],
+  // H2.7F candidate generation, review and rollback.
+  ['F: new allocation role not derived', K, "role: event.engineRole ?? (['substitute', 'observed'].includes(event.role) ? 'substitute' : 'nominal'), slot: 1 };", "role: 'nominal', slot: 1 };"],
+  ['F: new allocation holiday key without basis', K, "holidayKey: hashed('hk1', ['official', scope.country, scope.path, scope.basis, event.key])", "holidayKey: hashed('hk1', ['official', scope.country, scope.path, event.key])"],
+  ['F: corrections digest not rebound', K, "setTop(publication, pEdits, 'correctionsSha256', digest(corrections));", ''],
+  ['F: evidence digest not rebound in corrections', K, "setTop(corrections, cEdits, 'officialEvidenceSha256', digest(evidence));", ''],
+  ['F: revision not bumped', K, "if (contentChanged) setTop(publication, pEdits, 'revision', evidence.version);", ''],
+  ['F: operation may use another scope tuple', K, 'check(scope.path === op.path && scope.year === op.year && scope.basis === op.basis,', 'check(true,'],
+  ['F: event may fall in another year', K, "check(typeof e.date === 'string' && e.date.startsWith(scope.year + '-'),", "check(typeof e.date === 'string',"],
+  ['F: diagnostic scope accepts operations', K, "check(scope.comparisonPolicy === 'reviewed', `evidence scope ${scope.id} is not reviewed`);", ''],
+  ['F: finding falls back to a related scope', K, "if (scopes.length !== 1 || scopes[0].comparisonPolicy !== 'reviewed') return no(", 'if (false) return no('],
+  ['F: engine finding treated as authority', K, "if (layers.includes('engine')) return no(", 'if (false) return no('],
+  ['F: source addition without reviewer input', K, ": { status: 'needs-input', kind: 'evidence-addition'", ": { status: 'eligible', kind: 'evidence-addition'"],
+  ['F: default change allowed', K, 'for (const [k, v] of Object.entries(current)) if (defaults[k] !== v) block(', 'for (const [k, v] of Object.entries(current)) if (false) block('],
+  ['F: removed published event allowed', K, "if (!next) { block(scope.id, `published official event ${old.key} (${old.officialId}) would be removed`); continue; }", 'if (!next) continue;'],
+  ['F: stale correction allowed', K, 'for (const d of decisions) if (!usedDecisions.has(d.id)) block(', 'for (const d of decisions) if (false) block('],
+  ['F: correction ID conflict allowed', K, "if (decisionIds.has(id)) { block(scope.id, `correction ID conflict: ${id}`); continue; }\n          decisionIds.add(id); usedDecisions.add(id);\n          const d =", "decisionIds.add(id); usedDecisions.add(id);\n          const d ="],
+  ['F: retention ignores rewritten bindings', K, "for (const field of ['officialId', 'date', 'before', 'correctionId', 'newIdentity'])", "for (const field of ['officialId', 'date', 'correctionId'])"],
+  ['F: retention ignores defaults', K, "if ((after.defaultScopes ?? {})[k] !== v) out.push(`default scope ${k} changed`);", ''],
+  ['F: binding ignores cross-year dates', K, "if (!e.date.startsWith(plan.year + '-') || (e.before && e.before.date !== e.date))", 'if (false)'],
+  ['F: JSON patch not verified', J, 'if (expected !== undefined && !sameJson(JSON.parse(out), expected))', 'if (false)'],
+  ['F: confirmation digest not checked', A, "check(typeof confirm === 'string' && sha256(bytes) === confirm,", 'check(true,'],
+  ['F: automated reviewer accepted', A, "check(typeof reviewedBy === 'string' && reviewedBy.trim() === reviewedBy && reviewedBy.length >= 2 && !AUTOMATED_REVIEWERS.test(reviewedBy),", 'check(true,'],
+  ['F: CI may apply to a real checkout', A, 'if (env.CI || env.GITHUB_ACTIONS) check(', 'if (false) check('],
+  ['F: source attestation not required', A, 'if (manifest.evidenceOps.length) check(manifest.citeableSources.includes(attestSource),', 'if (false) check(manifest.citeableSources.includes(attestSource),'],
+  ['F: stale base accepted', A, 'for (const k of FILE_KEYS) check(sha256(base[k]) === manifest.base[k],', 'for (const k of FILE_KEYS) check(true,'],
+  ['F: tampered after file accepted', A, 'check(sha256(files[k]) === manifest.after[k],', 'check(true,'],
+  ['F: regeneration not compared', A, "check(again.manifest.status === 'ready' && sameJson(again.manifest, manifest),", 'check(true,'],
+  // Not listed: dropping the byte comparison of regenerated files is equivalent, because the compared
+  // manifest already carries the SHA-256 of every after file (first run: survived, as expected).
+  ['F: gate failure not rolled back', A, '    if (!r.ok) {\n      const rollback = await restore(root, base, manifest.base);', '    if (!r.ok) {\n      const rollback = { byteIdentical: true };'],
+  ['F: write failure not rolled back', A, "    const rollback = await restore(root, base, manifest.base);\n    return { status: 'rolled-back', failedGate: 'write'", "    const rollback = { byteIdentical: true };\n    return { status: 'rolled-back', failedGate: 'write'"],
+  ['F: failing gate ignored', A, '    const r = await runGate(gate);\n    if (!r.ok) {', '    const r = await runGate(gate);\n    if (false) {'],
+  ['F: baseline failure ignored', A, "if (!r.ok) return { status: 'not-applied'", "if (false) return { status: 'not-applied'"],
+  ['F: rollback overwrites later edits', A, 'for (const k of FILE_KEYS) check(sha256(current[k]) === report.after[k],', 'for (const k of FILE_KEYS) check(true,'],
+  ['F: snapshot gate ignores lost UIDs', A, "if (after.get(`${s.id}|${r.id}`) !== r.icsUid) problems.push(", 'if (false) problems.push('],
+  ['F: snapshot gate ignores raw changes', A, "if (!isDeepStrictEqual(x.holidays, y.holidays) || !isDeepStrictEqual(x.regionalLedger, y.regionalLedger)) problems.push(", 'if (false) problems.push(']
 ];
 
 async function run() {
   const results = [];
   // Control: the unmodified copy must pass, otherwise every kill is vacuous.
-  for (const [label, file, from, to] of [['control (no mutation)', C, '', ''], ...MUTATIONS]) {
+  const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : null;
+  const selected = only ? MUTATIONS.filter(([label]) => label.startsWith(only)) : MUTATIONS;
+  for (const [label, file, from, to] of [['control (no mutation)', C, '', ''], ...selected]) {
     const dir = await mkdtemp(join(tmpdir(), 'h27d-mutation-'));
     try {
-      for (const d of ['dataset', 'shared', 'worker']) await cp(join(root, d), join(dir, d), { recursive: true });
+      for (const d of ['dataset', 'shared', 'worker', 'src', '.github']) await cp(join(root, d), join(dir, d), { recursive: true });
       await cp(join(root, 'package.json'), join(dir, 'package.json'));
       await symlink(join(root, 'node_modules'), join(dir, 'node_modules'));
       const text = await readFile(join(dir, file), 'utf8');
       if (from && text.split(from).length !== 2) { results.push({ label, status: 'not-applied' }); continue; }
       if (from) await writeFile(join(dir, file), text.replace(from, to));
-      const tests = spawnSync(process.execPath, ['--test', 'dataset/intelligence/verify-semantics.mjs', 'dataset/intelligence/verify-comparison.mjs'], { cwd: dir, encoding: 'utf8' });
+      const tests = spawnSync(process.execPath, ['--test', 'dataset/intelligence/verify-semantics.mjs', 'dataset/intelligence/verify-comparison.mjs', 'dataset/intelligence/verify-candidates.mjs'], { cwd: dir, encoding: 'utf8' });
       const gate = spawnSync(process.execPath, ['dataset/intelligence/run.mjs', 'rules'], { cwd: dir, encoding: 'utf8' });
       results.push({ label, status: tests.status !== 0 || gate.status !== 0 ? 'killed' : 'survived', testsFailed: tests.status !== 0, rulesGateFailed: gate.status !== 0 });
+      // Control first: stop at once if the unmodified copy does not pass.
+      if (!from && results[0].status !== 'survived') throw new Error('control copy fails without a mutation; results would be vacuous\n' + tests.stdout.split('\n').filter(l => /^not ok|error/.test(l)).slice(0, 10).join('\n'));
     } finally { await rm(dir, { recursive: true, force: true }); }
   }
   const control = results.shift();
