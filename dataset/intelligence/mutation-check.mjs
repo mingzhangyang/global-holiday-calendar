@@ -1,4 +1,4 @@
-// H2.7D/H2.7F mutation self-check (developer tool, not a CI gate). Each mutation is
+// H2.7D/H2.7F/H2.7G mutation self-check (developer tool, not a CI gate). Each mutation is
 // applied to a temporary copy of dataset/, shared/, worker/, src/ and .github/; the H2.7C/H2.7D suites
 // and the `rules` gate must then fail. A surviving mutation means a check
 // that no test can observe. The repository itself is never modified.
@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const C = 'dataset/intelligence/comparison.mjs', S = 'dataset/intelligence/semantics.mjs', R = 'dataset/intelligence/calendar-rules.mjs';
+const G = 'dataset/intelligence/cohort.mjs';
 const K = 'dataset/intelligence/candidates.mjs', A = 'dataset/intelligence/candidate-apply.mjs', J = 'dataset/intelligence/json-text.mjs';
 export const MUTATIONS = [
   ['key conflict ignored', C, 'if (x.key && y.key && x.key !== y.key)', 'if (false)'],
@@ -122,7 +123,28 @@ export const MUTATIONS = [
   ['F: reason and revision outside the candidate identity', K, 'const seed = digest({ base: baseSha, ops, reason, revision });', 'const seed = digest({ base: baseSha, ops });'],
   ['F: any work directory accepted', 'dataset/intelligence/candidate-cli.mjs', 'return inside(resolve(cache), resolve(work)) && !inside(resolve(work), resolve(dir)) && resolve(work) !== resolve(dir);', 'return true;'],
   ['F: snapshot gate ignores lost UIDs', A, "if (after.get(`${s.id}|${r.id}`) !== r.icsUid) problems.push(", 'if (false) problems.push('],
-  ['F: snapshot gate ignores raw changes', A, "if (!isDeepStrictEqual(x.holidays, y.holidays) || !isDeepStrictEqual(x.regionalLedger, y.regionalLedger)) problems.push(", 'if (false) problems.push(']
+  ['F: snapshot gate ignores raw changes', A, "if (!isDeepStrictEqual(x.holidays, y.holidays) || !isDeepStrictEqual(x.regionalLedger, y.regionalLedger)) problems.push(", 'if (false) problems.push('],
+  ['G: denominator not tied to members', G, "c.denominator.pathYears === c.paths.length * c.years.length", "true"],
+  ['G: unsorted or duplicate paths accepted', G, "c.paths.every((p, i) => i === 0 || p > c.paths[i - 1])", "true"],
+  ['G: governance difference ignored', G, "check(got.size === slots.length && want.size === got.size && [...want].every(k => got.has(k)), 'cohort and governance audit state path-years differ');", ""],
+  ['G: rejected candidate eligible', G, "if (s.candidateStatus === 'rejected') return 'rejected by acquisition review';", ""],
+  ['G: third-party reproduction eligible', G, "if (s.authorityStatus === 'third-party-or-hosted-reproduction') return 'third-party or hosted reproduction';", ""],
+  ['G: pending candidate counted as approved', G, "if (source.candidateStatus === 'pending') return 'pending';", "if (source.candidateStatus === 'pending') return 'approved';"],
+  ['G: profile outside the cohort planned', G, "if (!want.has(pyKey(ctx.scope.path, ctx.scope.year))) continue;", ""],
+  ['G: unapproved profile planned', G, "check(ctx.source.status === 'approved-for-acquisition' && ctx.source.review && ctx.source.review.inspectionOnly !== true,", "check(true,"],
+  ['G: capture result not matched to the plan', G, "check(meta?.inputKind === 'live-http' && meta.profileId === item.profileId && meta.sourceUrl === item.url, 'capture result does not match the planned attempt');", ""],
+  ['G: tampered receipt trusted', G, "return sha256(bytes) === id ? JSON.parse(bytes.toString('utf8')) : null;", "return JSON.parse(bytes.toString('utf8'));"],
+  ['G: projection accepted as HTTP', G, "check(a.inputKind === 'live-http', 'ledger attempt is not a live HTTP acquisition: ' + a.profileId);", ""],
+  ['G: acquired without a parsed body', G, "check(body && a.parsed === true && record(a.counts)", "check(record(a.counts)"],
+  ['G: attempt outside the plan accepted', G, "check(p && ['sourceRef', 'scopeRef', 'path', 'year', 'basis', 'format', 'url'].every(k => a[k] === p[k]), 'ledger attempt outside the plan: ' + a.profileId);", ""],
+  ['G: failed attempt may claim an early body', G, "if (a.bodyAcquired === true) check(body && ['parse-compare', 'report-archive', 'pointer-write'].includes(a.stage)", "if (a.bodyAcquired === true) check(true"],
+  ['G: missing attempts dropped from the denominator', G, "plannedNotAttempted: ledger ? count(plannedSources, s => !attemptsOfSource(s).some(Boolean)) : plannedSources.length,", "plannedNotAttempted: 0,"],
+  ['G: missing ledger reported as zero acquired', G, "acquired: ledger ? acquired.length : unknown('no acquisition ledger'),", "acquired: acquired.length,"],
+  ['G: unaccepted rule set counted as validated', G, "const ruleValidated = reviewed.filter(s => accepted.get(s.ref)?.accepted === true);", "const ruleValidated = reviewed;"],
+  ['G: findings outside the cohort counted', G, "const findings = listFindings(comparison, evidence).filter(f => inCohort.has(pyKey(f.unit.path, f.unit.year)));", "const findings = listFindings(comparison, evidence);"],
+  ['G: declared discrepancies not counted as reviewed', G, "const reviewedDecisions = [...distinct.values()].filter(f => Array.isArray(f.entry?.declaredDiscrepancy) && f.entry.declaredDiscrepancy.length);", "const reviewedDecisions = [];"],
+  ['G: exceptions merged across layer pairs', G, "const distinct = new Map(findings.map(f => [f.fingerprint + '|' + f.a + '~' + f.b, f]));", "const distinct = new Map(findings.map(f => [f.fingerprint, f]));"],
+  ['G: ledger cohort version not checked', G, "check(l.cohort?.id === c.id && l.cohort?.version === c.version, 'ledger belongs to another cohort version');", ""]
 ];
 
 async function run() {
@@ -130,6 +152,7 @@ async function run() {
   // Control: the unmodified copy must pass, otherwise every kill is vacuous.
   const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : null;
   const selected = only ? MUTATIONS.filter(([label]) => label.startsWith(only)) : MUTATIONS;
+  const suites = (only?.startsWith('G: ') ? ['verify-cohort.mjs'] : ['verify-semantics.mjs', 'verify-comparison.mjs', 'verify-candidates.mjs', 'verify-cohort.mjs']).map(f => 'dataset/intelligence/' + f);
   for (const [label, file, from, to] of [['control (no mutation)', C, '', ''], ...selected]) {
     const dir = await mkdtemp(join(tmpdir(), 'h27d-mutation-'));
     try {
@@ -139,7 +162,8 @@ async function run() {
       const text = await readFile(join(dir, file), 'utf8');
       if (from && text.split(from).length !== 2) { results.push({ label, status: 'not-applied' }); continue; }
       if (from) await writeFile(join(dir, file), text.replace(from, to));
-      const tests = spawnSync(process.execPath, ['--test', 'dataset/intelligence/verify-semantics.mjs', 'dataset/intelligence/verify-comparison.mjs', 'dataset/intelligence/verify-candidates.mjs'], { cwd: dir, encoding: 'utf8' });
+      // G mutations only touch cohort.mjs, which only verify-cohort.mjs imports.
+      const tests = spawnSync(process.execPath, ['--test', ...suites], { cwd: dir, encoding: 'utf8' });
       const gate = spawnSync(process.execPath, ['dataset/intelligence/run.mjs', 'rules'], { cwd: dir, encoding: 'utf8' });
       results.push({ label, status: tests.status !== 0 || gate.status !== 0 ? 'killed' : 'survived', testsFailed: tests.status !== 0, rulesGateFailed: gate.status !== 0 });
       // Control first: stop at once if the unmodified copy does not pass.
