@@ -320,10 +320,14 @@ export function cohortReport(c, { discovery, plan, ledger = null, acceptance, co
   };
   // Exceptions: distinct H2.7D finding fingerprints in cohort path-years, and the reviewed declarations among them.
   const findings = listFindings(comparison, evidence).filter(f => inCohort.has(pyKey(f.unit.path, f.unit.year)));
-  const distinct = new Map(findings.map(f => [f.fingerprint, f]));
+  // Distinct by fingerprint and layer pair: H2.7F fingerprints can coincide
+  // for the same items in two pairs (reported as fingerprintCollisions).
+  const distinct = new Map(findings.map(f => [f.fingerprint + '|' + f.a + '~' + f.b, f]));
+  const pairsOf = new Map();
+  for (const f of distinct.values()) pairsOf.set(f.fingerprint, (pairsOf.get(f.fingerprint) ?? 0) + 1);
   const reviewedDecisions = [...distinct.values()].filter(f => Array.isArray(f.entry?.declaredDiscrepancy) && f.entry.declaredDiscrepancy.length);
   const exceptions = {
-    distinct: distinct.size, findingRecords: findings.length, reviewedDecisions: reviewedDecisions.length, unreviewed: distinct.size - reviewedDecisions.length,
+    distinct: distinct.size, findingRecords: findings.length, fingerprintCollisions: count([...pairsOf.values()], n => n > 1), reviewedDecisions: reviewedDecisions.length, unreviewed: distinct.size - reviewedDecisions.length,
     byAuthority: Object.fromEntries([...[...distinct.values()].reduce((m, f) => m.set(f.authority, (m.get(f.authority) ?? 0) + 1), new Map())].sort()),
     candidateEligible: count([...distinct.values()], f => f.eligibility.status === 'eligible'), candidateNeedsInput: count([...distinct.values()], f => f.eligibility.status === 'needs-input'),
     sourceAnomalies: count(comparison.sources ?? [], x => inCohort.has(pyKey(x.path, x.year))), volumeAnomalies: count(comparison.volume ?? [], x => inCohort.has(pyKey(x.path, x.year))),

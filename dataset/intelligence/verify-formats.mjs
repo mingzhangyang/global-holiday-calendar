@@ -117,8 +117,14 @@ test('pilot source retention is checked independently of parsing and fails close
 });
 test('live pilot retains approved raw failure evidence separately without uploading restricted HTML',async()=>{
   const workflow=await readFile(new URL('../../.github/workflows/intelligence-pilot.yml',import.meta.url),'utf8');
-  const uploads=workflow.split('- uses: actions/upload-artifact@v4').slice(1);
+  // The H2.7G cohort job follows the live-pilot job and has one metadata-only upload.
+  const cohortAt=workflow.indexOf('\n  cohort-acquisition:');
+  assert.ok(cohortAt>0);
+  const uploads=workflow.slice(0,cohortAt).split('- uses: actions/upload-artifact@v4').slice(1);
   assert.equal(uploads.length,4);
+  const cohortUploads=workflow.slice(cohortAt).split('- uses: actions/upload-artifact@v4').slice(1);
+  assert.equal(cohortUploads.length,1);
+  assert.doesNotMatch(cohortUploads[0],/\/raw\/|\/reports\/|last\.json|\.bin/);
   const preflight=workflow.indexOf('id: retention'),acquisition=workflow.indexOf('id: acquisition'),evidence=workflow.indexOf('id: evidence');
   assert.ok(preflight>=0&&preflight<acquisition&&acquisition<evidence);
   assert.match(workflow.slice(preflight,acquisition),/if \[ -L \.cache \] \|\| \[ -e \.cache\/intelligence \] \|\| \[ -L \.cache\/intelligence \]; then\n\s+echo[^\n]+\n\s+exit 1/);

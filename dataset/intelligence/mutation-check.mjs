@@ -143,6 +143,7 @@ export const MUTATIONS = [
   ['G: unaccepted rule set counted as validated', G, "const ruleValidated = reviewed.filter(s => accepted.get(s.ref)?.accepted === true);", "const ruleValidated = reviewed;"],
   ['G: findings outside the cohort counted', G, "const findings = listFindings(comparison, evidence).filter(f => inCohort.has(pyKey(f.unit.path, f.unit.year)));", "const findings = listFindings(comparison, evidence);"],
   ['G: declared discrepancies not counted as reviewed', G, "const reviewedDecisions = [...distinct.values()].filter(f => Array.isArray(f.entry?.declaredDiscrepancy) && f.entry.declaredDiscrepancy.length);", "const reviewedDecisions = [];"],
+  ['G: exceptions merged across layer pairs', G, "const distinct = new Map(findings.map(f => [f.fingerprint + '|' + f.a + '~' + f.b, f]));", "const distinct = new Map(findings.map(f => [f.fingerprint, f]));"],
   ['G: ledger cohort version not checked', G, "check(l.cohort?.id === c.id && l.cohort?.version === c.version, 'ledger belongs to another cohort version');", ""]
 ];
 

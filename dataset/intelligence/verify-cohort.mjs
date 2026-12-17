@@ -342,3 +342,18 @@ test('third-party reproductions and locator-only references are discovered but n
   assert.equal(r.sources.ineligible['third-party or hosted reproduction'], found.length);
   assert.equal(r.sources.eligible + found.length + locator.length, r.sources.discovered);
 });
+
+test('two layer pairs with one H2.7F fingerprint are two exceptions, and the collision is reported', () => {
+  const r = report();
+  // H2.7F fingerprints of a two-sided finding do not separate the layer pair:
+  // copy a cohort name finding into a second pair with the same items.
+  const dup = structuredClone(comparison);
+  const unit = dup.units.find(u => cohort.paths.includes(u.path) && cohort.years.includes(u.year) && u.pairs.some(p => p.findings && p.name.length));
+  assert.ok(unit, 'a cohort name finding exists');
+  const pair = unit.pairs.find(p => p.findings && p.name.length);
+  const empty = Object.fromEntries(['onlyInA', 'onlyInB', 'date', 'scope', 'key', 'role', 'identity', 'ambiguous'].map(k => [k, []]));
+  unit.pairs.push({ ...structuredClone(pair), ...empty, b: pair.b + '-copy', name: [structuredClone(pair.name[0])], findings: 1 });
+  const d = report({ comparison: dup });
+  assert.equal(d.exceptions.distinct, r.exceptions.distinct + 1);
+  assert.equal(d.exceptions.fingerprintCollisions, r.exceptions.fingerprintCollisions + 1);
+});
