@@ -6,6 +6,8 @@
 // from reviewed official evidence, and every finding stays pending review.
 import Holidays from 'date-holidays';
 import { createHash } from 'node:crypto';
+import { readdir, readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { reciprocalEdges, nameKey } from './pipeline.mjs';
 import { evaluateRuleSet, validateRuleRegistry, legalRoleClass } from './semantics.mjs';
 import { digest as evidenceDigest } from '../lib/official-evidence.mjs';
@@ -201,8 +203,11 @@ export function compareLayers(A, B, { a, b, elsewhereInA = () => [], elsewhereIn
   let restA = fa.filter((_, i) => !usedA.has(i)), restB = fb.filter((_, j) => !usedB.has(j));
   const pairOff = (keyOf, kind, describe) => {
     const ka = new Map(), kb = new Map();
-    for (const x of restA) for (const k of keyOf(x)) ka.set(k, [...(ka.get(k) ?? []), x]);
-    for (const y of restB) for (const k of keyOf(y)) kb.set(k, [...(kb.get(k) ?? []), y]);
+    // One entry per item and key: case or spelling variants of one name
+    // (Anzac Day / ANZAC Day) normalise to the same key and must not make an
+    // item look ambiguous with itself. Different items stay ambiguous.
+    for (const x of restA) for (const k of new Set(keyOf(x))) ka.set(k, [...(ka.get(k) ?? []), x]);
+    for (const y of restB) for (const k of new Set(keyOf(y))) kb.set(k, [...(kb.get(k) ?? []), y]);
     const pa = new Set(), pb = new Set();
     for (const [k, xs] of [...ka].sort(([p], [q]) => order(p, q))) {
       const ys = kb.get(k);
@@ -421,6 +426,39 @@ export function readCapture({ meta, reportBytes }, evidence) {
   const scope = evidence.scopes.find(s => 'official-evidence:' + s.id === report.scopeRef);
   if (!scope) return { ...base, integrityError: 'report scope is not an official-evidence scope' };
   return { ...base, source: { path: scope.path, year: scope.year, basis: scope.basis, profileId: meta.profileId, snapshotSha256: meta.sha256, inputKind: meta.inputKind, items: sourceItems(report) } };
+}
+
+/**
+ * Read every capture pointer under a cache directory. Only a pointer that
+ * does not exist is skipped; an unreadable or corrupt pointer becomes a
+ * capture with an integrity error, so it is reported instead of vanishing.
+ */
+export async function readCaptureDirectory(cache, evidence) {
+  const captures = [], absent = error => error?.code === 'ENOENT';
+  for (const kind of ['live-http', 'source-projection']) {
+    let ids = [];
+    try { ids = await readdir(join(cache, kind)); } catch (error) { if (absent(error)) continue; throw error; }
+    for (const id of ids.sort()) {
+      let text;
+      try { text = await readFile(join(cache, kind, id, 'last.json'), 'utf8'); }
+      catch (error) {
+        if (absent(error)) continue;
+        captures.push({ inputKind: kind, profileId: id, meta: null, integrityError: 'unreadable capture pointer: ' + (error.code ?? error.message) });
+        continue;
+      }
+      let meta;
+      try { meta = JSON.parse(text); } catch { captures.push({ inputKind: kind, profileId: id, meta: null, integrityError: 'corrupt capture pointer JSON' }); continue; }
+      if (!meta || typeof meta !== 'object' || typeof meta.reportSha256 !== 'string' || !/^[a-f0-9]{64}$/.test(meta.reportSha256)) {
+        captures.push({ inputKind: kind, profileId: id, meta, integrityError: 'capture pointer without a report SHA-256' }); continue;
+      }
+      let reportBytes = null;
+      try { reportBytes = await readFile(join(cache, kind, id, 'reports', meta.reportSha256 + '.json')); } catch (error) { if (!absent(error)) throw error; }
+      // The directory, not the pointer, names the capture in findings.
+      const c = readCapture({ meta, reportBytes }, evidence);
+      captures.push({ ...c, inputKind: kind, profileId: id });
+    }
+  }
+  return captures;
 }
 
 // ---- Report ----------------------------------------------------------------------

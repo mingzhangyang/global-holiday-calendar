@@ -4,11 +4,15 @@
 // requires the comparison to report it in the right pair and category.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { evaluateDateSpec, validateDateSpec } from './calendar-rules.mjs';
 import { validateRuleSet, evaluateRuleSet, compareClaims, acceptRuleRegistry, ruleSetDigest, legalRoleClass } from './semantics.mjs';
-import { compareLayers, compareAll, buildUnits, volumeAnomalies, sourceAnomalies, readCapture, roleConflict, engineItems, COMPARISON_SCHEMA, FINDINGS } from './comparison.mjs';
+import { readCaptureDirectory, compareLayers, compareAll, buildUnits, volumeAnomalies, sourceAnomalies, readCapture, roleConflict, engineItems, COMPARISON_SCHEMA, FINDINGS } from './comparison.mjs';
 
 const config = name => JSON.parse(readFileSync(new URL('../config/' + name + '.json', import.meta.url), 'utf8'));
 const rules = config('holiday-rules'), evidence = config('official-evidence'), publication = config('official-publication');
@@ -50,6 +54,12 @@ test('name, date and key conflicts are classified and paired uniquely', () => {
   // Same key with a different date and name: only the key pairs them, as a date conflict.
   const rekeyed = cmp([it('rules', '2026-03-02', 'Alpha', { key: 'x' })], [it('evidence', '2026-03-09', 'Beta', { key: 'x' })]);
   assert.deepEqual([rekeyed.date.length, rekeyed.date[0].nameDiffers, rekeyed.onlyInA.length, rekeyed.onlyInB.length], [1, true, 0, 0]);
+  // Case variants of one name on one item still pair uniquely (review P2: Anzac Day / ANZAC Day).
+  const variants = cmp([it('rules', '2027-04-25', 'Anzac Day', { names: ['Anzac Day', 'ANZAC Day'] })], [it('engine', '2027-04-26', 'Anzac Day')]);
+  assert.deepEqual([variants.date.length, variants.onlyInA.length, variants.onlyInB.length], [1, 0, 0]);
+  // Different items sharing a normalised name remain ambiguous and are not paired.
+  const shared = cmp([it('rules', '2027-04-24', 'Same'), it('rules', '2027-04-27', 'SAME')], [it('engine', '2027-04-25', 'Same')]);
+  assert.deepEqual([shared.date.length, shared.onlyInA.length, shared.onlyInB.length], [0, 2, 1]);
   const renamed = cmp([it('rules', '2026-02-16', "Presidents' Day", { key: 'washington' })], [it('evidence', '2026-02-16', "Washington's Birthday", { key: 'washington' })]);
   assert.deepEqual([renamed.name.length, renamed.name[0].nameDiffers], [1, true]);
   // Without keys a name match on another date is a date conflict.
@@ -445,4 +455,45 @@ test('engine layer: exact path, part-day detection and unknown paths', () => {
   const nsw = d => engineItems('AU/NSW', 2027, d).some(x => x.names.includes('Bank Holiday'));
   assert.deepEqual([nsw('regional-statutory'), nsw('regional-bank')], [false, true]);
   assert.ok(FINDINGS.includes('scope') && FINDINGS.includes('identity'));
+});
+
+test('capture pointers: only absent ones are skipped; unreadable or corrupt ones are integrity findings', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'h27d-captures-'));
+  try {
+    const report = { scopeRef: 'official-evidence:us-2026-md-state-employee', snapshotSha256: 'f'.repeat(64), extra: [], ambiguous: [], exceptions: [],
+      matched: scope('us-2026-md-state-employee').events.map((e, n) => ({ row: { date: e.date, sourceName: e.name, kind: 'full-day-claim', locator: 'line:' + n } })) };
+    const bytes = Buffer.from(JSON.stringify(report)), sha = createHash('sha256').update(bytes).digest('hex');
+    const write = (kind, id, pointer) => { mkdirSync(join(dir, kind, id, 'reports'), { recursive: true }); if (pointer !== undefined) writeFileSync(join(dir, kind, id, 'last.json'), pointer); };
+    write('source-projection', 'good', JSON.stringify({ schema: 'holiday-intelligence-capture-v1', inputKind: 'source-projection', profileId: 'good', sha256: 'f'.repeat(64), reportSha256: sha, checkedAt: '2026-12-16T00:00:00Z' }));
+    writeFileSync(join(dir, 'source-projection', 'good', 'reports', sha + '.json'), bytes);
+    write('source-projection', 'truncated', '{"schema":"holiday-intelligence-capture-v1","reportSha');
+    write('source-projection', 'no-pointer');
+    write('live-http', 'no-report-hash', JSON.stringify({ schema: 'holiday-intelligence-capture-v1' }));
+    write('live-http', 'missing-report', JSON.stringify({ schema: 'holiday-intelligence-capture-v1', sha256: 'f'.repeat(64), reportSha256: 'a'.repeat(64) }));
+    mkdirSync(join(dir, 'live-http', 'dir-pointer', 'last.json'), { recursive: true }); // unreadable: EISDIR
+    const captures = await readCaptureDirectory(dir, evidence);
+    assert.deepEqual(captures.map(c => [c.inputKind, c.profileId, c.integrityError ?? 'ok']), [
+      ['live-http', 'dir-pointer', 'unreadable capture pointer: EISDIR'],
+      ['live-http', 'missing-report', 'archived report does not match its SHA-256 pointer'],
+      ['live-http', 'no-report-hash', 'capture pointer without a report SHA-256'],
+      ['source-projection', 'good', 'ok'],
+      ['source-projection', 'truncated', 'corrupt capture pointer JSON']]);
+    const found = sourceAnomalies({ ...inputs(), captures }, { asOf: AS_OF }).filter(x => x.kind === 'capture-integrity-failure').map(x => x.id);
+    assert.deepEqual(found, ['live-http:dir-pointer', 'live-http:missing-report', 'live-http:no-report-hash', 'source-projection:truncated']);
+    // An empty or missing cache directory is simply no capture.
+    assert.deepEqual(await readCaptureDirectory(join(dir, 'nothing-here'), evidence), []);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('CLI compare reports a corrupt capture pointer instead of ignoring it', () => {
+  const root = fileURLToPath(new URL('../../', import.meta.url));
+  const id = 'h27d-test-corrupt-' + process.pid, pointerDir = join(root, '.cache', 'intelligence', 'source-projection', id);
+  mkdirSync(pointerDir, { recursive: true });
+  try {
+    writeFileSync(join(pointerDir, 'last.json'), '{"schema":"holiday-intelligence-capture-v1",');
+    const run = spawnSync(process.execPath, ['dataset/intelligence/run.mjs', 'compare', '--as-of', AS_OF], { cwd: root, encoding: 'utf8' });
+    assert.equal(run.status, 0, run.stderr);
+    const out = JSON.parse(run.stdout);
+    assert.ok(out.sources.some(x => x.kind === 'capture-integrity-failure' && x.id === 'source-projection:' + id && /corrupt/.test(x.error)), JSON.stringify(out.sources));
+  } finally { rmSync(pointerDir, { recursive: true, force: true }); }
 });

@@ -11,8 +11,7 @@ import { archiveDirectory, archiveCapture, verifyArchive, pilotSourceRetention, 
 import { auditArchive, copyArchive, newArchiveTarget } from './archive-operations.mjs';
 import { probeWorkbookCandidate } from './xlsx-probe.mjs';
 import { acceptRuleRegistry, validateRuleRegistry, evaluateRuleSet, ruleSetDigest } from './semantics.mjs';
-import { compareAll, readCapture } from './comparison.mjs';
-import { readdir } from 'node:fs/promises';
+import { compareAll, readCaptureDirectory } from './comparison.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const cache=join(root,'.cache','intelligence');
@@ -71,15 +70,7 @@ else if(args[0]==='compare'){
   for(let i=1;i<args.length;i+=2){assert.ok(['--as-of','--previous'].includes(args[i])&&args[i+1],'usage: compare [--as-of YYYY-MM-DD] [--previous REPORT]');opts[args[i]]=args[i+1];}
   const asOf=opts['--as-of']??new Date().toISOString().slice(0,10);
   const {rules,evidence,publication}=await ruleInputs();
-  const captures=[];
-  for(const kind of ['live-http','source-projection']){
-    let dirs=[];try{dirs=await readdir(join(cache,kind));}catch{}
-    for(const id of dirs.sort()){
-      let meta;try{meta=await json(join(cache,kind,id,'last.json'));}catch{continue;}
-      let reportBytes=null;try{reportBytes=await readFile(join(cache,kind,id,'reports',meta.reportSha256+'.json'));}catch{}
-      captures.push(readCapture({meta,reportBytes},evidence));
-    }
-  }
+  const captures=await readCaptureDirectory(cache,evidence);
   const previous=opts['--previous']?await json(opts['--previous']):null;
   const result=compareAll({evidence,regional:regs['regional-official-evidence'],publication,rules,candidates:config.candidates,regionalReviews:await json(join(root,'dataset','config','regional-reviews.json'))},{asOf,previous,captures});
   await mkdir(cache,{recursive:true});
