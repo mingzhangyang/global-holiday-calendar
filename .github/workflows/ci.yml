@@ -24,13 +24,16 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends poppler-utils
       - name: Offline holiday intelligence verification
         run: |
-          TZ=Pacific/Kiritimati node --test dataset/intelligence/verify.mjs dataset/intelligence/verify-formats.mjs dataset/intelligence/verify-documents.mjs dataset/intelligence/verify-source-formats.mjs dataset/intelligence/verify-archive-operations.mjs dataset/intelligence/verify-response-diagnostics.mjs dataset/intelligence/verify-semantics.mjs dataset/intelligence/verify-comparison.mjs dataset/intelligence/verify-candidates.mjs
-          TZ=Pacific/Niue node --test dataset/intelligence/verify.mjs dataset/intelligence/verify-formats.mjs dataset/intelligence/verify-documents.mjs dataset/intelligence/verify-source-formats.mjs dataset/intelligence/verify-archive-operations.mjs dataset/intelligence/verify-response-diagnostics.mjs dataset/intelligence/verify-semantics.mjs dataset/intelligence/verify-comparison.mjs dataset/intelligence/verify-candidates.mjs
+          TZ=Pacific/Kiritimati node --test dataset/intelligence/verify.mjs dataset/intelligence/verify-formats.mjs dataset/intelligence/verify-documents.mjs dataset/intelligence/verify-source-formats.mjs dataset/intelligence/verify-archive-operations.mjs dataset/intelligence/verify-response-diagnostics.mjs dataset/intelligence/verify-semantics.mjs dataset/intelligence/verify-comparison.mjs dataset/intelligence/verify-candidates.mjs dataset/intelligence/verify-cohort.mjs
+          TZ=Pacific/Niue node --test dataset/intelligence/verify.mjs dataset/intelligence/verify-formats.mjs dataset/intelligence/verify-documents.mjs dataset/intelligence/verify-source-formats.mjs dataset/intelligence/verify-archive-operations.mjs dataset/intelligence/verify-response-diagnostics.mjs dataset/intelligence/verify-semantics.mjs dataset/intelligence/verify-comparison.mjs dataset/intelligence/verify-candidates.mjs dataset/intelligence/verify-cohort.mjs
           node dataset/intelligence/run.mjs replay
           node dataset/intelligence/run.mjs rules
           # Two-way layer comparison: a diagnostic report, not a pass/fail on agreement.
           node dataset/intelligence/run.mjs compare
-      - run: npm run build
+      - name: Build
+        shell: bash
+        # Keep the build log: the H2.7G cohort report reads the data build time from it.
+        run: npm run build 2>&1 | tee "$RUNNER_TEMP/build.log"
       - name: Verify identity evidence artifact
         run: node dataset/identity-audit.mjs
       - name: Reconcile official scope evidence
@@ -43,6 +46,12 @@ jobs:
         run: node dataset/us-state-governance-audit.mjs
       - name: Verify calculated date corrections and UID preservation
         run: node dataset/calculated-date-audit.mjs
+      - name: H2.7G fixed cohort discovery and measurement (offline)
+        # No network: acquisition runs only in the isolated pilot workflow, so
+        # acquisition measures are reported as unknown here.
+        run: |
+          node dataset/intelligence/run.mjs cohort-discover
+          node dataset/intelligence/run.mjs cohort-report --build-log "$RUNNER_TEMP/build.log"
       - name: H2.7F candidate pipeline acceptance (disposable copies only)
         # Generates candidates from a real finding and an injected reverse case,
         # applies each to a throwaway copy behind every gate above, and rolls

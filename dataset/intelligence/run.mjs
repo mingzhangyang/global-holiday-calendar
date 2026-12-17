@@ -13,6 +13,7 @@ import { probeWorkbookCandidate } from './xlsx-probe.mjs';
 import { acceptRuleRegistry, validateRuleRegistry, evaluateRuleSet, ruleSetDigest } from './semantics.mjs';
 import { compareAll, readCaptureDirectory } from './comparison.mjs';
 import { candidateCommand } from './candidate-cli.mjs';
+import { cohortCommand } from './cohort-cli.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const cache=join(root,'.cache','intelligence');
@@ -67,6 +68,11 @@ else if(['candidates','apply-candidate','rollback-candidate','candidate-acceptan
   // H2.7F: candidates are written under .cache/intelligence only; applying is
   // an explicit, reviewed command that runs every independent release gate.
   process.exitCode=await candidateCommand(args,{root,cache});
+}
+else if(['cohort-discover','cohort-acquire','cohort-report'].includes(args[0])){
+  // H2.7G fixed cohort. Only cohort-acquire uses the network (isolated pilot
+  // workflow, approved live profiles only); all outputs stay in .cache/intelligence.
+  process.exitCode=await cohortCommand(args,{root,cache,catalog,config,contextFor:context});
 }
 else if(args[0]==='compare'){
   // Two-way layer comparison (H2.7D). Reads committed configuration and any
@@ -134,4 +140,4 @@ else if(args.length===3&&args[0]==='archive'){
 }else if(args.length===4&&['verify-archive','replay-archive'].includes(args[0])){
   const c=context(args[1]);assert.ok(liveFormat(c.profile),'live profile required');
   console.log(JSON.stringify(await verifyArchive(c,await archiveDirectory(args[2],root),args[3],{replay:args[0]==='replay-archive'}),null,2));
-}else throw Error('usage: node dataset/intelligence/run.mjs catalog | replay | pilot-retention PROFILE EXPECTED_MODE | live PROFILE | verify-live PROFILE | archive PROFILE ABSOLUTE_DIRECTORY | verify-archive PROFILE ABSOLUTE_DIRECTORY RECEIPT_SHA256 | replay-archive PROFILE ABSOLUTE_DIRECTORY RECEIPT_SHA256 | archive-failure PROFILE ABSOLUTE_DIRECTORY RECEIPT_SHA256 | verify-failure PROFILE ABSOLUTE_DIRECTORY RECEIPT_SHA256 | audit-archive ABSOLUTE_DIRECTORY | backup-archive SOURCE NEW_DESTINATION | restore-archive BACKUP NEW_DESTINATION MANIFEST_SHA256 | probe-xlsx CANDIDATE | rules | rule-claims RULE_SET YEAR | rule-digest RULE_SET | compare [--as-of YYYY-MM-DD] [--previous REPORT] | candidates [--finding FP]... [--sync] [--key KEY --role ROLE] | apply-candidate ID --reviewed-by NAME --confirm SHA256 [--attest-source SOURCE] | rollback-candidate ID --confirm SHA256 | candidate-acceptance');
+}else throw Error('usage: node dataset/intelligence/run.mjs catalog | replay | pilot-retention PROFILE EXPECTED_MODE | live PROFILE | verify-live PROFILE | archive PROFILE ABSOLUTE_DIRECTORY | verify-archive PROFILE ABSOLUTE_DIRECTORY RECEIPT_SHA256 | replay-archive PROFILE ABSOLUTE_DIRECTORY RECEIPT_SHA256 | archive-failure PROFILE ABSOLUTE_DIRECTORY RECEIPT_SHA256 | verify-failure PROFILE ABSOLUTE_DIRECTORY RECEIPT_SHA256 | audit-archive ABSOLUTE_DIRECTORY | backup-archive SOURCE NEW_DESTINATION | restore-archive BACKUP NEW_DESTINATION MANIFEST_SHA256 | probe-xlsx CANDIDATE | rules | rule-claims RULE_SET YEAR | rule-digest RULE_SET | compare [--as-of YYYY-MM-DD] [--previous REPORT] | candidates [--finding FP]... [--sync] [--key KEY --role ROLE] | apply-candidate ID --reviewed-by NAME --confirm SHA256 [--attest-source SOURCE] | rollback-candidate ID --confirm SHA256 | candidate-acceptance | cohort-discover | cohort-acquire | cohort-report [--ledger FILE] [--build-log FILE] [--as-of YYYY-MM-DD]');

@@ -136,3 +136,52 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 14
+
+  cohort-acquisition:
+    # H2.7G fixed cohort: one sequential request (plus the same-origin robots
+    # preflight) per already approved live profile bound to a cohort
+    # path-year. Discovery never approves a source; nothing is published.
+    if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'h2.7g/state-cohort') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install text PDF extractor
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends poppler-utils
+      - name: Install locked dependencies (the report compares against the engine)
+        run: npm ci
+      - name: Fresh cache and offline batch discovery
+        id: preflight
+        run: |
+          if [ -L .cache ] || [ -e .cache/intelligence ] || [ -L .cache/intelligence ]; then
+            echo 'Cohort acquisition requires a fresh intelligence cache' >&2
+            exit 1
+          fi
+          node dataset/intelligence/run.mjs cohort-discover
+      - name: Approved HTTPS acquisition for the cohort
+        # Every failure is recorded in the ledger and fails this step.
+        run: node dataset/intelligence/run.mjs cohort-acquire
+      - name: Cohort measurement (no build or governance audit in this job)
+        if: always() && steps.preflight.outcome == 'success' && hashFiles('.cache/intelligence/cohort/acquisition-ledger.json') != ''
+        run: TZ=Pacific/Niue node dataset/intelligence/run.mjs cohort-report --ledger .cache/intelligence/cohort/acquisition-ledger.json
+      - uses: actions/upload-artifact@v4
+        # Metadata only: the ledger, the report and metadata-only failure
+        # receipts. Raw bodies stay on the ephemeral runner.
+        if: always() && steps.preflight.outcome == 'success' && hashFiles('.cache/intelligence/cohort/acquisition-ledger.json') != ''
+        with:
+          name: holiday-intelligence-cohort-acquisition
+          path: |
+            .cache/intelligence/cohort/acquisition-ledger.json
+            .cache/intelligence/cohort/discovery.json
+            .cache/intelligence/cohort/proposed-configuration.json
+            .cache/intelligence/cohort-report.json
+            .cache/intelligence/cohort-report.md
+            .cache/intelligence/live-http/*/failures/*.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
