@@ -4,7 +4,7 @@
 import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { isAbsolute, join, relative, resolve } from 'node:path';
 import { compareAll, readCaptureDirectory } from './comparison.mjs';
 import { ruleSetDigest } from './semantics.mjs';
 import { CONFIG_FILES, FILE_KEYS, sha256, listFindings, evidenceOpsFor, generateCandidate, loadBaseline } from './candidates.mjs';
@@ -46,11 +46,17 @@ export async function candidateFor({ root, report, fingerprints, sync = false, o
 const regenerator = ({ baseData, baseCache }) => async (base, manifest) => {
   const ctx = await loadBaseline({ publicData: baseData, cache: baseCache, evidence: JSON.parse(base.evidence) });
   return generateCandidate({ texts: base, ops: manifest.evidenceOps, provenance: manifest.provenance, ctx,
-    revision: manifest.evidenceOps.length ? manifest.revision : null, reason: manifest.correctionReason });
+    revision: manifest.revisionOverride, reason: manifest.correctionReason });
 };
 const summary = m => ({ id: m.id, status: m.status, kind: m.kind, revision: m.revision, evidenceOps: m.evidenceOps, affected: m.affected,
   newOrChangedIdentities: m.identities.filter(r => r.status !== 'retained'), retainedIdentities: m.identities.filter(r => r.status === 'retained').length,
   blocked: m.blocked, reviewRequirements: m.reviewRequirements, citeableSources: m.citeableSources });
+
+const inside = (parent, child) => { const r = relative(parent, child); return r !== '' && !r.startsWith('..') && !isAbsolute(r); };
+/** The gate work directory is deleted before use: only a directory strictly inside the intelligence cache that does not contain the candidate qualifies. */
+export function dedicatedWorkDir(cache, dir, work) {
+  return inside(resolve(cache), resolve(work)) && !inside(resolve(work), resolve(dir)) && resolve(work) !== resolve(dir);
+}
 
 export async function candidateCommand(args, { root, cache }) {
   const [command, ...rest] = args;
@@ -85,6 +91,7 @@ export async function candidateCommand(args, { root, cache }) {
     const target = resolve(o['--root'] ?? root);
     const baseData = resolve(target, o['--base-data'] ?? 'public/data'), baseCache = resolve(target, o['--base-cache'] ?? '.cache/dataset');
     const dir = dirOf(id), work = resolve(o['--work'] ?? join(dir, 'gates'));
+    check(dedicatedWorkDir(cache, dir, work), '--work must be a dedicated directory under .cache/intelligence (it is deleted before use)');
     await rm(work, { recursive: true, force: true }); await mkdir(work, { recursive: true });
     const manifest = await readJson(join(dir, 'candidate.json'));
     const report = await applyCandidate({ root: target, dir, reviewedBy: o['--reviewed-by'], confirm: o['--confirm'], attestSource: o['--attest-source'] ?? null,

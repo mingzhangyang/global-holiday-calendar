@@ -109,11 +109,18 @@ export const MUTATIONS = [
   ['F: regeneration not compared', A, "check(again.manifest.status === 'ready' && sameJson(again.manifest, manifest),", 'check(true,'],
   // Not listed: dropping the byte comparison of regenerated files is equivalent, because the compared
   // manifest already carries the SHA-256 of every after file (first run: survived, as expected).
-  ['F: gate failure not rolled back', A, '    if (!r.ok) {\n      const rollback = await restore(root, base, manifest.base);', '    if (!r.ok) {\n      const rollback = { byteIdentical: true };'],
-  ['F: write failure not rolled back', A, "    const rollback = await restore(root, base, manifest.base);\n    return { status: 'rolled-back', failedGate: 'write'", "    const rollback = { byteIdentical: true };\n    return { status: 'rolled-back', failedGate: 'write'"],
+  ['F: gate failure not rolled back', A, "      const rollback = await restore(root, base, manifest.base);\n      return saveReport({ ...record, status: 'rolled-back', failedGate: r.name", "      const rollback = { byteIdentical: true };\n      return saveReport({ ...record, status: 'rolled-back', failedGate: r.name"],
+  ['F: write failure not rolled back', A, "    const rollback = await restore(root, base, manifest.base);\n    return saveReport({ ...record, status: 'rolled-back', failedGate: 'write'", "    const rollback = { byteIdentical: true };\n    return saveReport({ ...record, status: 'rolled-back', failedGate: 'write'"],
   ['F: failing gate ignored', A, '    const r = await runGate(gate);\n    if (!r.ok) {', '    const r = await runGate(gate);\n    if (false) {'],
   ['F: baseline failure ignored', A, "if (!r.ok) return { status: 'not-applied'", "if (false) return { status: 'not-applied'"],
-  ['F: rollback overwrites later edits', A, 'for (const k of FILE_KEYS) check(sha256(current[k]) === report.after[k],', 'for (const k of FILE_KEYS) check(true,'],
+  ['F: rollback overwrites later edits', A, 'for (const k of FILE_KEYS) check(sha256(current[k]) === report.after[k] ||', 'for (const k of FILE_KEYS) check(true ||'],
+  ['F: automatic rollback overwrites edits made during the gates', A, '      if (changed.length) return saveReport(', '      if (false) return saveReport('],
+  ['F: no record before the first write', A, "  await saveReport({ ...record, status: 'applying', startedAt: new Date().toISOString(), gates: results });\n", ''],
+  ['F: interrupted apply cannot be rolled back', A, "check(['applied', 'applying'].includes(report.status)", "check(['applied'].includes(report.status)"],
+  ['F: apply over an unfinished apply', A, "check(!['applying', 'applied', 'needs-manual-recovery'].includes(previous),", 'check(true,'],
+  ['F: regeneration discards an apply record', A, "check(!existsSync(join(dir, 'apply-report.json')),", 'check(true,'],
+  ['F: reason and revision outside the candidate identity', K, 'const seed = digest({ base: baseSha, ops, reason, revision });', 'const seed = digest({ base: baseSha, ops });'],
+  ['F: any work directory accepted', 'dataset/intelligence/candidate-cli.mjs', 'return inside(resolve(cache), resolve(work)) && !inside(resolve(work), resolve(dir)) && resolve(work) !== resolve(dir);', 'return true;'],
   ['F: snapshot gate ignores lost UIDs', A, "if (after.get(`${s.id}|${r.id}`) !== r.icsUid) problems.push(", 'if (false) problems.push('],
   ['F: snapshot gate ignores raw changes', A, "if (!isDeepStrictEqual(x.holidays, y.holidays) || !isDeepStrictEqual(x.regionalLedger, y.regionalLedger)) problems.push(", 'if (false) problems.push(']
 ];

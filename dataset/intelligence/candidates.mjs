@@ -386,7 +386,8 @@ const DEFAULT_REASON = 'Reviewed official evidence lists this scope change; H2.7
 export function generateCandidate({ texts, ops = [], provenance = [], ctx, revision = null, reason = DEFAULT_REASON }) {
   const base = Object.fromEntries(FILE_KEYS.map(k => [k, JSON.parse(texts[k])]));
   const baseSha = Object.fromEntries(FILE_KEYS.map(k => [k, sha256(texts[k])]));
-  const seed = digest({ base: baseSha, ops });
+  // Everything that changes the output bytes is in the seed, so a different reason or revision is a different candidate.
+  const seed = digest({ base: baseSha, ops, reason, revision });
   const blocked = [];
   let evidence = base.evidence, evidenceEdits = [];
   try { ({ after: evidence, edits: evidenceEdits } = applyEvidenceOps(base.evidence, ops)); }
@@ -406,7 +407,7 @@ export function generateCandidate({ texts, ops = [], provenance = [], ctx, revis
     }
   }
   const manifest = { schema: CANDIDATE_SCHEMA, id: 'c1-' + seed.slice(0, 20), kind: ops.length ? 'evidence-and-publication' : 'publication-sync',
-    disposition: 'pending-review', automaticVerdict: 'none', provenance, evidenceOps: ops, correctionReason: reason, revision: null,
+    disposition: 'pending-review', automaticVerdict: 'none', provenance, evidenceOps: ops, correctionReason: reason, revisionOverride: revision, revision: null,
     base: baseSha, after: null, affected: plan?.affected ?? [], identities: (plan?.identities ?? []).filter(r => plan.affected.some(a => a.scopeId === r.scopeId)),
     constraints: null, blocked, reviewRequirements: [], status: null };
   if (blocked.length) return { manifest: { ...manifest, status: 'blocked' }, files: null };
