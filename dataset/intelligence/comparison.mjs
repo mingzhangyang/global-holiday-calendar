@@ -110,7 +110,10 @@ const officialIdFor = (scope, key) => 'of1-' + evidenceDigest([scope.country, sc
 // 'engine' (the engine encoding or the reviewed expectation of it).
 export function evidenceItems(scope, layer = 'evidence') {
   return scope.events.map(e => item(layer, { key: e.key, date: e.date, names: [e.name, ...e.aliases],
-    roles: { legal: legalRoleClass(e.role), designation: e.role, engine: e.engineRole },
+    // In regional-official-evidence, engineRole is not a claim about the engine:
+    // its validator derives it from the legal role (nominal, else substitute).
+    // Only official-evidence records the engine encoding a reviewer expects.
+    roles: { legal: legalRoleClass(e.role), designation: e.role, ...(layer === 'evidence' ? { engine: e.engineRole } : {}) },
     // A new official allocation's event ID is derived from the official ID (official-publication.mjs).
     identity: layer === 'evidence' ? { officialId: officialIdFor(scope, e.key), newEventId: 'ev1-' + officialIdFor(scope, e.key).slice(4) } : {},
     requires: layer === 'evidence' ? ['officialId'] : [],

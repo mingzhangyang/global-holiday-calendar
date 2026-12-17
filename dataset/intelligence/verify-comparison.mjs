@@ -232,11 +232,21 @@ test('committed layers: real cross-layer disagreements are reported and none is 
   for (const b of ['evidence', 'publication']) assert.equal(pairOf(unitOf(baseline, 'AU/ACT', 2027, 'regional-statutory'), 'rules', b)?.findings ?? pairOf(unitOf(baseline, 'AU/ACT', 2027, 'regional-statutory'), 'evidence', 'rules').findings, 0);
   // Engine identity: every engine-publication match carries the event ID and UID the build derives.
   for (const u of baseline.units) { const p = pairOf(u, 'engine', 'publication'); if (p) assert.equal(p.identity.length, 0, u.path + u.year); }
-  // Queensland 2027 Anzac and Tasmania 2027 Boxing Day: the two evidence registries record different engine roles.
-  for (const [path, date] of [['AU/QLD', '2027-04-26'], ['AU/TAS', '2027-12-28']]) {
-    const p = pairOf(unitOf(baseline, path, 2027, 'regional-statutory'), 'evidence', 'regional-evidence');
-    assert.deepEqual(p.role.map(f => [f.date, f.a.roles.engine, f.b.roles.engine]), [[date, 'nominal', 'substitute']]);
+  // Queensland 2027 Anzac and Tasmania 2027 Boxing Day: regional-official-evidence derives its engineRole
+  // from the legal role (its validator requires it), so it is not an engine reading and raises no role
+  // conflict; the two registries agree on the legal role and designation.
+  for (const path of ['AU/QLD', 'AU/TAS']) {
+    const u = unitOf(baseline, path, 2027, 'regional-statutory');
+    assert.equal(pairOf(u, 'evidence', 'regional-evidence').findings, 0);
   }
+  // What remains is the register's legal label against the engine encoding of a moved holiday
+  // (the engine and the official texts treat the moved day as the holiday itself): pending review.
+  const moved = baseline.units.flatMap(u => (pairOf(u, 'engine', 'regional-evidence')?.role ?? []).map(f => [u.path, f.date, f.a.roles.engine, f.b.roles.legal, f.b.roles.engine ?? null]));
+  assert.deepEqual(moved, [['AU/NT', '2027-04-26', 'nominal', 'substitute', null], ['AU/QLD', '2027-04-26', 'nominal', 'substitute', null],
+    ['AU/TAS', '2026-12-28', 'nominal', 'substitute', null], ['AU/TAS', '2027-12-28', 'nominal', 'substitute', null]]);
+  // A real designation change in the regional register is still caught against official evidence.
+  const regionalRole = mutated(i => { const e = i.regional.scopes.find(s => s.id === 'au-2027-regional-expansion-qld').events.find(e => e.key === 'anzac-substitute'); e.role = 'nominal'; });
+  assert.equal(pairOf(unitOf(regionalRole, 'AU/QLD', 2027, 'regional-statutory'), 'evidence', 'regional-evidence').role.length, 1);
   // Tasmania: Easter Sunday is statutory from 9 October 2026 but absent from the engine.
   const tas = pairOf(unitOf(baseline, 'AU/TAS', 2027, 'regional-statutory'), 'engine', 'evidence');
   assert.deepEqual(tas.onlyInB.map(x => x.name), ['Easter Sunday']);
