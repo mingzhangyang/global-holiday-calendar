@@ -47,6 +47,9 @@ test('name, date and key conflicts are classified and paired uniquely', () => {
   const date = cmp([it('rules', '2026-12-28', 'Boxing Day', { key: 'boxing' })], [it('evidence', '2026-12-26', 'Boxing Day', { key: 'boxing' })]);
   assert.deepEqual([date.date.length, date.date[0].dateDiffers, date.date[0].nameDiffers], [1, true, false]);
   // Same key, same date, different names: a renamed occurrence.
+  // Same key with a different date and name: only the key pairs them, as a date conflict.
+  const rekeyed = cmp([it('rules', '2026-03-02', 'Alpha', { key: 'x' })], [it('evidence', '2026-03-09', 'Beta', { key: 'x' })]);
+  assert.deepEqual([rekeyed.date.length, rekeyed.date[0].nameDiffers, rekeyed.onlyInA.length, rekeyed.onlyInB.length], [1, true, 0, 0]);
   const renamed = cmp([it('rules', '2026-02-16', "Presidents' Day", { key: 'washington' })], [it('evidence', '2026-02-16', "Washington's Birthday", { key: 'washington' })]);
   assert.deepEqual([renamed.name.length, renamed.name[0].nameDiffers], [1, true]);
   // Without keys a name match on another date is a date conflict.
@@ -373,8 +376,8 @@ test('new rule sets: wrong transcriptions of the expanded regions fail acceptanc
 });
 
 test('declared discrepancies must match an observed finding exactly, cite a source and keep the registry open', () => {
-  // A deliberately wrong NSW rule (Labour Day in May) with declarations for the two resulting findings.
-  const base = () => { const rs = set('au-nsw-statutory'); rs.rules.find(r => r.key === 'labour').date.month = 5; return rs; };
+  // A deliberately wrong NSW rule (Labour Day in May 2026 only) with declarations for the two resulting findings.
+  const base = () => { const rs = set('au-nsw-statutory'); rs.rules.find(r => r.key === 'labour').exceptions = [{ year: 2026, date: '2026-05-04', reason: 'synthetic error' }]; return rs; };
   const decl = (finding, key, date, name) => ({ scopeRef: 'official-evidence:au-2026-regional-statutory-nsw', finding, key, date, name, source: 'official-evidence-source:au-2026', reason: 'synthetic test declaration' });
   const declared = () => { const rs = base(); rs.discrepancies = [decl('extra', 'labour', '2026-05-04', 'Labour Day'), decl('missing', 'labour', '2026-10-05', 'Labour Day')]; return resign(rs); };
   const run = rs => compareClaims(rs, evaluateRuleSet(rs, 2026), scope('au-2026-regional-statutory-nsw'), publication);
@@ -404,7 +407,12 @@ test('declared discrepancies must match an observed finding exactly, cite a sour
   const open = structuredClone(rules); open.ruleSets = open.ruleSets.map(r => r.id === 'au-nsw-statutory' ? declared() : r);
   const all = acceptRuleRegistry(open, evidence, publication);
   assert.equal(all.accepted, false);
+  assert.deepEqual([all.acceptedScopes, all.scopesWithDeclaredDiscrepancies], [41, 1], 'only the declared scope is open');
   assert.deepEqual(all.declaredDiscrepancies.map(d => d.finding + ':' + d.key + '@' + d.date), ['extra:labour@2026-05-04', 'missing:labour@2026-10-05']);
+  // The comparison report annotates the findings a declaration covers.
+  const report = mutated(i => { i.rules = open; });
+  const ann = pairOf(unitOf(report, 'AU/NSW', 2026, 'regional-statutory'), 'evidence', 'rules');
+  assert.ok(ann.date.length === 1 && ann.date[0].declaredDiscrepancy?.length === 1, JSON.stringify(ann.date));
   // The committed registry has no declaration.
   assert.ok(rules.ruleSets.every(r => !r.discrepancies));
 });

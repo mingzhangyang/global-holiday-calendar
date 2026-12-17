@@ -425,9 +425,9 @@ export function readCapture({ meta, reportBytes }, evidence) {
 
 // ---- Report ----------------------------------------------------------------------
 export function compareAll(inputs, { asOf, previous = null, captures = [] } = {}) {
-  const usable = captures.filter(c => c.source).sort((p, q) => order(p.inputKind + p.profileId, q.inputKind + q.profileId));
-  // Prefer a live capture over a projection of the same scope.
-  usable.sort((p, q) => (p.inputKind === 'live-http' ? 0 : 1) - (q.inputKind === 'live-http' ? 0 : 1));
+  // A live capture is compared before a projection of the same scope; then by profile.
+  const rank = c => c.inputKind === 'live-http' ? 0 : 1;
+  const usable = captures.filter(c => c.source).sort((p, q) => rank(p) - rank(q) || order(p.profileId, q.profileId));
   const units = buildUnits({ ...inputs, sources: usable.map(c => c.source) });
   const notCompared = units.notCompared.map(n => ({ kind: 'additional-capture-not-compared', subject: 'capture', ...n, disposition: 'pending-review' }));
   const results = units.map(u => compareUnit(u, units));
