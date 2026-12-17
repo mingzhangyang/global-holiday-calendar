@@ -287,6 +287,9 @@ test('exceptions are distinct fingerprints in cohort path-years; declared discre
   const unit = marked.units.find(u => cohort.paths.includes(u.path) && cohort.years.includes(u.year) && u.pairs.some(p => p.findings && p.onlyInA.length));
   unit.pairs.find(p => p.findings && p.onlyInA.length).onlyInA[0].declaredDiscrepancy = ['reviewed in test'];
   assert.equal(report({ comparison: marked }).exceptions.reviewedDecisions, 1);
+  // Candidate findings are listed for review with their fingerprints, never applied.
+  assert.equal(r.exceptions.candidateFindings.length, r.exceptions.candidateEligible + r.exceptions.candidateNeedsInput);
+  assert.ok(r.exceptions.candidateFindings.every(f => /^f1-[a-f0-9]{24}$/.test(f.fingerprint) && cohort.paths.includes(f.path)));
 });
 
 test('published and served path-years come only from the governance audit and must match the cohort', () => {

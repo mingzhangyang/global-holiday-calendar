@@ -330,6 +330,9 @@ export function cohortReport(c, { discovery, plan, ledger = null, acceptance, co
     distinct: distinct.size, findingRecords: findings.length, fingerprintCollisions: count([...pairsOf.values()], n => n > 1), reviewedDecisions: reviewedDecisions.length, unreviewed: distinct.size - reviewedDecisions.length,
     byAuthority: Object.fromEntries([...[...distinct.values()].reduce((m, f) => m.set(f.authority, (m.get(f.authority) ?? 0) + 1), new Map())].sort()),
     candidateEligible: count([...distinct.values()], f => f.eligibility.status === 'eligible'), candidateNeedsInput: count([...distinct.values()], f => f.eligibility.status === 'needs-input'),
+    // Listed for a reviewer to run `run.mjs candidates --finding FP`; nothing is generated or applied here.
+    candidateFindings: [...distinct.values()].filter(f => f.eligibility.status !== 'not-eligible').map(f => ({ fingerprint: f.fingerprint, path: f.unit.path, year: f.unit.year, basis: f.unit.basis,
+      pair: f.a + '~' + f.b, category: f.category, status: f.eligibility.status, kind: f.eligibility.kind, a: f.entry.a ?? f.entry.item ?? null, b: f.entry.b ?? null })),
     sourceAnomalies: count(comparison.sources ?? [], x => inCohort.has(pyKey(x.path, x.year))), volumeAnomalies: count(comparison.volume ?? [], x => inCohort.has(pyKey(x.path, x.year))),
     personHours: unknown('review effort is not recorded by any tool'), reusedDecisions: unknown('exception statuses and decision reuse are phase E; no decision store exists')
   };
@@ -370,7 +373,7 @@ export function renderReport(r) {
   for (const [k, x] of Object.entries(r.sources)) lines.push('| sources.' + k + ' | ' + v(x) + ' |');
   for (const [k, x] of Object.entries(r.bodies.status === 'unknown' ? { bodies: r.bodies } : r.bodies)) lines.push('| bodies.' + k + ' | ' + v(x) + ' |');
   for (const [k, x] of Object.entries(r.provenance.pathYears)) lines.push('| path-years ' + k + ' | ' + x + ' |');
-  for (const [k, x] of Object.entries(r.exceptions)) lines.push('| exceptions.' + k + ' | ' + v(x) + ' |');
+  for (const [k, x] of Object.entries(r.exceptions)) if (k !== 'candidateFindings') lines.push('| exceptions.' + k + ' | ' + v(x) + ' |');
   for (const [k, x] of Object.entries(r.operations)) lines.push('| operations.' + k + ' | ' + v(x) + ' |');
   lines.push('| identity | ' + v(r.identity) + ' |', '| published | ' + v(r.published) + ' |', '', '## Formats', '', '| Format | Eligible | Parser | Planned | Attempted | Acquired | Parsed |', '| --- | --- | --- | --- | --- | --- | --- |');
   for (const [f, x] of Object.entries(r.formats)) lines.push(`| ${f} | ${x.eligibleSources} | ${x.parser} | ${x.planned} | ${x.attempted} | ${x.acquired} | ${x.parsed} |`);
