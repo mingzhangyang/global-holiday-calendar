@@ -24,9 +24,10 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends poppler-utils
       - name: Offline holiday intelligence verification
         run: |
-          TZ=Pacific/Kiritimati node --test dataset/intelligence/verify.mjs dataset/intelligence/verify-formats.mjs dataset/intelligence/verify-documents.mjs dataset/intelligence/verify-source-formats.mjs dataset/intelligence/verify-archive-operations.mjs dataset/intelligence/verify-response-diagnostics.mjs
-          TZ=Pacific/Niue node --test dataset/intelligence/verify.mjs dataset/intelligence/verify-formats.mjs dataset/intelligence/verify-documents.mjs dataset/intelligence/verify-source-formats.mjs dataset/intelligence/verify-archive-operations.mjs dataset/intelligence/verify-response-diagnostics.mjs
+          TZ=Pacific/Kiritimati node --test dataset/intelligence/verify.mjs dataset/intelligence/verify-formats.mjs dataset/intelligence/verify-documents.mjs dataset/intelligence/verify-source-formats.mjs dataset/intelligence/verify-archive-operations.mjs dataset/intelligence/verify-response-diagnostics.mjs dataset/intelligence/verify-semantics.mjs
+          TZ=Pacific/Niue node --test dataset/intelligence/verify.mjs dataset/intelligence/verify-formats.mjs dataset/intelligence/verify-documents.mjs dataset/intelligence/verify-source-formats.mjs dataset/intelligence/verify-archive-operations.mjs dataset/intelligence/verify-response-diagnostics.mjs dataset/intelligence/verify-semantics.mjs
           node dataset/intelligence/run.mjs replay
+          node dataset/intelligence/run.mjs rules
       - run: npm run build
       - name: Verify identity evidence artifact
         run: node dataset/identity-audit.mjs
