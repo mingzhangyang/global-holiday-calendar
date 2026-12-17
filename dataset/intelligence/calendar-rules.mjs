@@ -150,7 +150,19 @@ export function validateDateSpec(spec, depth = 0) {
     case 'traditional':
       providerRule(spec); return;
     case 'one-off':
-      check(own(spec, ['kind','date']) && validCivilDate(spec.date), 'invalid one-off date rule'); return;
+      // One designated date, or a short list of separately designated dates
+      // (for example one additional holiday declared in each of two years).
+      check(own(spec, ['kind','date']) && validCivilDate(spec.date) ||
+        own(spec, ['kind','dates']) && Array.isArray(spec.dates) && spec.dates.length >= 2 && spec.dates.length <= 10 &&
+        spec.dates.every(validCivilDate) && new Set(spec.dates.map(d => d.slice(0, 4))).size === spec.dates.length &&
+        spec.dates.every((d, i) => i === 0 || spec.dates[i - 1] < d), 'invalid one-off date rule'); return;
+    case 'conditional-weekday':
+      // A day that exists only when the anchor falls on listed weekdays, for
+      // example an additional Monday holiday when 25 April is a weekend day.
+      check(own(spec, ['kind','anchor','weekdays','target']) && Array.isArray(spec.weekdays) && spec.weekdays.length > 0 &&
+        spec.weekdays.length < 7 && new Set(spec.weekdays).size === spec.weekdays.length && spec.weekdays.every(d => WEEKDAYS.includes(d)),
+        'invalid conditional-weekday rule');
+      validateDateSpec(spec.anchor, depth + 1); validateDateSpec(spec.target, depth + 1); return;
     default:
       throw new Error('unsupported date rule kind');
   }
@@ -182,7 +194,13 @@ export function evaluateDateSpec(spec, year) {
     case 'easter': return [easter(year, spec.calendar)];
     case 'relative': return evaluateDateSpec(spec.anchor, year).map(d => civilDate(dayNumber(d) + spec.offset));
     case 'traditional': return traditionalDates(spec, year);
-    case 'one-off': return +spec.date.slice(0, 4) === year ? [spec.date] : [];
+    case 'one-off': return (spec.dates ?? [spec.date]).filter(d => +d.slice(0, 4) === year);
+    case 'conditional-weekday': {
+      const anchors = evaluateDateSpec(spec.anchor, year);
+      check(anchors.length <= 1, 'conditional anchor yields several dates');
+      if (!anchors.length || !spec.weekdays.includes(weekdayOf(anchors[0]))) return [];
+      return evaluateDateSpec(spec.target, year);
+    }
     default: throw new Error('unsupported date rule kind');
   }
 }
