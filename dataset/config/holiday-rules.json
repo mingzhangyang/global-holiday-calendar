@@ -2708,7 +2708,7 @@
     },
     {
       "id": "au-tas-statutory",
-      "version": 1,
+      "version": 2,
       "country": "AU",
       "path": "AU/TAS",
       "basis": "regional-statutory",
@@ -2734,7 +2734,8 @@
         "to": 2030
       },
       "scopeRefs": [
-        "official-evidence:au-2027-regional-expansion-tas"
+        "official-evidence:au-2027-regional-expansion-tas",
+        "official-evidence:au-2028-regional-expansion-tas"
       ],
       "rules": [
         {
@@ -2756,13 +2757,12 @@
             "skip": [
               "saturday",
               "sunday"
-            ],
-            "keepNominal": true
+            ]
           },
           "substitute": {
-            "key": "new-year-add",
+            "key": "new-year-substitute",
             "names": {
-              "en": "Additional public holiday for New Year's Day"
+              "en": "New Year's Day (substitute day)"
             }
           }
         },
@@ -2932,8 +2932,8 @@
         }
       ],
       "review": {
-        "checkedOn": "2026-12-17",
-        "rulesSha256": "c4e5c16e53fd9ebe70ecc1a1df5eeeeca47d34850974aaf8288a38d9677a296e"
+        "checkedOn": "2026-12-29",
+        "rulesSha256": "9ee316a8519a0d140e7ddd498ba8c22048cd1d4b488d1aca6b54f5a4776b8de4"
       }
     },
     {

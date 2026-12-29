@@ -4,8 +4,8 @@
   "baselineCommit": "2fb7bd5cce88a019c80bd4b465c071a1e4a01e22",
   "baselineRun": 49419177950,
   "baselineArtifact": 16824070841,
-  "officialEvidenceSha256": "0234f25d1bbde6fc11d2b0ad79f6e1ba59f5908498d7091366672394a60b94f2",
-  "correctionsSha256": "8345ba3f1fa8f6b3755c4efc7ff0da4ff9751f558a9ee15e2e141d875a9b43eb",
+  "officialEvidenceSha256": "15a1d24a42a322e74102cc6f295dc7b8bfaca6762d0095929c704b1a05ea74cb",
+  "correctionsSha256": "ad1d14c0dd07bcf8e5212383efde810645aab6c5b5890d9852bff9bed105e47c",
   "evidenceSha256": "dd9caf2419a1b5380efea133a379dff5fdc4cad14cf05066103c48dd46753c4e",
   "defaultScopes": {"US/NH/2026":"us-2026-nh-statutory","US/NH/2027":"us-2027-nh-statutory","US/AL/2026":"us-2026-al-enumerated-statutory"},
   "sources": {
@@ -3675,6 +3675,173 @@
             "name": "Boxing Day",
             "role": "nominal",
             "icsUid": "ev1-80eca3090072313786be3c83e6b293430f4086035b304a83cd449c7fb1139abb@global-holiday-calendar"
+          },
+          "correctionId": null
+        }
+      ],
+      "exclusions": []
+    },
+    {
+      "id": "au-2028-regional-expansion-tas",
+      "country": "AU",
+      "year": 2028,
+      "path": "AU/TAS",
+      "basis": "regional-statutory",
+      "verification": "official-confirmed",
+      "scopeNote": "Tasmania statewide full-day public holidays. New Year's Day 2028 falls on a Saturday, so section 4(a) of the Statutory Holidays Act 2000 moves the holiday to Monday, 3 January. Easter Tuesday and local holidays are outside this general calendar.",
+      "sourceIds": [
+        "tas",
+        "tas-law"
+      ],
+      "events": [
+        {
+          "key": "new-year-substitute",
+          "officialId": "of1-59bd67909085b4e1c648cce960b9f9d55fbf158abfff8cca1deeee34919fc138",
+          "name": "New Year's Day (substitute day)",
+          "date": "2028-01-03",
+          "role": "substitute",
+          "before": {
+            "id": "ev1-1e99bd369909f4a13c757b9eca227a1e7560874f8d6e832f0ddd3e6dedf3ef91",
+            "date": "2028-01-03",
+            "name": "New Year's Day",
+            "role": "nominal",
+            "icsUid": "ev1-1e99bd369909f4a13c757b9eca227a1e7560874f8d6e832f0ddd3e6dedf3ef91@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "australia",
+          "officialId": "of1-39b125e0bb9f24f69a8ad6f6a131df071e3e33d8eaf5824f87f2fc951824c7e7",
+          "name": "Australia Day",
+          "date": "2028-01-26",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-7559d59de19e621bb7e9dbe8baa8ebd9916d0050fba10f69d79f5e5d0a511520",
+            "date": "2028-01-26",
+            "name": "Australia Day",
+            "role": "nominal",
+            "icsUid": "20280126-Australia%20Day-AU@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "eight-hours",
+          "officialId": "of1-90802e4a19a19665bfd2f0e1f12d3079ee7030e48e82de80091ca92bec9c5785",
+          "name": "Eight Hours Day",
+          "date": "2028-03-13",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-d050b520806e4f1a450cb61d4aaa96437e027bb18eeeb076fecb340a27e6e775",
+            "date": "2028-03-13",
+            "name": "Eight Hours Day",
+            "role": "nominal",
+            "icsUid": "ev1-d050b520806e4f1a450cb61d4aaa96437e027bb18eeeb076fecb340a27e6e775@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "good-friday",
+          "officialId": "of1-b7a3c1380f644c3a4666b8ceb412cb7aa97f086402c2aea558af2e56119b0172",
+          "name": "Good Friday",
+          "date": "2028-04-14",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-6b87fb614cd3978aaf41e19947cce1d08d1f65bd301e818f27e300a71b460b28",
+            "date": "2028-04-14",
+            "name": "Good Friday",
+            "role": "nominal",
+            "icsUid": "20280414-Good%20Friday-AU@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "easter-sunday",
+          "officialId": "of1-ce4d64b11a523ba7bdb9e82a207348625be6273b7227a76f7fdee5b13d8a0b23",
+          "name": "Easter Sunday",
+          "date": "2028-04-16",
+          "role": "nominal",
+          "before": null,
+          "correctionId": "au-2028-regional-expansion-tas-add-easter-sunday",
+          "newIdentity": {
+            "id": "ev1-ce4d64b11a523ba7bdb9e82a207348625be6273b7227a76f7fdee5b13d8a0b23",
+            "holidayKey": "hk1-3883bfe44350f3fa06ce5bf05c0238c10d1be8449e0392f7c2647f5ddbc52e2a",
+            "occurrenceId": "oc1-ae65b726f42777449962fae692021d7b3f9136c67c4418900cd83279a9cd9fe8",
+            "role": "nominal",
+            "slot": 1
+          }
+        },
+        {
+          "key": "easter-monday",
+          "officialId": "of1-7f8448d8ec04121b0bda9d21d00a49c2904881b97ff1e0070bdf9e93029ea09b",
+          "name": "Easter Monday",
+          "date": "2028-04-17",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-d7767b15db581fe669585ec0f9ae0441d5a98ea6acb56480f43adee61daaab80",
+            "date": "2028-04-17",
+            "name": "Easter Monday",
+            "role": "nominal",
+            "icsUid": "20280417-Easter%20Monday-AU@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "anzac",
+          "officialId": "of1-2c34de7084ca2b49a4b84d6a7928df4c155ab763aee0e2ae250ff5f325785270",
+          "name": "Anzac Day",
+          "date": "2028-04-25",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-59d01963f9268eb249513ca2bfe74e043974adfd6831014162ab88c8088981e3",
+            "date": "2028-04-25",
+            "name": "Anzac Day",
+            "role": "nominal",
+            "icsUid": "ev1-59d01963f9268eb249513ca2bfe74e043974adfd6831014162ab88c8088981e3@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "king",
+          "officialId": "of1-4189dfb0b5a28e30b9d59ce492e7322dc8a62c6ca17e657c876ac5d9297b7a35",
+          "name": "King's Birthday",
+          "date": "2028-06-12",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-f6705e3f81ea4c1f2595cdeaec9fd27f55eca03f439b32ae962af447ac754175",
+            "date": "2028-06-12",
+            "name": "King's Birthday",
+            "role": "nominal",
+            "icsUid": "20280612-King's%20Birthday-AU@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "christmas",
+          "officialId": "of1-0a576ca48012afaf3d8d0505151863dd91cfe049d5e2b09977a68db513659e6d",
+          "name": "Christmas Day",
+          "date": "2028-12-25",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-ba290a2070a36f7e7f9da65b9477cb2f35d0be947fa038b1e944795ac0cff249",
+            "date": "2028-12-25",
+            "name": "Christmas Day",
+            "role": "nominal",
+            "icsUid": "ev1-ba290a2070a36f7e7f9da65b9477cb2f35d0be947fa038b1e944795ac0cff249@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "boxing",
+          "officialId": "of1-53621d030c5f796cfae9a5537be0ac9879306a56e5797ca3c4804dc2f3f3fdfd",
+          "name": "Boxing Day",
+          "date": "2028-12-26",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-76219cb7115fdb26868e7017f5c1c21e5e2bd383be62bd9e3d9bdc51f7a2af28",
+            "date": "2028-12-26",
+            "name": "Boxing Day",
+            "role": "nominal",
+            "icsUid": "ev1-76219cb7115fdb26868e7017f5c1c21e5e2bd383be62bd9e3d9bdc51f7a2af28@global-holiday-calendar"
           },
           "correctionId": null
         }

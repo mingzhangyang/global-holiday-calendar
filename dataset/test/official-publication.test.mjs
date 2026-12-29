@@ -31,8 +31,8 @@ const publish=shard=>{shard.officialPublication=buildOfficialPublication(shard);
 
 test('registry covers exactly the reviewed scope events and decisions',()=>{
   assert.deepEqual(validatePublicationRegistry(evidence,corrections),publicationSummary());
-  assert.equal(publicationSummary().scopes,48);assert.equal(publicationSummary().events,548);
-  assert.equal(publicationSummary().added,18);assert.equal(publicationSummary().excluded,81);
+  assert.equal(publicationSummary().scopes,49);assert.equal(publicationSummary().events,558);
+  assert.equal(publicationSummary().added,19);assert.equal(publicationSummary().excluded,81);
   assert.throws(()=>validatePublicationRegistry(evidence,corrections,'0'.repeat(64)),/revision drift/);
 });
 test('CN authoritative statutory dates and partial-citizen exclusions preserve legacy allocations',()=>{
@@ -352,8 +352,18 @@ test('ACT 2028 binds all fourteen listed days to assigned UIDs and leaves the Au
  assert.equal(rows[1].officialEvidence.officialRole,'additional');assert(rows.every(r=>r.verification==='official-confirmed'));
  for(const e of plan.events)assert(rows.some(r=>r.id===e.before.id&&r.icsUid===e.before.icsUid));
  assert.equal(plan.exclusions.length,0);assert.match(plan.scopeNote,/Excludes the bank holiday on the first Monday in August/);
- // No official 2028 list was available for New South Wales or Tasmania.
- assert.deepEqual(officialPlans('AU',2028).map(x=>x.path).sort(),['AU/ACT','AU/QLD']);
+ // No official 2028 list was available for New South Wales.
+ assert.deepEqual(officialPlans('AU',2028).map(x=>x.path).sort(),['AU/ACT','AU/QLD','AU/TAS']);
+});
+
+test('Tasmania 2028 moves New Year to Monday and has no Saturday holiday',()=>{
+ const s=regionalShard('AU',2028),p=publish(s),plan=officialPlans('AU',2028).find(x=>x.path==='AU/TAS');
+ const rows=officialRegionSelection(p,'AU/TAS','public',{status:'unavailable',holidays:[],issues:[]}).holidays;
+ // Section 4(a): a weekend New Year's Day is replaced by the Monday, not joined by it. Easter Tuesday is not general.
+ assert.deepEqual(rows.map(r=>r.date.slice(5)),['01-03','01-26','03-13','04-14','04-16','04-17','04-25','06-12','12-25','12-26']);
+ assert.equal(rows[0].officialEvidence.officialRole,'substitute');assert(rows.every(r=>r.verification==='official-confirmed'));
+ for(const e of plan.events.filter(e=>e.before))assert(rows.some(r=>r.id===e.before.id&&r.icsUid===e.before.icsUid));
+ assert.deepEqual(plan.events.filter(e=>!e.before).map(e=>e.key),['easter-sunday']);assert.equal(plan.exclusions.length,0);
 });
 
 test('Alabama 2026 has two reviewed bases with a statutory default, distinct official names and preserved UIDs',()=>{

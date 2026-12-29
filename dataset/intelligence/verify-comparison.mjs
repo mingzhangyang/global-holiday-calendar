@@ -375,6 +375,8 @@ test('new rule sets: wrong transcriptions of the expanded regions fail acceptanc
   // TAS: Easter Sunday without its effective date would also appear in 2026 (checked against the diagnostic register below);
   // Boxing Day that keeps its nominal Sunday is not the Tasmanian rule.
   fails('au-tas-statutory', 'au-2027-regional-expansion-tas', rs => { rs.rules.find(r => r.key === 'boxing').observance = { shift: 'next-free-day', triggers: ['saturday', 'sunday'], skip: ['saturday', 'sunday'], keepNominal: true }; }, 'extra');
+  // New Year's Day that also keeps its nominal Saturday was the version 1 error.
+  fails('au-tas-statutory', 'au-2028-regional-expansion-tas', rs => { rs.rules.find(r => r.key === 'new-year').observance.keepNominal = true; }, 'extra');
   // CA: Victoria Day as the last Monday of May.
   fails('ca-federal-entitlement-nominal', 'ca-2027-federal-entitlement-nominal', rs => { rs.rules.find(r => r.key === 'victoria').date = { kind: 'last-weekday', month: 5, weekday: 'monday' }; }, 'missing');
   // NH statutory: moving Saturday holidays to Friday is the employee rule, not RSA 288:2.
@@ -428,7 +430,7 @@ test('declared discrepancies must match an observed finding exactly, cite a sour
   const open = structuredClone(rules); open.ruleSets = open.ruleSets.map(r => r.id === 'au-nsw-statutory' ? declared() : r);
   const all = acceptRuleRegistry(open, evidence, publication);
   assert.equal(all.accepted, false);
-  assert.deepEqual([all.acceptedScopes, all.scopesWithDeclaredDiscrepancies], [49, 1], 'only the declared scope is open');
+  assert.deepEqual([all.acceptedScopes, all.scopesWithDeclaredDiscrepancies], [50, 1], 'only the declared scope is open');
   assert.deepEqual(all.declaredDiscrepancies.map(d => d.finding + ':' + d.key + '@' + d.date), ['extra:labour@2026-05-04', 'missing:labour@2026-10-05']);
   // The comparison report annotates the findings a declaration covers.
   const report = mutated(i => { i.rules = open; });

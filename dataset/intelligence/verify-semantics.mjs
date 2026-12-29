@@ -64,10 +64,10 @@ test('traditional calendars reuse the pinned algorithm and match reviewed sample
 test('every reviewed rule set reproduces each bound evidence scope exactly, with published identities', () => {
   const result = acceptRuleRegistry(rules, evidence, publication);
   assert.equal(result.accepted, true);
-  assert.deepEqual([result.ruleSets, result.scopes, result.acceptedScopes, result.scopesWithDeclaredDiscrepancies, result.reviewedScopes, result.diagnosticScopes], [21, 50, 50, 0, 48, 2]);
-  assert.equal(result.totals.reviewedRows, 568);
-  assert.equal(result.totals.matched, 568);
-  assert.equal(result.totals.publishedIdentities, 548);
+  assert.deepEqual([result.ruleSets, result.scopes, result.acceptedScopes, result.scopesWithDeclaredDiscrepancies, result.reviewedScopes, result.diagnosticScopes], [21, 51, 51, 0, 49, 2]);
+  assert.equal(result.totals.reviewedRows, 578);
+  assert.equal(result.totals.matched, 578);
+  assert.equal(result.totals.publishedIdentities, 558);
   assert.equal(result.totals.declaredDiscrepancies, 0);
   assert.equal(result.totals.exceptions, 3);
   for (const r of result.reports) for (const m of r.matched) {

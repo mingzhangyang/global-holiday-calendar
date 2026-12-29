@@ -30,8 +30,8 @@
     "fwo-2026": {"authority": "Fair Work Ombudsman", "url": "https://www.fairwork.gov.au/employment-conditions/public-holidays/2026-public-holidays", "document": "2026 state and territory summary; local and part-day entries are distinct", "checkedOn": "2026-12-12"},
     "qld": {"authority": "Queensland Government", "url": "https://www.qld.gov.au/recreation/travel/holidays/public", "document": "Holidays Act 1983 annual table and substitution notes", "checkedOn": "2026-12-29"},
     "fwo-2027": {"authority": "Fair Work Ombudsman", "url": "https://www.fairwork.gov.au/employment-conditions/public-holidays/2027-public-holidays", "document": "2027 state and territory summary; local and part-day entries are distinct", "checkedOn": "2026-12-12"},
-    "tas": {"authority": "WorkSafe Tasmania", "url": "https://worksafe.tas.gov.au/topics/laws-and-compliance/public-holidays", "document": "Statewide and regional holidays, sector exceptions and substitute dates", "checkedOn": "2026-12-12"},
-    "tas-law": {"authority": "Tasmanian Legislation Online", "url": "https://www.legislation.tas.gov.au/view/whole/html/inforce/current/act-2000-096", "document": "Statutory Holidays Act 2000 section 4; Easter Sunday amendment effective 2026-10-09", "checkedOn": "2026-12-12"},
+    "tas": {"authority": "WorkSafe Tasmania", "url": "https://worksafe.tas.gov.au/topics/laws-and-compliance/public-holidays", "document": "Statewide and regional holidays, sector exceptions and substitute dates", "checkedOn": "2026-12-29"},
+    "tas-law": {"authority": "Tasmanian Legislation Online", "url": "https://www.legislation.tas.gov.au/view/whole/html/inforce/current/act-2000-096", "document": "Statutory Holidays Act 2000 section 4; Easter Sunday amendment effective 2026-10-09", "checkedOn": "2026-12-29"},
     "md-dbm-2026": {"authority":"Maryland Department of Budget and Management","url":"https://dbm.maryland.gov/employees/pages/stateholidays2026.aspx","document":"State Personnel Management System: 2026 holiday schedule","checkedOn":"2026-12-14"},
     "md-dbm-2027": {"authority":"Maryland Department of Budget and Management","url":"https://dbm.maryland.gov/employees/Pages/StateHolidays2027-a.aspx","document":"State Personnel Management System: 2027 holiday schedule","checkedOn":"2026-12-14"},
     "md-employee-law": {"authority":"Maryland General Assembly","url":"https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsp&enactments=false&section=9-201","document":"State Personnel and Pensions §9-201: employee holidays","checkedOn":"2026-12-14"},
@@ -2878,6 +2878,126 @@
           "name": "Labour Day",
           "aliases": [
             "Labour Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "christmas",
+          "date": "2028-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "boxing",
+          "date": "2028-12-26",
+          "name": "Boxing Day",
+          "aliases": [
+            "Boxing Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        }
+      ]
+    },
+    {
+      "id": "au-2028-regional-expansion-tas",
+      "country": "AU",
+      "year": 2028,
+      "path": "AU/TAS",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "reviewed",
+      "scopeNote": "Tasmania statewide full-day public holidays. New Year's Day 2028 falls on a Saturday, so section 4(a) of the Statutory Holidays Act 2000 moves the holiday to Monday, 3 January. Easter Tuesday and local holidays are outside this general calendar.",
+      "sourceIds": [
+        "tas",
+        "tas-law"
+      ],
+      "verification": "official-confirmed",
+      "events": [
+        {
+          "key": "new-year-substitute",
+          "date": "2028-01-03",
+          "name": "New Year's Day (substitute day)",
+          "aliases": [
+            "New Year's Day (substitute day)",
+            "New Year's Day (observed)",
+            "New Year's Day"
+          ],
+          "role": "substitute",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "australia",
+          "date": "2028-01-26",
+          "name": "Australia Day",
+          "aliases": [
+            "Australia Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "eight-hours",
+          "date": "2028-03-13",
+          "name": "Eight Hours Day",
+          "aliases": [
+            "Eight Hours Day",
+            "Labour Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "good-friday",
+          "date": "2028-04-14",
+          "name": "Good Friday",
+          "aliases": [
+            "Good Friday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "easter-sunday",
+          "date": "2028-04-16",
+          "name": "Easter Sunday",
+          "aliases": [
+            "Easter Sunday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "easter-monday",
+          "date": "2028-04-17",
+          "name": "Easter Monday",
+          "aliases": [
+            "Easter Monday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "anzac",
+          "date": "2028-04-25",
+          "name": "Anzac Day",
+          "aliases": [
+            "Anzac Day",
+            "ANZAC Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "king",
+          "date": "2028-06-12",
+          "name": "King's Birthday",
+          "aliases": [
+            "King's Birthday"
           ],
           "role": "nominal",
           "engineRole": "nominal"
