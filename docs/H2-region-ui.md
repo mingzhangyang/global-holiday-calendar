@@ -36,6 +36,26 @@ an official legal source: 5,809/7,875 public path-years are structurally ready.
   The address is selectable and has a webcal link. It follows public/all
   request scope, not narrower display categories. Later refreshes may fail
   as data readiness changes; that is deliberate fail-closed behavior.
+- An official regional calendar is published year by year, so from 1 January
+  UTC the later rolling year usually has none yet. If the first year has an
+  official public calendar, the feed then ends at the last year before the
+  unpublished ones instead of answering 503. It says so with
+  `X-HOLIDAY-COVERED-THROUGH:<year>` and a matching `X-WR-CALDESC`, and the
+  subscription control shows which year is still to come. The next year joins
+  the same address once it is published.
+  - "Unpublished" means that the shard loads, passes every check and holds no
+    calendar for the selection: the chosen basis has no reviewed scope, or the
+    unreviewed regional rules are held. A missing, failing, malformed or
+    mismatched shard, a year between two others, an unpublished first year,
+    extended scope and regions without an official calendar all keep the 503.
+  - The client accepts a single-year feed only with that property and only if
+    every event is an official one of the current UTC year.
+  - While the next year has no calendar, the control puts the basis in the
+    address even when there is only one. That year may be published with
+    several, and an address without a basis would then answer 400.
+  - Known limit: an address without a basis can include rule-predicted rows for
+    the next year. If a data update later holds that year for review, those rows
+    leave the feed, and calendar clients may remove them.
 - Region URLs get noindex metadata; national indexable pages are unchanged.
   The date navigation and URL parser enforce 2015–2035.
 

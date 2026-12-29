@@ -33,6 +33,7 @@ export default {
   "region.extended": "地區延伸資料不含僅按國家計算的節氣等紀錄。",
   "region.feedUnavailable": "此訂閱未來兩年的資料不完整，未提供訂閱連結。",
   "region.feedHelp": "複製此滾動兩年訂閱網址（公共假日或全部範圍，不依單一類別篩選）：",
+  "region.feedPending": "此訂閱目前只包含 {year} 年；{next} 年的官方日期經審核後會自動加入。",
   "region.openFeed": "在日曆應用程式中開啟",
   "region.invalid": "地區連結無效，請選擇國家預設日曆繼續。",
   "region.unavailable": "此地區與範圍於該年度仍待審核或暫不可用，不會退回全國日曆。",

@@ -251,7 +251,7 @@ export async function getCountryHolidayData(year, countryCode, env, { jurisdicti
     // Never downgrade an explicit basis to another authority or raw claims.
     if (calendarBasis && !officialPublication?.scopes.some(entry => entry.path === jurisdiction && entry.basis === calendarBasis)) {
       const missing = unavailable('selected reviewed calendar basis unavailable');
-      return { ...missing, quality: { ...missing.quality, verification: REGION_MODE,
+      return { ...missing, unpublished: true, quality: { ...missing.quality, verification: REGION_MODE,
         ...(officialScopes.length ? { officialScopes } : {}) }, jurisdictionInventory: shard.jurisdictionInventory };
     }
     const selected = officialRegionSelection(officialPublication, jurisdiction, scope,
@@ -264,7 +264,10 @@ export async function getCountryHolidayData(year, countryCode, env, { jurisdicti
       sources: { dataset: 'ok' }, dataset: `${shard.source}@${shard.sourceVersion}` };
     const holidays = selected.holidays.map(row => withCulturalInfo({ ...row, countryCode: code,
       country: countryName, description: row.description || `Rule-predicted calendar entry for ${jurisdiction}; not officially confirmed.` }, countryName));
-    return { holidays, jurisdictionInventory: shard.jurisdictionInventory, quality };
+    // `unpublished` is internal: a verified shard with no calendar to offer for
+    // this selection, never a missing, malformed or mismatched one.
+    return { holidays, jurisdictionInventory: shard.jurisdictionInventory, quality,
+      ...(!reviewed && selected.status === 'unavailable' ? { unpublished: true } : {}) };
   }
   const corrected = applyCalculatedDateCorrections(officialCountryRows(shard, officialPublication), code, year);
   const published = applyTraditionalFestivalAdditions(corrected, code, year);

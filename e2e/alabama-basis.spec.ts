@@ -33,7 +33,7 @@ for(const viewport of [{width:1280,height:800},{width:390,height:844}]){
    const params=new URL(route.request().url()).searchParams;
    expect(params.get('calendarBasis')).toBe(bank);
    expect(params.get('jurisdiction')).toBe(path);
-   return route.fulfill({status:503,body:'2027 unavailable'});
+   return route.fulfill({status:503,body:'Holiday data is incomplete. Please retry later.'});
   });
   const url=JANUARY_2026+'&jurisdiction=US%2FAL&regionMode=rule-predicted';
   await page.goto(url);

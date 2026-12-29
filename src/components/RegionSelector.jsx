@@ -11,7 +11,7 @@ export default function RegionSelector({ country, year, scope, jurisdiction, inv
   const { t } = useTranslation();
   const [inventory, setInventory] = useState({ key: '', paths: [], status: 'loading' });
   const [retry, setRetry] = useState(0);
-  const [subscription, setSubscription] = useState({ key: '', url: '', status: 'idle', bases: [], basis: null });
+  const [subscription, setSubscription] = useState({ key: '', url: '', status: 'idle', bases: [], basis: null, pendingYear: null });
   const controller = useRef(null);
   const key = `${country}:${year}:${retry}`;
   const current = inventory.key === key ? inventory : { paths: [], status: 'loading' };
@@ -41,8 +41,8 @@ export default function RegionSelector({ country, year, scope, jurisdiction, inv
     controller.current = request;
     let basis = calendarBasis || requestedBasis;
     let bases = requestedBasis ? currentSubscription.bases : [];
-    const update = (status, url = '') => {
-      if (!request.signal.aborted) setSubscription({ key: feed, url, status, bases, basis });
+    const update = (status, url = '', pendingYear = null) => {
+      if (!request.signal.aborted) setSubscription({ key: feed, url, status, bases, basis, pendingYear });
     };
     update('checking');
     if (!basis && jurisdiction && scope === 'public') {
@@ -59,8 +59,8 @@ export default function RegionSelector({ country, year, scope, jurisdiction, inv
     }
     const url = buildSubscriptionUrl(country, scope, jurisdiction, undefined, basis);
     update('checking');
-    const ok = await checkSubscription(url, request.signal);
-    update(ok ? 'ready' : 'failed', ok ? url : '');
+    const { ok, pendingYear } = await checkSubscription(url, request.signal);
+    update(ok ? 'ready' : 'failed', ok ? url : '', pendingYear);
   };
 
   if (invalid) return <div role="alert" className="surface-card rounded-2xl p-3 text-sm">
@@ -106,6 +106,7 @@ export default function RegionSelector({ country, year, scope, jurisdiction, inv
     </div>}
     {status === 'failed' && <p role="alert" className="text-amber-800 dark:text-amber-200">{t('region.feedUnavailable')}</p>}
     {status === 'ready' && <div className="space-y-1">
+      {currentSubscription.pendingYear && <p role="status" className="text-amber-800 dark:text-amber-200">{t('region.feedPending', { year: currentSubscription.pendingYear - 1, next: currentSubscription.pendingYear })}</p>}
       <label htmlFor="holiday-feed-url">{t('region.feedHelp')}</label>
       <input id="holiday-feed-url" readOnly value={currentSubscription.url} onFocus={event => event.target.select()} className="focus-ring block w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-2 text-xs" />
       <a className="underline font-medium" href={currentSubscription.url.replace(/^https?:/, 'webcal:')}>{t('region.openFeed')}</a>
