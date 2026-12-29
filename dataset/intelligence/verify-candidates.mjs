@@ -167,8 +167,8 @@ test('operations never fall back to another basis, path or year', () => {
 });
 
 test('findings from a unit without an exact reviewed scope are never eligible', () => {
-  const unit = { path: 'AU/ACT', year: 2028, basis: 'regional-statutory', pairs: [{ a: 'evidence', b: 'rules', findings: 1, authority: 'reviewed-official-evidence',
-    onlyInB: [{ key: 'x', date: '2028-11-06', name: 'X' }] }] };
+  const unit = { path: 'AU/ACT', year: 2035, basis: 'regional-statutory', pairs: [{ a: 'evidence', b: 'rules', findings: 1, authority: 'reviewed-official-evidence',
+    onlyInB: [{ key: 'x', date: '2035-11-06', name: 'X' }] }] };
   const report = { schema: 'holiday-intelligence-layer-comparison-v1', units: [unit, { ...unit, year: 2026, basis: 'regional-bank' }, { ...unit, path: 'AU', year: 2026 }] };
   const listed = listFindings(report, parsed().evidence);
   assert.equal(listed.length, 3);

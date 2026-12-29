@@ -31,7 +31,7 @@ const publish=shard=>{shard.officialPublication=buildOfficialPublication(shard);
 
 test('registry covers exactly the reviewed scope events and decisions',()=>{
   assert.deepEqual(validatePublicationRegistry(evidence,corrections),publicationSummary());
-  assert.equal(publicationSummary().scopes,47);assert.equal(publicationSummary().events,534);
+  assert.equal(publicationSummary().scopes,48);assert.equal(publicationSummary().events,548);
   assert.equal(publicationSummary().added,18);assert.equal(publicationSummary().excluded,81);
   assert.throws(()=>validatePublicationRegistry(evidence,corrections,'0'.repeat(64)),/revision drift/);
 });
@@ -343,8 +343,17 @@ test('Queensland 2028 adds the Monday after a Saturday New Year as an additional
  assert.equal(rows[1].officialEvidence.officialRole,'additional');assert.equal(rows[0].officialEvidence.officialRole,'nominal');
  for(const e of plan.events)assert(rows.some(r=>r.id===e.before.id&&r.icsUid===e.before.icsUid));
  assert.deepEqual(plan.exclusions.map(e=>[e.before.date,e.before.name]),[['2028-12-24','Christmas Eve']]);
- // No official 2028 list was available for the other two published states.
- assert.deepEqual(officialPlans('AU',2028).map(x=>x.path),['AU/QLD']);
+});
+
+test('ACT 2028 binds all fourteen listed days to assigned UIDs and leaves the August bank holiday out',()=>{
+ const s=regionalShard('AU',2028),p=publish(s),plan=officialPlans('AU',2028).find(x=>x.path==='AU/ACT');
+ const rows=officialRegionSelection(p,'AU/ACT','public',{status:'unavailable',holidays:[],issues:[]}).holidays;
+ assert.deepEqual(rows.map(r=>r.date.slice(5)),['01-01','01-03','01-26','03-13','04-14','04-15','04-16','04-17','04-25','05-29','06-12','10-02','12-25','12-26']);
+ assert.equal(rows[1].officialEvidence.officialRole,'additional');assert(rows.every(r=>r.verification==='official-confirmed'));
+ for(const e of plan.events)assert(rows.some(r=>r.id===e.before.id&&r.icsUid===e.before.icsUid));
+ assert.equal(plan.exclusions.length,0);assert.match(plan.scopeNote,/Excludes the bank holiday on the first Monday in August/);
+ // No official 2028 list was available for New South Wales or Tasmania.
+ assert.deepEqual(officialPlans('AU',2028).map(x=>x.path).sort(),['AU/ACT','AU/QLD']);
 });
 
 test('Alabama 2026 has two reviewed bases with a statutory default, distinct official names and preserved UIDs',()=>{

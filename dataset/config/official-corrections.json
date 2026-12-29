@@ -2,7 +2,7 @@
   "schema": "global-holiday-official-corrections-v1",
   "evidenceVersion": "h2-regional-2028-2026-12-29",
   "engineVersion": "3.26.0",
-  "officialEvidenceSha256": "7135dd7a52c8fc4f00d8c010c8c13f32f84d6776cd7f2ad8b7325a2ff77b3e20",
+  "officialEvidenceSha256": "0234f25d1bbde6fc11d2b0ad79f6e1ba59f5908498d7091366672394a60b94f2",
   "evidenceSha256": "dd9caf2419a1b5380efea133a379dff5fdc4cad14cf05066103c48dd46753c4e",
   "decisions": [
     {"id": "au-2026-regional-statutory-act-add-anzac-add", "scopeId": "au-2026-regional-statutory-act", "action": "add-to-scope", "eventKey": "anzac-add", "after": {"key": "anzac-add", "date": "2026-04-27", "name": "Additional public holiday for Anzac Day", "role": "additional"}, "reason": "Official additional Anzac Day holiday in the named jurisdiction; retain the existing nominal holiday.", "sourceIds": ["au-2026", "au-act-2026-anzac"]},

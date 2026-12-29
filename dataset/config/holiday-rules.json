@@ -1928,7 +1928,8 @@
       },
       "scopeRefs": [
         "official-evidence:au-2026-regional-statutory-act",
-        "official-evidence:au-2027-regional-statutory-act"
+        "official-evidence:au-2027-regional-statutory-act",
+        "official-evidence:au-2028-regional-statutory-act"
       ],
       "rules": [
         {
@@ -2175,8 +2176,8 @@
         }
       ],
       "review": {
-        "checkedOn": "2026-12-17",
-        "rulesSha256": "1ad33ff0007b96c1c173c9af0e34aaaab8c977eec9cfe37b59b37fec87432a03"
+        "checkedOn": "2026-12-29",
+        "rulesSha256": "3dd037ac0133182de0c65b7d4f302cbda6a68f061301575420f81e732d1a199e"
       }
     },
     {
