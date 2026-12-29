@@ -31,8 +31,8 @@ const publish=shard=>{shard.officialPublication=buildOfficialPublication(shard);
 
 test('registry covers exactly the reviewed scope events and decisions',()=>{
   assert.deepEqual(validatePublicationRegistry(evidence,corrections),publicationSummary());
-  assert.equal(publicationSummary().scopes,40);assert.equal(publicationSummary().events,461);
-  assert.equal(publicationSummary().added,14);assert.equal(publicationSummary().excluded,67);
+  assert.equal(publicationSummary().scopes,41);assert.equal(publicationSummary().events,476);
+  assert.equal(publicationSummary().added,15);assert.equal(publicationSummary().excluded,70);
   assert.throws(()=>validatePublicationRegistry(evidence,corrections,'0'.repeat(64)),/revision drift/);
 });
 test('CN authoritative statutory dates and partial-citizen exclusions preserve legacy allocations',()=>{
@@ -295,8 +295,13 @@ test('Alabama 2026 has two reviewed bases with a statutory default, distinct off
  assert.deepEqual(availableOfficialScopes(p,path).map(x=>x.basis),[legal,bank]);
  const a=officialRegionSelection(p,path,'public',blocked),b=officialRegionSelection(p,path,'public',blocked,bank);
  assert.equal(a.officialScope.basis,legal);assert.equal(b.officialScope.basis,bank);
- assert.equal(a.holidays.length,13);assert.equal(b.holidays.length,13);
- assert.deepEqual(a.holidays.map(r=>[r.id,r.icsUid]),b.holidays.map(r=>[r.id,r.icsUid]));
+ assert.equal(a.holidays.length,13);assert.equal(b.holidays.length,14);
+ // The Governor's one-off 2026 day is authorized for banks only. The other 13 dates share their UIDs.
+ const after=b.holidays.filter(r=>r.date==='2026-11-27');assert.equal(after.length,1);
+ assert.equal(after[0].name,'Day after Thanksgiving');assert.equal(after[0].officialEvidence.officialRole,'one-off');
+ assert.deepEqual(a.holidays.map(r=>[r.id,r.icsUid]),b.holidays.filter(r=>r!==after[0]).map(r=>[r.id,r.icsUid]));
+ assert(!a.holidays.some(r=>r.date==='2026-11-27'));
+ assert(![...before.holidays,...before.regionalLedger.records].some(r=>r.icsUid===after[0].icsUid));
  assert(a.holidays.every(r=>r.legalNature==='statutory'&&isOfficialRegionRow(r)));
  assert(b.holidays.every(r=>r.legalNature==='bank'&&isOfficialRegionRow(r)));
  assert.match(a.holidays.find(r=>r.date==='2026-10-12').name,/Fraternal Day.*American Indian Heritage Day/);
@@ -304,14 +309,36 @@ test('Alabama 2026 has two reviewed bases with a statutory default, distinct off
  for(const result of [a,b]){
   assert(result.holidays.some(r=>r.name==='Juneteenth'));
   assert(result.holidays.some(r=>r.date==='2026-07-03'&&r.substitute));
-  assert(!result.holidays.some(r=>['2026-02-17','2026-07-04','2026-11-27','2026-12-01','2026-12-24','2026-12-31'].includes(r.date)));
+  assert(!result.holidays.some(r=>['2026-02-17','2026-07-04','2026-12-01','2026-12-24','2026-12-31'].includes(r.date)));
  }
  assert.equal(officialRegionSelection(p,path,'public',blocked,'regional-state-employee').status,'unavailable');
  assert.equal(officialRegionSelection(p,path,'all',blocked),blocked);
  assert.deepEqual(s.regionalLedger,before.regionalLedger);assert.deepEqual(s.holidays,before.holidays);
  assert(!officialCountryRows(s,p).some(r=>r.officialEvidence?.path===path));
- const next=publish(rootShard('US',2027));
- for(const basis of [legal,bank,'regional-state-employee'])assert.equal(officialRegionSelection(next,path,'public',blocked,basis).status,'unavailable');
+});
+
+test('Alabama 2027 publishes only the statutory basis, on moved dates, with a stated conditional Thanksgiving and no new UIDs',()=>{
+ const path='US/AL',legal='regional-statutory',blocked={status:'unavailable',verification:'rule-predicted',issues:[{code:'gap'}],holidays:[]};
+ const s=rootShard('US',2027),before=structuredClone(s),p=publish(s),plan=officialPlans('US',2027).find(e=>e.path===path);
+ assert.deepEqual(availableOfficialScopes(p,path).map(x=>x.basis),[legal]);
+ const a=officialRegionSelection(p,path,'public',blocked);
+ assert.equal(a.officialScope.basis,legal);
+ assert.deepEqual(a.holidays.map(r=>r.date),['2027-01-01','2027-01-18','2027-02-15','2027-04-26','2027-05-31','2027-06-07','2027-06-18',
+  '2027-07-05','2027-09-06','2027-10-11','2027-11-11','2027-11-25','2027-12-24','2027-12-31']);
+ assert.deepEqual(a.holidays.filter(r=>r.substitute).map(r=>r.date),['2027-06-18','2027-07-05','2027-12-24','2027-12-31']);
+ assert.equal(a.holidays.at(-1).name,"New Year's Day (2028) Observed");
+ // Governor designation of Thanksgiving is still open: never officially confirmed.
+ assert(a.holidays.every(r=>r.verification==='official-rule-derived'&&r.legalNature==='statutory'&&isOfficialRegionRow(r)));
+ assert.match(plan.scopeNote,/Thanksgiving is conditional/);
+ assert(plan.events.every(e=>e.before&&!e.newIdentity));
+ for(const e of plan.events)assert(a.holidays.some(r=>r.id===e.before.id&&r.icsUid===e.before.icsUid));
+ assert.deepEqual(plan.exclusions.map(e=>e.before.date),['2027-06-19','2027-07-04','2027-12-25']);
+ for(const basis of ['regional-bank','regional-state-employee','regional-court'])assert.equal(officialRegionSelection(p,path,'public',blocked,basis).status,'unavailable');
+ assert.deepEqual(s.regionalLedger,before.regionalLedger);assert.deepEqual(s.holidays,before.holidays);
+ assert(!officialCountryRows(s,p).some(r=>r.officialEvidence?.path===path));
+ assert(!officialPlans('US',2028).some(e=>e.path===path));
+ // California 2027 has no authoritative schedule and stays unpublished.
+ assert(!officialPlans('US',2027).some(e=>e.path==='US/CA'));
 });
 
 test('Maryland D5 does not change the published employee calendar or promote any diagnostic basis',()=>{

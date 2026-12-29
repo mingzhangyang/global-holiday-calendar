@@ -3853,7 +3853,7 @@
     },
     {
       "id": "us-al-statutory",
-      "version": 1,
+      "version": 2,
       "country": "US",
       "path": "US/AL",
       "basis": "regional-statutory",
@@ -3882,10 +3882,11 @@
       },
       "validYears": {
         "from": 2026,
-        "to": 2026
+        "to": 2027
       },
       "scopeRefs": [
-        "official-evidence:us-2026-al-enumerated-statutory"
+        "official-evidence:us-2026-al-enumerated-statutory",
+        "official-evidence:us-2027-al-enumerated-statutory"
       ],
       "rules": [
         {
@@ -4079,17 +4080,17 @@
         }
       ],
       "review": {
-        "checkedOn": "2026-12-17",
-        "rulesSha256": "0e1c26f34bebe4a5b8403494cf2b91001a2c444dd2b911135cc50dc600f662d0"
+        "checkedOn": "2026-12-29",
+        "rulesSha256": "8e1223a84aeb6db91cbcda40c106b4045de2a3fbb0ae3ee73f203f3446f2d0a2"
       }
     },
     {
       "id": "us-al-bank",
-      "version": 1,
+      "version": 2,
       "country": "US",
       "path": "US/AL",
       "basis": "regional-bank",
-      "legalScope": "Alabama State Banking Department authorized optional bank closing days, which follow the Code 1-3-8 statewide holidays and observation rule; closure is optional; excludes local Mardi Gras and optional noon closings.",
+      "legalScope": "Alabama State Banking Department authorized optional bank closing days, which follow the Code 1-3-8 statewide holidays and observation rule, plus a day the Governor declares for one year; closure is optional; excludes local Mardi Gras and optional noon closings.",
       "weekend": [
         "saturday",
         "sunday"
@@ -4299,6 +4300,22 @@
           }
         },
         {
+          "key": "thanksgiving-after",
+          "names": {
+            "en": "Day after Thanksgiving"
+          },
+          "aliases": [
+            {
+              "lang": "en",
+              "text": "Day after Thanksgiving Day"
+            }
+          ],
+          "date": {
+            "kind": "one-off",
+            "date": "2026-11-27"
+          }
+        },
+        {
           "key": "christmas",
           "names": {
             "en": "Christmas Day"
@@ -4311,8 +4328,8 @@
         }
       ],
       "review": {
-        "checkedOn": "2026-12-17",
-        "rulesSha256": "5e54e31a011702e29b9406c0a00e69b521f2765b0a56dfe931b61546bee31756"
+        "checkedOn": "2026-12-29",
+        "rulesSha256": "3821ed68a4471b2a93b9b3424715b4a6cc5a7e5bf0c647a653868ea376a29920"
       }
     }
   ]

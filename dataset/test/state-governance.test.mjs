@@ -121,11 +121,16 @@ test('Alabama diagnostics distinguish conditional closures, county-only and comm
  }
  assert(al(2026,'regional-state-employee').events.some(e=>e.date==='2026-11-27'));
  assert(!al(2026,'regional-court').events.some(e=>e.date==='2026-11-27'));
- const law=al(2027,'regional-statutory');
- assert.equal(law.status,'diagnostic-only');assert.equal(law.events.length,14);assert.match(law.scopeNote,/Governor designation/);
- assert.equal(law.events.find(e=>e.key==='newyearnext').nominalDate,'2028-01-01');
- assert(!law.events.some(e=>e.date==='2027-07-04'||e.date==='2027-11-26'||e.date==='2027-12-25'));
- assert.equal(al(2027,'regional-bank').status,'pending-review');assert(validateIntake(config));
+ // Promoted in D7; the reviewed scope owns it now.
+ assert.equal(al(2027,'regional-statutory'),undefined);
+ const staff=al(2027,'regional-state-employee');
+ assert.match(staff.scopeNote,/requires future Governor designation/);
+ assert.equal(staff.events.find(e=>e.key==='newyearnext').nominalDate,'2028-01-01');
+ assert(!staff.events.some(e=>e.date==='2027-07-04'||e.date==='2027-11-26'||e.date==='2027-12-25'));
+ // One authorized date is not a 2027 bank calendar.
+ const bank=al(2027,'regional-bank');
+ assert.equal(bank.status,'pending-review');assert.equal(bank.events.length,0);assert.match(bank.scopeNote,/authorizes only January 1, 2027/);
+ assert(validateIntake(config));
 });
 
 test('Maryland court and bank references are isolated diagnostic scopes, not employee or general-law publication',()=>{
