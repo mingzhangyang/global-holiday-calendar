@@ -86,8 +86,8 @@ test('the derived new allocation equals every committed reviewed allocation', ()
     const scope = evidence.scopes.find(s => s.id === plan.id);
     assert.deepEqual(expectedNewIdentity(scope, scope.events.find(x => x.key === e.key)), e.newIdentity, `${plan.id}/${e.key}`); n++;
   }
-  assert.equal(n, 15);
-  // Role mapping, independently of the committed data (all 15 committed allocations are nominal).
+  assert.equal(n, 18);
+  // Role mapping, independently of the committed data (15 of 18 committed allocations are nominal).
   const scope = actScope();
   assert.equal(expectedNewIdentity(scope, { key: 'x', role: 'observed' }).role, 'substitute');
   assert.equal(expectedNewIdentity(scope, { key: 'x', role: 'substitute' }).role, 'substitute');

@@ -31,8 +31,8 @@ const publish=shard=>{shard.officialPublication=buildOfficialPublication(shard);
 
 test('registry covers exactly the reviewed scope events and decisions',()=>{
   assert.deepEqual(validatePublicationRegistry(evidence,corrections),publicationSummary());
-  assert.equal(publicationSummary().scopes,41);assert.equal(publicationSummary().events,476);
-  assert.equal(publicationSummary().added,15);assert.equal(publicationSummary().excluded,70);
+  assert.equal(publicationSummary().scopes,47);assert.equal(publicationSummary().events,534);
+  assert.equal(publicationSummary().added,18);assert.equal(publicationSummary().excluded,81);
   assert.throws(()=>validatePublicationRegistry(evidence,corrections,'0'.repeat(64)),/revision drift/);
 });
 test('CN authoritative statutory dates and partial-citizen exclusions preserve legacy allocations',()=>{
@@ -286,7 +286,65 @@ test('Delaware independently publishes both DHR years, retains all matched UIDs 
   assert(!officialCountryRows(s,p).some(r=>r.officialEvidence?.path===path));
   assert.deepEqual(s.regionalLedger,before.regionalLedger);assert.deepEqual(s.holidays,before.holidays);
  }
- assert(!officialPlans('US',2028).some(p=>p.path===path));
+});
+
+test('Delaware 2028 follows the DHR schedule: no New Year date of its own, and Veterans Day observed under a new identity',()=>{
+ const path='US/DE',basis='regional-state-employee',blocked={status:'unavailable',verification:'rule-predicted',issues:[{code:'gap'}],holidays:[]};
+ // The 2028 New Year holiday is observed on 2027-12-31, in the 2027 calendar.
+ assert(officialPlans('US',2027).find(p=>p.path===path).events.some(e=>e.date==='2027-12-31'));
+ const s=regionalShard('US',2028),before=structuredClone(s),p=publish(s),plan=officialPlans('US',2028).find(x=>x.path===path);
+ assert.deepEqual(officialPlans('US',2028).map(x=>x.path),[path]);
+ const selected=officialRegionSelection(p,path,'public',blocked);
+ assert.equal(selected.officialScope.basis,basis);
+ assert.deepEqual(selected.holidays.map(r=>r.date),['2028-01-17','2028-04-14','2028-05-29','2028-06-19','2028-07-04','2028-09-04','2028-11-07',
+  '2028-11-10','2028-11-23','2028-11-24','2028-12-25']);
+ assert(selected.holidays.every(r=>r.verification==='official-confirmed'&&r.legalNature==='sector'&&isOfficialRegionRow(r)));
+ const added=plan.events.filter(e=>e.newIdentity);assert.deepEqual(added.map(e=>e.key),['veterans']);
+ const veterans=selected.holidays.find(r=>r.id===added[0].newIdentity.id);
+ assert(veterans.substitute);assert.equal(veterans.name,'Veterans Day');assert.equal(veterans.officialEvidence.officialRole,'observed');
+ assert.deepEqual(plan.exclusions.map(e=>e.before.date),['2028-01-01','2028-11-11']);
+ for(const e of plan.events.filter(e=>e.before))assert(selected.holidays.some(r=>r.id===e.before.id&&r.icsUid===e.before.icsUid));
+ // Employee leave never enters the country-wide list.
+ assert.deepEqual(officialCountryRows(s,p),s.holidays);
+ assert.deepEqual(s.regionalLedger,before.regionalLedger);
+});
+
+test('UK 2028 bank holidays keep matched UIDs, and Scotland takes the two January names from the official schedule',()=>{
+ const blocked={status:'unavailable',verification:'rule-predicted',issues:[],holidays:[]};
+ const s=regionalShard('GB',2028),before=structuredClone(s),p=publish(s);
+ const dates=path=>officialRegionSelection(p,path,'public',blocked).holidays.map(r=>r.date.slice(5));
+ const england=['01-03','04-14','04-17','05-01','05-29','08-28','12-25','12-26'];
+ assert.deepEqual(dates('GB/ENG'),england);assert.deepEqual(dates('GB/WLS'),england);
+ assert.deepEqual(dates('GB/NIR'),[...england,'03-17','07-12'].sort());
+ assert.deepEqual(dates('GB/SCT'),['01-03','01-04','04-14','05-01','05-29','08-07','11-30','12-25','12-26']);
+ for(const plan of officialPlans('GB',2028)){
+  const rows=officialRegionSelection(p,plan.path,'public',blocked).holidays;
+  assert(rows.every(r=>r.legalNature==='bank'&&r.verification==='official-confirmed'));
+  for(const e of plan.events.filter(e=>e.before))assert(rows.some(r=>r.id===e.before.id&&r.icsUid===e.before.icsUid));
+  assert(plan.exclusions.some(e=>e.before.date==='2028-01-01'));
+ }
+ // The engine names January 3 and 4 the other way round. Neither old UID may carry the other holiday.
+ const scotland=officialPlans('GB',2028).find(x=>x.path==='GB/SCT'),rows=officialRegionSelection(p,'GB/SCT','public',blocked).holidays;
+ assert.deepEqual(rows.slice(0,2).map(r=>[r.date,r.name,r.substitute]),
+  [['2028-01-03',"New Year's Day (substitute day)",true],['2028-01-04','2nd January (substitute day)',true]]);
+ assert.deepEqual(scotland.events.filter(e=>e.newIdentity).map(e=>e.key),['new-year','jan2']);
+ const swapped=scotland.exclusions.filter(e=>['2028-01-03','2028-01-04'].includes(e.before.date));
+ assert.deepEqual(swapped.map(e=>e.before.name),['January 2nd (substitute day)',"New Year's Day (substitute day)"]);
+ assert(!rows.some(r=>swapped.some(e=>e.before.icsUid===r.icsUid)));
+ // The country-wide list already has these dates, so it gains no duplicates.
+ assert.deepEqual(officialCountryRows(s,p),s.holidays);
+ assert.deepEqual(s.regionalLedger,before.regionalLedger);
+});
+
+test('Queensland 2028 adds the Monday after a Saturday New Year as an additional day',()=>{
+ const s=regionalShard('AU',2028),p=publish(s),plan=officialPlans('AU',2028).find(x=>x.path==='AU/QLD');
+ const rows=officialRegionSelection(p,'AU/QLD','public',{status:'unavailable',holidays:[],issues:[]}).holidays;
+ assert.deepEqual(rows.map(r=>r.date.slice(5)),['01-01','01-03','01-26','04-14','04-15','04-16','04-17','04-25','05-01','10-02','12-25','12-26']);
+ assert.equal(rows[1].officialEvidence.officialRole,'additional');assert.equal(rows[0].officialEvidence.officialRole,'nominal');
+ for(const e of plan.events)assert(rows.some(r=>r.id===e.before.id&&r.icsUid===e.before.icsUid));
+ assert.deepEqual(plan.exclusions.map(e=>[e.before.date,e.before.name]),[['2028-12-24','Christmas Eve']]);
+ // No official 2028 list was available for the other two published states.
+ assert.deepEqual(officialPlans('AU',2028).map(x=>x.path),['AU/QLD']);
 });
 
 test('Alabama 2026 has two reviewed bases with a statutory default, distinct official names and preserved UIDs',()=>{

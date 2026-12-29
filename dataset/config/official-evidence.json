@@ -1,11 +1,11 @@
 {
   "schema": "global-holiday-official-evidence-v1",
-  "version": "h2-6b2-d7-al-bank-2026-12-29",
+  "version": "h2-regional-2028-2026-12-29",
   "defaultScopes": {"US/NH/2026":"us-2026-nh-statutory","US/NH/2027":"us-2027-nh-statutory","US/AL/2026":"us-2026-al-enumerated-statutory"},
   "sources": {
     "jp-cao": {"authority": "Japan Cabinet Office", "url": "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html", "document": "National holidays and Article 3 holidays for 2026 and 2027", "checkedOn": "2026-12-12"},
     "us-opm": {"authority": "US Office of Personnel Management", "url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/", "document": "Federal holiday schedules; typical Monday-Friday federal employees; include next-year schedule when it observes a day in December", "checkedOn": "2026-12-12"},
-    "gb-gov": {"authority": "UK Government", "url": "https://www.gov.uk/bank-holidays", "document": "Bank holidays by England and Wales, Scotland and Northern Ireland; historical and future tables", "checkedOn": "2026-12-12"},
+    "gb-gov": {"authority": "UK Government", "url": "https://www.gov.uk/bank-holidays", "document": "Bank holidays by England and Wales, Scotland and Northern Ireland; historical and future tables", "checkedOn": "2026-12-29"},
     "gb-scot-2026": {"authority": "Scottish Government", "url": "https://www.gov.scot/publications/bank-holidays/pages/current-year/", "document": "2026 Scottish bank holiday dates, including 15 June; updated 2026-02-05", "checkedOn": "2026-12-12"},
     "gb-scot-proclamation": {"authority": "Scottish Government", "url": "https://www.gov.scot/news/world-cup-bank-holiday-confirmed/", "document": "Royal proclamation of special Scottish bank holiday, 2026-02-05", "checkedOn": "2026-12-12"},
     "cn-law-2025": {"authority": "State Council", "url": "https://app.www.gov.cn/govdata/gov/202411/12/521605/article.html", "document": "Order 795, articles 2, 3 and 6; in force 2025-01-01", "checkedOn": "2026-12-12", "effectiveFrom": "2025-01-01"},
@@ -28,7 +28,7 @@
     "au-nsw": {"authority": "NSW Government", "url": "https://www.nsw.gov.au/about-nsw/public-holidays", "document": "2026–2027 NSW public holiday table, state-wide public holidays; sector bank holiday and local holidays excluded", "checkedOn": "2026-12-12"},
     "au-act-2026-anzac": {"authority": "ACT Legislative Register", "url": "https://www.legislation.act.gov.au/DownloadFile/ni/2026-154/20260326-89419/PDF/2026-154.PDF", "document": "NI2026-154, section 3: additional public holiday 27 April 2026; section 4 revokes NI2025-650", "checkedOn": "2026-12-12"},
     "fwo-2026": {"authority": "Fair Work Ombudsman", "url": "https://www.fairwork.gov.au/employment-conditions/public-holidays/2026-public-holidays", "document": "2026 state and territory summary; local and part-day entries are distinct", "checkedOn": "2026-12-12"},
-    "qld": {"authority": "Queensland Government", "url": "https://www.qld.gov.au/recreation/travel/holidays/public", "document": "Holidays Act 1983 annual table and substitution notes", "checkedOn": "2026-12-12"},
+    "qld": {"authority": "Queensland Government", "url": "https://www.qld.gov.au/recreation/travel/holidays/public", "document": "Holidays Act 1983 annual table and substitution notes", "checkedOn": "2026-12-29"},
     "fwo-2027": {"authority": "Fair Work Ombudsman", "url": "https://www.fairwork.gov.au/employment-conditions/public-holidays/2027-public-holidays", "document": "2027 state and territory summary; local and part-day entries are distinct", "checkedOn": "2026-12-12"},
     "tas": {"authority": "WorkSafe Tasmania", "url": "https://worksafe.tas.gov.au/topics/laws-and-compliance/public-holidays", "document": "Statewide and regional holidays, sector exceptions and substitute dates", "checkedOn": "2026-12-12"},
     "tas-law": {"authority": "Tasmanian Legislation Online", "url": "https://www.legislation.tas.gov.au/view/whole/html/inforce/current/act-2000-096", "document": "Statutory Holidays Act 2000 section 4; Easter Sunday amendment effective 2026-10-09", "checkedOn": "2026-12-12"},
@@ -69,7 +69,7 @@
       "authority": "Delaware General Assembly",
       "url": "https://delcode.delaware.gov/title1/c005/index.html",
       "document": "1 Del. C. §§501–502",
-      "checkedOn": "2026-12-14"
+      "checkedOn": "2026-12-29"
     },
     "de-dhr-2026": {
       "authority": "Delaware Department of Human Resources",
@@ -81,7 +81,7 @@
       "authority": "Delaware Merit Employee Relations Board",
       "url": "https://merb.delaware.gov/state-merit-rules/state-merit-rules-chapter-4/",
       "document": "Merit Rules 4.14: actual holiday pay in seven-day operations and prorated credit",
-      "checkedOn": "2026-12-14"
+      "checkedOn": "2026-12-29"
     },
     "de-merit-5": {
       "authority": "Delaware Merit Employee Relations Board",
@@ -148,6 +148,12 @@
       "url": "https://law.justia.com/codes/alabama/title-5/chapter-5a/section-5-5a-32/",
       "document": "§5-5A-32: elective weekly and emergency bank closure",
       "checkedOn": "2026-12-14"
+    },
+    "de-dhr-2028": {
+      "authority": "Delaware Department of Human Resources",
+      "url": "https://dhr.delaware.gov/holidays/2028.shtml",
+      "document": "2028 State Holidays",
+      "checkedOn": "2026-12-29"
     }
   },
   "scopes": [
@@ -2046,6 +2052,693 @@
           ],
           "role": "observed",
           "engineRole": "substitute"
+        }
+      ]
+    },
+    {
+      "id": "gb-2028-regional-bank-eng",
+      "country": "GB",
+      "year": 2028,
+      "path": "GB/ENG",
+      "basis": "regional-bank",
+      "verification": "official-confirmed",
+      "sourceIds": [
+        "gb-gov"
+      ],
+      "scopeNote": "Bank holidays for the named region; neither guaranteed days off nor national UK legal entitlement. Local Scottish holidays excluded.",
+      "comparisonPolicy": "reviewed",
+      "events": [
+        {
+          "key": "new-year",
+          "date": "2028-01-03",
+          "name": "New Year's Day",
+          "aliases": [
+            "New Year's Day (substitute day)"
+          ],
+          "role": "substitute",
+          "engineRole": "substitute"
+        },
+        {
+          "key": "good-friday",
+          "date": "2028-04-14",
+          "name": "Good Friday",
+          "aliases": [
+            "Good Friday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "easter-monday",
+          "date": "2028-04-17",
+          "name": "Easter Monday",
+          "aliases": [
+            "Easter Monday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "early-may",
+          "date": "2028-05-01",
+          "name": "Early May bank holiday",
+          "aliases": [
+            "Early May bank holiday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "spring",
+          "date": "2028-05-29",
+          "name": "Spring bank holiday",
+          "aliases": [
+            "Spring bank holiday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "summer",
+          "date": "2028-08-28",
+          "name": "Summer bank holiday",
+          "aliases": [
+            "Summer bank holiday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "christmas",
+          "date": "2028-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "boxing",
+          "date": "2028-12-26",
+          "name": "Boxing Day",
+          "aliases": [
+            "Boxing Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        }
+      ]
+    },
+    {
+      "id": "gb-2028-regional-bank-nir",
+      "country": "GB",
+      "year": 2028,
+      "path": "GB/NIR",
+      "basis": "regional-bank",
+      "verification": "official-confirmed",
+      "sourceIds": [
+        "gb-gov"
+      ],
+      "scopeNote": "Bank holidays for the named region; neither guaranteed days off nor national UK legal entitlement. Local Scottish holidays excluded.",
+      "comparisonPolicy": "reviewed",
+      "events": [
+        {
+          "key": "new-year",
+          "date": "2028-01-03",
+          "name": "New Year's Day",
+          "aliases": [
+            "New Year's Day (substitute day)"
+          ],
+          "role": "substitute",
+          "engineRole": "substitute"
+        },
+        {
+          "key": "stpatrick",
+          "date": "2028-03-17",
+          "name": "St Patrick's Day",
+          "aliases": [
+            "St Patrick's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "good-friday",
+          "date": "2028-04-14",
+          "name": "Good Friday",
+          "aliases": [
+            "Good Friday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "easter-monday",
+          "date": "2028-04-17",
+          "name": "Easter Monday",
+          "aliases": [
+            "Easter Monday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "early-may",
+          "date": "2028-05-01",
+          "name": "Early May bank holiday",
+          "aliases": [
+            "Early May bank holiday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "spring",
+          "date": "2028-05-29",
+          "name": "Spring bank holiday",
+          "aliases": [
+            "Spring bank holiday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "boyne",
+          "date": "2028-07-12",
+          "name": "Battle of the Boyne",
+          "aliases": [
+            "Battle of the Boyne, Orangemen’s Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "summer",
+          "date": "2028-08-28",
+          "name": "Summer bank holiday",
+          "aliases": [
+            "Summer bank holiday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "christmas",
+          "date": "2028-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "boxing",
+          "date": "2028-12-26",
+          "name": "Boxing Day",
+          "aliases": [
+            "Boxing Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        }
+      ]
+    },
+    {
+      "id": "gb-2028-regional-bank-sct",
+      "country": "GB",
+      "year": 2028,
+      "path": "GB/SCT",
+      "basis": "regional-bank",
+      "verification": "official-confirmed",
+      "sourceIds": [
+        "gb-gov"
+      ],
+      "scopeNote": "Bank holidays for the named region; neither guaranteed days off nor national UK legal entitlement. Local Scottish holidays excluded.",
+      "countryInventory": "exclude",
+      "comparisonPolicy": "reviewed",
+      "events": [
+        {
+          "key": "new-year",
+          "date": "2028-01-03",
+          "name": "New Year's Day (substitute day)",
+          "aliases": [
+            "New Year's Day (substitute day)"
+          ],
+          "role": "substitute",
+          "engineRole": "substitute"
+        },
+        {
+          "key": "jan2",
+          "date": "2028-01-04",
+          "name": "2nd January (substitute day)",
+          "aliases": [
+            "2nd January (substitute day)",
+            "January 2nd (substitute day)"
+          ],
+          "role": "substitute",
+          "engineRole": "substitute"
+        },
+        {
+          "key": "good-friday",
+          "date": "2028-04-14",
+          "name": "Good Friday",
+          "aliases": [
+            "Good Friday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "early-may",
+          "date": "2028-05-01",
+          "name": "Early May bank holiday",
+          "aliases": [
+            "Early May bank holiday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "spring",
+          "date": "2028-05-29",
+          "name": "Spring bank holiday",
+          "aliases": [
+            "Spring bank holiday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "summer",
+          "date": "2028-08-07",
+          "name": "Summer bank holiday",
+          "aliases": [
+            "Summer bank holiday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "standrew",
+          "date": "2028-11-30",
+          "name": "St Andrew's Day",
+          "aliases": [
+            "St Andrew’s Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "christmas",
+          "date": "2028-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "boxing",
+          "date": "2028-12-26",
+          "name": "Boxing Day",
+          "aliases": [
+            "Boxing Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        }
+      ]
+    },
+    {
+      "id": "gb-2028-regional-bank-wls",
+      "country": "GB",
+      "year": 2028,
+      "path": "GB/WLS",
+      "basis": "regional-bank",
+      "verification": "official-confirmed",
+      "sourceIds": [
+        "gb-gov"
+      ],
+      "scopeNote": "Bank holidays for the named region; neither guaranteed days off nor national UK legal entitlement. Local Scottish holidays excluded.",
+      "comparisonPolicy": "reviewed",
+      "events": [
+        {
+          "key": "new-year",
+          "date": "2028-01-03",
+          "name": "New Year's Day",
+          "aliases": [
+            "New Year's Day (substitute day)"
+          ],
+          "role": "substitute",
+          "engineRole": "substitute"
+        },
+        {
+          "key": "good-friday",
+          "date": "2028-04-14",
+          "name": "Good Friday",
+          "aliases": [
+            "Good Friday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "easter-monday",
+          "date": "2028-04-17",
+          "name": "Easter Monday",
+          "aliases": [
+            "Easter Monday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "early-may",
+          "date": "2028-05-01",
+          "name": "Early May bank holiday",
+          "aliases": [
+            "Early May bank holiday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "spring",
+          "date": "2028-05-29",
+          "name": "Spring bank holiday",
+          "aliases": [
+            "Spring bank holiday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "summer",
+          "date": "2028-08-28",
+          "name": "Summer bank holiday",
+          "aliases": [
+            "Summer bank holiday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "christmas",
+          "date": "2028-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "boxing",
+          "date": "2028-12-26",
+          "name": "Boxing Day",
+          "aliases": [
+            "Boxing Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        }
+      ]
+    },
+    {
+      "id": "au-2028-regional-expansion-qld",
+      "country": "AU",
+      "year": 2028,
+      "path": "AU/QLD",
+      "basis": "regional-statutory",
+      "comparisonPolicy": "reviewed",
+      "scopeNote": "Statewide full-day public holidays only; Christmas Eve is a part-day holiday from 18:00, not an all-day holiday. Local show holidays are outside this statewide calendar.",
+      "sourceIds": [
+        "qld"
+      ],
+      "verification": "official-confirmed",
+      "events": [
+        {
+          "key": "new-year",
+          "date": "2028-01-01",
+          "name": "New Year's Day",
+          "aliases": [
+            "New Year's Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "new-year-add",
+          "date": "2028-01-03",
+          "name": "New Year's Day (additional day)",
+          "aliases": [
+            "Additional public holiday for New Year's Day",
+            "New Year's Day (substitute day)",
+            "New Year's Day (observed)",
+            "New Year's Day"
+          ],
+          "role": "additional"
+        },
+        {
+          "key": "australia",
+          "date": "2028-01-26",
+          "name": "Australia Day",
+          "aliases": [
+            "Australia Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "good-friday",
+          "date": "2028-04-14",
+          "name": "Good Friday",
+          "aliases": [
+            "Good Friday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "easter-saturday",
+          "date": "2028-04-15",
+          "name": "Easter Saturday",
+          "aliases": [
+            "Easter Saturday",
+            "The day after Good Friday",
+            "Saturday before Easter Sunday",
+            "Day following Good Friday",
+            "Easter Eve"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "easter-sunday",
+          "date": "2028-04-16",
+          "name": "Easter Sunday",
+          "aliases": [
+            "Easter Sunday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "easter-monday",
+          "date": "2028-04-17",
+          "name": "Easter Monday",
+          "aliases": [
+            "Easter Monday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "anzac",
+          "date": "2028-04-25",
+          "name": "Anzac Day",
+          "aliases": [
+            "Anzac Day",
+            "ANZAC Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "labour",
+          "date": "2028-05-01",
+          "name": "Labour Day",
+          "aliases": [
+            "Labour Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "king",
+          "date": "2028-10-02",
+          "name": "King's Birthday",
+          "aliases": [
+            "King's Birthday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "christmas",
+          "date": "2028-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "boxing",
+          "date": "2028-12-26",
+          "name": "Boxing Day",
+          "aliases": [
+            "Boxing Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        }
+      ]
+    },
+    {
+      "id": "us-2028-de-state-employee",
+      "country": "US",
+      "year": 2028,
+      "path": "US/DE",
+      "basis": "regional-state-employee",
+      "verification": "official-confirmed",
+      "scopeNote": "DHR annual standard full-day statewide state-employee holiday schedule; dated observations only, including applicable previous/next-year observation. Not universal leave entitlement or statutory, judicial, bank or private-employer calendar. Excludes Sussex County half-day Return Day, individually scheduled floating leave, alternative 24/7 and seven-day schedules, and other special or emergency designations.",
+      "sourceIds": [
+        "de-code",
+        "de-dhr-2028",
+        "de-merit-4",
+        "de-merit-5"
+      ],
+      "namePolicy": "official",
+      "countryInventory": "exclude",
+      "comparisonPolicy": "reviewed",
+      "events": [
+        {
+          "key": "mlk",
+          "date": "2028-01-17",
+          "name": "Martin Luther King Jr. Day",
+          "aliases": [
+            "Martin Luther King Jr. Day",
+            "Martin Luther King, Jr. Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "good-friday",
+          "date": "2028-04-14",
+          "name": "Good Friday",
+          "aliases": [
+            "Good Friday"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "memorial",
+          "date": "2028-05-29",
+          "name": "Memorial Day",
+          "aliases": [
+            "Memorial Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "juneteenth",
+          "date": "2028-06-19",
+          "name": "Juneteenth",
+          "aliases": [
+            "Juneteenth"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "independence",
+          "date": "2028-07-04",
+          "name": "Independence Day",
+          "aliases": [
+            "Independence Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "labor",
+          "date": "2028-09-04",
+          "name": "Labor Day",
+          "aliases": [
+            "Labor Day",
+            "Labour Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "election",
+          "date": "2028-11-07",
+          "name": "Election Day",
+          "aliases": [
+            "Election Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "veterans",
+          "date": "2028-11-10",
+          "name": "Veterans Day",
+          "aliases": [
+            "Veterans Day",
+            "Veterans Day (substitute day)"
+          ],
+          "role": "observed",
+          "engineRole": "substitute"
+        },
+        {
+          "key": "thanksgiving",
+          "date": "2028-11-23",
+          "name": "Thanksgiving Day",
+          "aliases": [
+            "Thanksgiving Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "day-after",
+          "date": "2028-11-24",
+          "name": "Day After Thanksgiving",
+          "aliases": [
+            "Day After Thanksgiving"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
+        },
+        {
+          "key": "christmas",
+          "date": "2028-12-25",
+          "name": "Christmas Day",
+          "aliases": [
+            "Christmas Day"
+          ],
+          "role": "nominal",
+          "engineRole": "nominal"
         }
       ]
     }

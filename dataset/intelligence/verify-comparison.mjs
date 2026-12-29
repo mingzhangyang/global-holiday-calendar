@@ -428,7 +428,7 @@ test('declared discrepancies must match an observed finding exactly, cite a sour
   const open = structuredClone(rules); open.ruleSets = open.ruleSets.map(r => r.id === 'au-nsw-statutory' ? declared() : r);
   const all = acceptRuleRegistry(open, evidence, publication);
   assert.equal(all.accepted, false);
-  assert.deepEqual([all.acceptedScopes, all.scopesWithDeclaredDiscrepancies], [42, 1], 'only the declared scope is open');
+  assert.deepEqual([all.acceptedScopes, all.scopesWithDeclaredDiscrepancies], [48, 1], 'only the declared scope is open');
   assert.deepEqual(all.declaredDiscrepancies.map(d => d.finding + ':' + d.key + '@' + d.date), ['extra:labour@2026-05-04', 'missing:labour@2026-10-05']);
   // The comparison report annotates the findings a declaration covers.
   const report = mutated(i => { i.rules = open; });

@@ -25,6 +25,8 @@ key, civil date, label aliases and holiday role. Scope is part of identity:
 | CA | 2026, 2027 | Federal labour-standard entitlements, nominal dates | Diagnostic only |
 | IN | 2026, 2027 | Delhi central-government offices (2026); Survey of India printing press office (2027) | Diagnostic only |
 
+Later regional scopes for 2028: [H2-regional-2028.md](H2-regional-2028.md).
+
 The 2027 Indian source is not a nationwide gazette. Federal employment scope
 is not provincial law in Canada. Australia's other jurisdictions, German
 state laws, French local exceptions, Canadian provinces and Indian states/UTs
