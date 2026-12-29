@@ -122,6 +122,7 @@ test('out-of-range and inconsistent requests never hit the network', async () =>
   });
 });
 
+const complete = { ok: true, pendingYear: null }, refused = { ok: false, pendingYear: null };
 test('subscription is rolling, exact, and refused on incomplete or non-ICS responses', async () => {
   const url = buildSubscriptionUrl(country, 'public', path, 'https://example.test');
   const params = new URL(url).searchParams;
@@ -139,7 +140,7 @@ test('subscription is rolling, exact, and refused on incomplete or non-ICS respo
   const good = calendar([...header, ...first, ...second]);
   const response = (body: string) => new Response(body, { headers: { 'Content-Type': 'text/calendar; charset=utf-8' } });
   for (const body of [good, good.replace('US/CA\\, rule-', 'US/CA\\, rule-\r\n ')]) {
-    await withFetch(async () => response(body), async () => { assert.equal(await checkSubscription(url), true); });
+    await withFetch(async () => response(body), async () => { assert.deepEqual(await checkSubscription(url), complete); });
   }
   for (const body of [
     calendar(header), calendar([...header, ...first]), calendar([...header, ...first, ...second.slice(0, -1)]),
@@ -154,9 +155,9 @@ test('subscription is rolling, exact, and refused on incomplete or non-ICS respo
     good.replace('BEGIN:VEVENT', 'BEGIN:VEVENT\r\nBEGIN:VEVENT'),
     'BEGIN:VCALENDAR\r\n'
   ]) {
-    await withFetch(async () => response(body), async () => { assert.equal(await checkSubscription(url), false, body); });
+    await withFetch(async () => response(body), async () => { assert.deepEqual(await checkSubscription(url), refused, body); });
   }
-  await withFetch(async () => new Response('Incomplete', { status: 503 }), async () => { assert.equal(await checkSubscription(url), false); });
+  await withFetch(async () => new Response('Incomplete', { status: 503 }), async () => { assert.deepEqual(await checkSubscription(url), refused); });
 });
 
 test('official exact-region claims require matching scope metadata', async () => {
@@ -214,8 +215,8 @@ test('confirmed region subscription events carry exact official scope markers', 
   const first = new Date().getUTCFullYear();
   const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Global Holiday Calendar//EN','X-WR-CALNAME:US (US/CA\\, rule-predicted) holidays', ...[first,first+1].flatMap(y => ['BEGIN:VEVENT',`UID:${y}@global-holiday-calendar`,'DTSTAMP:20260101T120000Z',`DTSTART;VALUE=DATE:${y}0102`,`DTEND;VALUE=DATE:${y}0103`,'SUMMARY:Day','STATUS:CONFIRMED','X-HOLIDAY-VERIFICATION:official-confirmed',`X-HOLIDAY-SCOPE:${path}`,'X-HOLIDAY-BASIS:regional-statutory','END:VEVENT']),'END:VCALENDAR',''];
   const good = lines.join('\r\n');
-  await withFetch(async () => new Response(good, { headers: { 'Content-Type': 'text/calendar' } }), async () => { assert.equal(await checkSubscription(url), true); });
-  await withFetch(async () => new Response(good.replace('X-HOLIDAY-SCOPE:US/CA','X-HOLIDAY-SCOPE:US/NY'), { headers: { 'Content-Type': 'text/calendar' } }), async () => { assert.equal(await checkSubscription(url), false); });
+  await withFetch(async () => new Response(good, { headers: { 'Content-Type': 'text/calendar' } }), async () => { assert.deepEqual(await checkSubscription(url), complete); });
+  await withFetch(async () => new Response(good.replace('X-HOLIDAY-SCOPE:US/CA','X-HOLIDAY-SCOPE:US/NY'), { headers: { 'Content-Type': 'text/calendar' } }), async () => { assert.deepEqual(await checkSubscription(url), refused); });
 });
 
 test('H2.6A explicitly opts into nonempty, validated partial regional browsing without persistent cache', async () => {
@@ -358,12 +359,35 @@ test('explicit subscriptions require the chosen basis on every event and in the 
     'X-WR-CALNAME:United States (US/MD\\, '+basis+') holidays',...event(first),...event(first+1),
     'END:VCALENDAR',''].join('\r\n');
   const response = (body: string) => new Response(body, { headers: { 'Content-Type': 'text/calendar' } });
-  await withFetch(async () => response(good), async () => { assert.equal(await checkSubscription(url), true); });
+  await withFetch(async () => response(good), async () => { assert.deepEqual(await checkSubscription(url), complete); });
   for (const bad of [good.replace('STATUS:CONFIRMED','STATUS:TENTATIVE'),
     good.replace('X-HOLIDAY-BASIS:'+basis,'X-HOLIDAY-BASIS:regional-statutory'),
     good.replace('US/MD\\, '+basis+')','US/MD\\, rule-predicted)'),
     good.replace('X-HOLIDAY-SCOPE:US/MD','X-HOLIDAY-SCOPE:US/VA')]) {
-    await withFetch(async () => response(bad), async () => { assert.equal(await checkSubscription(url), false); });
+    await withFetch(async () => response(bad), async () => { assert.deepEqual(await checkSubscription(url), refused); });
+  }
+});
+
+
+test('a feed may end with the current year only when it says so and every event is official', async () => {
+  const md = 'US/MD', employee = 'regional-state-employee' as const, first = new Date().getUTCFullYear();
+  const official = ['STATUS:CONFIRMED', 'X-HOLIDAY-VERIFICATION:official-confirmed', 'X-HOLIDAY-SCOPE:US/MD', 'X-HOLIDAY-BASIS:' + employee];
+  const event = (y: number, status = official) => ['BEGIN:VEVENT', 'UID:' + y + '@global-holiday-calendar', 'DTSTAMP:20260101T120000Z',
+    'DTSTART;VALUE=DATE:' + y + '0102', 'DTEND;VALUE=DATE:' + y + '0103', 'SUMMARY:Day', ...status, 'END:VEVENT'];
+  const feed = (label: string, through: (string | number)[], ...events: string[][]) => ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Global Holiday Calendar//EN',
+    'X-WR-CALNAME:United States (US/MD\\, ' + label + ') holidays', 'X-WR-CALDESC:Covers dates through ' + first + '.',
+    ...through.map(y => 'X-HOLIDAY-COVERED-THROUGH:' + y), ...events.flat(), 'END:VCALENDAR', ''].join('\r\n');
+  const response = (body: string) => new Response(body, { headers: { 'Content-Type': 'text/calendar' } });
+  for (const [basis, label] of [[employee, employee], [null, 'rule-predicted']] as const) {
+    const url = buildSubscriptionUrl(country, 'public', md, 'https://example.test', basis);
+    await withFetch(async () => response(feed(label, [first], event(first))), async () => {
+      assert.deepEqual(await checkSubscription(url), { ok: true, pendingYear: first + 1 });
+    });
+    for (const bad of [feed(label, [], event(first)), feed(label, [first + 1], event(first)), feed(label, [first - 1], event(first)),
+      feed(label, [first, first], event(first)), feed(label, [first]), feed(label, [first], event(first + 1)),
+      feed(label, [first], event(first), event(first + 1)), feed(label, [first], event(first, ['STATUS:TENTATIVE']))]) {
+      await withFetch(async () => response(bad), async () => { assert.deepEqual(await checkSubscription(url), refused, bad); });
+    }
   }
 });
 

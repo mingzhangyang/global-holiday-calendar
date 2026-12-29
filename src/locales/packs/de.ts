@@ -33,6 +33,7 @@ export default {
   "region.extended": "Erweiterte Regionaldaten enthalten keine rein nationalen Berechnungen.",
   "region.feedUnavailable": "Die nächsten zwei Jahre sind für dieses Abonnement nicht vollständig verfügbar. Kein Link erstellt.",
   "region.feedHelp": "Kopieren Sie diese fortlaufende Zweijahres-Abonnementadresse (gesetzliche oder alle Tage, ohne Kategorienfilter):",
+  "region.feedPending": "Dieses Abonnement umfasst derzeit nur {year}. {next} wird ergänzt, sobald die offiziellen Termine geprüft sind.",
   "region.openFeed": "In Kalender-App öffnen",
   "region.invalid": "Ungültiger Regionslink. Wählen Sie den Landesstandard.",
   "region.unavailable": "Region und Umfang müssen für dieses Jahr geprüft werden oder sind nicht verfügbar. Keine nationale Ersatzanzeige.",

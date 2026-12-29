@@ -33,6 +33,7 @@ export default {
   "region.extended": "Regional extended data excludes country-only calculations.",
   "region.feedUnavailable": "The next two years are not fully available for this subscription. No link was issued.",
   "region.feedHelp": "Copy this rolling two-year subscription address (public or full scope, not an individual category):",
+  "region.feedPending": "This subscription covers {year} for now. {next} will be added once its official dates are reviewed.",
   "region.openFeed": "Open in calendar app",
   "region.invalid": "Invalid region link. Choose the country default to continue.",
   "region.unavailable": "This region and scope require further review or are unavailable for this year. No national fallback is shown.",

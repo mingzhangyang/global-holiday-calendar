@@ -58,6 +58,16 @@ export async function handleIcsFeed(request, env) {
   if (jurisdiction && scope==='public' && !calendarBasis && collected.some(result=>result.quality.officialScopes?.length>1)) {
     return feedError('Choose an explicit calendar basis for this subscription.',400);
   }
+  // An official regional calendar is published year by year, so on 1 January
+  // the later rolling year usually has none yet. Serve the published years and
+  // say where they end. Only trailing years that load, verify and hold no
+  // calendar are left out: a failed year or a gap still fails below.
+  let covered = collected.length;
+  if (jurisdiction && scope === 'public' && collected[0].quality.officialScope) {
+    while (covered > 1 && collected[covered - 1].unpublished) covered--;
+  }
+  const pendingYear = covered < collected.length ? years[covered] : null;
+  collected.length = covered;
   // Never send a successful but truncated subscription snapshot: a calendar
   // client may remove previously imported events that disappear from the feed.
   if (collected.some(result => result.quality.status !== 'complete' || (calendarBasis &&
@@ -82,7 +92,7 @@ export async function handleIcsFeed(request, env) {
     .sort((a, b) => a.date.localeCompare(b.date));
 
   const calendarName = `${countryCodes.map(getCountryName).join(', ')}${jurisdiction ? ` (${jurisdiction}, ${calendarBasis || 'rule-predicted'})` : ''} holidays`;
-  const body = buildCalendar(holidays, calendarName);
+  const body = buildCalendar(holidays, calendarName, pendingYear);
   const filename = `holidays-${(jurisdiction || countryCodes.join('-')).replaceAll('/', '-').toLowerCase()}${calendarBasis ? `-${calendarBasis}` : ''}.ics`;
 
   return new Response(body, {
@@ -99,7 +109,7 @@ function feedError(message, status = 400) {
   return new Response(message, { status, headers: { ...CORS_HEADERS, 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
 }
 
-export function buildCalendar(holidays, calendarName) {
+export function buildCalendar(holidays, calendarName, pendingYear = null) {
   const stamp = `${new Date().toISOString().replace(/[-:]/g, '').split('.')[0]}Z`;
 
   const lines = [
@@ -109,6 +119,10 @@ export function buildCalendar(holidays, calendarName) {
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     `X-WR-CALNAME:${escapeIcsText(calendarName)}`,
+    ...(pendingYear ? [
+      `X-WR-CALDESC:${escapeIcsText(`Covers dates through ${pendingYear - 1}. ${pendingYear} will be added once its official dates are reviewed.`)}`,
+      `X-HOLIDAY-COVERED-THROUGH:${pendingYear - 1}`
+    ] : []),
     'X-PUBLISHED-TTL:PT24H',
     'REFRESH-INTERVAL;VALUE=DURATION:PT24H'
   ];

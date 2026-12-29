@@ -33,6 +33,7 @@ export default {
   "region.extended": "地区扩展数据不包含仅按国家计算的节气等记录。",
   "region.feedUnavailable": "该订阅未来两年的数据不完整，未提供订阅链接。",
   "region.feedHelp": "复制此滚动两年订阅地址（公共假日或全部范围，不按单独类别过滤）：",
+  "region.feedPending": "此订阅目前只包含 {year} 年；{next} 年的官方日期经审核后会自动加入。",
   "region.openFeed": "在日历应用中打开",
   "region.invalid": "地区链接无效，请选择国家默认日历继续。",
   "region.unavailable": "该地区与范围在此年度仍需审核或暂不可用，不会回退至全国日历。",

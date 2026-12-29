@@ -33,6 +33,7 @@ export default {
   "region.extended": "Les données régionales étendues excluent les calculs propres au pays.",
   "region.feedUnavailable": "Les deux prochaines années ne sont pas entièrement disponibles pour cet abonnement. Aucun lien fourni.",
   "region.feedHelp": "Copiez cette adresse d’abonnement glissant sur deux ans (jours fériés ou calendrier complet, sans filtre de catégorie) :",
+  "region.feedPending": "Cet abonnement couvre pour l’instant {year}. L’année {next} sera ajoutée une fois ses dates officielles vérifiées.",
   "region.openFeed": "Ouvrir dans le calendrier",
   "region.invalid": "Lien régional invalide. Choisissez le calendrier national pour continuer.",
   "region.unavailable": "Cette région et cette portée nécessitent une vérification ou sont indisponibles cette année. Aucun repli national.",

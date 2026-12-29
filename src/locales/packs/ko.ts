@@ -33,6 +33,7 @@ export default {
   "region.extended": "지역 확장 데이터에는 국가 단위 계산 결과가 포함되지 않습니다.",
   "region.feedUnavailable": "향후 2년간의 데이터가 완전하지 않아 구독 링크를 제공하지 않습니다.",
   "region.feedHelp": "이 2년 단위 갱신 구독 주소를 복사하세요(공휴일 또는 전체 범위, 개별 범주 필터 없음):",
+  "region.feedPending": "이 구독에는 현재 {year}년만 포함됩니다. {next}년은 공식 날짜를 검토한 후 추가됩니다.",
   "region.openFeed": "달력 앱에서 열기",
   "region.invalid": "잘못된 지역 링크입니다. 국가 기본 달력을 선택하세요.",
   "region.unavailable": "이 지역과 범위는 해당 연도에 검토가 필요하거나 사용할 수 없습니다. 국가 데이터로 대체하지 않습니다.",

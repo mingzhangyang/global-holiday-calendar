@@ -64,11 +64,15 @@ test('region opt-in is required and unknown paths cannot return national data', 
 });
 
 test('a multi-year region subscription never returns a successful partial calendar', async () => {
-  const env = datasetEnv([fixture().shard]);
-  const result = await handleIcsFeed(request('holidays.ics', mode + '&years=2'), env);
-  assert.equal(result.status, 503);
-  assert.match(result.headers.get('Cache-Control'), /no-store/);
-  assert.doesNotMatch(await result.text(), /BEGIN:VCALENDAR/);
+  // Next year missing, or loaded but held for review: without an official
+  // calendar for the first year, neither may shorten the feed.
+  const held = fixture('US',2028,['US','US/CA','US/NY'],[raw('US','2028-02-01','root-only','Unresolved')]).shard;
+  for (const shards of [[fixture().shard], [fixture().shard, held]]) {
+    const result = await handleIcsFeed(request('holidays.ics', mode + '&years=2'), datasetEnv(shards));
+    assert.equal(result.status, 503);
+    assert.match(result.headers.get('Cache-Control'), /no-store/);
+    assert.doesNotMatch(await result.text(), /BEGIN:VCALENDAR/);
+  }
 });
 
 test('H2.6A JSON browsing keeps exact local predictions despite unresolved aliases and ancestor gaps', async () => {

@@ -76,3 +76,52 @@ test('rolling NH subscription resolves both UTC years independently of the displ
   await expect(address).toHaveCount(0);
   expect(requestedBases).toEqual([statutory, employee, 'regional-bank']);
 });
+
+test('on 1 January the subscription is offered for the published year, pinned and labelled', async ({ page }) => {
+  const bank = 'regional-bank', england = 'GB/ENG', uid = (year: number) => `${year}-${bank}@global-holiday-calendar`;
+  await page.clock.setFixedTime(new Date('2027-01-01T00:30:00Z'));
+  await stubHolidayApi(page);
+  await page.route('**/api/holidays?*', route => {
+    const params = new URL(route.request().url()).searchParams;
+    if (params.get('country') !== 'GB') return route.fallback();
+    const year = Number(params.get('year')), jurisdictionInventory = ['GB', england];
+    if (!params.get('jurisdiction')) return route.fulfill({ json: { countryCode: 'GB', year, scope: params.get('scope') || 'public', jurisdiction: null,
+      jurisdictionInventory, holidays: [], qualityByCountry: { GB: { status: 'complete' } } } });
+    if (year !== 2027) return route.fulfill({ status: 503, json: { error: 'Holiday lookup failed', year, scope: 'public', jurisdiction: england,
+      qualityByCountry: { GB: { status: 'unavailable', verification: 'rule-predicted' } }, failed: ['GB'] } });
+    const officialScope = { id: 'bank-2027', basis: bank, path: england, revision: 'test' };
+    return route.fulfill({ json: { countryCode: 'GB', year, scope: 'public', jurisdiction: england, jurisdictionInventory,
+      ...(params.has('calendarBasis') ? { calendarBasis: bank } : {}),
+      holidays: [{ id: 'ev1-' + 'c'.repeat(64), icsUid: uid(2027), date: '2027-01-04', name: 'Bank Test Holiday', localName: 'Bank Test Holiday',
+        type: 'public', scope: 'extended', global: false, legalNature: 'bank', countryCode: 'GB', country: 'United Kingdom', jurisdiction: england,
+        jurisdictions: [england], identity: { status: 'adopted' }, verification: 'official-confirmed', applicability: 'official-scope',
+        officialEvidence: { ...officialScope, scopeId: officialScope.id, status: 'official-confirmed', scopeNote: 'Reviewed calendar', officialId: 'test',
+          officialRole: 'nominal', correctionId: null, sourceIds: ['gb'], references: [{ id: 'gb', authority: 'GB', document: 'Calendar', url: 'https://example.test/gb' }] } }],
+      qualityByCountry: { GB: { status: 'complete', verification: 'rule-predicted', officialScope, officialScopes: [officialScope] } } } });
+  });
+  let through = ['X-HOLIDAY-COVERED-THROUGH:2027'];
+  await page.route('**/api/holidays.ics?*', route => {
+    const params = new URL(route.request().url()).searchParams;
+    expect(params.get('calendarBasis')).toBe(bank);
+    expect(params.get('years')).toBe('2');
+    expect(params.has('year')).toBe(false);
+    return route.fulfill({ contentType: 'text/calendar', body: ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Global Holiday Calendar//EN',
+      `X-WR-CALNAME:United Kingdom (${england}\\, ${bank}) holidays`, ...through, 'BEGIN:VEVENT', `UID:${uid(2027)}`, 'DTSTAMP:20270101T003000Z',
+      'DTSTART;VALUE=DATE:20270104', 'DTEND;VALUE=DATE:20270105', 'SUMMARY:Bank Test Holiday', 'STATUS:CONFIRMED',
+      'X-HOLIDAY-VERIFICATION:official-confirmed', `X-HOLIDAY-SCOPE:${england}`, `X-HOLIDAY-BASIS:${bank}`, 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n') });
+  });
+  const url = JANUARY_2026.replace('2026-01', '2027-01').replace(/countries=[^&]*/, 'countries=GB') + '&jurisdiction=GB%2FENG&regionMode=rule-predicted';
+  await page.goto(url);
+  await expect(page.getByLabel('Region', { exact: true })).toHaveValue(england);
+  await page.getByRole('button', { name: 'Subscribe to calendar' }).click();
+  const address = page.getByLabel(/Copy this rolling two-year subscription address/);
+  const notice = page.getByText('This subscription covers 2027 for now. 2028 will be added once its official dates are reviewed.', { exact: true });
+  await expect(address).toHaveValue(/calendarBasis=regional-bank/);
+  await expect(notice).toBeVisible();
+  // The same single year without the declaration is a truncated feed.
+  through = [];
+  await page.getByRole('button', { name: 'Subscribe to calendar' }).click();
+  await expect(page.getByText(/The next two years are not fully available/)).toBeVisible();
+  await expect(address).toHaveCount(0);
+  await expect(notice).toHaveCount(0);
+});

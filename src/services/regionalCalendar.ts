@@ -186,23 +186,30 @@ export function buildSubscriptionUrl(country: string, scope: RequestScope, path?
   return url.toString();
 }
 
+/** `pendingYear` is the rolling year whose calendar is not published yet, if any. */
+export type SubscriptionCheck = { ok: boolean; pendingYear: number | null };
+const REFUSED: SubscriptionCheck = { ok: false, pendingYear: null };
+
 // The Worker emits a flat, all-day calendar with a single exact path in its
 // escaped title. Fail closed on malformed components or incomplete year coverage.
-function validRegionalFeed(body: string, path: string, startYear: number, basis: CalendarBasis | null): boolean {
+// Both rolling years are required, unless the feed itself declares that it ends
+// with the current one; then every event must be an official one of that year.
+function validRegionalFeed(body: string, path: string, startYear: number, basis: CalendarBasis | null): SubscriptionCheck {
   const lines = body.replace(/\r\n[ \t]/g, '').split('\r\n');
   const years = new Set<number>(), uids = new Set<string>();
   const calendar = new Map<string, string>();
+  let official = true;
   let event: Map<string, string> | null = null;
   const required = ['UID', 'DTSTAMP', 'DTSTART;VALUE=DATE', 'DTEND;VALUE=DATE', 'SUMMARY', 'STATUS'];
   const dateKey = (compact: string) => compact.replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3');
   for (const line of lines.slice(1, -2)) {
     if (line === 'BEGIN:VEVENT') {
-      if (event) return false;
+      if (event) return REFUSED;
       event = new Map();
       continue;
     }
     if (line === 'END:VEVENT') {
-      if (!event || required.some(key => !event?.get(key)?.trim())) return false;
+      if (!event || required.some(key => !event?.get(key)?.trim())) return REFUSED;
       const uid = event.get('UID')!, stamp = event.get('DTSTAMP')!;
       const start = event.get('DTSTART;VALUE=DATE')!, end = event.get('DTEND;VALUE=DATE')!;
       const year = Number(start.slice(0, 4)), date = dateKey(start);
@@ -210,46 +217,51 @@ function validRegionalFeed(body: string, path: string, startYear: number, basis:
         isOfficialVerification(event.get('X-HOLIDAY-VERIFICATION')) && ['regional-bank','regional-statutory','regional-state-employee'].includes(event.get('X-HOLIDAY-BASIS') || '');
       if (!UID.test(uid) || uids.has(uid) || !/^\d{8}T\d{6}Z$/.test(stamp) ||
           !/^\d{8}$/.test(start) || !validCalendarDate(date, year) ||
-          ![startYear, startYear + 1].includes(year) || (event.get('STATUS') !== 'TENTATIVE' && !confirmed)) return false;
-      if (basis && (!confirmed || event.get('X-HOLIDAY-BASIS') !== basis)) return false;
+          ![startYear, startYear + 1].includes(year) || (event.get('STATUS') !== 'TENTATIVE' && !confirmed)) return REFUSED;
+      if (basis && (!confirmed || event.get('X-HOLIDAY-BASIS') !== basis)) return REFUSED;
       const next = new Date(date + 'T00:00:00Z');
       next.setUTCDate(next.getUTCDate() + 1);
-      if (end !== next.toISOString().slice(0, 10).replace(/-/g, '')) return false;
+      if (end !== next.toISOString().slice(0, 10).replace(/-/g, '')) return REFUSED;
+      official &&= confirmed;
       years.add(year); uids.add(uid); event = null;
       continue;
     }
     const colon = line.indexOf(':');
-    if (colon <= 0) return false;
+    if (colon <= 0) return REFUSED;
     const key = line.slice(0, colon), name = key.split(';')[0];
-    if (name === 'BEGIN' || name === 'END' || !/^[A-Z][A-Z0-9-]*$/.test(name)) return false;
+    if (name === 'BEGIN' || name === 'END' || !/^[A-Z][A-Z0-9-]*$/.test(name)) return REFUSED;
     const target = event ?? calendar;
     // Reject duplicate or alternate parameterizations of singleton fields.
-    if ([...target.keys()].some(existing => existing.split(';')[0] === name)) return false;
-    if (!event && required.some(field => field.split(';')[0] === name)) return false;
+    if ([...target.keys()].some(existing => existing.split(';')[0] === name)) return REFUSED;
+    if (!event && required.some(field => field.split(';')[0] === name)) return REFUSED;
     target.set(key, line.slice(colon + 1));
   }
   const title = calendar.get('X-WR-CALNAME')?.replace(/\\([\\;,nN])/g, (_, c: string) => c.toLowerCase() === 'n' ? '\n' : c);
-  return !event && calendar.get('VERSION') === '2.0' && Boolean(calendar.get('PRODID')?.trim()) &&
-    Boolean(title?.endsWith(' (' + path + ', ' + (basis || REGION_MODE) + ') holidays')) && years.size === 2;
+  const through = calendar.get('X-HOLIDAY-COVERED-THROUGH');
+  const covered = through === undefined ? years.size === 2
+    : through === String(startYear) && official && years.size === 1 && years.has(startYear);
+  const ok = !event && calendar.get('VERSION') === '2.0' && Boolean(calendar.get('PRODID')?.trim()) &&
+    Boolean(title?.endsWith(' (' + path + ', ' + (basis || REGION_MODE) + ') holidays')) && covered;
+  return ok ? { ok, pendingYear: through === undefined ? null : startYear + 1 } : REFUSED;
 }
 
-export async function checkSubscription(url: string, signal?: AbortSignal): Promise<boolean> {
+export async function checkSubscription(url: string, signal?: AbortSignal): Promise<SubscriptionCheck> {
   try {
     const params = new URL(url).searchParams;
     const path = params.get('jurisdiction');
     const { basis, error } = parseCalendarBasis(params, path, params.get('scope') ?? 'public');
-    if (error || (basis && (params.getAll('jurisdiction').length !== 1 || params.getAll('country').length !== 1 || params.has('countries') || params.getAll('regionMode').length !== 1 || params.getAll('years').length !== 1))) return false;
+    if (error || (basis && (params.getAll('jurisdiction').length !== 1 || params.getAll('country').length !== 1 || params.has('countries') || params.getAll('regionMode').length !== 1 || params.getAll('years').length !== 1))) return REFUSED;
     // The Worker uses UTC, not the user's local calendar year.
     const startYear = new Date().getUTCFullYear();
     if (path && (!validRegion(path, params.get('country') ?? '') ||
         params.get('regionMode') !== REGION_MODE || params.get('years') !== '2' || params.has('year') ||
-        !validYear(startYear) || !validYear(startYear + 1))) return false;
+        !validYear(startYear) || !validYear(startYear + 1))) return REFUSED;
     const response = await fetch(url, { cache: 'no-store', signal });
-    if (!response.ok || !/^text\/calendar\b/i.test(response.headers.get('Content-Type') ?? '')) return false;
+    if (!response.ok || !/^text\/calendar\b/i.test(response.headers.get('Content-Type') ?? '')) return REFUSED;
     const body = await response.text();
-    if (!body.startsWith('BEGIN:VCALENDAR\r\n') || !body.endsWith('END:VCALENDAR\r\n')) return false;
-    return path ? validRegionalFeed(body, path, startYear, basis) : true;
-  } catch { return false; }
+    if (!body.startsWith('BEGIN:VCALENDAR\r\n') || !body.endsWith('END:VCALENDAR\r\n')) return REFUSED;
+    return path ? validRegionalFeed(body, path, startYear, basis) : { ok: true, pendingYear: null };
+  } catch { return REFUSED; }
 }
 
 // Friendly labels for common, exact provider paths. Unknown paths retain

@@ -9,6 +9,7 @@ import { handleHolidays } from './holidays.js';
 import { handleHolidaySearch } from './search.js';
 import { handleIcsFeed } from './ics.js';
 import { holiday, shard, datasetEnv } from './test-helpers.js';
+import { fixture as rawFixture, raw } from '../dataset/test/regional-fixtures.mjs';
 
 const country = 'GB', year = 2026, scotland = 'GB/SCT', england = 'GB/ENG';
 // Real registry tuples and historical UIDs, with a synthetic but fully linked
@@ -357,11 +358,13 @@ test('Alabama two bases select independently and refuse unsupported years or emp
   // 2027 publishes the statutory basis only. The bank basis never borrows it.
   const rolling=await handleIcsFeed(req('holidays.ics',2026,q+'&years=2'),env),next=await handleHolidays(req('holidays',2027,q),env);
   if(basis===bank){
-   assert.equal(rolling.status,503);assert(!unfold(await rolling.text()).includes('BEGIN:VCALENDAR'));
+   assert.equal(rolling.status,200);const only=unfold(await rolling.text());
+   assert.equal((only.match(/BEGIN:VEVENT/g)||[]).length,14);assert(!only.includes('DTSTART;VALUE=DATE:2027'));
+   assert(only.includes('X-HOLIDAY-COVERED-THROUGH:2026\r\n'));assert(!only.includes('X-HOLIDAY-BASIS:'+legal));
    assert.equal(next.status,503);assert(!(await next.json()).holidays);continue;
   }
   assert.equal(rolling.status,200);const two=unfold(await rolling.text());
-  assert.equal((two.match(/BEGIN:VEVENT/g)||[]).length,27);
+  assert.equal((two.match(/BEGIN:VEVENT/g)||[]).length,27);assert(!two.includes('X-HOLIDAY-COVERED-THROUGH'));assert(!two.includes('X-WR-CALDESC'));
   for(const date of ['20270618','20270705','20271125','20271224','20271231'])assert(two.includes('DTSTART;VALUE=DATE:'+date));
   for(const date of ['20270619','20270704','20271126','20271225'])assert(!two.includes('DTSTART;VALUE=DATE:'+date));
   assert.equal(next.status,200);const later=await next.json();
@@ -371,4 +374,61 @@ test('Alabama two bases select independently and refuse unsupported years or emp
  }
  assert.equal((await handleHolidays(req('holidays',2026,'&calendarBasis=regional-state-employee'),env)).status,503);
  const national=await handleHolidays(new Request(base+'holidays?country=US&year=2026&scope=all'),env);assert.equal(national.status,200);assert(!(await national.json()).holidays.some(r=>r.officialEvidence?.path===path));
+});
+
+// A verified 2028 shard that lists these regions but holds no calendar for them.
+const HELD_PATHS=['US/AL','US/DE','US/MD','US/NH'];
+const held2028=()=>rawFixture('US',2028,['US',...HELD_PATHS],[raw('US','2028-02-01','root-only','Unresolved')]).shard;
+const usFeed=(path,year,extra='',years=2)=>new Request('https://example.test/api/holidays.ics?country=US&year='+year+'&years='+years+'&jurisdiction='+encodeURIComponent(path)+'&regionMode=rule-predicted'+extra);
+const refusedFeed=async(response,label)=>{
+ assert.equal(response.status,503,label);assert.match(response.headers.get('Cache-Control'),/no-store/);
+ assert.doesNotMatch(await response.text(),/BEGIN:VCALENDAR/);
+};
+
+test('on 1 January official rolling feeds keep serving the published year and say where they end',async()=>{
+ const env=datasetEnv([nhFixture(2027),held2028()]);
+ const cases=[['US/AL','regional-statutory'],['US/NH','regional-statutory'],['US/NH','regional-state-employee'],
+  ['US/DE','regional-state-employee'],['US/MD','regional-state-employee'],['US/DE',null],['US/MD',null]];
+ for(const [path,basis] of cases){
+  const plan=officialPlans('US',2027).find(p=>p.path===path&&(!basis||p.basis===basis)),label=path+' '+basis;
+  const response=await handleIcsFeed(usFeed(path,2027,basis?'&calendarBasis='+basis:''),env);
+  assert.equal(response.status,200,label);const text=unfold(await response.text());
+  assert.equal((text.match(/BEGIN:VEVENT/g)||[]).length,plan.events.length,label);
+  for(const e of plan.events)assert(text.includes('UID:'+(e.before?.icsUid??e.newIdentity.id+'@global-holiday-calendar')+'\r\n'),label+' '+e.key);
+  assert.equal((text.match(/DTSTART;VALUE=DATE:2027/g)||[]).length,plan.events.length,label);
+  assert.equal((text.match(/X-HOLIDAY-COVERED-THROUGH:2027\r\n/g)||[]).length,1,label);
+  assert(text.includes('X-WR-CALDESC:Covers dates through 2027. 2028 will be added once its official dates are reviewed.\r\n'),label);
+ }
+ // Two authorities still need an explicit choice; an unpublished one is never replaced.
+ assert.equal((await handleIcsFeed(usFeed('US/NH',2027),env)).status,400);
+ await refusedFeed(await handleIcsFeed(usFeed('US/AL',2027,'&calendarBasis=regional-bank'),env),'first year unpublished');
+ await refusedFeed(await handleIcsFeed(usFeed('US/AL',2027,'&scope=all'),env),'extended scope');
+});
+
+test('an official rolling feed is never shortened by a failed, forged or missing year, or across a gap',async()=>{
+ const statutory='&calendarBasis=regional-statutory',bank='&calendarBasis=regional-bank',first=nhFixture(2026),second=nhFixture(2027);
+ const forged=held2028();forged.officialPublication={revision:'forged',scopes:[]};
+ const corrupt=held2028();corrupt.regionalLedger.recordCount++;
+ const elsewhere=rawFixture('US',2028,['US','US/CA','US/NY'],[raw('US','2028-02-01','root-only','Unresolved')]).shard;
+ for(const [label,env] of Object.entries({missing:datasetEnv([second]),failing:datasetEnv([second,held2028()],{failing:['US/2028']}),
+  throwing:datasetEnv([second,held2028()],{throwing:['US/2028']}),forged:datasetEnv([second,forged]),corrupt:datasetEnv([second,corrupt]),
+  'region not listed':datasetEnv([second,elsewhere])}))
+  for(const extra of [statutory,''])await refusedFeed(await handleIcsFeed(usFeed('US/AL',2027,extra),env),label+extra);
+ // The first year fails: nothing to serve. Three years: trailing unpublished years go, anything else fails.
+ await refusedFeed(await handleIcsFeed(usFeed('US/AL',2027,statutory),datasetEnv([second,held2028()],{failing:['US/2027']})),'first year failing');
+ const three=(options,extra)=>handleIcsFeed(usFeed('US/AL',2026,extra,3),datasetEnv([first,second,held2028()],options));
+ await refusedFeed(await three({failing:['US/2027']},bank),'failed year before an unpublished one');
+ await refusedFeed(await three({failing:['US/2028']},bank),'failed year after an unpublished one');
+ const both=await three({},bank);assert.equal(both.status,200);
+ const text=unfold(await both.text());assert.equal((text.match(/BEGIN:VEVENT/g)||[]).length,14);assert(text.includes('X-HOLIDAY-COVERED-THROUGH:2026\r\n'));
+ const through2027=unfold(await (await three({},statutory)).text());
+ assert.equal((through2027.match(/BEGIN:VEVENT/g)||[]).length,27);assert(through2027.includes('X-HOLIDAY-COVERED-THROUGH:2027\r\n'));
+});
+
+test('the internal unpublished marker never reaches API or search responses',async()=>{
+ const env=datasetEnv([held2028()]),query='?country=US&year=2028&jurisdiction=US%2FAL&regionMode=rule-predicted';
+ for(const extra of ['','&calendarBasis=regional-statutory'])for(const [handler,endpoint] of [[handleHolidays,'holidays'],[handleHolidaySearch,'holidays/search']]){
+  const response=await handler(new Request('https://example.test/api/'+endpoint+query+extra+'&q=day'),env);
+  assert.equal(response.status,503);assert.doesNotMatch(await response.text(),/unpublished/);
+ }
 });

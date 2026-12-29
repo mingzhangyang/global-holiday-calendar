@@ -33,6 +33,7 @@ export default {
   "region.extended": "地域の拡張データには国単位の計算結果は含まれません。",
   "region.feedUnavailable": "今後2年分のデータがそろっていないため、購読リンクは発行されません。",
   "region.feedHelp": "この2年分の更新型購読URLをコピーしてください（公休日または全件、個別カテゴリの絞り込みなし）：",
+  "region.feedPending": "この購読には現在{year}年のみが含まれます。{next}年は公式の日付を確認した後に追加されます。",
   "region.openFeed": "カレンダーアプリで開く",
   "region.invalid": "地域リンクが無効です。国の既定カレンダーを選択してください。",
   "region.unavailable": "この地域・範囲の年次データは要確認または利用不可です。国全体のデータで代用しません。",
