@@ -344,13 +344,16 @@ test('Alabama two bases select independently and refuse unsupported years or emp
  for(const basis of [legal,bank]){
   const q='&calendarBasis='+basis,r=await handleHolidays(req('holidays',2026,q),env);assert.equal(r.status,200);
   const rows=(await r.json()).holidays,plan=officialPlans('US',2026).find(p=>p.path===path&&p.basis===basis);
-  assert.equal(rows.length,13);assert(rows.every(r=>r.officialEvidence.basis===basis));
-  for(const e of plan.events)assert(rows.some(r=>r.id===e.before.id&&r.icsUid===e.before.icsUid));
+  const count=basis===bank?14:13,uid=e=>e.before?.icsUid??e.newIdentity.id+'@global-holiday-calendar';
+  assert.equal(rows.length,count);assert(rows.every(r=>r.officialEvidence.basis===basis));
+  for(const e of plan.events)assert(rows.some(r=>r.id===(e.before??e.newIdentity).id&&r.icsUid===uid(e)));
+  // The Governor's one-off November 27, 2026 is a bank date only.
+  assert.equal(rows.filter(r=>r.date==='2026-11-27').length,basis===bank?1:0);
   const search=await handleHolidaySearch(req('holidays/search',2026,q+'&q=Fraternal'),env);
   assert.equal(search.status,200);assert.equal((await search.json()).results.length,basis===legal?1:0);
   const feed=await handleIcsFeed(req('holidays.ics',2026,q+'&years=1'),env);assert.equal(feed.status,200);
-  const ics=unfold(await feed.text());assert.equal((ics.match(/BEGIN:VEVENT/g)||[]).length,13);assert(ics.includes('X-HOLIDAY-BASIS:'+basis+'\r\n'));assert(ics.includes('DTSTART;VALUE=DATE:20260703'));assert(!ics.includes('DTSTART;VALUE=DATE:20260704'));
-  for(const e of plan.events)assert(ics.includes('UID:'+e.before.icsUid+'\r\n'));
+  const ics=unfold(await feed.text());assert.equal((ics.match(/BEGIN:VEVENT/g)||[]).length,count);assert(ics.includes('X-HOLIDAY-BASIS:'+basis+'\r\n'));assert(ics.includes('DTSTART;VALUE=DATE:20260703'));assert.equal(ics.includes('DTSTART;VALUE=DATE:20261127'),basis===bank);assert(!ics.includes('DTSTART;VALUE=DATE:20260704'));
+  for(const e of plan.events)assert(ics.includes('UID:'+uid(e)+'\r\n'));
   // 2027 publishes the statutory basis only. The bank basis never borrows it.
   const rolling=await handleIcsFeed(req('holidays.ics',2026,q+'&years=2'),env),next=await handleHolidays(req('holidays',2027,q),env);
   if(basis===bank){

@@ -1,11 +1,11 @@
 {
   "schema": "global-holiday-official-publication-v1",
-  "revision": "h2-6b2-d7-al-2026-12-29",
+  "revision": "h2-6b2-d7-al-bank-2026-12-29",
   "baselineCommit": "2fb7bd5cce88a019c80bd4b465c071a1e4a01e22",
   "baselineRun": 49419177950,
   "baselineArtifact": 16824070841,
-  "officialEvidenceSha256": "4204ef411d4efbc8b95ca9ce4bebf2821c4d2652d152516b4ed6f6026fbb65c4",
-  "correctionsSha256": "e4db0acd6fae8eea8f1185922092ec9275df99f725a92c9fa75ccebe11d6aa45",
+  "officialEvidenceSha256": "b7bd2ae53bdcbf15929889f32279344d3a1f5abaef108403ba11f566b5f33747",
+  "correctionsSha256": "23d973d0924c2e39668edcd949c03271011ab7cd71a432105152bdedebece967",
   "evidenceSha256": "dd9caf2419a1b5380efea133a379dff5fdc4cad14cf05066103c48dd46753c4e",
   "defaultScopes": {"US/NH/2026":"us-2026-nh-statutory","US/NH/2027":"us-2027-nh-statutory","US/AL/2026":"us-2026-al-enumerated-statutory"},
   "sources": {
@@ -227,6 +227,11 @@
       "authority": "Justia (reproduction of Alabama Code)",
       "url": "https://law.justia.com/codes/alabama/title-5/chapter-5a/section-5-5a-32/",
       "document": "§5-5A-32: elective weekly and emergency bank closure"
+    },
+    "al-bank-additional-2026": {
+      "authority": "Alabama State Banking Department",
+      "url": "https://banking.alabama.gov/wp-content/uploads/2026/10/Holiday-Schedule-10-01-2026.pdf",
+      "document": "Signed October 1, 2026 memorandum: additional authorized banking holiday November 27, 2026 by the Governor's declaration under §1-3-8; also restates December 25, 2026, January 1, 2027 and optional noon closings"
     }
   },
   "scopes": [
@@ -1844,11 +1849,12 @@
       "path": "US/AL",
       "basis": "regional-bank",
       "verification": "official-confirmed",
-      "scopeNote": "Thirteen statewide full-day dates authorized by Alabama State Banking Department for 2026. Closure is optional, not a statement that every bank closes. Excludes local Mardi Gras and optional noon closings December 24 and December 31, other institution-specific or emergency closures, and federal or employee schedules not in this notice.",
+      "scopeNote": "Fourteen statewide full-day dates authorized by Alabama State Banking Department for 2026: thirteen in the annual notice, plus November 27, added by its October 1, 2026 memorandum on the Governor's declaration. Closure is optional, not a statement that every bank closes. Excludes local Mardi Gras and optional noon closings December 24 and December 31, other institution-specific or emergency closures, and federal or employee schedules not in these notices.",
       "sourceIds": [
         "al-hb165",
         "al-statute-2025",
         "al-bank-2026",
+        "al-bank-additional-2026",
         "al-bank-open",
         "al-bank-discretion"
       ],
@@ -2034,6 +2040,22 @@
             "icsUid": "20261126-Thanksgiving%20Day-US@global-holiday-calendar"
           },
           "correctionId": null
+        },
+        {
+          "key": "thanksgiving-after",
+          "officialId": "of1-8720ee3250e93757dab3006327a1ec3ffc9ebc98ea9682fc36ee396aacc8893e",
+          "name": "Day after Thanksgiving",
+          "date": "2026-11-27",
+          "role": "one-off",
+          "before": null,
+          "correctionId": "us-2026-al-authorized-bank-add-thanksgiving-after",
+          "newIdentity": {
+            "id": "ev1-8720ee3250e93757dab3006327a1ec3ffc9ebc98ea9682fc36ee396aacc8893e",
+            "holidayKey": "hk1-d60bb74b7d100036b0d806f4760352d0548cdcc243efd622e822832b157661ad",
+            "occurrenceId": "oc1-5902a66d378ac74bd18691170bd7c6c612b58699ff994861c54a0bb9839ac1b7",
+            "role": "nominal",
+            "slot": 1
+          }
         },
         {
           "key": "christmas",

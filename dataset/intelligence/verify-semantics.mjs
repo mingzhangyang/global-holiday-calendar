@@ -65,9 +65,9 @@ test('every reviewed rule set reproduces each bound evidence scope exactly, with
   const result = acceptRuleRegistry(rules, evidence, publication);
   assert.equal(result.accepted, true);
   assert.deepEqual([result.ruleSets, result.scopes, result.acceptedScopes, result.scopesWithDeclaredDiscrepancies, result.reviewedScopes, result.diagnosticScopes], [21, 43, 43, 0, 41, 2]);
-  assert.equal(result.totals.reviewedRows, 495);
-  assert.equal(result.totals.matched, 495);
-  assert.equal(result.totals.publishedIdentities, 475);
+  assert.equal(result.totals.reviewedRows, 496);
+  assert.equal(result.totals.matched, 496);
+  assert.equal(result.totals.publishedIdentities, 476);
   assert.equal(result.totals.declaredDiscrepancies, 0);
   assert.equal(result.totals.exceptions, 2);
   for (const r of result.reports) for (const m of r.matched) {

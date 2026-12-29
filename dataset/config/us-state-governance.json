@@ -1,6 +1,6 @@
 {
   "schema": "global-holiday-state-governance-intake-v1",
-  "revision": "h2-6b2-d7-al-2026-12-29",
+  "revision": "h2-6b2-d7-al-bank-2026-12-29",
   "country": "US",
   "focusYears": [
     2026,
@@ -2572,9 +2572,10 @@
         "al-personnel",
         "al-thanksgiving-2026",
         "al-admin-670",
-        "al-board-closure"
+        "al-board-closure",
+        "al-bank-additional-2026"
       ],
-      "scopeNote": "Published Personnel annual statewide full-day reference; not an unconditional leave calendar. November 27 appears on current Personnel page conditional on Governor designation, and the Accountancy Board confirms its office closure; no statewide designation was located. Earlier annual PDF and judicial/bank lists omit that day. Do not promote this basis until the conflict is adjudicated. Excludes local Mardi Gras and commemorative Rosa Parks Day, personally scheduled/compensatory leave, agency-specific schedules and essential/emergency operations.",
+      "scopeNote": "Published Personnel annual statewide full-day reference; not an unconditional leave calendar. November 27 appears on current Personnel page conditional on Governor designation, and the Accountancy Board confirms its office closure; the State Banking Department's October 1, 2026 memorandum cites a declaration by the Governor for that day, but the declaration itself was not located. Earlier annual PDF, judicial and annual bank lists omit that day. A press report of an additional December 24 state-employee holiday is also unconfirmed by an official document. Do not promote this basis until both days are adjudicated. Excludes local Mardi Gras and commemorative Rosa Parks Day, personally scheduled/compensatory leave, agency-specific schedules and essential/emergency operations.",
       "events": [
         {
           "key": "newyear",
@@ -2968,9 +2969,10 @@
         "al-thanksgiving-2026",
         "al-admin-670",
         "al-board-closure",
-        "al-bank-2026"
+        "al-bank-2026",
+        "al-bank-additional-2026"
       ],
-      "scopeNote": "Rosa Parks Day December 1 is commemorative statewide, not a full-day state-office holiday. Veteran and Memorial Day school/local provisions are scope-specific. Personal leave is individually scheduled, and agency opening and compensation may differ. November 27 special office closure designation unresolved; banking notice authorizes optional noon closures on December 24/31, not full days.",
+      "scopeNote": "Rosa Parks Day December 1 is commemorative statewide, not a full-day state-office holiday. Veteran and Memorial Day school/local provisions are scope-specific. Personal leave is individually scheduled, and agency opening and compensation may differ. November 27 is authorized for banks on the Governor's declaration, but that declaration was not located for state offices; banking notice authorizes optional noon closures on December 24/31, not full days.",
       "events": []
     },
     {
