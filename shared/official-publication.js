@@ -2,6 +2,8 @@
 // ledger remain immutable; a scope-specific exclusion is NOT UID retirement.
 // The same pure projection runs at build and at the Worker trust boundary.
 import registry from '../dataset/config/official-publication.json' with { type: 'json' };
+import projections from '../dataset/config/rule-projections.json' with { type: 'json' };
+import { PROJECTED_VERIFICATION } from './official-status.js';
 
 export const OFFICIAL_PUBLICATION_REVISION = registry.revision;
 export const officialPublicationRegistry = registry;
@@ -36,7 +38,30 @@ export function indexOfficialPlans(source) {
   assert(used.size === Object.keys(defaults).length, 'unused default official scope');
   return index;
 }
-const scopePlans = indexOfficialPlans(registry);
+
+/** Calculated calendars still in use: an official one for the same path, year
+ * and basis always replaces its projection, without any edit to the latter. */
+export function activeProjections(official, projected) {
+  const key = scope => `${scope.path}/${scope.year}/${scope.basis}`;
+  const reviewed = official.scopes.filter(scope => scope.comparisonPolicy !== 'diagnostic');
+  const taken = new Set(reviewed.map(key));
+  const scopes = projected.scopes.filter(scope => !taken.has(key(scope)));
+  const defaultScopes = Object.fromEntries(Object.entries(projected.defaultScopes).filter(([group, id]) => {
+    const members = [...reviewed, ...scopes].filter(scope => `${scope.path}/${scope.year}` === group);
+    return !official.defaultScopes?.[group] && members.length > 1 && members.some(scope => scope.id === id);
+  }));
+  const used = new Set(scopes.flatMap(scope => scope.sourceIds));
+  return { scopes, defaultScopes, sources: Object.fromEntries(Object.entries(projected.sources).filter(([id]) => used.has(id))) };
+}
+/** What the build and the Worker serve: official scopes plus active projections. */
+export function withProjections(official, projected = projections) {
+  const active = activeProjections(official, projected);
+  return { ...official, sources: { ...active.sources, ...official.sources },
+    defaultScopes: { ...official.defaultScopes, ...active.defaultScopes }, scopes: [...official.scopes, ...active.scopes] };
+}
+export const servedRegistry = withProjections(registry);
+const scopePlans = indexOfficialPlans(servedRegistry);
+const isProjected = plan => plan.verification === PROJECTED_VERIFICATION;
 
 /** Select the explicit basis or the nominated default, never the first alternative. */
 export function chooseOfficialScope(scopes, path, basis = null) {
@@ -54,12 +79,17 @@ export function availableOfficialScopes(publication, path) {
   if (!group.length) return [];
   const primary = chooseOfficialScope(group,path);
   return [primary,...group.filter(scope => scope !== primary)].map(scope => ({
-    id:scope.id,path:scope.path,basis:scope.basis,revision:publication.revision
+    ...scopeReference(scope,publication)
   }));
 }
+function scopeReference(scope,publication) {
+  return {id:scope.id,path:scope.path,basis:scope.basis,revision:publication.revision,...(scope.projected?{projected:true}:{})};
+}
+/** Official and calculated plans of one shard. */
 export function officialPlans(country,year) { return scopePlans.get(`${country}/${year}`) ?? []; }
+/** Counts of official scopes; calculated ones are counted separately. */
 export function publicationSummary() {
-  return { revision:registry.revision, scopes:registry.scopes.length, shards:scopePlans.size,
+  return { revision:registry.revision, scopes:registry.scopes.length, projectedScopes:servedRegistry.scopes.length-registry.scopes.length, shards:scopePlans.size,
     events:registry.scopes.reduce((n,p)=>n+p.events.length,0),
     added:registry.scopes.reduce((n,p)=>n+p.events.filter(e=>!e.before).length,0),
     excluded:registry.scopes.reduce((n,p)=>n+p.exclusions.length,0) };
@@ -98,7 +128,7 @@ function publishedRow(source,plan,event,raw) {
       localName:plan.country==='CN'?(event.key.startsWith('spring-')?'春节':event.key.startsWith('labor-')?'劳动节':event.name):event.name,
       date:event.date, type:'public', legalNature:'statutory', scope:regional?'extended':'public',
       global:!regional, jurisdictions:[plan.path], subdivisionCodes:[], substitute:identity.role==='substitute',
-      source:'official-evidence',sourceVersion:source.revision,identity:{status:'adopted',...identity},
+      source:isProjected(plan)?'holiday-rules':'official-evidence',sourceVersion:source.revision,identity:{status:'adopted',...identity},
       ...(regional?{jurisdiction:plan.path,verification:'rule-predicted',applicability:'exact-engine-path'}:{}) };
   }
   // Observed state-employee leave is an explicitly bounded sector schedule,
@@ -111,7 +141,7 @@ function publishedRow(source,plan,event,raw) {
     ...(employee ? { legalNature:'sector',
       scope:'extended', global:false, jurisdictions:[plan.path] } : {}), officialEvidence,
     verification:plan.verification, ...(regional?{applicability:'official-scope'}:{}),
-    description:`${officialName ? event.name : row.name}. ${plan.scopeNote} Official evidence: ${officialEvidence.references.map(r=>r.authority).join('; ')}.` };
+    description:`${officialName ? event.name : row.name}. ${plan.scopeNote} ${isProjected(plan) ? 'Calculated from' : 'Official evidence'}: ${officialEvidence.references.map(r=>r.authority).join('; ')}.` };
 }
 function outsideRow(source,plan,decision,raw) {
   // A nominal US holiday remains a federal statutory date, even when it is
@@ -126,8 +156,8 @@ function uniqueRows(rows, scope) {
     `duplicate official event identity/UID: ${scope}`);
   return rows;
 }
-export function buildOfficialPublication(shard, source=registry) {
-  const plans=(source===registry?scopePlans:indexOfficialPlans(source)).get(`${shard.country}/${shard.year}`)??[];
+export function buildOfficialPublication(shard, source=servedRegistry) {
+  const plans=(source===servedRegistry?scopePlans:indexOfficialPlans(source)).get(`${shard.country}/${shard.year}`)??[];
   if (!plans.length) return null;
   const scopes=[];
   const existingIds=new Set(shard.holidays.map(r=>r.id));
@@ -159,6 +189,7 @@ export function buildOfficialPublication(shard, source=registry) {
     scopes.push({id:plan.id,path:plan.path,basis:plan.basis,publicRows,excludedRows,
       ...(defaultId?{defaultForPath:defaultId===plan.id}:{}),
       ...(plan.countryInventory==='exclude'?{countryInventory:'exclude'}:{}),
+      ...(isProjected(plan)?{projected:true}:{}),
       additions:plan.events.filter(e=>!e.before).map(e=>e.newIdentity.id)});
   }
   return {revision:source.revision,scopes};
@@ -196,7 +227,7 @@ export function officialRegionSelection(publication,path,scope,raw,calendarBasis
   // The authority list is complete for this public scope. It does not certify
   // the extended ledger; the latter retains the original fail-closed gate.
   if (scope==='public') return {status:'complete',verification:'rule-predicted',issues:[],holidays:reviewed.publicRows,
-    officialScope:{id:reviewed.id,path:reviewed.path,basis:reviewed.basis,revision:publication.revision}};
+    officialScope:scopeReference(reviewed,publication)};
   if (raw.status!=='complete') return raw;
-  return {...raw,holidays:replaceRows(raw.holidays,reviewed),officialScope:{id:reviewed.id,path:reviewed.path,basis:reviewed.basis,revision:publication.revision}};
+  return {...raw,holidays:replaceRows(raw.holidays,reviewed),officialScope:scopeReference(reviewed,publication)};
 }

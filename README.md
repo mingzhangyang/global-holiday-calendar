@@ -263,7 +263,7 @@ Cloudflare Worker (`worker/index.js`).
 | `GET /api/holidays?year=2026&country=US` | Statutory public holidays for one country |
 | `GET /api/holidays?year=2026&countries=US,GB,JP&scope=all` | Up to 12 countries in one request; `scope=all` adds observances, festivals and seasonal markers |
 | `GET /api/holidays/search?q=diwali&year=2026` | Search across the [20 common countries](shared/search-countries.js), or the `countries` you pass (max 20). Not the full country list. |
-| `GET /api/holidays.ics?country=CN&years=2` | Subscribable calendar feed (RFC 5545), refreshed daily by the client. An official regional feed ends early, and says so, while its next year is unpublished |
+| `GET /api/holidays.ics?country=CN&years=2` | Subscribable calendar feed (RFC 5545), refreshed daily by the client. An official regional feed marks calculated dates of the next year as tentative; without any calendar for that year it ends early and says so |
 | `GET /api/countries` | Generated dataset coverage, curated short list flagged `popular` |
 | `POST /api/holiday-info` | AI-written cultural background (rate limited per IP) |
 | `GET /api/geo` | Visitor's country from Cloudflare request metadata |

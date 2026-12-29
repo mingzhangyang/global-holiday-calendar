@@ -23,6 +23,9 @@ const MarkdownContent = lazy(() => import('./MarkdownContent'));
 // never to the array index of whichever holiday happens to be on screen.
 const detailKey = (holiday, language) => JSON.stringify([language, holiday.id, holiday.name, holiday.countryCode || holiday.country, holiday.date, holiday.jurisdiction]);
 
+const EVIDENCE_LABELS = { 'outside-reviewed-scope': 'official.excluded', 'rule-projected': 'official.projected' };
+const evidenceLabel = status => EVIDENCE_LABELS[status] ?? 'official.reviewed';
+
 const HolidayModal = ({ date, holidays, onClose }) => {
   const [detailedInfo, setDetailedInfo] = useState({});
   const [loadingInfo, setLoadingInfo] = useState({});
@@ -182,7 +185,7 @@ const HolidayModal = ({ date, holidays, onClose }) => {
 
                 {holiday.verification === 'rule-predicted' && !holiday.officialEvidence && <p className="mb-3 text-sm text-amber-800 dark:text-amber-200">{t('region.predicted')}</p>}
                 {validOfficialEvidence(holiday.officialEvidence) && <div className="mb-3 space-y-1 text-sm text-slate-700 dark:text-slate-300">
-                  <p className="font-semibold">{t(holiday.officialEvidence.status === 'outside-reviewed-scope' ? 'official.excluded' : 'official.reviewed')} · {t(`official.${holiday.officialEvidence.basis}`)}</p>
+                  <p className="font-semibold">{t(evidenceLabel(holiday.officialEvidence.status))} · {t(`official.${holiday.officialEvidence.basis}`)}</p>
                   <p><span className="font-medium">{content.originalLabel}: </span>{holiday.officialEvidence.scopeNote}</p>
                   {holiday.officialEvidence.references.map(ref => <a key={ref.id} href={ref.url} target="_blank" rel="noopener noreferrer" className="block underline">{ref.authority}: {ref.document}</a>)}
                 </div>}

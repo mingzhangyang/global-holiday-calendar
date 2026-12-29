@@ -86,7 +86,7 @@ export function getHolidayContent(holiday: HolidayLike, language = 'en'): Holida
   const evidence = holiday.officialEvidence;
   const regionalOnly = holiday.global === false && !holiday.jurisdiction;
   const neutral = evidence
-    ? (evidence.status === 'outside-reviewed-scope' ? pack.excluded : pack.official)
+    ? (evidence.status === 'outside-reviewed-scope' ? pack.excluded : evidence.status === 'rule-projected' ? pack.projected : pack.official)
     : holiday.verification === 'rule-predicted' && holiday.jurisdiction ? pack.predicted
       : holiday.legalNature === 'statutory' ? (regionalOnly ? pack.regionalStatutory : pack.statutory)
         : holiday.legalNature === 'bank' ? (regionalOnly ? pack.regionalBank : pack.bank) : (regionalOnly ? pack.regionalOther : pack.other);

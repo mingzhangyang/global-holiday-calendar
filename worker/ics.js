@@ -11,7 +11,7 @@ import { parsePublicJurisdictionSelection, selectHolidayRows } from '../shared/h
 import { parseCalendarBasis } from '../shared/calendar-basis.js';
 import { compactDate, escapeIcsText, nextDayCompact, serializeIcsLines } from '../shared/ics-format.js';
 import { subscriptionUid } from '../shared/public-identity.js';
-import { officialIcsFields } from '../shared/official-status.js';
+import { isTentative, officialIcsFields, PROJECTED_VERIFICATION } from '../shared/official-status.js';
 
 const MAX_YEARS = 3;
 const DEFAULT_YEARS = 2;
@@ -109,7 +109,17 @@ function feedError(message, status = 400) {
   return new Response(message, { status, headers: { ...CORS_HEADERS, 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
 }
 
+/** What a subscriber should know about the years in this feed, if anything. */
+function coverageNote(holidays, pendingYear) {
+  const calculated = [...new Set(holidays.filter(row => row.verification === PROJECTED_VERIFICATION).map(row => row.date.slice(0, 4)))].sort();
+  return [
+    ...(calculated.length ? [`Dates for ${calculated.join(' and ')} are calculated from the holiday rules and await official confirmation. They may change.`] : []),
+    ...(pendingYear ? [`Covers dates through ${pendingYear - 1}. ${pendingYear} will be added once its official dates are reviewed.`] : [])
+  ].join(' ');
+}
+
 export function buildCalendar(holidays, calendarName, pendingYear = null) {
+  const note = coverageNote(holidays, pendingYear);
   const stamp = `${new Date().toISOString().replace(/[-:]/g, '').split('.')[0]}Z`;
 
   const lines = [
@@ -119,10 +129,8 @@ export function buildCalendar(holidays, calendarName, pendingYear = null) {
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     `X-WR-CALNAME:${escapeIcsText(calendarName)}`,
-    ...(pendingYear ? [
-      `X-WR-CALDESC:${escapeIcsText(`Covers dates through ${pendingYear - 1}. ${pendingYear} will be added once its official dates are reviewed.`)}`,
-      `X-HOLIDAY-COVERED-THROUGH:${pendingYear - 1}`
-    ] : []),
+    ...(note ? [`X-WR-CALDESC:${escapeIcsText(note)}`] : []),
+    ...(pendingYear ? [`X-HOLIDAY-COVERED-THROUGH:${pendingYear - 1}`] : []),
     'X-PUBLISHED-TTL:PT24H',
     'REFRESH-INTERVAL;VALUE=DURATION:PT24H'
   ];
@@ -142,7 +150,7 @@ export function buildCalendar(holidays, calendarName, pendingYear = null) {
       `DESCRIPTION:${escapeIcsText(holiday.description || summary)}`,
       `LOCATION:${escapeIcsText(holiday.country || holiday.countryCode)}`,
       `CATEGORIES:${escapeIcsText(holiday.type || 'holiday')}`,
-      holiday.verification === 'rule-predicted' ? 'STATUS:TENTATIVE' : 'STATUS:CONFIRMED',
+      isTentative(holiday.verification) ? 'STATUS:TENTATIVE' : 'STATUS:CONFIRMED',
       ...officialIcsFields(holiday),
       'TRANSP:TRANSPARENT',
       'END:VEVENT'

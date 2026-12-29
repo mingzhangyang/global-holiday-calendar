@@ -5,7 +5,7 @@ import { getHolidayCountryLabel, getHolidayDisplayName } from './holidayDisplay'
 import { getHolidayContent, getHolidayExportDescription } from './holidayContent';
 import { compactDate, escapeIcsText, nextDayCompact, serializeIcsLines } from '../../shared/ics-format.js';
 import { isSafeCalendarUid } from '../../shared/public-identity.js';
-import { officialIcsFields, isOfficialRegionRow } from '../../shared/official-status.js';
+import { isRegionScopeRow, isTentative, officialIcsFields } from '../../shared/official-status.js';
 import { isCalendarBasis } from '../../shared/calendar-basis.js';
 import { setRegionParams, validRegion } from '../services/regionalCalendar';
 
@@ -87,7 +87,7 @@ export function generateIcsContent(record: ExportableHoliday, language?: string)
     `SUMMARY:${cleanSummary}`,
     `DESCRIPTION:${cleanDesc}`,
     `LOCATION:${cleanLocation}`,
-    holiday.verification === 'rule-predicted' ? 'STATUS:TENTATIVE' : 'STATUS:CONFIRMED',
+    isTentative(holiday.verification) ? 'STATUS:TENTATIVE' : 'STATUS:CONFIRMED',
     ...officialIcsFields(holiday),
     'TRANSP:TRANSPARENT',
     'END:VEVENT',
@@ -159,11 +159,11 @@ export function buildHolidayShareUrl(holiday: ExportableHoliday, shareUrl?: stri
     if (countryCode) {
       url.searchParams.set('country', countryCode);
       url.searchParams.set('countries', countryCode);
-      if ((holiday.verification === 'rule-predicted' || isOfficialRegionRow(holiday)) && validRegion(holiday.jurisdiction, countryCode)) {
+      if ((holiday.verification === 'rule-predicted' || isRegionScopeRow(holiday)) && validRegion(holiday.jurisdiction, countryCode)) {
         const basis = holiday.officialEvidence?.basis;
         setRegionParams(url.searchParams, holiday.jurisdiction, countryCode,
-          isOfficialRegionRow(holiday) && isCalendarBasis(basis) ? basis : null);
-        url.searchParams.set('category', holiday.officialEvidence?.status !== 'outside-reviewed-scope' && (holiday.legalNature === 'statutory' || isOfficialRegionRow(holiday)) ? 'public' : 'all');
+          isRegionScopeRow(holiday) && isCalendarBasis(basis) ? basis : null);
+        url.searchParams.set('category', holiday.officialEvidence?.status !== 'outside-reviewed-scope' && (holiday.legalNature === 'statutory' || isRegionScopeRow(holiday)) ? 'public' : 'all');
       }
     }
 
@@ -186,8 +186,8 @@ export function resolveSharedHoliday<T extends HolidayLike>(
   holidays: T[], target: { id?: string | null; name: string; date: string; jurisdiction?: string | null; basis?: CalendarBasis | null }
 ): T | undefined {
   if (target.basis && !target.jurisdiction) return undefined;
-  const candidates = holidays.filter(row => (target.jurisdiction ? row.jurisdiction === target.jurisdiction && (row.verification === 'rule-predicted' || isOfficialRegionRow(row)) : !row.jurisdiction) &&
-    (!target.basis || (isOfficialRegionRow(row) && row.officialEvidence?.basis === target.basis)));
+  const candidates = holidays.filter(row => (target.jurisdiction ? row.jurisdiction === target.jurisdiction && (row.verification === 'rule-predicted' || isRegionScopeRow(row)) : !row.jurisdiction) &&
+    (!target.basis || (isRegionScopeRow(row) && row.officialEvidence?.basis === target.basis)));
   if (target.id !== undefined && target.id !== null) {
     if (!/^ev1-[a-f0-9]{64}$/.test(target.id)) return undefined;
     return candidates.find(row => row.identity?.status === 'adopted' && row.id === target.id);

@@ -10,6 +10,7 @@ import { datasetEnv, holiday, shard } from './test-helpers.js';
 
 // The SSR contract is tested with synthetic dataset rows, not legal-date claims.
 vi.mock('../dataset/config/official-publication.json', () => ({ default: { revision: 'seo-fixture', scopes: [], sources: {} } }));
+vi.mock('../dataset/config/rule-projections.json', () => ({ default: { scopes: [], defaultScopes: {}, sources: {} } }));
 
 const ROOT_HTML = '<!doctype html><html><head><link rel="canonical" href="https://holidays.orangely.xyz/"></head><body>Calendar app</body></html>';
 const call = (path, env = {}, method = 'GET') => worker.fetch(new Request(new URL(path, SITE_ORIGIN), { method }), env, {});

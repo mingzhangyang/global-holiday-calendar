@@ -384,8 +384,8 @@ test('Alabama two bases select independently and refuse unsupported years or emp
  const national=await handleHolidays(new Request(base+'holidays?country=US&year=2026&scope=all'),env);assert.equal(national.status,200);assert(!(await national.json()).holidays.some(r=>r.officialEvidence?.path===path));
 });
 
-// The verified 2028 shard publishes Delaware, and lists these regions but holds no calendar for them.
-const HELD_PATHS=['US/AL','US/MD','US/NH'];
+// The verified 2028 shard publishes Delaware and three calculated states, and lists Alabama without a calendar.
+const HELD_PATHS=['US/AL'];
 const held2028=(paths=HELD_PATHS)=>nhFixture(2028,paths);
 const usFeed=(path,year,extra='',years=2)=>new Request('https://example.test/api/holidays.ics?country=US&year='+year+'&years='+years+'&jurisdiction='+encodeURIComponent(path)+'&regionMode=rule-predicted'+extra);
 const refusedFeed=async(response,label)=>{
@@ -395,9 +395,7 @@ const refusedFeed=async(response,label)=>{
 
 test('on 1 January official rolling feeds keep serving the published year and say where they end',async()=>{
  const env=datasetEnv([nhFixture(2027),held2028()]);
- const cases=[['US/AL','regional-statutory'],['US/NH','regional-statutory'],['US/NH','regional-state-employee'],
-  ['US/MD','regional-state-employee'],['US/MD',null]];
- for(const [path,basis] of cases){
+ for(const [path,basis] of [['US/AL','regional-statutory'],['US/AL',null]]){
   const plan=officialPlans('US',2027).find(p=>p.path===path&&(!basis||p.basis===basis)),label=path+' '+basis;
   const response=await handleIcsFeed(usFeed(path,2027,basis?'&calendarBasis='+basis:''),env);
   assert.equal(response.status,200,label);const text=unfold(await response.text());
@@ -411,6 +409,48 @@ test('on 1 January official rolling feeds keep serving the published year and sa
  assert.equal((await handleIcsFeed(usFeed('US/NH',2027),env)).status,400);
  await refusedFeed(await handleIcsFeed(usFeed('US/AL',2027,'&calendarBasis=regional-bank'),env),'first year unpublished');
  await refusedFeed(await handleIcsFeed(usFeed('US/AL',2027,'&scope=all'),env),'extended scope');
+});
+
+test('on 1 January a next year calculated from the rules completes the feed as tentative dates',async()=>{
+ const us=datasetEnv([nhFixture(2027),held2028()]),au=datasetEnv([nhFixture(2027,[],'AU'),nhFixture(2028,[],'AU')]);
+ const employee='regional-state-employee',legal='regional-statutory';
+ // [region, basis, explicit choice, calculated years, a calculated date, a day off that is not observed]
+ for(const [path,basis,explicit,years,present,absent] of [['US/NH',legal,true,[2028],'20280101','20281110'],['US/NH',employee,true,[2028],'20281110','20280101'],
+  ['US/MD',employee,true,[2028],'20281110','20280101'],['US/MD',employee,false,[2028],'20281107','20281111'],
+  ['US/CA',employee,true,[2027,2028],'20270705','20270704'],['US/CA',employee,false,[2027,2028],'20280101','20271231'],
+  ['AU/NSW',legal,true,[2028],'20280103','20280807']]){
+  const code=path.slice(0,2),label=path+' '+basis+' '+explicit;
+  const url='https://example.test/api/holidays.ics?country='+code+'&year=2027&years=2&jurisdiction='+encodeURIComponent(path)+'&regionMode=rule-predicted'+(explicit?'&calendarBasis='+basis:'');
+  const response=await handleIcsFeed(new Request(url),code==='US'?us:au);assert.equal(response.status,200,label);
+  const text=unfold(await response.text()),events=text.split('BEGIN:VEVENT').slice(1);
+  const plans=[2027,2028].map(y=>officialPlans(code,y).find(p=>p.path===path&&p.basis===basis));
+  assert.equal(events.length,plans.flatMap(p=>p.events).length,label);
+  for(const plan of plans)for(const e of plan.events){
+   const event=events.find(v=>v.includes('UID:'+(e.before?.icsUid??e.newIdentity.id+'@global-holiday-calendar')+'\r\n')),calculated=years.includes(plan.year);
+   assert(event,label+' '+e.date);assert.equal(event.includes('STATUS:TENTATIVE'),calculated,label);
+   assert.equal(event.includes('X-HOLIDAY-VERIFICATION:rule-projected\r\n'),calculated,label);
+   assert.equal(event.includes('await official confirmation'),calculated,label);
+  }
+  assert(text.includes('DTSTART;VALUE=DATE:'+present),label);assert(!text.includes('DTSTART;VALUE=DATE:'+absent),label);
+  assert(text.includes('X-WR-CALDESC:Dates for '+years.join(' and ')+' are calculated from the holiday rules and await official confirmation. They may change.\r\n'),label);
+  assert.doesNotMatch(text,/COVERED-THROUGH/,label);
+ }
+ // New Hampshire has two calendars in both years, so an address must still name one.
+ assert.equal((await handleIcsFeed(usFeed('US/NH',2027),us)).status,400);
+});
+
+test('the API and search mark calculated calendars, and the country list ignores them',async()=>{
+ const env=datasetEnv([held2028()]),query='?country=US&year=2028&jurisdiction=US%2FMD&regionMode=rule-predicted';
+ for(const [handler,endpoint] of [[handleHolidays,'holidays'],[handleHolidaySearch,'holidays/search']]){
+  const response=await handler(new Request('https://example.test/api/'+endpoint+query+'&q=day'),env);assert.equal(response.status,200);
+  const data=await response.json(),rows=data.holidays??data.results,scope=data.qualityByCountry.US.officialScope;
+  assert.equal(scope.projected,true);assert.deepEqual(data.qualityByCountry.US.officialScopes,[scope]);
+  assert(rows.length>0&&rows.every(r=>r.verification==='rule-projected'&&r.officialEvidence.status==='rule-projected'&&r.source!=='official-evidence'));
+ }
+ const official=await (await handleHolidays(new Request('https://example.test/api/holidays'+query.replace('MD','DE')),env)).json();
+ assert.equal('projected' in official.qualityByCountry.US.officialScope,false);
+ const national=await (await handleHolidays(new Request('https://example.test/api/holidays?country=US&year=2028&scope=all'),env)).json();
+ assert(!national.holidays.some(r=>r.verification==='rule-projected'||r.officialEvidence?.status==='rule-projected'));
 });
 
 test('on 1 January a region with a published next year keeps a complete two-year feed',async()=>{

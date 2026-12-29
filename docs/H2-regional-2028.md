@@ -12,7 +12,7 @@ From 1 January 2027 rolling subscriptions cover 2027 and 2028. This release publ
 | AU/ACT `regional-statutory` | **Published**: 14 dates |
 | AU/TAS `regional-statutory` | **Published**: 10 dates |
 | US/DE `regional-state-employee` | **Published**: 11 dates |
-| AU/NSW, US/MD, US/NH, US/AL, US/CA | Held: no dated official 2028 list found or readable |
+| AU/NSW, US/MD, US/NH, US/AL, US/CA | Held: no dated official 2028 list found or readable. All but Alabama are now served as [calculated calendars](H2-rule-projections.md) |
 
 All eight are `official-confirmed`. The reviewed rule sets derive the same 82 full-day dates independently. One rule had to be corrected first: New Year's Day in Tasmania (see below).
 

@@ -8,10 +8,10 @@ import { rollingSubscriptionBases } from '../services/subscriptionBasis.js';
 
 // One compact control in the results area, usable before the calendar on phones.
 export default function RegionSelector({ country, year, scope, jurisdiction, invalid, onChange, calendarBasis = null, onBasisChange, quality }) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [inventory, setInventory] = useState({ key: '', paths: [], status: 'loading' });
   const [retry, setRetry] = useState(0);
-  const [subscription, setSubscription] = useState({ key: '', url: '', status: 'idle', bases: [], basis: null, pendingYear: null });
+  const [subscription, setSubscription] = useState({ key: '', url: '', status: 'idle', bases: [], basis: null, pendingYear: null, projectedYears: [] });
   const controller = useRef(null);
   const key = `${country}:${year}:${retry}`;
   const current = inventory.key === key ? inventory : { paths: [], status: 'loading' };
@@ -41,8 +41,8 @@ export default function RegionSelector({ country, year, scope, jurisdiction, inv
     controller.current = request;
     let basis = calendarBasis || requestedBasis;
     let bases = requestedBasis ? currentSubscription.bases : [];
-    const update = (status, url = '', pendingYear = null) => {
-      if (!request.signal.aborted) setSubscription({ key: feed, url, status, bases, basis, pendingYear });
+    const update = (status, url = '', pendingYear = null, projectedYears = []) => {
+      if (!request.signal.aborted) setSubscription({ key: feed, url, status, bases, basis, pendingYear, projectedYears });
     };
     update('checking');
     if (!basis && jurisdiction && scope === 'public') {
@@ -59,8 +59,8 @@ export default function RegionSelector({ country, year, scope, jurisdiction, inv
     }
     const url = buildSubscriptionUrl(country, scope, jurisdiction, undefined, basis);
     update('checking');
-    const { ok, pendingYear } = await checkSubscription(url, request.signal);
-    update(ok ? 'ready' : 'failed', ok ? url : '', pendingYear);
+    const { ok, pendingYear, projectedYears } = await checkSubscription(url, request.signal);
+    update(ok ? 'ready' : 'failed', ok ? url : '', pendingYear, projectedYears);
   };
 
   if (invalid) return <div role="alert" className="surface-card rounded-2xl p-3 text-sm">
@@ -70,6 +70,8 @@ export default function RegionSelector({ country, year, scope, jurisdiction, inv
   if (!country) return null;
   const paths = current.paths;
   const knownBasis = quality?.officialScope?.basis;
+  // Dates calculated from the rules, awaiting official confirmation.
+  const projected = quality?.officialScope?.projected === true;
   // A verified path/year advertises its available authorities, default first.
   // Retain an explicit unavailable selection so users can deliberately switch.
   const basisOptions = [...new Set([...(quality?.officialScopes ?? []).map(scope => scope.basis),
@@ -96,7 +98,7 @@ export default function RegionSelector({ country, year, scope, jurisdiction, inv
     </div>}
     {calendarBasis && <p className="text-slate-600 dark:text-slate-400">{t('region.basisHelp')}</p>}
     {calendarBasis && quality && quality.status !== 'complete' && <p role="status" className="text-amber-800 dark:text-amber-200">{t('region.basisUnavailable')}</p>}
-    {jurisdiction && !calendarBasis && <p className="text-amber-800 dark:text-amber-200" role="status">{t('official.mixed')} {scope === 'all' && t('region.extended')}</p>}
+    {jurisdiction && (projected || !calendarBasis) && <p className="text-amber-800 dark:text-amber-200" role="status">{t(projected ? 'region.projected' : 'official.mixed', { year })} {scope === 'all' && t('region.extended')}</p>}
     {jurisdiction === 'US/MD' && [2026, 2027].includes(year) && <LegalHolidayPreview key={year} year={year} />}
     {currentSubscription.bases.length > 0 && <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
       <label htmlFor="holiday-feed-basis" className="font-medium">{t('region.subscribe')} · {t('region.basis')}</label>
@@ -107,6 +109,7 @@ export default function RegionSelector({ country, year, scope, jurisdiction, inv
     {status === 'failed' && <p role="alert" className="text-amber-800 dark:text-amber-200">{t('region.feedUnavailable')}</p>}
     {status === 'ready' && <div className="space-y-1">
       {currentSubscription.pendingYear && <p role="status" className="text-amber-800 dark:text-amber-200">{t('region.feedPending', { year: currentSubscription.pendingYear - 1, next: currentSubscription.pendingYear })}</p>}
+      {currentSubscription.projectedYears.length > 0 && <p role="status" className="text-amber-800 dark:text-amber-200">{t('region.feedProjected', { years: new Intl.ListFormat(language).format(currentSubscription.projectedYears.map(String)) })}</p>}
       <label htmlFor="holiday-feed-url">{t('region.feedHelp')}</label>
       <input id="holiday-feed-url" readOnly value={currentSubscription.url} onFocus={event => event.target.select()} className="focus-ring block w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-2 text-xs" />
       <a className="underline font-medium" href={currentSubscription.url.replace(/^https?:/, 'webcal:')}>{t('region.openFeed')}</a>

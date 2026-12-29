@@ -27,6 +27,10 @@ function regionalShard(country='GB',year=2026) {
   }
   return {country,year,holidays:[],jurisdictionInventory:[...new Set([country,...plans.map(p=>p.path)])],regionalLedger:{records:[...records.values()]}};
 }
+// Years without official dates are served from the rules and never as official.
+const onlyCalculated=(country,year,path)=>{const plans=officialPlans(country,year).filter(p=>p.path===path);
+  return plans.length>0&&plans.every(p=>p.verification==='rule-projected');};
+const officialPaths=(country,year)=>officialPlans(country,year).filter(p=>p.verification!=='rule-projected').map(p=>p.path).sort();
 const publish=shard=>{shard.officialPublication=buildOfficialPublication(shard);return verifyOfficialPublication(shard);};
 
 test('registry covers exactly the reviewed scope events and decisions',()=>{
@@ -164,7 +168,7 @@ test('Maryland observed employee scope is not a general statutory or federal cal
     assert.deepEqual(shard.regionalLedger,before.regionalLedger);
     assert(officialIcsFields(reviewed.holidays[0]).includes('X-HOLIDAY-BASIS:regional-state-employee'));
   }
-  assert(!officialPlans('US',2028).some(p=>p.path==='US/MD'));
+  assert(onlyCalculated('US',2028,'US/MD'));
 });
 
 
@@ -225,7 +229,7 @@ test('New Hampshire publishes two distinct official bases per exact year, with s
     assert.deepEqual(shard.holidays,original.holidays);
     assert.deepEqual(shard.regionalLedger,original.regionalLedger);
   }
-  assert(!officialPlans('US',2028).some(plan=>plan.path===path));
+  assert(onlyCalculated('US',2028,path));
 });
 
 test('multi-basis registry rejects implicit, duplicate or unrelated defaults',()=>{
@@ -259,9 +263,9 @@ test('California 2026 CalHR named excluded-employee dates preserve the eleven hi
  assert.equal(officialRegionSelection(p,path,'all',blocked),blocked);
  assert.equal(officialRegionSelection(p,'US/CA/LA','public',blocked,basis).status,'unavailable');
  assert.equal(officialRegionSelection(p,path,'public',blocked,'regional-statutory').status,'unavailable');
- const next=publish(rootShard('US',2027));
- assert.equal(officialRegionSelection(next,path,'public',blocked,basis).status,'unavailable');
- assert.equal(availableOfficialScopes(next,path).length,0);
+ // CalHR has not published 2027: calculated dates, marked as such.
+ const next=officialRegionSelection(publish(rootShard('US',2027)),path,'public',blocked,basis);
+ assert.equal(next.officialScope.projected,true);assert(next.holidays.every(r=>r.verification==='rule-projected'&&!isOfficialRegionRow(r)));
 });
 
 test('Delaware independently publishes both DHR years, retains all matched UIDs and excludes only shifted nominal dates',()=>{
@@ -293,7 +297,7 @@ test('Delaware 2028 follows the DHR schedule: no New Year date of its own, and V
  // The 2028 New Year holiday is observed on 2027-12-31, in the 2027 calendar.
  assert(officialPlans('US',2027).find(p=>p.path===path).events.some(e=>e.date==='2027-12-31'));
  const s=regionalShard('US',2028),before=structuredClone(s),p=publish(s),plan=officialPlans('US',2028).find(x=>x.path===path);
- assert.deepEqual(officialPlans('US',2028).map(x=>x.path),[path]);
+ assert.deepEqual(officialPaths('US',2028),[path]);
  const selected=officialRegionSelection(p,path,'public',blocked);
  assert.equal(selected.officialScope.basis,basis);
  assert.deepEqual(selected.holidays.map(r=>r.date),['2028-01-17','2028-04-14','2028-05-29','2028-06-19','2028-07-04','2028-09-04','2028-11-07',
@@ -353,7 +357,7 @@ test('ACT 2028 binds all fourteen listed days to assigned UIDs and leaves the Au
  for(const e of plan.events)assert(rows.some(r=>r.id===e.before.id&&r.icsUid===e.before.icsUid));
  assert.equal(plan.exclusions.length,0);assert.match(plan.scopeNote,/Excludes the bank holiday on the first Monday in August/);
  // No official 2028 list was available for New South Wales.
- assert.deepEqual(officialPlans('AU',2028).map(x=>x.path).sort(),['AU/ACT','AU/QLD','AU/TAS']);
+ assert.deepEqual(officialPaths('AU',2028),['AU/ACT','AU/QLD','AU/TAS']);assert(onlyCalculated('AU',2028,'AU/NSW'));
 });
 
 test('Tasmania 2028 moves New Year to Monday and has no Saturday holiday',()=>{
@@ -414,8 +418,8 @@ test('Alabama 2027 publishes only the statutory basis, on moved dates, with a st
  assert.deepEqual(s.regionalLedger,before.regionalLedger);assert.deepEqual(s.holidays,before.holidays);
  assert(!officialCountryRows(s,p).some(r=>r.officialEvidence?.path===path));
  assert(!officialPlans('US',2028).some(e=>e.path===path));
- // California 2027 has no authoritative schedule and stays unpublished.
- assert(!officialPlans('US',2027).some(e=>e.path==='US/CA'));
+ // California 2027 has no authoritative schedule yet.
+ assert(onlyCalculated('US',2027,'US/CA'));
 });
 
 test('Maryland D5 does not change the published employee calendar or promote any diagnostic basis',()=>{

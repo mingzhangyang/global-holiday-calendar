@@ -3471,11 +3471,11 @@
     },
     {
       "id": "us-ca-state-employee",
-      "version": 1,
+      "version": 2,
       "country": "US",
       "path": "US/CA",
       "basis": "regional-state-employee",
-      "legalScope": "California Government Code 19853 and CalHR Human Resources Manual 2109 named holidays for excluded state employees: a Sunday holiday is observed the following Monday, a Saturday holiday earns holiday credit without a Friday closure; excludes bargaining-unit agreements and personal leave.",
+      "legalScope": "California Government Code 19853 (Farmworkers Day is April 10 from 2027, SB 1394) and CalHR Manual 2109 named holidays for excluded state employees: a Sunday holiday moves to Monday, a Saturday holiday earns credit without a Friday closure; excludes bargaining-unit agreements and personal leave.",
       "weekend": [
         "saturday",
         "sunday"
@@ -3552,9 +3552,16 @@
           ],
           "date": {
             "kind": "fixed",
-            "month": 3,
-            "day": 31
-          }
+            "month": 4,
+            "day": 10
+          },
+          "exceptions": [
+            {
+              "year": 2026,
+              "date": "2026-03-31",
+              "reason": "SB 1394 (Chapter 708, 2026) moves the holiday from March 31 to April 10 from 2027."
+            }
+          ]
         },
         {
           "key": "memorial",
@@ -3648,8 +3655,8 @@
         }
       ],
       "review": {
-        "checkedOn": "2026-12-17",
-        "rulesSha256": "d712c426bf51c040d800be40794649995f2bd046996c5d70241f7ca29447655e"
+        "checkedOn": "2026-12-29",
+        "rulesSha256": "35e9792ecc6ec2ed0e80d0d30a1b5991567ad350d09a5c9c2067a9ce16fa8185"
       }
     },
     {
