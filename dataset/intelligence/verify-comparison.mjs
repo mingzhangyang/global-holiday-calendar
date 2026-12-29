@@ -19,7 +19,7 @@ const rules = config('holiday-rules'), evidence = config('official-evidence'), p
 const regional = config('regional-official-evidence'), sources = config('intelligence-sources');
 const regionalReviews = config('regional-reviews');
 const inputs = () => ({ evidence: structuredClone(evidence), regional: structuredClone(regional), publication: structuredClone(publication), rules: structuredClone(rules), candidates: structuredClone(sources.candidates), regionalReviews: structuredClone(regionalReviews) });
-const AS_OF = '2026-12-17';
+const AS_OF = '2026-12-29';
 const set = id => structuredClone(rules.ruleSets.find(r => r.id === id));
 const scope = id => evidence.scopes.find(s => s.id === id);
 const resign = rs => { rs.review.rulesSha256 = ruleSetDigest(rs); return rs; };
@@ -364,8 +364,8 @@ test('new rule sets: wrong transcriptions of the expanded regions fail acceptanc
   }, 'missing');
   // ACT: the moved Monday as a substitute day is not the relocated holiday the evidence records.
   fails('au-act-statutory', 'au-2027-regional-statutory-act', rs => { delete rs.rules.find(r => r.key === 'anzac').observance.relocate; }, 'roleConflicts');
-  // AL rules predict only the reviewed year.
-  assert.deepEqual([set('us-al-statutory').validYears, set('us-al-bank').validYears], [{ from: 2026, to: 2026 }, { from: 2026, to: 2026 }]);
+  // AL rules predict only reviewed years: statutory 2026-2027, bank 2026 (no 2027 authorization yet).
+  assert.deepEqual([set('us-al-statutory').validYears, set('us-al-bank').validYears], [{ from: 2026, to: 2027 }, { from: 2026, to: 2026 }]);
   // NSW: an Anzac additional day that also fires on weekdays, or never fires.
   fails('au-nsw-statutory', 'au-2026-regional-statutory-nsw', rs => { rs.rules.find(r => r.key === 'anzac-add').date.weekdays = ['sunday']; }, 'missing');
   // QLD: keeping the nominal Sunday Anzac Day adds a row the statewide list lacks.
@@ -389,6 +389,7 @@ test('new rule sets: wrong transcriptions of the expanded regions fail acceptanc
   // AL: Confederate Memorial Day as the last Monday in April.
   // (In April 2026 the fourth and the last Monday coincide, so use the third.)
   fails('us-al-statutory', 'us-2026-al-enumerated-statutory', rs => { rs.rules.find(r => r.key === 'confederate').date.n = 3; }, 'missing');
+  fails('us-al-statutory', 'us-2027-al-enumerated-statutory', rs => { rs.observance.previous = []; }, 'missing');
   fails('us-al-bank', 'us-2026-al-authorized-bank', rs => { rs.rules = rs.rules.filter(r => r.key !== 'jefferson'); }, 'missing');
   // TAS Easter Sunday effective interval, checked against the diagnostic 2026 register via the comparison.
   const tas = mutated(i => { const rs = i.rules.ruleSets.find(r => r.id === 'au-tas-statutory'); delete rs.rules.find(r => r.key === 'easter-sunday').effective; resign(rs); });
@@ -427,7 +428,7 @@ test('declared discrepancies must match an observed finding exactly, cite a sour
   const open = structuredClone(rules); open.ruleSets = open.ruleSets.map(r => r.id === 'au-nsw-statutory' ? declared() : r);
   const all = acceptRuleRegistry(open, evidence, publication);
   assert.equal(all.accepted, false);
-  assert.deepEqual([all.acceptedScopes, all.scopesWithDeclaredDiscrepancies], [41, 1], 'only the declared scope is open');
+  assert.deepEqual([all.acceptedScopes, all.scopesWithDeclaredDiscrepancies], [42, 1], 'only the declared scope is open');
   assert.deepEqual(all.declaredDiscrepancies.map(d => d.finding + ':' + d.key + '@' + d.date), ['extra:labour@2026-05-04', 'missing:labour@2026-10-05']);
   // The comparison report annotates the findings a declaration covers.
   const report = mutated(i => { i.rules = open; });

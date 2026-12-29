@@ -1,11 +1,11 @@
 {
   "schema": "global-holiday-official-publication-v1",
-  "revision": "h2-6b2-d4-al-2026-12-14",
+  "revision": "h2-6b2-d7-al-2026-12-29",
   "baselineCommit": "2fb7bd5cce88a019c80bd4b465c071a1e4a01e22",
   "baselineRun": 49419177950,
   "baselineArtifact": 16824070841,
-  "officialEvidenceSha256": "778d14f8a5f8a18e0543b81511cdfcd191489e88d9a47a2cbd3903d15445b599",
-  "correctionsSha256": "2b1c8992d2b8f5568ead578aad9473d5c805cabd717dc15d58329cbdb1f28ef6",
+  "officialEvidenceSha256": "4204ef411d4efbc8b95ca9ce4bebf2821c4d2652d152516b4ed6f6026fbb65c4",
+  "correctionsSha256": "e4db0acd6fae8eea8f1185922092ec9275df99f725a92c9fa75ccebe11d6aa45",
   "evidenceSha256": "dd9caf2419a1b5380efea133a379dff5fdc4cad14cf05066103c48dd46753c4e",
   "defaultScopes": {"US/NH/2026":"us-2026-nh-statutory","US/NH/2027":"us-2027-nh-statutory","US/AL/2026":"us-2026-al-enumerated-statutory"},
   "sources": {
@@ -2062,6 +2062,269 @@
           },
           "correctionId": "us-2026-al-authorized-bank-exclude-07-04",
           "reason": "The signed Banking Department notice authorizes Friday July 3 as the statewide full-day date; Saturday July 4 is not on that list. No assumption about actual or optional bank closures. Retain the nominal record and UID."
+        }
+      ]
+    },
+    {
+      "id": "us-2027-al-enumerated-statutory",
+      "country": "US",
+      "year": 2027,
+      "path": "US/AL",
+      "basis": "regional-statutory",
+      "verification": "official-rule-derived",
+      "scopeNote": "Statewide full-day holidays enumerated by Alabama Code §1-3-8(a) on the actual dates under (b), as listed in the State Personnel Department's 2027 schedule: thirteen 2027 holidays plus December 31, the observed 2028 New Year's Day. Thanksgiving is conditional: (a)(12) leaves the date to the Governor, the schedule lists November 25 upon that designation, and none had been located on 2026-12-29; review it when issued. Combined birthday and October designations are one calendar day each. Excludes additional Governor-approved office closures, county-only Mardi Gras, optional local Rosa Parks Day, bank authorizations, and individual leave; state offices may operate under (f). Not a universal closure or employment entitlement.",
+      "sourceIds": [
+        "al-hb165",
+        "al-statute-2025",
+        "al-personnel"
+      ],
+      "namePolicy": "official",
+      "countryInventory": "exclude",
+      "events": [
+        {
+          "key": "newyear",
+          "officialId": "of1-f966fbc54dd5c26ddc01f3519ede51573a940e4ee3c054cd3ae72bffd62c3f8a",
+          "name": "New Year's Day",
+          "date": "2027-01-01",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-05b9bbf41530939e8edba9bdc0623d925df058015c6211b48ecff970a6759b26",
+            "date": "2027-01-01",
+            "name": "New Year's Day",
+            "role": "nominal",
+            "icsUid": "20270101-New%20Year's%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "mlk",
+          "officialId": "of1-64c57b6a50299c06ca1ca1c8e84ec2f8debf5f57ec969463fc9742079ade016a",
+          "name": "Martin Luther King, Jr. & Robert E. Lee’s Birthday",
+          "date": "2027-01-18",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-49f2b12cdebcaacac24378db95d7cfdbcbafd847209ee241940b42a72cdbb82e",
+            "date": "2027-01-18",
+            "name": "Robert E. Lee/Martin Luther King Birthday",
+            "role": "nominal",
+            "icsUid": "ev1-49f2b12cdebcaacac24378db95d7cfdbcbafd847209ee241940b42a72cdbb82e@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "washington",
+          "officialId": "of1-96645113784623693b366596833e2254ecd398b8c586681d9eb7b6475b04901c",
+          "name": "George Washington & Thomas Jefferson’s Birthday",
+          "date": "2027-02-15",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-4181899fc00ff87cc22d6dc2031af167cdad59a89ea22458bc4ac74cff511d26",
+            "date": "2027-02-15",
+            "name": "George Washington/Thomas Jefferson Birthday",
+            "role": "nominal",
+            "icsUid": "ev1-4181899fc00ff87cc22d6dc2031af167cdad59a89ea22458bc4ac74cff511d26@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "confederate",
+          "officialId": "of1-272186db4b879fcbbd3e5e87b4775e9fdaf8bf37e2fcf5d2f4cdbd2e7f56c94a",
+          "name": "Confederate Memorial Day",
+          "date": "2027-04-26",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-090d673dd15d5ec25e888449572a7740ea07837c8595987dc9f6282d811f6fc2",
+            "date": "2027-04-26",
+            "name": "Confederate Memorial Day",
+            "role": "nominal",
+            "icsUid": "ev1-090d673dd15d5ec25e888449572a7740ea07837c8595987dc9f6282d811f6fc2@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "memorial",
+          "officialId": "of1-f6ec3ba773005fdedc627655b0f6cbe68a11d7baf8cdf6f59cbfb51190f3ff8b",
+          "name": "Memorial Day",
+          "date": "2027-05-31",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-0d065937be25f0ee06df85de9bdcdcf665f11df4eb5e64c005b811bbd7cf4e96",
+            "date": "2027-05-31",
+            "name": "Memorial Day",
+            "role": "nominal",
+            "icsUid": "20270531-Memorial%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "jefferson",
+          "officialId": "of1-009633447b4b5dc2f07de60bec0589d633a4127635ed01eb3511700e7cde763a",
+          "name": "Jefferson Davis’ Birthday",
+          "date": "2027-06-07",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-55ef84bd205419a15ab9852827047939c5f91f65916683518b8eb63454d09ba4",
+            "date": "2027-06-07",
+            "name": "Jefferson Davis' birthday",
+            "role": "nominal",
+            "icsUid": "20270607-Jefferson%20Davis'%20birthday-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "juneteenth",
+          "officialId": "of1-d24f566c16cc83ff3fdae8145478a4376e2f0517371f73607daa664077fedb05",
+          "name": "Juneteenth",
+          "date": "2027-06-18",
+          "role": "observed",
+          "before": {
+            "id": "ev1-fe85369b56f07ca8ab0064c3bd06d2e1f5d22f30e5db2711c297ffb8dfb74220",
+            "date": "2027-06-18",
+            "name": "Juneteenth (substitute day)",
+            "role": "substitute",
+            "icsUid": "20270618-Juneteenth%20(substitute%20day)-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "independence",
+          "officialId": "of1-f21e6ce1ad6b003c2cb8270fc6c1e5c20e444cbe121ce32a8e02ad16d60a729b",
+          "name": "Independence Day",
+          "date": "2027-07-05",
+          "role": "observed",
+          "before": {
+            "id": "ev1-8336a60c5906f625ccb39cbb7c50d96ce7b98abe7bc181d82f5c63c8428b4859",
+            "date": "2027-07-05",
+            "name": "Independence Day (substitute day)",
+            "role": "substitute",
+            "icsUid": "20270705-Independence%20Day%20(substitute%20day)-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "labor",
+          "officialId": "of1-9cb0b7893c1d2a2201844c20f7133c9c2dc7ef1426a1fd239fbb90f0ea452815",
+          "name": "Labor Day",
+          "date": "2027-09-06",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-b4b2fe277a7f7cb7989184d09db6db81c13c9f51600f2dabd37198b5dcc72cdf",
+            "date": "2027-09-06",
+            "name": "Labour Day",
+            "role": "nominal",
+            "icsUid": "20270906-Labour%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "columbus",
+          "officialId": "of1-d0b3b039f301f76403fad1cb7032731fd4410567fd2575d096c0ae7713c82682",
+          "name": "Columbus Day, Fraternal Day & American Indian Heritage Day",
+          "date": "2027-10-11",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-171d4894e521d236ce2a4d572b2e4c78f81396b6a89981835cd39745c87787d9",
+            "date": "2027-10-11",
+            "name": "Columbus Day",
+            "role": "nominal",
+            "icsUid": "ev1-171d4894e521d236ce2a4d572b2e4c78f81396b6a89981835cd39745c87787d9@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "veterans",
+          "officialId": "of1-6683335198d002d32d59f72832ba3229e556309fa5b67967d1d093e2e730fe30",
+          "name": "Veterans’ Day",
+          "date": "2027-11-11",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-dae26284d42d5e3178b76e8a8a7eaa3a14ac02b53638c24307a9198826e8f333",
+            "date": "2027-11-11",
+            "name": "Veterans Day",
+            "role": "nominal",
+            "icsUid": "20271111-Veterans%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "thanksgiving",
+          "officialId": "of1-b25541912d14863b29fb5592f41c426fcf77a571e68b90a206615da780fced7f",
+          "name": "Thanksgiving Day",
+          "date": "2027-11-25",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-4575d2cc589528167b5167ed5561dfaaa8c6a5423e5cdf216c4859029656fd4f",
+            "date": "2027-11-25",
+            "name": "Thanksgiving Day",
+            "role": "nominal",
+            "icsUid": "20271125-Thanksgiving%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "christmas",
+          "officialId": "of1-8a8d5db0d3564e52a4c42b9b638f57c091524c230bc936483194d9f56889d4a9",
+          "name": "Christmas Day",
+          "date": "2027-12-24",
+          "role": "observed",
+          "before": {
+            "id": "ev1-5c6aca02ab15f552b1295143c7bb088a1cbbc4fed8e61822d499d0c3eb0b7ced",
+            "date": "2027-12-24",
+            "name": "Christmas Day (substitute day)",
+            "role": "substitute",
+            "icsUid": "20271224-Christmas%20Day%20(substitute%20day)-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "newyear-2028-observed",
+          "officialId": "of1-44eef1e40c7b4e18e6c081e0336e24f05cff8f64e569abd71c0f787e1156a2f2",
+          "name": "New Year's Day (2028) Observed",
+          "date": "2027-12-31",
+          "role": "observed",
+          "before": {
+            "id": "ev1-fb5a6391d32805ef3373fede37b6bc673badca8677c6edea66724afe9dcc1c94",
+            "date": "2027-12-31",
+            "name": "New Year's Day (substitute day)",
+            "role": "substitute",
+            "icsUid": "20271231-New%20Year's%20Day%20(substitute%20day)-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        }
+      ],
+      "exclusions": [
+        {
+          "before": {
+            "id": "ev1-4acf8cf50cad57db0c1c7ae2f3222ba23ddf3e4eb05f5478f687a80b9cf32c92",
+            "date": "2027-06-19",
+            "name": "Juneteenth",
+            "role": "nominal",
+            "icsUid": "20270619-Juneteenth-US@global-holiday-calendar"
+          },
+          "correctionId": "us-2027-al-enumerated-statutory-exclude-06-19",
+          "reason": "Section 1-3-8(b) moves a Saturday holiday to the preceding Friday and a Sunday holiday to the following Monday in the observed legal calendar, and the 2027 Personnel schedule lists only the moved date. Retain the nominal raw record and UID for other bases."
+        },
+        {
+          "before": {
+            "id": "ev1-6074b806acb20506baed31d7863afbddb8565d8894cb1082582da8ab0b42c11a",
+            "date": "2027-07-04",
+            "name": "Independence Day",
+            "role": "nominal",
+            "icsUid": "20270704-Independence%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": "us-2027-al-enumerated-statutory-exclude-07-04",
+          "reason": "Section 1-3-8(b) moves a Saturday holiday to the preceding Friday and a Sunday holiday to the following Monday in the observed legal calendar, and the 2027 Personnel schedule lists only the moved date. Retain the nominal raw record and UID for other bases."
+        },
+        {
+          "before": {
+            "id": "ev1-9541f26982f4afca7cb34873d67f515e81cee651570fdb06dc24d9f42bc05135",
+            "date": "2027-12-25",
+            "name": "Christmas Day",
+            "role": "nominal",
+            "icsUid": "20271225-Christmas%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": "us-2027-al-enumerated-statutory-exclude-12-25",
+          "reason": "Section 1-3-8(b) moves a Saturday holiday to the preceding Friday and a Sunday holiday to the following Monday in the observed legal calendar, and the 2027 Personnel schedule lists only the moved date. Retain the nominal raw record and UID for other bases."
         }
       ]
     }
