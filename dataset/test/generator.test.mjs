@@ -33,7 +33,7 @@ class FixtureEngine {
 }
 const candidate=(c,y)=>appendObservances(generateCountryYear(FixtureEngine,c,y),[]);
 const checks=JSON.parse(await readFile(new URL('../config/official-checks.json',import.meta.url),'utf8'));
-test('pinned rule inventory has 199 codes and covers every popular country',async()=>{const c=JSON.parse(await readFile(new URL('../config/countries.json',import.meta.url),'utf8'));const rules=c.ruleCountries.split(' ');assert.equal(rules.length,199);assert.equal(new Set(rules).size,199);assert(POPULAR_COUNTRY_CODES.every(x=>rules.includes(x)));});
+test('pinned rule inventory has 207 codes and covers every popular country',async()=>{const c=JSON.parse(await readFile(new URL('../config/countries.json',import.meta.url),'utf8'));const rules=c.ruleCountries.split(' ');assert.equal(rules.length,207);assert.equal(new Set(rules).size,207);assert(POPULAR_COUNTRY_CODES.every(x=>rules.includes(x)));});
 test('all nine fixed official samples cross-check against synthetic engine',()=>{let result=[];for(const key of new Set(checks.map(c=>`${c.country}/${c.year}`))){const [c,y]=key.split('/');result.push(...checkOfficial(candidate(c,+y),checks));}assert.equal(result.length,9);assert(result.every(c=>c.passed));});
 test('local names retained separately, Japanese substitute flag true',()=>{const h=candidate('JP',2027).holidays.find(h=>h.date==='2027-03-22');assert.equal(h.localName,'振替休日');assert.equal(h.substitute,true);assert.equal(h.global,true);});
 test('GB regional holiday never promoted to nationwide',()=>{const h=candidate('GB',2027).holidays.find(h=>h.date==='2027-08-02');assert.equal(h.global,false);assert.deepEqual(h.subdivisionCodes,['GB-SCT']);assert.deepEqual(h.jurisdictions,['GB/SCT']);});

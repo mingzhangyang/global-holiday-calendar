@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { validatePublicationRegistry } from '../lib/official-publication.mjs';
 import { compareScope } from '../lib/official-evidence.mjs';
-import { officialPlans, buildOfficialPublication, verifyOfficialPublication, officialCountryRows, officialRegionSelection, publicationSummary, officialPublicationRegistry, availableOfficialScopes, indexOfficialPlans } from '../../shared/official-publication.js';
+import { officialPlans, buildOfficialPublication, verifyOfficialPublication, officialCountryRows, officialRegionSelection, publicationSummary, officialPublicationRegistry, availableOfficialScopes, indexOfficialPlans, officialUid } from '../../shared/official-publication.js';
 import { officialIcsFields, isOfficialRegionRow } from '../../shared/official-status.js';
 
 const read = name => JSON.parse(readFileSync(new URL(`../config/${name}.json`, import.meta.url), 'utf8'));
@@ -36,15 +36,17 @@ const publish=shard=>{shard.officialPublication=buildOfficialPublication(shard);
 test('registry covers exactly the reviewed scope events and decisions',()=>{
   assert.deepEqual(validatePublicationRegistry(evidence,corrections),publicationSummary());
   assert.equal(publicationSummary().scopes,49);assert.equal(publicationSummary().events,558);
-  assert.equal(publicationSummary().added,19);assert.equal(publicationSummary().excluded,81);
+  assert.equal(publicationSummary().added,7);assert.equal(publicationSummary().excluded,77);
   assert.throws(()=>validatePublicationRegistry(evidence,corrections,'0'.repeat(64)),/revision drift/);
 });
 test('CN authoritative statutory dates and partial-citizen exclusions preserve legacy allocations',()=>{
   const s=rootShard(),original=structuredClone(s.holidays),p=publish(s),all=officialCountryRows(s,p),pub=all.filter(r=>r.scope==='public');
-  assert.equal(pub.length,13);assert.equal(all.length,original.length+2);
+  assert.equal(pub.length,13);assert.equal(all.length,original.length);
   assert(pub.some(r=>r.date==='2026-05-02'));assert(pub.some(r=>r.date==='2026-02-19'));
   assert(!pub.some(r=>r.date==='2026-03-08'));assert(all.some(r=>r.date==='2026-03-08'&&r.officialEvidence.status==='outside-reviewed-scope'));
-  for(const r of original)assert.equal(all.find(v=>v.id===r.id).icsUid,r.icsUid);
+  // Two days the engine did not list before keep the UID they were published with.
+  const kept=new Map(officialPlans('CN',2026)[0].events.filter(e=>e.retainedUid).map(e=>[e.before.id,e.retainedUid]));assert.equal(kept.size,2);
+  for(const r of original)assert.equal(all.find(v=>v.id===r.id).icsUid,kept.get(r.id)??r.icsUid);
   assert.deepEqual(s.holidays,original);
 });
 test('historical CN 2024 differs from 2026 and no unsupported year is promoted',()=>{
@@ -65,8 +67,8 @@ test('reviewed region bank scope does not release incomplete extended inventory'
   assert.equal(result.status,'complete');assert(result.holidays.every(r=>r.legalNature==='bank'&&isOfficialRegionRow(r)));
   assert.equal(officialRegionSelection(p,'GB/SCT','all',blocked),blocked);
   assert.equal(officialRegionSelection(p,'GB/ENG/LND','public',blocked),blocked);
-  const newRows=officialCountryRows(s,p);assert(newRows.every(r=>r.scope==='extended'&&!r.global&&r.jurisdiction==='GB/SCT'));
-  assert.equal(newRows.length,1);
+  // Every event is bound to an engine row, so the country-wide list gains nothing.
+  assert.equal(officialCountryRows(s,p).length,0);
 });
 test('scope-specific exclusions and additions leave neighboring regions unchanged',()=>{
   const s=regionalShard(),p=publish(s),scot=p.scopes.find(v=>v.path==='GB/SCT'),eng=p.scopes.find(v=>v.path==='GB/ENG');
@@ -85,8 +87,8 @@ test('stale before tuples, missing source rows and extra source rows fail closed
   const extra=rootShard();extra.holidays.push({...extra.holidays[0],id:'unreviewed'});assert.throws(()=>buildOfficialPublication(extra),/coverage drift/);
 });
 test('new identity collisions are rejected before publication',()=>{
-  const s=rootShard(),event=officialPlans('CN',2026)[0].events.find(e=>!e.before);
-  s.holidays.push({...s.holidays[0],scope:'extended',id:event.newIdentity.id});assert.throws(()=>buildOfficialPublication(s),/collides/);
+  const s=regionalShard('GB',2028),event=officialPlans('GB',2028).flatMap(p=>p.events).find(e=>!e.before);
+  s.holidays.push({...rootShard().holidays[0],scope:'extended',id:event.newIdentity.id});assert.throws(()=>buildOfficialPublication(s),/collides/);
 });
 test('official ICS provenance is scoped and rejects untrusted field injection',()=>{
   const p=publish(regionalShard()),r=p.scopes.find(v=>v.path==='GB/SCT').publicRows[0];
@@ -111,27 +113,26 @@ test('QLD full-day public calendars omit Christmas Eve but preserve its extended
     assert.equal(officialRegionSelection(p,'AU/QLD','all',blocked),blocked);
     const all=officialRegionSelection(p,'AU/QLD','all',{status:'complete',holidays:[...reviewed.publicRows,...reviewed.excludedRows]});
     assert(all.holidays.some(r=>r.icsUid===plan.exclusions[0].before.icsUid));
-    for(const event of plan.events)assert(result.holidays.some(r=>r.id===event.before.id&&r.icsUid===event.before.icsUid));
+    for(const event of plan.events)assert(result.holidays.some(r=>r.id===event.before.id&&r.icsUid===officialUid(event)));
     if(year===2027)assert(result.holidays.some(r=>r.date==='2027-04-26'&&r.officialEvidence.officialRole==='substitute'));
     assert.deepEqual(shard.regionalLedger,raw);
   }
 });
-test('Tasmanian Easter Sunday is added only for reviewed 2027 without replacing Boxing Day UID',()=>{
+test('Tasmanian Easter Sunday 2027 keeps the UID it was published with, and so does Boxing Day',()=>{
   const shard=regionalShard('AU',2027),p=publish(shard);
   const tas=p.scopes.find(s=>s.path==='AU/TAS'),plan=officialPlans('AU',2027).find(s=>s.path==='AU/TAS');
   assert.equal(tas.publicRows.length,11);
-  assert.equal(tas.additions.length,1);
+  assert.equal(tas.additions.length,0);
   const easter=tas.publicRows.find(r=>r.date==='2027-03-28');
   assert.equal(easter.name,'Easter Sunday');
-  assert.equal(easter.icsUid,tas.additions[0]+'@global-holiday-calendar');
+  const uid=key=>officialUid(plan.events.find(e=>e.key===key));
+  assert.equal(easter.icsUid,uid('easter-sunday'));assert.match(easter.icsUid,/^ev1-/);
   assert.equal(easter.verification,'official-confirmed');
-  assert.equal(tas.publicRows.find(r=>r.date==='2027-12-28').icsUid,plan.events.find(e=>e.key==='boxing-substitute').before.icsUid);
+  assert.equal(tas.publicRows.find(r=>r.date==='2027-12-28').icsUid,uid('boxing-substitute'));
   assert.equal(tas.publicRows.find(r=>r.date==='2027-12-28').officialEvidence.officialRole,'substitute');
   assert(!tas.publicRows.some(r=>r.date==='2027-03-30'));
   assert(!officialPlans('AU',2026).some(s=>s.path==='AU/TAS'));
-  const countryRows=officialCountryRows(shard,p);
-  assert(countryRows.some(r=>r.id===easter.id&&r.scope==='extended'&&!r.global&&r.jurisdiction==='AU/TAS'));
-  assert(!countryRows.some(r=>r.id===easter.id&&r.scope==='public'));
+  assert(!officialCountryRows(shard,p).some(r=>r.id===easter.id&&r.scope==='public'));
 });
 
 test('Maryland observed employee scope is not a general statutory or federal calendar',()=>{
@@ -256,7 +257,7 @@ test('California 2026 CalHR named excluded-employee dates preserve the eleven hi
  assert.equal(farm.name,'Farmworkers Day');assert.equal(farm.icsUid,plan.events.find(e=>e.key==='farmworkers').before.icsUid);
  assert(selected.holidays.some(r=>r.date==='2026-07-04'&&!r.substitute));
  assert(!selected.holidays.some(r=>['2026-07-03','2026-06-19'].includes(r.date)));
- for(const e of plan.events)assert(selected.holidays.some(r=>r.id===e.before.id&&r.icsUid===e.before.icsUid));
+ for(const e of plan.events)assert(selected.holidays.some(r=>r.id===e.before.id&&r.icsUid===officialUid(e)));
  assert.equal(plan.exclusions.length,2);assert.equal(plan.events.filter(e=>!e.before).length,0);
  assert.deepEqual(s.regionalLedger,before.regionalLedger);assert.deepEqual(s.holidays,before.holidays);
  assert(!officialCountryRows(s,p).some(r=>r.officialEvidence?.path===path));
@@ -277,7 +278,7 @@ test('Delaware independently publishes both DHR years, retains all matched UIDs 
   assert.deepEqual(availableOfficialScopes(p,path).map(x=>x.basis),[basis]);
   assert(selected.holidays.every(r=>r.legalNature==='sector'&&r.jurisdiction===path&&isOfficialRegionRow(r)));
   assert.equal(plan.exclusions.length,year===2026?1:3);
-  for(const event of plan.events)assert(selected.holidays.some(r=>r.id===event.before.id&&r.icsUid===event.before.icsUid));
+  for(const event of plan.events)assert(selected.holidays.some(r=>r.id===event.before.id&&r.icsUid===officialUid(event)));
   for(const item of plan.exclusions)assert(s.regionalLedger.records.some(r=>r.id===item.before.id&&r.icsUid===item.before.icsUid));
   assert(!selected.holidays.some(r=>r.name==='Return Day'||r.name==='Columbus Day'||r.date===year+'-07-04'));
   assert.equal(selected.holidays.some(r=>r.name==='Election Day'),year===2026);
@@ -307,7 +308,7 @@ test('Delaware 2028 follows the DHR schedule: no New Year date of its own, and V
  const veterans=selected.holidays.find(r=>r.id===added[0].newIdentity.id);
  assert(veterans.substitute);assert.equal(veterans.name,'Veterans Day');assert.equal(veterans.officialEvidence.officialRole,'observed');
  assert.deepEqual(plan.exclusions.map(e=>e.before.date),['2028-01-01','2028-11-11']);
- for(const e of plan.events.filter(e=>e.before))assert(selected.holidays.some(r=>r.id===e.before.id&&r.icsUid===e.before.icsUid));
+ for(const e of plan.events.filter(e=>e.before))assert(selected.holidays.some(r=>r.id===e.before.id&&r.icsUid===officialUid(e)));
  // Employee leave never enters the country-wide list.
  assert.deepEqual(officialCountryRows(s,p),s.holidays);
  assert.deepEqual(s.regionalLedger,before.regionalLedger);
@@ -324,7 +325,7 @@ test('UK 2028 bank holidays keep matched UIDs, and Scotland takes the two Januar
  for(const plan of officialPlans('GB',2028)){
   const rows=officialRegionSelection(p,plan.path,'public',blocked).holidays;
   assert(rows.every(r=>r.legalNature==='bank'&&r.verification==='official-confirmed'));
-  for(const e of plan.events.filter(e=>e.before))assert(rows.some(r=>r.id===e.before.id&&r.icsUid===e.before.icsUid));
+  for(const e of plan.events.filter(e=>e.before))assert(rows.some(r=>r.id===e.before.id&&r.icsUid===officialUid(e)));
   assert(plan.exclusions.some(e=>e.before.date==='2028-01-01'));
  }
  // The engine names January 3 and 4 the other way round. Neither old UID may carry the other holiday.
@@ -345,7 +346,7 @@ test('Queensland 2028 adds the Monday after a Saturday New Year as an additional
  const rows=officialRegionSelection(p,'AU/QLD','public',{status:'unavailable',holidays:[],issues:[]}).holidays;
  assert.deepEqual(rows.map(r=>r.date.slice(5)),['01-01','01-03','01-26','04-14','04-15','04-16','04-17','04-25','05-01','10-02','12-25','12-26']);
  assert.equal(rows[1].officialEvidence.officialRole,'additional');assert.equal(rows[0].officialEvidence.officialRole,'nominal');
- for(const e of plan.events)assert(rows.some(r=>r.id===e.before.id&&r.icsUid===e.before.icsUid));
+ for(const e of plan.events)assert(rows.some(r=>r.id===e.before.id&&r.icsUid===officialUid(e)));
  assert.deepEqual(plan.exclusions.map(e=>[e.before.date,e.before.name]),[['2028-12-24','Christmas Eve']]);
 });
 
@@ -354,7 +355,7 @@ test('ACT 2028 binds all fourteen listed days to assigned UIDs and leaves the Au
  const rows=officialRegionSelection(p,'AU/ACT','public',{status:'unavailable',holidays:[],issues:[]}).holidays;
  assert.deepEqual(rows.map(r=>r.date.slice(5)),['01-01','01-03','01-26','03-13','04-14','04-15','04-16','04-17','04-25','05-29','06-12','10-02','12-25','12-26']);
  assert.equal(rows[1].officialEvidence.officialRole,'additional');assert(rows.every(r=>r.verification==='official-confirmed'));
- for(const e of plan.events)assert(rows.some(r=>r.id===e.before.id&&r.icsUid===e.before.icsUid));
+ for(const e of plan.events)assert(rows.some(r=>r.id===e.before.id&&r.icsUid===officialUid(e)));
  assert.equal(plan.exclusions.length,0);assert.match(plan.scopeNote,/Excludes the bank holiday on the first Monday in August/);
  // No official 2028 list was available for New South Wales.
  assert.deepEqual(officialPaths('AU',2028),['AU/ACT','AU/QLD','AU/TAS']);assert(onlyCalculated('AU',2028,'AU/NSW'));
@@ -366,8 +367,8 @@ test('Tasmania 2028 moves New Year to Monday and has no Saturday holiday',()=>{
  // Section 4(a): a weekend New Year's Day is replaced by the Monday, not joined by it. Easter Tuesday is not general.
  assert.deepEqual(rows.map(r=>r.date.slice(5)),['01-03','01-26','03-13','04-14','04-16','04-17','04-25','06-12','12-25','12-26']);
  assert.equal(rows[0].officialEvidence.officialRole,'substitute');assert(rows.every(r=>r.verification==='official-confirmed'));
- for(const e of plan.events.filter(e=>e.before))assert(rows.some(r=>r.id===e.before.id&&r.icsUid===e.before.icsUid));
- assert.deepEqual(plan.events.filter(e=>!e.before).map(e=>e.key),['easter-sunday']);assert.equal(plan.exclusions.length,0);
+ for(const e of plan.events.filter(e=>e.before))assert(rows.some(r=>r.id===e.before.id&&r.icsUid===officialUid(e)));
+ assert.deepEqual(plan.events.filter(e=>e.retainedUid).map(e=>e.key),['easter-sunday']);assert.equal(plan.exclusions.length,0);
 });
 
 test('Alabama 2026 has two reviewed bases with a statutory default, distinct official names and preserved UIDs',()=>{
@@ -412,7 +413,7 @@ test('Alabama 2027 publishes only the statutory basis, on moved dates, with a st
  assert(a.holidays.every(r=>r.verification==='official-rule-derived'&&r.legalNature==='statutory'&&isOfficialRegionRow(r)));
  assert.match(plan.scopeNote,/Thanksgiving is conditional/);
  assert(plan.events.every(e=>e.before&&!e.newIdentity));
- for(const e of plan.events)assert(a.holidays.some(r=>r.id===e.before.id&&r.icsUid===e.before.icsUid));
+ for(const e of plan.events)assert(a.holidays.some(r=>r.id===e.before.id&&r.icsUid===officialUid(e)));
  assert.deepEqual(plan.exclusions.map(e=>e.before.date),['2027-06-19','2027-07-04','2027-12-25']);
  for(const basis of ['regional-bank','regional-state-employee','regional-court'])assert.equal(officialRegionSelection(p,path,'public',blocked,basis).status,'unavailable');
  assert.deepEqual(s.regionalLedger,before.regionalLedger);assert.deepEqual(s.holidays,before.holidays);
@@ -433,6 +434,6 @@ test('Maryland D5 does not change the published employee calendar or promote any
   for(const other of ['regional-statutory','regional-bank','regional-court','regional-legal-definition'])assert.equal(officialRegionSelection(p,path,'public',blocked,other).status,'unavailable');
   assert(!selection.holidays.some(r=>r.date==='2026-12-24'));
   assert.equal(selection.holidays.some(r=>r.date==='2027-12-31'),year===2027);
-  for(const e of plans[0].events.filter(e=>e.before))assert(selection.holidays.some(r=>r.id===e.before.id&&r.icsUid===e.before.icsUid));
+  for(const e of plans[0].events.filter(e=>e.before))assert(selection.holidays.some(r=>r.id===e.before.id&&r.icsUid===officialUid(e)));
  }
 });

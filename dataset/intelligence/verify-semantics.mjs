@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import Holidays from 'date-holidays';
+import { SOURCE_VERSION } from '../lib/contract.mjs';
 import { easter, evaluateDateSpec, validateDateSpec, traditionalDates, weekdayOf, dayNumber, civilDate, NoOccurrence, TRADITIONAL_ALGORITHM, checkAlgorithmVersions, checkProviderOutput } from './calendar-rules.mjs';
 import { validateRuleRegistry, validateRuleSet, evaluateRuleSet, compareClaims, acceptRuleRegistry, ruleSetDigest } from './semantics.mjs';
 import { reconcile } from './pipeline.mjs';
@@ -235,8 +236,8 @@ test('traditional adapter fails closed on dates that do not exist', () => {
   assert.throws(() => t({ calendar: 'hebrew', month: 'Tevet', day: 10 }, 2003), e => e instanceof NoOccurrence);
   assert.deepEqual(t({ calendar: 'hebrew', month: 'Tevet', day: 10 }, 2004).length, 2);
   assert.doesNotThrow(() => checkAlgorithmVersions());
-  assert.throws(() => checkAlgorithmVersions(name => name === 'date-chinese' ? '2.2.3' : { 'date-holidays': '3.26.0', 'date-holidays-parser': '3.7.0', astronomia: '4.3.1', caldate: '2.1.0' }[name]), /version drift: date-chinese/);
-  assert.match(TRADITIONAL_ALGORITHM, /^date-holidays@3\.26\.0\+date-holidays-parser@3\.7\.0\+date-chinese@2\.2\.2\+astronomia@4\.3\.1\+caldate@2\.1\.0$/);
+  assert.throws(() => checkAlgorithmVersions(name => name === 'date-chinese' ? '2.2.3' : { 'date-holidays': SOURCE_VERSION, 'date-holidays-parser': '3.7.0', astronomia: '4.3.1', caldate: '2.1.0' }[name]), /version drift: date-chinese/);
+  assert.equal(TRADITIONAL_ALGORITHM, `date-holidays@${SOURCE_VERSION}+date-holidays-parser@3.7.0+date-chinese@2.2.2+astronomia@4.3.1+caldate@2.1.0`);
   // An Islamic date can occur twice in one Gregorian year: that fails closed.
   assert.equal(t({ calendar: 'islamic', month: 'Muharram', day: 1 }, 2008).length, 2);
   const twice = { ...set('de-national-statutory'), validYears: { from: 2008, to: 2010 }, scopeRefs: [],

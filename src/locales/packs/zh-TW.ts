@@ -109,7 +109,7 @@ export default {
   'about.button': '關於',
   'about.title': '關於全球節日日曆',
   'about.dataSource': '資料來源',
-  'about.dataSourceBody': '節日日期由開源專案 date-holidays（v3.26.0）的規則計算得出，依 CC BY-SA 3.0 授權提供。日期依規則推算，可能與之後公布的官方安排不同。',
+  'about.dataSourceBody': '節日日期由開源專案 date-holidays（v3.40.1）的規則計算得出，依 CC BY-SA 4.0 授權提供。日期依規則推算，可能與之後公布的官方安排不同。',
   'about.description': '通過世界各地的節日和傳統探索和慶祝文化多樣性。我們的互動式日曆幫助您發現豐富多彩的全球慶典，促進跨文化理解和欣賞。',
   'about.howToUse': '如何使用：',
   'about.usage': [

@@ -1,20 +1,25 @@
 import {SOURCE,SOURCE_VERSION,SCHEMA,LICENSE,isCountry,isYear,isDate,nonempty,assert,canonicalType,sortUnique,validateRows,eventUid,canonicalJson} from './contract.mjs';
 import { countryDefaultScope, legalNatureFor, appliesToJurisdiction } from '../../shared/holiday-jurisdictions.js';
+import engineAdapter from '../config/engine-adapter.json' with { type: 'json' };
+import { createEngineAdapter } from './engine-adapter.mjs';
+export const adaptPublished=createEngineAdapter(engineAdapter);
 // Rule strings are internal matching keys, not cross-provider IDs. Preserve
 // local calendar date instead of UTC-converting Date.start.
-function collect(instance,year) {
+function collect(instance,year,country,adapt) {
   const rows=new Map();
   for (const y of [year-1,year,year+1]) {
     const list=instance.getHolidays(y);
     assert(Array.isArray(list),'engine returned invalid list');
     for(const h of list){
       assert(nonempty(h?.date)&&nonempty(h.name)&&nonempty(h.rule),'missing engine field');
-      const date=h.date.slice(0,10);
-      assert(isDate(date,Number(date.slice(0,4))),'invalid engine date');
+      assert(isDate(h.date.slice(0,10),Number(h.date.slice(0,4))),'invalid engine date');
+      const event=adapt(country,h);
+      if(!event) continue;
+      const {date,name,rule}=event;
       if(!isDate(date,year)) continue;
       canonicalType(h.type);
-      const key=JSON.stringify([date,h.rule,h.type,h.substitute===true]);
-      const row={date,name:h.name.trim(),rawType:h.type,rule:h.rule,substitute:h.substitute===true};
+      const key=JSON.stringify([date,rule,h.type,h.substitute===true]);
+      const row={date,name,rawType:h.type,rule,substitute:h.substitute===true};
       if(rows.has(key)) {
         const {evaluationYears,...previous}=rows.get(key);
         assert(canonicalJson(previous)===canonicalJson(row),'ambiguous rule/date identity');
@@ -28,7 +33,7 @@ function pathId(country,state,region) { return [country,state,region].filter(Boo
 function optionsMap(x) { if(x==null)return {}; assert(typeof x==='object'&&!Array.isArray(x),'invalid jurisdiction map');return x; }
 // Optional offline observer receives the original path-specific claims before
 // the legacy public projection merges names, rules or legal variants.
-export function generateCountryYear(Engine,country,year,countryName=country,{onClaim}={}) {
+export function generateCountryYear(Engine,country,year,countryName=country,{onClaim,adapt=adaptPublished}={}) {
   assert(isCountry(country)&&isYear(year),'invalid country-year');
   const catalog=new Engine();
   const countries=optionsMap(catalog.getCountries('en'));
@@ -45,9 +50,9 @@ export function generateCountryYear(Engine,country,year,countryName=country,{onC
   // only to recognise a region that renames a holiday instead of omitting it.
   const occKey=(date,rule)=>`${date}|${rule}`;
   for(const p of paths){
-    const en=new Engine(country,p.state,p.region,{languages:['en']});
-    const local=new Engine(country,p.state,p.region);
-    const english=collect(en,year), localized=collect(local,year);
+    const en=adapt.prepare(new Engine(country,p.state,p.region,{languages:['en']}),country,p.id);
+    const local=adapt.prepare(new Engine(country,p.state,p.region),country,p.id);
+    const english=collect(en,year,country,adapt), localized=collect(local,year,country,adapt);
     // The English engine drops events that have no English name. That is a
     // naming gap to review, not a reason to discard the whole country-year.
     for(const key of english.keys()) assert(localized.has(key),'unmatched local-language event');
@@ -140,4 +145,27 @@ export function appendObservances(candidate,observances){
   const holidays=[...byKey.values()].sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name,'en'));
   validateRows(holidays,candidate.country,candidate.year,candidate.jurisdictionInventory);
   return {...candidate,holidays,issues:sortUnique(issues),observancesIncluded:true};
+}
+
+// Shards hold what the API serves. countryCode/country are implied by the
+// file, and the per-region provenance stays in the report.
+export function toShardRow(h) {
+  const row = {
+    id: h.id,
+    name: h.name,
+    localName: h.localName,
+    date: h.date,
+    type: h.type,
+    legalNature: h.legalNature,
+    scope: h.scope,
+    source: h.source,
+    global: h.global,
+    substitute: h.substitute,
+    subdivisionCodes: h.subdivisionCodes,
+    jurisdictions: h.jurisdictions
+  };
+  if (h.providerType) row.providerType = h.providerType;
+  if (h.subtype) row.subtype = h.subtype;
+  if (h.description) row.description = h.description;
+  return row;
 }

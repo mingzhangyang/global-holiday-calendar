@@ -2,7 +2,7 @@ import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { validateRows } from '../dataset/lib/contract.mjs';
-import { officialPlans, buildOfficialPublication } from '../shared/official-publication.js';
+import { officialPlans, buildOfficialPublication, officialUid } from '../shared/official-publication.js';
 import { REGIONAL_SCHEMA, validRegionalLedger, selectRegionalClaims } from '../shared/regional-ledger.js';
 import { legacySubscriptionUid, validPublicIdentityRows } from '../shared/public-identity.js';
 import { handleHolidays } from './holidays.js';
@@ -20,7 +20,7 @@ function fixture() {
     let record = records.get(before.id);
     if (!record) {
       record = { ...before, candidateId: before.id, holidayKey: 'hk1-' + before.id.slice(4),
-        occurrenceId: 'oc1-' + before.id.slice(4), slot: 1, source: 'date-holidays', sourceVersion: '3.26.0',
+        occurrenceId: 'oc1-' + before.id.slice(4), slot: 1, source: 'date-holidays', sourceVersion: '3.40.1',
         sourceKey: 'fixture:' + before.id, localName: before.name, providerType: 'public', type: 'public',
         legalNature: 'statutory', verification: 'rule-predicted', applicability: 'exact-engine-paths',
         allocation: 'retained', paths: [], labels: [], reviewReasons: [], legacyIds: [] };
@@ -38,6 +38,8 @@ function fixture() {
   add({ ...gap, icsUid: legacySubscriptionUid({ ...gap, countryCode: country }) }, country);
   const rows = [], decisions = [];
   for (const record of records.values()) {
+    // Regional rows without a national counterpart carry their own ID as UID.
+    if (record.icsUid === `${record.id}@global-holiday-calendar`) { record.allocation = 'new'; continue; }
     const legacyId = `dataset-${record.date}-${encodeURIComponent(record.name)}-${country}`;
     const global = record.paths.includes(country);
     record.legacyIds.push(legacyId);
@@ -80,11 +82,12 @@ test('real reviewed bank scope reaches exact-path API, search and ICS despite ra
     assert.equal(row.officialEvidence.basis, 'regional-bank');
     assert.equal(row.officialEvidence.scopeId, plan.id);
   }
-  for (const event of plan.events.filter(e => e.before)) assert(rows.some(row => row.id === event.before.id && row.icsUid === event.before.icsUid));
-  const added = rows.find(row => row.date === '2026-06-15');
-  assert.equal(added.id, plan.events.find(event => !event.before).newIdentity.id);
-  assert.equal(added.icsUid, `${added.id}@global-holiday-calendar`);
-  const excluded = plan.exclusions.find(event => event.before.date === '2026-04-06').before;
+  for (const event of plan.events) assert(rows.some(row => row.id === event.before.id && row.icsUid === officialUid(event)));
+  // The engine did not list this day when it was published. It does now, and subscribers keep their UID.
+  const added = rows.find(row => row.date === '2026-06-15'), addedEvent = plan.events.find(event => event.date === '2026-06-15');
+  assert.equal(added.icsUid, addedEvent.retainedUid);
+  assert.notEqual(added.icsUid, addedEvent.before.icsUid);
+  const excluded = plan.exclusions[0].before;
   assert(!rows.some(row => row.id === excluded.id));
   assert(data.regionalLedger.records.some(row => row.id === excluded.id && row.icsUid === excluded.icsUid));
   for (const path of [scotland, england]) {
@@ -98,12 +101,12 @@ test('real reviewed bank scope reaches exact-path API, search and ICS despite ra
     assert(text.includes('X-HOLIDAY-BASIS:regional-bank'));
     assert(text.includes('STATUS:CONFIRMED'));
     assert.equal(text.includes(`UID:${added.icsUid}\r\n`), path === scotland);
-    assert.equal(text.includes(`UID:${excluded.icsUid}\r\n`), path === england);
+    assert(!text.includes(`UID:${excluded.icsUid}\r\n`));
   }
   const neighbor = await handleHolidays(request('holidays', england), env);
   assert.equal(neighbor.status, 200);
   const other = (await neighbor.json()).holidays;
-  assert(other.some(row => row.id === excluded.id && row.icsUid === excluded.icsUid));
+  assert(other.some(row => row.date === '2026-04-06') && !rows.some(row => row.date === '2026-04-06'));
   assert(!other.some(row => row.id === added.id));
   for (const [handler, endpoint, extra] of endpoints) {
     const response = await handler(request(endpoint, scotland, extra + '&scope=all'), env);
@@ -182,7 +185,7 @@ function nhFixture(year, additionalPaths=[], code='US') {
     const icsUid=unresolved?id+'@global-holiday-calendar':before.icsUid;
     const entry=records.get(before.id)??{...before,id,icsUid,candidateId:id,
       holidayKey:'hk1-'+id.slice(4),occurrenceId:'oc1-'+id.slice(4),slot:1,
-      source:'date-holidays',sourceVersion:'3.26.0',sourceKey:'fixture:'+before.id,localName:before.name,
+      source:'date-holidays',sourceVersion:'3.40.1',sourceKey:'fixture:'+before.id,localName:before.name,
       providerType:'public',type:'public',legalNature:'statutory',verification:'rule-predicted',
       applicability:'exact-engine-paths',allocation:icsUid===id+'@global-holiday-calendar'?'new':'retained',
       paths:[],labels:[],reviewReasons:[],legacyIds:[]};
@@ -207,7 +210,7 @@ function nhFixture(year, additionalPaths=[], code='US') {
   if(!federal){
     const id='ev1-'+'f'.repeat(64),date=year+'-02-01',name='Fixture ancestor claim';
     records.set(id,{id,date,name,role:'nominal',icsUid:legacySubscriptionUid({date,name,countryCode:code}),candidateId:id,
-      holidayKey:'hk1-'+id.slice(4),occurrenceId:'oc1-'+id.slice(4),slot:1,source:'date-holidays',sourceVersion:'3.26.0',
+      holidayKey:'hk1-'+id.slice(4),occurrenceId:'oc1-'+id.slice(4),slot:1,source:'date-holidays',sourceVersion:'3.40.1',
       sourceKey:'fixture:'+id,localName:name,providerType:'public',type:'public',legalNature:'statutory',verification:'rule-predicted',
       applicability:'exact-engine-paths',allocation:'retained',paths:[code],labels:[{name,localName:name,paths:[code]}],reviewReasons:[],legacyIds:[]});
   }
@@ -400,7 +403,7 @@ test('on 1 January official rolling feeds keep serving the published year and sa
   const response=await handleIcsFeed(usFeed(path,2027,basis?'&calendarBasis='+basis:''),env);
   assert.equal(response.status,200,label);const text=unfold(await response.text());
   assert.equal((text.match(/BEGIN:VEVENT/g)||[]).length,plan.events.length,label);
-  for(const e of plan.events)assert(text.includes('UID:'+(e.before?.icsUid??e.newIdentity.id+'@global-holiday-calendar')+'\r\n'),label+' '+e.key);
+  for(const e of plan.events)assert(text.includes('UID:'+officialUid(e)+'\r\n'),label+' '+e.key);
   assert.equal((text.match(/DTSTART;VALUE=DATE:2027/g)||[]).length,plan.events.length,label);
   assert.equal((text.match(/X-HOLIDAY-COVERED-THROUGH:2027\r\n/g)||[]).length,1,label);
   assert(text.includes('X-WR-CALDESC:Covers dates through 2027. 2028 will be added once its official dates are reviewed.\r\n'),label);
@@ -426,7 +429,7 @@ test('on 1 January a next year calculated from the rules completes the feed as t
   const plans=[2027,2028].map(y=>officialPlans(code,y).find(p=>p.path===path&&p.basis===basis));
   assert.equal(events.length,plans.flatMap(p=>p.events).length,label);
   for(const plan of plans)for(const e of plan.events){
-   const event=events.find(v=>v.includes('UID:'+(e.before?.icsUid??e.newIdentity.id+'@global-holiday-calendar')+'\r\n')),calculated=years.includes(plan.year);
+   const event=events.find(v=>v.includes('UID:'+officialUid(e)+'\r\n')),calculated=years.includes(plan.year);
    assert(event,label+' '+e.date);assert.equal(event.includes('STATUS:TENTATIVE'),calculated,label);
    assert.equal(event.includes('X-HOLIDAY-VERIFICATION:rule-projected\r\n'),calculated,label);
    assert.equal(event.includes('await official confirmation'),calculated,label);
@@ -457,7 +460,7 @@ test('on 1 January a region with a published next year keeps a complete two-year
  const complete=async(response,plans,label)=>{
   assert.equal(response.status,200,label);const text=unfold(await response.text()),events=plans.flatMap(p=>p.events);
   assert.equal((text.match(/BEGIN:VEVENT/g)||[]).length,events.length,label);
-  for(const e of events)assert(text.includes('UID:'+(e.before?.icsUid??e.newIdentity.id+'@global-holiday-calendar')+'\r\n'),label+' '+e.key);
+  for(const e of events)assert(text.includes('UID:'+officialUid(e)+'\r\n'),label+' '+e.key);
   assert.doesNotMatch(text,/COVERED-THROUGH|X-WR-CALDESC/,label);return text;
  };
  const us=datasetEnv([nhFixture(2027),held2028()]),gb=datasetEnv([nhFixture(2027,[],'GB'),nhFixture(2028,[],'GB')]);

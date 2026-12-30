@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { auditPublishedCalendar, summarizeQualityReport, validateAuditReport } from '../lib/quality-audit.mjs';
 import { isUpToDate, writeIntegrity } from '../lib/build-cache.mjs';
 
-const manifest = { schema: 'global-holiday-dataset-v1', sourceVersion: '3.26.0', inputHash: 'a'.repeat(64) };
+const manifest = { schema: 'global-holiday-dataset-v1', sourceVersion: '3.40.1', inputHash: 'a'.repeat(64) };
 const national = { country: 'XX', year: 2027, authority: 'Fixture', reference: 'https://example.invalid', dateBasis: 'national-public', dates: ['01-01'] };
 const regional = { ...national, state: 'A', dateBasis: 'regional-bank-holidays' };
 const specs = [national, regional];

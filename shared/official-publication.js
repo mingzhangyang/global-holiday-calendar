@@ -118,6 +118,8 @@ function metadata(source,plan,event,excluded) {
     references:plan.sourceIds.map(id=>({id,...source.sources[id]})),
     ...(excluded?{reason:event.reason}:{}) };
 }
+/** The UID subscribers have for an official event, whichever engine row it is bound to. */
+export const officialUid = event => event.retainedUid ?? event.before?.icsUid ?? `${event.newIdentity.id}@global-holiday-calendar`;
 function publishedRow(source,plan,event,raw) {
   const regional=plan.path!==plan.country;
   const officialEvidence=metadata(source,plan,event,false);
@@ -131,6 +133,9 @@ function publishedRow(source,plan,event,raw) {
       source:isProjected(plan)?'holiday-rules':'official-evidence',sourceVersion:source.revision,identity:{status:'adopted',...identity},
       ...(regional?{jurisdiction:plan.path,verification:'rule-predicted',applicability:'exact-engine-path'}:{}) };
   }
+  // The engine can move a holiday to another rule or row; subscribers keep the UID and name they have.
+  if (event.retainedUid) row={ ...row, icsUid:event.retainedUid };
+  if (event.retainedName) row={ ...row, name:event.retainedName, localName:event.retainedName };
   // Observed state-employee leave is an explicitly bounded sector schedule,
   // not a claim of statutory entitlement for everyone in the jurisdiction.
   // Display the authority's name while retaining the matched raw ID and UID.

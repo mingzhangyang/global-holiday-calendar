@@ -1,12 +1,14 @@
 // Local-only regression fixture for the H3-C smoke script. No external requests.
 // Run: node dataset/production-security-smoke-fixture.mjs
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 
 const exec = promisify(execFile);
+const countryCount = JSON.parse(readFileSync(new URL('./config/countries.json', import.meta.url), 'utf8')).ruleCountries.split(' ').length;
 const script = process.argv[2] || fileURLToPath(new URL('./production-security-smoke.mjs', import.meta.url));
 const secret = 'SYNTHETIC_PRIVATE_MARKER_98423';
 const readMethods = 'GET, HEAD, OPTIONS';
@@ -55,7 +57,7 @@ async function fixture(mode) {
     if (p === '/data/manifest.json') return mode === 'secret-json' ? send(200, secret) : json({ schema: 'fixture' });
     if (p === '/cn/2027-02') return send(200, '<html>2027-02-06</html>', 'text/html');
     if (p === '/sitemap.xml') return send(200, '<urlset></urlset>', 'application/xml');
-    if (p === '/api/countries') return json({ total: 199, countries: Array(199).fill('fixture') });
+    if (p === '/api/countries') return json({ total: countryCount, countries: Array(countryCount).fill('fixture') });
     if (p === '/api/geo') return json({ country: null }, 'no-store');
     if (url.search.length > 4096) return error(414);
     if (p === `${api}.ics`) {

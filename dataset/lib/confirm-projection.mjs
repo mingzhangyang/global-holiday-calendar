@@ -3,6 +3,7 @@
 import { generateCandidate } from '../intelligence/candidates.mjs';
 import { patchJsonText } from '../intelligence/json-text.mjs';
 import { ruleSetDigest } from '../intelligence/semantics.mjs';
+import { officialUid } from '../../shared/official-publication.js';
 
 const assert = (v, message) => { if (!v) throw new Error(message); };
 
@@ -56,8 +57,8 @@ export async function confirmProjection({ projections, id, dates, source, checke
     reason: `The official list decides which days belong to this calendar: ${source.authority}, ${source.document}. The original engine record and its UID stay.` });
   assert(manifest.status === 'ready', `cannot confirm ${id}: ${manifest.blocked.map(b => b.reason).join('; ')}`);
   // A subscriber must see the same events, now confirmed.
-  const published = JSON.parse(files.publication).scopes.find(s => s.id === id), uid = e => e.before?.icsUid ?? e.newIdentity.id;
-  assert(published.events.length === projection.events.length && projection.events.every(e => uid(published.events.find(p => p.key === e.key)) === uid(e)), `confirming ${id} would change an event UID`);
+  const published = JSON.parse(files.publication).scopes.find(s => s.id === id);
+  assert(published.events.length === projection.events.length && projection.events.every(e => officialUid(published.events.find(p => p.key === e.key)) === officialUid(e)), `confirming ${id} would change an event UID`);
 
   const set = (key, value) => { ruleSet[key] = value; ruleEdits.push({ op: 'replace', path: ['ruleSets', rulesIndex, key], value }); }, ruleEdits = [];
   set('scopeRefs', [...ruleSet.scopeRefs, `official-evidence:${id}`]);

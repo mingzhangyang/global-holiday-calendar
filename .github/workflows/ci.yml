@@ -71,7 +71,12 @@ jobs:
           mkdir -p .cache/dataset
           printf "base=%s\nchecked=%s\n" "$BASE_SHA" "$(git rev-parse HEAD)" > .cache/dataset/scope-migration-commits.txt
           (cd "$base_dir" && npm ci && npm run build:data)
-          if [[ "$base_schema" == global-holiday-dataset-v1 ]]; then
+          engine() { (cd "$1" && node --input-type=module -e "import { SOURCE_VERSION } from './dataset/lib/contract.mjs'; console.log(SOURCE_VERSION)"); }
+          if [[ "$(engine "$base_dir")" != "$(engine .)" ]]; then
+            # A date-holidays update corrects dates and coverage on purpose (docs/H2-engine-updates.md).
+            # Official calendars must keep every date, name and UID; the rest is listed in the report.
+            node dataset/engine-diff.mjs "$base_dir/public/data" public/data --out .cache/dataset/engine-diff.json
+          elif [[ "$base_schema" == global-holiday-dataset-v1 ]]; then
             node dataset/diff.mjs "$base_dir/public/data" public/data --scope-migration \
               > .cache/dataset/scope-migration.json \
               2> >(tee .cache/dataset/scope-migration.stderr.log >&2)
@@ -122,6 +127,7 @@ jobs:
             .cache/dataset/us-state-governance-checklist.md
             .cache/dataset/identity-candidates.jsonl
             .cache/dataset/identity-isolation.json
+            .cache/dataset/engine-diff.json
             .cache/dataset/scope-migration.*
             .cache/dataset/scope-migration-commits.txt
             public/data/manifest.json

@@ -1,6 +1,7 @@
 // Independently bind the publication decisions to the reviewed A evidence.
 import { validateEvidence, digest } from './official-evidence.mjs';
 import { officialPublicationRegistry as registry, samePublication, publicationSummary, indexOfficialPlans } from '../../shared/official-publication.js';
+import { isSafeCalendarUid } from '../../shared/public-identity.js';
 const assert = (v,message) => {if (!v) throw new Error(message);};
 const hash = (prefix,parts) => `${prefix}-${digest(parts)}`;
 export function validatePublicationRegistry(evidence,corrections,identityDigest=corrections.evidenceSha256) {
@@ -32,7 +33,10 @@ export function validatePublicationRegistry(evidence,corrections,identityDigest=
       if(entry.before) {
         assert(entry.correctionId===null&&!entry.newIdentity&&entry.before.date===event.date&&event.aliases.includes(entry.before.name)&&
           (!event.engineRole||entry.before.role===event.engineRole),'publication match no longer supported');
+        assert(entry.retainedUid===undefined||(isSafeCalendarUid(entry.retainedUid)&&entry.retainedUid!==entry.before.icsUid),'invalid retained UID');
+        assert(entry.retainedName===undefined||(typeof entry.retainedName==='string'&&event.aliases.includes(entry.retainedName)&&entry.retainedName!==entry.before.name),'invalid retained name');
       } else {
+        assert(entry.retainedUid===undefined,'only a matched event can retain a UID');
         const correction=corrections.decisions.find(d=>d.id===entry.correctionId);
         assert(correction?.scopeId===plan.id&&correction.action==='add-to-scope'&&correction.eventKey===entry.key&&!used.has(correction.id),'unreviewed official addition');
         used.add(correction.id);

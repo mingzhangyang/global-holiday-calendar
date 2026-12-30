@@ -129,3 +129,13 @@ export function patchJsonText(text, edits, expected) {
   if (expected !== undefined && !sameJson(JSON.parse(out), expected)) fail('JSON patch does not produce the intended object');
   return out;
 }
+
+/** Replace an array that has one item per line. Unchanged items keep their exact text, so a diff shows only real changes. */
+export function replaceItems(text, path, next) {
+  const node = nodeAt(parseSpans(text), path);
+  if (node.kind !== 'array' || !node.items.length || !startsLine(text, node.items[0].start) || !next.length) fail('replaceItems needs a non-empty array with one item per line');
+  const kept = new Map(node.items.map(item => { const own = text.slice(item.start, item.end); return [canonical(JSON.parse(own)), own]; }));
+  const indent = lineIndent(text, node.items[0].start);
+  const body = next.map(value => kept.get(canonical(value)) ?? like(text, node.items[0], value, indent)).join(',\n' + indent);
+  return text.slice(0, node.items[0].start) + body + text.slice(node.items.at(-1).end);
+}

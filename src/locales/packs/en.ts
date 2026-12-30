@@ -115,7 +115,7 @@ export default {
   'about.button': 'About',
   'about.title': 'About Global Holiday Calendar',
   'about.dataSource': 'Data source',
-  'about.dataSourceBody': 'Holiday dates are calculated from the open-source date-holidays rules (v3.26.0) and shared under CC BY-SA 3.0. They are rule-based and may differ from late official announcements.',
+  'about.dataSourceBody': 'Holiday dates are calculated from the open-source date-holidays rules (v3.40.1) and shared under CC BY-SA 4.0. They are rule-based and may differ from late official announcements.',
   'about.description': 'Explore and celebrate cultural diversity through holidays and traditions from around the world. Our interactive calendar helps you discover the rich tapestry of global celebrations, fostering cross-cultural understanding and appreciation.',
   'about.howToUse': 'How to use:',
   'about.usage': [

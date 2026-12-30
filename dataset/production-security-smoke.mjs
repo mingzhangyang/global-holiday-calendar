@@ -1,8 +1,10 @@
 // H3-C: bounded live HTTP acceptance. No auth, deploy, retries or real AI calls.
 // Node 22+. Run explicitly; never add to PR CI.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
 
+const countryCount = JSON.parse(readFileSync(new URL('./config/countries.json', import.meta.url), 'utf8')).ruleCountries.split(' ').length;
 const base = new URL(process.argv[2] || 'https://holidays.orangely.xyz');
 assert(['https:', 'http:'].includes(base.protocol) && !base.username && !base.password &&
   base.pathname === '/' && !base.search && !base.hash, 'Supply a clean HTTP(S) origin');
@@ -133,7 +135,7 @@ if (home) {
     const map=await request('/sitemap.xml'); status(map,200); assert.match(map.headers.get('content-type') || '', /xml/i); assert.match(map.body,/<urlset[\s>]/);
   });
   await check('Country list and private geo result', async () => {
-    const r=await request('/api/countries'); status(r,200); cors(r); publicCache(r); const d=json(r); assert.equal(d.total,199); assert.equal(d.countries.length,199);
+    const r=await request('/api/countries'); status(r,200); cors(r); publicCache(r); const d=json(r); assert.equal(d.total,countryCount); assert.equal(d.countries.length,countryCount);
     const geo=await request('/api/geo'); status(geo,200); noStore(geo); cors(geo); const country=json(geo).country; assert(country===null || typeof country==='string');
   });
   await check('National calendar and public cache', async () => {

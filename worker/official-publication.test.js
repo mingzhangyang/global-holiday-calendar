@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { officialPlans, buildOfficialPublication } from '../shared/official-publication.js';
+import { officialPlans, buildOfficialPublication, officialUid } from '../shared/official-publication.js';
 import { handleHolidays } from './holidays.js';
 import { handleHolidaySearch } from './search.js';
 import { handleIcsFeed } from './ics.js';
@@ -27,10 +27,11 @@ test('reviewed CN scope reaches API, search, ICS and SEO with stable allocations
   const response=await handleHolidays(req('holidays'),env);assert.equal(response.status,200);
   const {holidays:rows,qualityByCountry}=await response.json();assert.equal(rows.length,13);
   assert.equal(qualityByCountry.CN.officialScope.basis,'national-statutory');
-  const added=rows.find(r=>r.date==='2026-05-02');assert(added&&added.officialEvidence.correctionId);
+  const added=rows.find(r=>r.date==='2026-05-02');const plan=officialPlans('CN',2026)[0];
+  assert.equal(added?.icsUid,officialUid(plan.events.find(e=>e.date==='2026-05-02')));
   assert(!rows.some(r=>r.date==='2026-03-08'));
   const extended=await (await handleHolidays(req('holidays','&scope=all'),env)).json();
-  for(const old of data.holidays)assert(extended.holidays.some(r=>r.id===old.id&&r.icsUid===old.icsUid));
+  for(const old of data.holidays)assert(extended.holidays.some(r=>r.id===old.id&&r.icsUid===(plan.events.find(e=>e.before?.id===old.id)?.retainedUid??old.icsUid)));
   const search=await handleHolidaySearch(req('holidays/search','&q=Labour'),env);assert.equal(search.status,200);
   assert((await search.json()).results.some(r=>r.id===added.id&&r.icsUid===added.icsUid));
   const ics=await handleIcsFeed(req('holidays.ics','&years=1'),env);assert.equal(ics.status,200);

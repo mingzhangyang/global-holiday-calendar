@@ -19,8 +19,8 @@ Live: [https://holidays.orangely.xyz](https://holidays.orangely.xyz)
   shared by the API, the calendar dots, the category chips and the legend, so a colour on
   screen always means the same thing
 - **Self-contained holiday dataset** generated at build time from the open-source
-  [date-holidays](https://github.com/commenthol/date-holidays) rules (199 countries, 2015–2035,
-  CC BY-SA 3.0) and served from the Worker's own static assets: no third-party holiday API at runtime
+  [date-holidays](https://github.com/commenthol/date-holidays) rules (207 countries, 2015–2035,
+  CC BY-SA 4.0) and served from the Worker's own static assets: no third-party holiday API at runtime
 - **AI-powered detailed information** using Cloudflare Workers AI (GLM-4.7-Flash, with Llama 3.3 70B fallback)
 - **Calculated observances** no provider offers: the 24 Chinese solar terms (China Standard
   Time), equinoxes and solstices (Meeus, resolved to each country's local date), and regional
@@ -317,7 +317,7 @@ selections remain supported.
 ### Holiday Database
 The application provides comprehensive global holiday coverage:
 - **Offline-generated data** with reviewed corrections and explicit quality states
-- **199 countries/territories**, 2015-2035
+- **207 countries/territories**, 2015-2035
 - **Cultural significance** and historical context via AI
 - **Traditional customs** and celebration methods
 - **Color-coded indicators** for easy identification

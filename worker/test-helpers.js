@@ -48,8 +48,8 @@ export function shard(country, year, holidays, countryName = country, inventory)
     countryName,
     year,
     source: 'date-holidays',
-    sourceVersion: '3.26.0',
-    license: 'CC-BY-SA-3.0',
+    sourceVersion: '3.40.1',
+    license: 'CC-BY-SA-4.0',
     holidays
   };
 }
