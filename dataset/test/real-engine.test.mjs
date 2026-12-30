@@ -7,7 +7,7 @@ import checks from '../config/official-checks.json' with { type: 'json' };
 import calendars from '../config/official-calendars-2027.json' with { type: 'json' };
 
 // The real engine, in whichever timezone the suite runs (npm test runs both
-// UTC+14 and UTC-11). The full 199 x 21 build is dataset/build.mjs; this keeps
+// UTC+14 and UTC-11). The full 207 x 21 build is dataset/build.mjs; this keeps
 // the official cross-checks inside the unit suite.
 const build = (country, year) =>
   appendObservances(generateCountryYear(Holidays, country, year), getCulturalObservances(year, country));

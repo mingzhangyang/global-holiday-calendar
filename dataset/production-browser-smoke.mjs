@@ -1,5 +1,6 @@
 // Explicit, read-only deployed-site smoke. Do not run against production in PR CI.
-// Run after npm ci and npm run test:e2e:install.
+// Run after npm ci and npm run test:e2e:install, or set SMOKE_BROWSER_PATH to
+// an installed Chromium. Runs monthly in .github/workflows/maintenance.yml.
 import assert from 'node:assert/strict';
 import { chromium, devices, expect } from '@playwright/test';
 import { performance } from 'node:perf_hooks';
@@ -11,7 +12,9 @@ assert(['http:','https:'].includes(base.protocol) && !base.username && !base.pas
 const expectedEntry = process.env.H4_EXPECTED_ENTRY || null;
 const expectedCss = process.env.H4_EXPECTED_CSS || null;
 assert(Boolean(expectedEntry) === Boolean(expectedCss), 'Supply both H4_EXPECTED_ENTRY and H4_EXPECTED_CSS, or neither');
-const browser = await chromium.launch({headless:true});
+const proxy = process.env.HTTPS_PROXY || process.env.https_proxy;
+const browser = await chromium.launch({headless:true, executablePath:process.env.SMOKE_BROWSER_PATH || undefined,
+  proxy:proxy ? {server:proxy} : undefined});
 const browserVersion = browser.version();
 const results = [];
 
@@ -20,6 +23,10 @@ const results = [];
 function shouldBlockRequest(method, url) {
   return !['GET', 'HEAD'].includes(method) || new URL(url).pathname.startsWith('/api/holiday-info');
 }
+
+// Analytics and Cloudflare beacons are expected. They are blocked like every
+// other write, so a check never counts as a visit, but they are not a finding.
+const isBeacon = url => /^\/cdn-cgi\/(rum|challenge-platform)\b|\/g\/collect$/.test(new URL(url).pathname);
 
 function collectBrowserMetrics() {
   const nav = performance.getEntriesByType('navigation')[0];
@@ -67,18 +74,18 @@ async function inContext(options, fn) {
     page.on('pageerror',error=>errors.push(error.message));
     // Block all writes and every holiday-info request before it leaves the
     // browser (including query strings). No service worker can bypass routing.
-    let blockedRequests = 0;
+    const blockedRequests = [];
     await context.route('**/*', route => {
       const request = route.request();
       if (shouldBlockRequest(request.method(), request.url())) {
-        blockedRequests++;
+        if (!isBeacon(request.url())) blockedRequests.push(`${request.method()} ${request.url()}`);
         return route.abort();
       }
       return route.continue();
     });
     const metrics = await fn(page);
     assert.deepEqual(errors,[], 'Uncaught browser errors');
-    assert.equal(blockedRequests, 0, 'Unexpected write or AI request was blocked');
+    assert.deepEqual(blockedRequests, [], 'Unexpected write or AI request was blocked');
     return metrics;
   } finally { await context.close(); }
 }
@@ -146,8 +153,10 @@ try {
     await page.keyboard.press('ArrowRight');
     await expect(publicRadio).toBeFocused();
     await expect(publicRadio).toHaveAttribute('aria-checked','true');
-    const opener = page.getByRole('button',{name:'About',exact:true});
+    const opener = page.getByRole('button',{name:'Settings',exact:true});
     await opener.focus(); await page.keyboard.press('Enter');
+    await page.locator('#settings-panel').getByRole('button',{name:'About',exact:true}).focus();
+    await page.keyboard.press('Enter');
     const dialog = page.getByRole('dialog',{name:'About Global Holiday Calendar'});
     await expect(dialog).toBeVisible();
     const close = dialog.getByRole('button',{name:'Close',exact:true});
@@ -155,6 +164,7 @@ try {
     await page.keyboard.press('Shift+Tab'); await expect(close.last()).toBeFocused();
     await page.keyboard.press('Escape'); await expect(dialog).toBeHidden();
     await expect(opener).toBeFocused();
+    await page.keyboard.press('Enter');
     const list = page.getByRole('group',{name:'View',exact:true}).getByRole('button',{name:'List View',exact:true});
     await list.focus(); await page.keyboard.press('Enter');
     await expect(list).toHaveAttribute('aria-pressed','true');

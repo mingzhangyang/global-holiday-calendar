@@ -6,7 +6,7 @@
 //   <out>/countries.json              country list, popular countries first
 //   <out>/holidays/<CC>/<YYYY>.json   one shard per country and year, 2015-2035
 //   <out>/manifest.json               source version, counts and the input hash
-//   <out>/ATTRIBUTION.txt             CC BY-SA 3.0 attribution for the data
+//   <out>/ATTRIBUTION.txt             CC BY-SA 4.0 attribution for the data
 //   <out>/LICENSE-date-holidays.txt   the upstream license, verbatim
 //   <cache>/identity-candidates.jsonl  offline H2.2-B1 evidence, never deployed
 //
@@ -27,7 +27,7 @@ import { createRequire } from 'node:module';
 import { dirname, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { generateCountryYear, appendObservances, checkOfficial } from './lib/generator.mjs';
+import { generateCountryYear, appendObservances, checkOfficial, toShardRow } from './lib/generator.mjs';
 import { compareOfficialCalendar } from './lib/official-calendar-audit.mjs';
 import { auditLegacyRegionalRows, auditPublishedCalendar, summarizeQualityReport, validateAuditReport } from './lib/quality-audit.mjs';
 import { dependencyClosure, isUpToDate, writeIntegrity } from './lib/build-cache.mjs';
@@ -61,6 +61,8 @@ const INPUT_FILES = [
   'dataset/build.mjs',
   'dataset/lib/contract.mjs',
   'dataset/lib/generator.mjs',
+  'dataset/lib/engine-adapter.mjs',
+  'dataset/config/engine-adapter.json',
   'dataset/lib/identity-candidates.mjs',
   'dataset/lib/identity-adoption.mjs',
   'dataset/config/identity-registry.json',
@@ -145,29 +147,6 @@ const popularMissing = POPULAR_COUNTRY_CODES.filter(code => !Object.hasOwn(catal
 if (popularMissing.length) failures.push(`popular countries without engine rules: ${popularMissing.join(',')}`);
 
 const countryName = code => COUNTRY_NAMES[code] || catalog[code] || code;
-
-// Shards hold what the API serves. countryCode/country are implied by the
-// file, and the per-region provenance stays in the report.
-function toShardRow(h) {
-  const row = {
-    id: h.id,
-    name: h.name,
-    localName: h.localName,
-    date: h.date,
-    type: h.type,
-    legalNature: h.legalNature,
-    scope: h.scope,
-    source: h.source,
-    global: h.global,
-    substitute: h.substitute,
-    subdivisionCodes: h.subdivisionCodes,
-    jurisdictions: h.jurisdictions
-  };
-  if (h.providerType) row.providerType = h.providerType;
-  if (h.subtype) row.subtype = h.subtype;
-  if (h.description) row.description = h.description;
-  return row;
-}
 
 const staging = `${out}.staging`;
 await rm(staging, { recursive: true, force: true });
@@ -274,7 +253,7 @@ await copyFile(resolve(packageRoot, 'LICENSE'), resolve(staging, 'LICENSE-date-h
 await writeFile(resolve(staging, 'ATTRIBUTION.txt'), [
   `Holiday data derived from date-holidays ${SOURCE_VERSION} by commenthol and contributors.`,
   `Source: https://github.com/commenthol/date-holidays/tree/v${SOURCE_VERSION}`,
-  'Data license: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/).',
+  'Data license: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).',
   'Upstream attributions: see LICENSE-date-holidays.txt in this directory.',
   'Changes: rules evaluated per country and year; dates, names, types and jurisdictions',
   'normalized; calculated seasonal observances added. This derived data is shared',

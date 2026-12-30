@@ -42,7 +42,7 @@ describe('getCountryHolidayData', () => {
 
     expect(env.ASSETS.fetch).toHaveBeenCalledTimes(1);
     expect(new URL(env.ASSETS.fetch.mock.calls[0][0].url).pathname).toBe('/data/holidays/DE/2026.json');
-    expect(data.quality).toMatchObject({ status: 'complete', dataset: 'date-holidays@3.26.0' });
+    expect(data.quality).toMatchObject({ status: 'complete', dataset: 'date-holidays@3.40.1' });
     expect(data.holidays[0]).toMatchObject({ countryCode: 'DE', country: 'Germany', localName: 'Neujahr' });
     expect(data.holidays[0].description).toBe("New Year's Day is a public holiday in Germany.");
   });

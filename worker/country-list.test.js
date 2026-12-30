@@ -8,8 +8,8 @@ const request = new Request('https://example.com/api/countries');
 const fullList = () => [...COVERED_COUNTRY_CODES].map(code => ({ code, name: `Name ${code}`, popular: code === 'US' }));
 
 describe('pinned coverage', () => {
-  it('is the 199-code inventory the dataset build enforces', () => {
-    expect(COVERED_COUNTRY_CODES.size).toBe(199);
+  it('is the 207-code inventory the dataset build enforces', () => {
+    expect(COVERED_COUNTRY_CODES.size).toBe(207);
     expect(isCoveredCountry('us')).toBe(true);
     expect(isCoveredCountry('ZZ')).toBe(false);
   });
@@ -35,7 +35,7 @@ describe('GET /api/countries', () => {
     expect(response.status).toBe(200);
     expect(response.headers.get('Cache-Control')).toBe('public, max-age=86400');
     expect(body.source).toBe('dataset');
-    expect(body.total).toBe(199);
+    expect(body.total).toBe(207);
     expect(body.countries[0]).toEqual({ code: fullList()[0].code, name: fullList()[0].name, popular: fullList()[0].popular });
     expect(body.countries.filter(country => country.popular)).toEqual([{ code: 'US', name: 'Name US', popular: true }]);
   });

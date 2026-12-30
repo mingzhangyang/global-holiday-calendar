@@ -2,6 +2,7 @@
 // compatibility projection is independent from this versioned regional ledger.
 import { countryDefaultScope, legalNatureFor, validJurisdictionInventory } from './holiday-jurisdictions.js';
 import { isSafeCalendarUid } from './public-identity.js';
+import { isFederalRule } from './federal-holidays.js';
 
 export const REGIONAL_SCHEMA = 'global-holiday-regional-ledger-v1';
 export const REGION_MODE = 'rule-predicted';
@@ -37,6 +38,7 @@ export function rawRegionIssues(ledger, path, scope) {
       const other = byCandidate.get(row.candidateId);
       const same = other && norm(labelAt(row, ancestor).name) === norm(labelAt(other, path).name);
       if (same) continue;
+      if (!other && ancestor === ledger.country && isFederalRule(ancestor, row.sourceKey)) continue;
       const code = other ? 'unreviewed-ancestor-alias' : 'missing-ancestor-claim';
       const key = `${code}|${row.candidateId}|${ancestor}`;
       if (seen.has(key)) continue;
@@ -100,7 +102,7 @@ export function validRegionalLedger(ledger, country, year, inventory, publicRows
         row.verification !== REGION_MODE || !unique(row.paths) || !unique(row.legacyIds) || !row.legacyIds.every(id => publicByLegacy.has(id)) ||
         !unique(row.reviewReasons) || !row.reviewReasons.every(text) || !Array.isArray(row.labels)) return false;
     if (row.applicability === 'exact-engine-paths') {
-      if (row.source !== 'date-holidays' || row.sourceVersion !== '3.26.0' || !knownTypes.has(row.providerType) || row.type !== displayType(row.providerType) ||
+      if (row.source !== 'date-holidays' || row.sourceVersion !== '3.40.1' || !knownTypes.has(row.providerType) || row.type !== displayType(row.providerType) ||
           row.legalNature !== legalNatureFor(row.type, row.providerType) || row.role === 'observance' || !row.paths.length ||
           row.paths.some(path => !inventory.includes(path)) || !row.labels.length) return false;
       const labelPaths = [];

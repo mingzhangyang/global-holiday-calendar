@@ -1,0 +1,100 @@
+name: Monthly check
+
+# Reads the live site and public official pages. Opens one issue when something
+# needs a person, keeps it up to date, and closes it when nothing is left.
+on:
+  schedule:
+    - cron: '17 3 3 * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/maintenance.yml'
+      - 'dataset/maintenance.mjs'
+      - 'dataset/lib/official-watch.mjs'
+      - 'dataset/config/official-watch.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: monthly-check-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+
+jobs:
+  # A pull request tries the check without the live site and without an issue.
+  try:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node dataset/maintenance.mjs
+
+  check:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      attention: ${{ steps.check.outputs.attention }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test:e2e:install
+      - id: check
+        run: node dataset/maintenance.mjs --site https://holidays.orangely.xyz --out report.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: report
+          path: report.md
+          retention-days: 90
+
+  # Only this job may write, and it runs no project code.
+  report:
+    needs: check
+    if: ${{ !cancelled() && needs.check.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ATTENTION: ${{ needs.check.outputs.attention }}
+    steps:
+      - uses: actions/download-artifact@v4
+        if: needs.check.result == 'success'
+        with:
+          name: report
+      - name: Open, update or close the issue
+        if: needs.check.result == 'success'
+        run: |
+          set -euo pipefail
+          open="$(gh issue list --label monthly-check --state open --json number --jq '.[0].number // empty')"
+          if [ "$ATTENTION" = true ]; then
+            if [ -z "$open" ]; then
+              gh label create monthly-check --description 'Opened and closed by the monthly check' --force
+              gh issue create --title 'Monthly check: something needs you' --label monthly-check --body-file report.md
+            elif [ "$(gh issue view "$open" --json body --jq .body | tr -d '\r')" != "$(cat report.md)" ]; then
+              gh issue edit "$open" --body-file report.md
+              gh issue comment "$open" --body 'The list above has changed.'
+            fi
+          elif [ -n "$open" ]; then
+            gh issue close "$open" --comment 'Nothing is left to do.'
+          fi
+      - name: Keep the schedule on
+        # GitHub turns schedules off after 60 days without a commit. This call resets that.
+        if: always()
+        run: gh api -X PUT "repos/$GH_REPO/actions/workflows/maintenance.yml/enable"

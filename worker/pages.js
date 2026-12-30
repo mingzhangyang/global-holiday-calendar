@@ -265,7 +265,7 @@ ${alternates.map(item => `<link rel="alternate" hreflang="${escapeHtml(item.lang
   <footer>
     <p>
       ${escapeHtml(translation?.attribution ?? 'Data derived from')} <a href="https://github.com/commenthol/date-holidays">date-holidays</a>
-      (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, <a href="/data/ATTRIBUTION.txt">${escapeHtml(translation?.credit ?? 'attribution')}</a>).
+      (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, <a href="/data/ATTRIBUTION.txt">${escapeHtml(translation?.credit ?? 'attribution')}</a>).
       ${code ? `${escapeHtml(translation?.subscribe ?? 'Subscribe to the country-default calendar')}: <a href="/api/holidays.ics?country=${escapeHtml(code)}">holidays.ics</a>.` : ''}
     </p>
     <p><a href="/">${escapeHtml(translation?.footer ?? 'Global Holiday Calendar')}</a> · <a href="${DIRECTORY_PATH}">${escapeHtml(translation?.directory ?? 'Browse country calendars')}</a></p>

@@ -6,7 +6,7 @@ import { parseArgs } from 'node:util';
 import { compareScope, digest } from './lib/official-evidence.mjs';
 import { validatePublicationRegistry } from './lib/official-publication.mjs';
 import { verifyProjections } from './lib/rule-projections.mjs';
-import { verifyOfficialPublication, officialCountryRows, officialRegionSelection, officialPublicationRegistry as registry, samePublication, chooseOfficialScope, availableOfficialScopes } from '../shared/official-publication.js';
+import { verifyOfficialPublication, officialCountryRows, officialRegionSelection, officialPublicationRegistry as registry, samePublication, chooseOfficialScope, availableOfficialScopes, officialUid } from '../shared/official-publication.js';
 const assert=(v,m)=>{if(!v)throw new Error(m);};
 const {values}=parseArgs({options:{'public-data':{type:'string',default:'public/data'},cache:{type:'string',default:'.cache/dataset'}}});
 const read=async path=>JSON.parse(await readFile(path,'utf8'));
@@ -37,7 +37,9 @@ for(const country of (await readdir(dir)).sort()) for(const file of (await readd
   if(!publication)continue;
   const all=officialCountryRows(shard,publication);
   const byId=new Map(all.map(r=>[r.id,r]));
-  for(const row of shard.holidays)assert(byId.get(row.id)?.icsUid===row.icsUid,'historical country allocation lost');
+  // An event that an engine update bound to another row keeps the UID it was published with.
+  const kept=new Map(registry.scopes.filter(p=>p.country===country&&p.year===shard.year).flatMap(p=>p.events).filter(e=>e.retainedUid).map(e=>[e.before.id,e.retainedUid]));
+  for(const row of shard.holidays)assert([row.icsUid,kept.get(row.id)].includes(byId.get(row.id)?.icsUid),'historical country allocation lost');
   for(const path of new Set(publication.scopes.filter(s=>s.path!==country).map(s=>s.path))) {
     const choices=availableOfficialScopes(publication,path);
     const selected=officialRegionSelection(publication,path,'public',{status:'unavailable',holidays:[],issues:[]});
@@ -49,7 +51,7 @@ for(const country of (await readdir(dir)).sort()) for(const file of (await readd
     if(scoped.projected) {
       assert(projection&&!calculated.has(scoped.id)&&!evidence.scopes.some(s=>s.id===scoped.id),'calculated calendar without a projection');
       const rows=officialRegionSelection(publication,scoped.path,'public',{status:'unavailable',holidays:[],issues:[]},scoped.basis).holidays;
-      assert(samePublication(rows.map(r=>[r.date,r.icsUid,r.verification]).sort(),projection.events.map(e=>[e.date,e.before?.icsUid??`${e.newIdentity.id}@global-holiday-calendar`,'rule-projected']).sort()),'calculated calendar differs from its projection');
+      assert(samePublication(rows.map(r=>[r.date,r.icsUid,r.verification]).sort(),projection.events.map(e=>[e.date,officialUid(e),'rule-projected']).sort()),'calculated calendar differs from its projection');
       calculated.set(scoped.id,scoped.additions.map(id=>`${id}@global-holiday-calendar`));
       continue;
     }
@@ -67,7 +69,7 @@ for(const country of (await readdir(dir)).sort()) for(const file of (await readd
     assert(!comparison.missing.length&&!comparison.extra.length&&!comparison.ambiguous.length,`published official scope mismatch: ${scope.id}`);
     for(const entry of plan.events) {
       const row=rows.find(r=>r.officialEvidence?.officialId===entry.officialId);
-      assert(row&&row.icsUid===(entry.before?.icsUid??`${entry.newIdentity.id}@global-holiday-calendar`)&&row.id===(entry.before?.id??entry.newIdentity.id),'official allocation drift');
+      assert(row&&row.icsUid===officialUid(entry)&&row.id===(entry.before?.id??entry.newIdentity.id),'official allocation drift');
       if(!entry.before){assert(!additions.has(row.icsUid),'duplicate new UID');additions.set(row.icsUid,{country,id:row.id,scope:scope.id});}
     }
     results.push({id:scope.id,matched:comparison.matched.length,added:scoped.additions.length,excluded:scoped.excludedRows.length,

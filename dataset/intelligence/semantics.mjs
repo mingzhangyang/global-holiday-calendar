@@ -6,6 +6,7 @@
 import { createHash } from 'node:crypto';
 import { WEEKDAYS, MIN_RULE_YEAR, MAX_RULE_YEAR, TRADITIONAL_ALGORITHM, validCivilDate, dayNumber, civilDate, weekdayOf, validateDateSpec, evaluateDateSpec, NoOccurrence } from './calendar-rules.mjs';
 import { reciprocalEdges, nameKey } from './pipeline.mjs';
+import { officialUid } from '../../shared/official-publication.js';
 
 export const RULES_SCHEMA = 'holiday-intelligence-rules-v1';
 export const CLAIM_SCHEMA = 'holiday-intelligence-semantic-claim-v1';
@@ -321,7 +322,7 @@ export function compareClaims(rs, claims, scope, publication = null) {
     check(p.length <= 1, 'duplicate published evidence key');
     if (p[0] && p[0].date !== e.date) publishedConflicts.push({ ...brief, evidenceKey: e.key, publishedDate: p[0].date });
     matched.push({ ...brief, evidenceKey: e.key, reviewedName: e.name, reviewedRole: e.role, engineRoleDiffers: !!role && role !== row.dateRole,
-      publishedIdentity: p[0] ? { officialId: p[0].officialId, eventId: p[0].before?.id ?? null, icsUid: p[0].before?.icsUid ?? null } : null });
+      publishedIdentity: p[0] ? { officialId: p[0].officialId, eventId: p[0].before?.id ?? null, icsUid: p[0].before ? officialUid(p[0]) : null } : null });
   });
   scope.events.forEach((e, i) => { if (!reverse[i].length) missing.push({ evidenceKey: e.key, date: e.date, name: e.name, role: e.role }); });
   // Declared discrepancies are removed from the blocking lists only when they

@@ -1,12 +1,12 @@
 {
   "schema": "global-holiday-official-publication-v1",
-  "revision": "h2-regional-2028-2026-12-29",
+  "revision": "h2-engine-3-40-1-2026-12-30",
   "baselineCommit": "2fb7bd5cce88a019c80bd4b465c071a1e4a01e22",
   "baselineRun": 49419177950,
   "baselineArtifact": 16824070841,
-  "officialEvidenceSha256": "15a1d24a42a322e74102cc6f295dc7b8bfaca6762d0095929c704b1a05ea74cb",
-  "correctionsSha256": "ad1d14c0dd07bcf8e5212383efde810645aab6c5b5890d9852bff9bed105e47c",
-  "evidenceSha256": "dd9caf2419a1b5380efea133a379dff5fdc4cad14cf05066103c48dd46753c4e",
+  "officialEvidenceSha256": "0c75c65bd63610c5147eab9508758837bb3b649b10ac144349a016de3acd50cf",
+  "correctionsSha256": "9e038aba07a2b2e5fe9e320d0472c581995f7a71235b558be11aec5ba2a4d28c",
+  "evidenceSha256": "6871e2d95b1e258ccb1be7eafbaf58632ca93083421b60f6b67c2cba2f3d76a4",
   "defaultScopes": {"US/NH/2026":"us-2026-nh-statutory","US/NH/2027":"us-2027-nh-statutory","US/AL/2026":"us-2026-al-enumerated-statutory"},
   "sources": {
     "jp-cao": {
@@ -254,8 +254,8 @@
         {"key":"easter-saturday","officialId":"of1-1470cb8d0bd072815e2c5aa55f09134d4afca6b1786f7a9b61dae3d13f8a0b7f","name":"Easter Saturday","date":"2026-04-04","role":"nominal","before":{"id":"ev1-5ec04a25022a54dc4d273bb48b8bf4219e585c5a5c9a41c13ad6d9c152d33a3f","date":"2026-04-04","name":"Easter Saturday","role":"nominal","icsUid":"ev1-5ec04a25022a54dc4d273bb48b8bf4219e585c5a5c9a41c13ad6d9c152d33a3f@global-holiday-calendar"},"correctionId":null},
         {"key":"easter-sunday","officialId":"of1-cd1d49ff5de9c5f4fb6ec6c42860500aadfb78e6cf0ac8fd469f05829ae4c1f5","name":"Easter Sunday","date":"2026-04-05","role":"nominal","before":{"id":"ev1-0bc63c09cd5a1e6daf55bb5c4e25d5385e9d8800937ebb3c825366073211472a","date":"2026-04-05","name":"Easter Sunday","role":"nominal","icsUid":"ev1-0bc63c09cd5a1e6daf55bb5c4e25d5385e9d8800937ebb3c825366073211472a@global-holiday-calendar"},"correctionId":null},
         {"key":"easter-monday","officialId":"of1-6170e38598bee7bc23d35128d276ef137a3772f5f6f414243c435560ef671576","name":"Easter Monday","date":"2026-04-06","role":"nominal","before":{"id":"ev1-beaffdd0c64e667bf68ea016ca19dfe2ed5263cc25e8b48631dac2cbaa542623","date":"2026-04-06","name":"Easter Monday","role":"nominal","icsUid":"20260406-Easter%20Monday-AU@global-holiday-calendar"},"correctionId":null},
-        {"key":"anzac","officialId":"of1-b6fef98dfcae2e5bff406dd219acaf218bc170f1446273fae3d1917eec39cc8f","name":"Anzac Day","date":"2026-04-25","role":"nominal","before":{"id":"ev1-a27d8c4ff5ba1e961f784794109ac02e816e1a0983eb7bc41bebe03b115b362f","date":"2026-04-25","name":"Anzac Day","role":"nominal","icsUid":"ev1-a27d8c4ff5ba1e961f784794109ac02e816e1a0983eb7bc41bebe03b115b362f@global-holiday-calendar"},"correctionId":null},
-        {"key":"anzac-add","officialId":"of1-0738eacf6ca279bd38ab09370f98bd2de22130e849c45994e82ed97dd7931dfa","name":"Additional public holiday for Anzac Day","date":"2026-04-27","role":"additional","before":null,"correctionId":"au-2026-regional-statutory-act-add-anzac-add","newIdentity":{"id":"ev1-0738eacf6ca279bd38ab09370f98bd2de22130e849c45994e82ed97dd7931dfa","holidayKey":"hk1-a9c5b71f1ee16994081d4561ed03ab4219068ebca575b8b1439d9a7714ec237d","occurrenceId":"oc1-db3d6fc6d7893e2584112da6c32d462a97d88a380a00b089b2a2f29ab43ce63a","role":"nominal","slot":1}},
+        {"key":"anzac","officialId":"of1-b6fef98dfcae2e5bff406dd219acaf218bc170f1446273fae3d1917eec39cc8f","name":"Anzac Day","date":"2026-04-25","role":"nominal","before":{"id":"ev1-cada77d2bc50e790da8b4f147591f1d118e844dd1bdc5639d7fb00731c78b24d","date":"2026-04-25","name":"Anzac Day","role":"nominal","icsUid":"ev1-cada77d2bc50e790da8b4f147591f1d118e844dd1bdc5639d7fb00731c78b24d@global-holiday-calendar"},"correctionId":null,"retainedUid":"ev1-a27d8c4ff5ba1e961f784794109ac02e816e1a0983eb7bc41bebe03b115b362f@global-holiday-calendar"},
+        {"key":"anzac-add","officialId":"of1-0738eacf6ca279bd38ab09370f98bd2de22130e849c45994e82ed97dd7931dfa","name":"Additional public holiday for Anzac Day","date":"2026-04-27","role":"additional","before":{"id":"ev1-c48dd578469c4f55491e6c0ff523f11f53c4fc359d614994b9cb73712c60c899","date":"2026-04-27","name":"Anzac Day (substitute day)","role":"substitute","icsUid":"20260427-Anzac%20Day%20(substitute%20day)-AU@global-holiday-calendar"},"correctionId":null,"retainedUid":"ev1-0738eacf6ca279bd38ab09370f98bd2de22130e849c45994e82ed97dd7931dfa@global-holiday-calendar","retainedName":"Additional public holiday for Anzac Day"},
         {"key":"reconciliation","officialId":"of1-8588917917e301156c000576d5c0ad60009e61e72f962071b8b3fd855327f1fa","name":"Reconciliation Day","date":"2026-06-01","role":"nominal","before":{"id":"ev1-bc96ca4563530548255c627aa402707783b08d1c9f76e62ca393143717c79d29","date":"2026-06-01","name":"Reconciliation Day","role":"nominal","icsUid":"20260601-Reconciliation%20Day-AU@global-holiday-calendar"},"correctionId":null},
         {"key":"king","officialId":"of1-b6f9e47f3eccf1d63c6bc2959d019a2b95860791b54d355064be59d71128d753","name":"King's Birthday","date":"2026-06-08","role":"nominal","before":{"id":"ev1-f75634b3365487c31e9d2177f191da40a3bfbeabb3eced189fba1846f4f2921c","date":"2026-06-08","name":"King's Birthday","role":"nominal","icsUid":"20260608-King's%20Birthday-AU@global-holiday-calendar"},"correctionId":null},
         {"key":"labour","officialId":"of1-2878c1a253fb66e4f34e4f7f95fccfe068029a7f790cd87998bb11825c15edc6","name":"Labour Day","date":"2026-10-05","role":"nominal","before":{"id":"ev1-c21fd75375d163ed3f32f4e2b20931b1f5fe28dafdc81f74d502a4a89335ac71","date":"2026-10-05","name":"Labour Day","role":"nominal","icsUid":"20261005-Labour%20Day-AU@global-holiday-calendar"},"correctionId":null},
@@ -275,7 +275,7 @@
         {"key":"easter-sunday","officialId":"of1-d3dea365bcd053017e7465401f8377f91f2c547132a76f5f3379c15953f6fcc1","name":"Easter Sunday","date":"2026-04-05","role":"nominal","before":{"id":"ev1-0e29c5fb770faee342b034c8a64d66b3ddf6c6fc365d18aa3a236a91a41df77e","date":"2026-04-05","name":"Easter Sunday","role":"nominal","icsUid":"ev1-0e29c5fb770faee342b034c8a64d66b3ddf6c6fc365d18aa3a236a91a41df77e@global-holiday-calendar"},"correctionId":null},
         {"key":"easter-monday","officialId":"of1-74a73f00cd849bf107fcf97310891603eba4b676a2969c17183662a1caf62b43","name":"Easter Monday","date":"2026-04-06","role":"nominal","before":{"id":"ev1-beaffdd0c64e667bf68ea016ca19dfe2ed5263cc25e8b48631dac2cbaa542623","date":"2026-04-06","name":"Easter Monday","role":"nominal","icsUid":"20260406-Easter%20Monday-AU@global-holiday-calendar"},"correctionId":null},
         {"key":"anzac","officialId":"of1-cae969c316f1c9ebf93efd01c9fdfb50dd7b0cfe5503e82dff0991f24a97cd29","name":"Anzac Day","date":"2026-04-25","role":"nominal","before":{"id":"ev1-162c36fae94c33ff91bf78ca0cfc2bf85032300340edb5db30ddd3112f2b32f9","date":"2026-04-25","name":"Anzac Day","role":"nominal","icsUid":"ev1-162c36fae94c33ff91bf78ca0cfc2bf85032300340edb5db30ddd3112f2b32f9@global-holiday-calendar"},"correctionId":null},
-        {"key":"anzac-add","officialId":"of1-22aaba6707cf999eb8db6d4f3f02a31bcda34ac2299f82d1c15ed14da7d8e40f","name":"Additional public holiday for Anzac Day","date":"2026-04-27","role":"additional","before":null,"correctionId":"au-2026-regional-statutory-nsw-add-anzac-add","newIdentity":{"id":"ev1-22aaba6707cf999eb8db6d4f3f02a31bcda34ac2299f82d1c15ed14da7d8e40f","holidayKey":"hk1-4e468643572365d1c2ed2b892d9108f663961b74a3e9097f141090f9a949b74a","occurrenceId":"oc1-5978107bd723898dc4ac3a5d66cddffd28fa54ec4b30ff838196ee8929dd26f8","role":"nominal","slot":1}},
+        {"key":"anzac-add","officialId":"of1-22aaba6707cf999eb8db6d4f3f02a31bcda34ac2299f82d1c15ed14da7d8e40f","name":"Additional public holiday for Anzac Day","date":"2026-04-27","role":"additional","before":{"id":"ev1-c48dd578469c4f55491e6c0ff523f11f53c4fc359d614994b9cb73712c60c899","date":"2026-04-27","name":"Anzac Day (substitute day)","role":"substitute","icsUid":"20260427-Anzac%20Day%20(substitute%20day)-AU@global-holiday-calendar"},"correctionId":null,"retainedUid":"ev1-22aaba6707cf999eb8db6d4f3f02a31bcda34ac2299f82d1c15ed14da7d8e40f@global-holiday-calendar","retainedName":"Additional public holiday for Anzac Day"},
         {"key":"king","officialId":"of1-b88be1d637f7dbf188a910fb41794356d85b493e2e0f1529a675931e4898f837","name":"King's Birthday","date":"2026-06-08","role":"nominal","before":{"id":"ev1-f75634b3365487c31e9d2177f191da40a3bfbeabb3eced189fba1846f4f2921c","date":"2026-06-08","name":"King's Birthday","role":"nominal","icsUid":"20260608-King's%20Birthday-AU@global-holiday-calendar"},"correctionId":null},
         {"key":"labour","officialId":"of1-56d8abce42f4f20ee51ceebf1ea93cf3a1b09e58eb0040d8475ac023d2cae282","name":"Labour Day","date":"2026-10-05","role":"nominal","before":{"id":"ev1-c21fd75375d163ed3f32f4e2b20931b1f5fe28dafdc81f74d502a4a89335ac71","date":"2026-10-05","name":"Labour Day","role":"nominal","icsUid":"20261005-Labour%20Day-AU@global-holiday-calendar"},"correctionId":null},
         {"key":"christmas","officialId":"of1-40671926aea1fc89588eca926f1a9239e434d9aac1fbddc6ccef4398b3ee07cc","name":"Christmas Day","date":"2026-12-25","role":"nominal","before":{"id":"ev1-2ca3b4452be2cef43480daa6f3d26b766a1171ba724b392f66f76b225292eb10","date":"2026-12-25","name":"Christmas Day","role":"nominal","icsUid":"ev1-2ca3b4452be2cef43480daa6f3d26b766a1171ba724b392f66f76b225292eb10@global-holiday-calendar"},"correctionId":null},
@@ -292,10 +292,10 @@
         {"key":"canberra","officialId":"of1-878c98d29b6de463efa006e18f6925c5dc1bcbf6734bf461221ae4761fa94a26","name":"Canberra Day","date":"2027-03-08","role":"nominal","before":{"id":"ev1-2ce58fc07b99140028254a7efe407ccc76c193fff72b95b9a0cc985a42a32304","date":"2027-03-08","name":"Canberra Day","role":"nominal","icsUid":"ev1-2ce58fc07b99140028254a7efe407ccc76c193fff72b95b9a0cc985a42a32304@global-holiday-calendar"},"correctionId":null},
         {"key":"good-friday","officialId":"of1-dec922950dee96edd557fcd7593357dbd380f881500b5f9c76655a6c6846177b","name":"Good Friday","date":"2027-03-26","role":"nominal","before":{"id":"ev1-4c7718e7e1277bb2839743be7ff72d2a1f8da0d371e81c12b2c56ac365e62223","date":"2027-03-26","name":"Good Friday","role":"nominal","icsUid":"20270326-Good%20Friday-AU@global-holiday-calendar"},"correctionId":null},
         {"key":"easter-saturday","officialId":"of1-201c1db3652f280f48f226536b85e8d3e9468b92d964a09241ac929e4e780bdd","name":"Easter Saturday","date":"2027-03-27","role":"nominal","before":{"id":"ev1-d252d7ca0611e1f718576cf06a9bc7a7543314447938c51e59bcae80b067dadf","date":"2027-03-27","name":"Easter Saturday","role":"nominal","icsUid":"ev1-d252d7ca0611e1f718576cf06a9bc7a7543314447938c51e59bcae80b067dadf@global-holiday-calendar"},"correctionId":null},
-        {"key":"easter-sunday","officialId":"of1-9256d20a7e5beebd61e8bc150d721794d9befa28bd98d8f84e426267758d2ad8","name":"Easter Sunday","date":"2027-03-28","role":"nominal","before":{"id":"ev1-566b961ea303cc122a17ee0fae49268ea3660830d8a7faed261c0026920bc5ca","date":"2027-03-28","name":"Easter Sunday","role":"nominal","icsUid":"ev1-566b961ea303cc122a17ee0fae49268ea3660830d8a7faed261c0026920bc5ca@global-holiday-calendar"},"correctionId":null},
+        {"key":"easter-sunday","officialId":"of1-9256d20a7e5beebd61e8bc150d721794d9befa28bd98d8f84e426267758d2ad8","name":"Easter Sunday","date":"2027-03-28","role":"nominal","before":{"id":"ev1-7c0fde4044e5070ff9f3a15aae8ff6698133d9f5a10ee7d12d2632163440cc8d","date":"2027-03-28","name":"Easter Sunday","role":"nominal","icsUid":"20270328-Easter%20Sunday-AU@global-holiday-calendar"},"correctionId":null,"retainedUid":"ev1-566b961ea303cc122a17ee0fae49268ea3660830d8a7faed261c0026920bc5ca@global-holiday-calendar"},
         {"key":"easter-monday","officialId":"of1-397cffab59009ca5e851ef4a0d5c250d60861372318e65fa0561cfe65508507c","name":"Easter Monday","date":"2027-03-29","role":"nominal","before":{"id":"ev1-ecdfd5df306722fcc162a5064f863e87fad124535c3916ca018c7bcadfeba63a","date":"2027-03-29","name":"Easter Monday","role":"nominal","icsUid":"20270329-Easter%20Monday-AU@global-holiday-calendar"},"correctionId":null},
-        {"key":"anzac-add","officialId":"of1-9659d1a9bcde7b99afb12d1759b2fb6518c6d84c0719f121ca49a9ad4273c51a","name":"Additional public holiday for Anzac Day","date":"2027-04-25","role":"additional","before":null,"correctionId":"au-2027-regional-statutory-act-add-anzac-add","newIdentity":{"id":"ev1-9659d1a9bcde7b99afb12d1759b2fb6518c6d84c0719f121ca49a9ad4273c51a","holidayKey":"hk1-a9c5b71f1ee16994081d4561ed03ab4219068ebca575b8b1439d9a7714ec237d","occurrenceId":"oc1-90fbe25e8dddbd8a118da4613cc770ff07c5525c48b66c3be58a78b911242322","role":"nominal","slot":1}},
-        {"key":"anzac","officialId":"of1-9972deb0c95ea95192df3901f55e233305d2d7ac8b76fada9697f7cee4e235ed","name":"Anzac Day","date":"2027-04-26","role":"nominal","before":{"id":"ev1-548b778ab53bccc5409f3485fc019420e070334f3be1067ce6a67152a23379eb","date":"2027-04-26","name":"Anzac Day","role":"nominal","icsUid":"20270426-Anzac%20Day-AU@global-holiday-calendar"},"correctionId":null},
+        {"key":"anzac-add","officialId":"of1-9659d1a9bcde7b99afb12d1759b2fb6518c6d84c0719f121ca49a9ad4273c51a","name":"Additional public holiday for Anzac Day","date":"2027-04-25","role":"additional","before":{"id":"ev1-d9224ea7af88fac87722ee10c4546b0865ddac33f478b34cfdc4521c9739d659","date":"2027-04-25","name":"Anzac Day","role":"nominal","icsUid":"ev1-d9224ea7af88fac87722ee10c4546b0865ddac33f478b34cfdc4521c9739d659@global-holiday-calendar"},"correctionId":null,"retainedUid":"ev1-9659d1a9bcde7b99afb12d1759b2fb6518c6d84c0719f121ca49a9ad4273c51a@global-holiday-calendar","retainedName":"Additional public holiday for Anzac Day"},
+        {"key":"anzac","officialId":"of1-9972deb0c95ea95192df3901f55e233305d2d7ac8b76fada9697f7cee4e235ed","name":"Anzac Day","date":"2027-04-26","role":"nominal","before":{"id":"ev1-ba008949ce6698ef61a0670df77ad2dbe007853f244c971e1f98d761c417e1d1","date":"2027-04-26","name":"Anzac Day (substitute day)","role":"substitute","icsUid":"20270426-Anzac%20Day%20(substitute%20day)-AU@global-holiday-calendar"},"correctionId":null,"retainedUid":"20270426-Anzac%20Day-AU@global-holiday-calendar","retainedName":"Anzac Day"},
         {"key":"reconciliation","officialId":"of1-61bf137a49f25eb94320085e6b86fe4c12d703fd137644eb1eb3ebd0ff24781b","name":"Reconciliation Day","date":"2027-05-31","role":"nominal","before":{"id":"ev1-02e8eea533d66db61d006685adb0ba86d27756adc01d65219a680a36772092a0","date":"2027-05-31","name":"Reconciliation Day","role":"nominal","icsUid":"20270531-Reconciliation%20Day-AU@global-holiday-calendar"},"correctionId":null},
         {"key":"king","officialId":"of1-25bfa4000a8574f493ea3c2828a71ca2b53e76ded05c5751f8fe08cf07eb90d9","name":"King's Birthday","date":"2027-06-14","role":"nominal","before":{"id":"ev1-f3865738590b3a1feb796a5647021708f3241af1a4897687e84d8a2809360a1f","date":"2027-06-14","name":"King's Birthday","role":"nominal","icsUid":"20270614-King's%20Birthday-AU@global-holiday-calendar"},"correctionId":null},
         {"key":"labour","officialId":"of1-33711145ae97b55bfb616d1b8119c4582f5f285d5de6de29b2feb30aa4ed4088","name":"Labour Day","date":"2027-10-04","role":"nominal","before":{"id":"ev1-9e192a6c205650ca82e369c059f2f82f1eb80b8c806a776df44988c906297b95","date":"2027-10-04","name":"Labour Day","role":"nominal","icsUid":"20271004-Labour%20Day-AU@global-holiday-calendar"},"correctionId":null},
@@ -313,10 +313,10 @@
         {"key":"australia","officialId":"of1-72d77511f32e77a8b8ab226114cebbcce6360c505acbda9df47738426c4ac5b5","name":"Australia Day","date":"2027-01-26","role":"nominal","before":{"id":"ev1-2a5b4ed219523becf51e8e35c0a726cc6807ac60a5b597c95b7fb6c2d5e646cb","date":"2027-01-26","name":"Australia Day","role":"nominal","icsUid":"20270126-Australia%20Day-AU@global-holiday-calendar"},"correctionId":null},
         {"key":"good-friday","officialId":"of1-63cadbab774a91ac67b2932c5b55e457d7b2bdd8ff4077412bc35e028e0fbe72","name":"Good Friday","date":"2027-03-26","role":"nominal","before":{"id":"ev1-4c7718e7e1277bb2839743be7ff72d2a1f8da0d371e81c12b2c56ac365e62223","date":"2027-03-26","name":"Good Friday","role":"nominal","icsUid":"20270326-Good%20Friday-AU@global-holiday-calendar"},"correctionId":null},
         {"key":"easter-saturday","officialId":"of1-ac3b595a290faeb864d34706735065ba297a2f316b48b874faee30d4d48a41e7","name":"Easter Saturday","date":"2027-03-27","role":"nominal","before":{"id":"ev1-864fa357b3ca7b6d11f9b506360a3c498b659ddb0957e28da3fd98c6ebb66c50","date":"2027-03-27","name":"Easter Saturday","role":"nominal","icsUid":"ev1-864fa357b3ca7b6d11f9b506360a3c498b659ddb0957e28da3fd98c6ebb66c50@global-holiday-calendar"},"correctionId":null},
-        {"key":"easter-sunday","officialId":"of1-2149292c76cb394553e81d9a351dd19df42d52f4e4d31dec01e8468e7e20e68f","name":"Easter Sunday","date":"2027-03-28","role":"nominal","before":{"id":"ev1-5c0a755d31454519eab8e8533319187c1465bf3e4311ee8cc746b6436b3cac9d","date":"2027-03-28","name":"Easter Sunday","role":"nominal","icsUid":"ev1-5c0a755d31454519eab8e8533319187c1465bf3e4311ee8cc746b6436b3cac9d@global-holiday-calendar"},"correctionId":null},
+        {"key":"easter-sunday","officialId":"of1-2149292c76cb394553e81d9a351dd19df42d52f4e4d31dec01e8468e7e20e68f","name":"Easter Sunday","date":"2027-03-28","role":"nominal","before":{"id":"ev1-7c0fde4044e5070ff9f3a15aae8ff6698133d9f5a10ee7d12d2632163440cc8d","date":"2027-03-28","name":"Easter Sunday","role":"nominal","icsUid":"20270328-Easter%20Sunday-AU@global-holiday-calendar"},"correctionId":null,"retainedUid":"ev1-5c0a755d31454519eab8e8533319187c1465bf3e4311ee8cc746b6436b3cac9d@global-holiday-calendar"},
         {"key":"easter-monday","officialId":"of1-44d772275adb52ce3db1ddd90aa7e5a3180457a8d84156b1102878a3e3dbc408","name":"Easter Monday","date":"2027-03-29","role":"nominal","before":{"id":"ev1-ecdfd5df306722fcc162a5064f863e87fad124535c3916ca018c7bcadfeba63a","date":"2027-03-29","name":"Easter Monday","role":"nominal","icsUid":"20270329-Easter%20Monday-AU@global-holiday-calendar"},"correctionId":null},
         {"key":"anzac","officialId":"of1-68f2e9df5f437258d16084b033145705ce5bed7d653d92a6cdf1947de57ce4b8","name":"Anzac Day","date":"2027-04-25","role":"nominal","before":{"id":"ev1-0340c82658715243b82bab42fb68d4b56b295c542755751e65c02594f5ae125e","date":"2027-04-25","name":"Anzac Day","role":"nominal","icsUid":"ev1-0340c82658715243b82bab42fb68d4b56b295c542755751e65c02594f5ae125e@global-holiday-calendar"},"correctionId":null},
-        {"key":"anzac-add","officialId":"of1-f82c0233f8c2bb1d80d2ec7c4290d13f022fa2a358607c7805ec23fc69be988c","name":"Additional public holiday for Anzac Day","date":"2027-04-26","role":"additional","before":null,"correctionId":"au-2027-regional-statutory-nsw-add-anzac-add","newIdentity":{"id":"ev1-f82c0233f8c2bb1d80d2ec7c4290d13f022fa2a358607c7805ec23fc69be988c","holidayKey":"hk1-4e468643572365d1c2ed2b892d9108f663961b74a3e9097f141090f9a949b74a","occurrenceId":"oc1-208a57968aee4aa7e19273a7eabf1d8d45c3fad9814a7000bd24330a7168fe2e","role":"nominal","slot":1}},
+        {"key":"anzac-add","officialId":"of1-f82c0233f8c2bb1d80d2ec7c4290d13f022fa2a358607c7805ec23fc69be988c","name":"Additional public holiday for Anzac Day","date":"2027-04-26","role":"additional","before":{"id":"ev1-ba008949ce6698ef61a0670df77ad2dbe007853f244c971e1f98d761c417e1d1","date":"2027-04-26","name":"Anzac Day (substitute day)","role":"substitute","icsUid":"20270426-Anzac%20Day%20(substitute%20day)-AU@global-holiday-calendar"},"correctionId":null,"retainedUid":"ev1-f82c0233f8c2bb1d80d2ec7c4290d13f022fa2a358607c7805ec23fc69be988c@global-holiday-calendar","retainedName":"Additional public holiday for Anzac Day"},
         {"key":"king","officialId":"of1-00e87ee7b8395ace6f97380e684382dc91d88dbbfd7e7d80a8f65386d039c500","name":"King's Birthday","date":"2027-06-14","role":"nominal","before":{"id":"ev1-f3865738590b3a1feb796a5647021708f3241af1a4897687e84d8a2809360a1f","date":"2027-06-14","name":"King's Birthday","role":"nominal","icsUid":"20270614-King's%20Birthday-AU@global-holiday-calendar"},"correctionId":null},
         {"key":"labour","officialId":"of1-07bce71b0e19f45f476f153aeb803fb21f8ba53ceff749dbdf286ce83edc90c9","name":"Labour Day","date":"2027-10-04","role":"nominal","before":{"id":"ev1-9e192a6c205650ca82e369c059f2f82f1eb80b8c806a776df44988c906297b95","date":"2027-10-04","name":"Labour Day","role":"nominal","icsUid":"20271004-Labour%20Day-AU@global-holiday-calendar"},"correctionId":null},
         {"key":"christmas","officialId":"of1-fbbe8d599dd02f674b69df33601b24f9516b45e597a8533fa3a96f203376f5f5","name":"Christmas Day","date":"2027-12-25","role":"nominal","before":{"id":"ev1-d994e6b55491be935fcddb44cf9a2bde9f632136eb0a1fc733efc7be0f16d480","date":"2027-12-25","name":"Christmas Day","role":"nominal","icsUid":"ev1-d994e6b55491be935fcddb44cf9a2bde9f632136eb0a1fc733efc7be0f16d480@global-holiday-calendar"},"correctionId":null},
@@ -332,7 +332,7 @@
         {"key":"new-year","officialId":"of1-073cbeac8deefa7b3bdd4077b3308b5624c2bd605df709c644212b589257a9d8","name":"New Year's Day","date":"2024-01-01","role":"nominal","before":{"id":"ev1-743ca49c60b87c83b518e85016f77bfb0de6b95e818cad2eeb772805b77080a7","date":"2024-01-01","name":"New Year's Day","role":"nominal","icsUid":"20240101-New%20Year's%20Day-CN@global-holiday-calendar"},"correctionId":null},
         {"key":"spring-day1","officialId":"of1-da7010120f6e38684633a4504dfe91bd88fb28107f3c39fcc8097b6b015cc29c","name":"Spring Festival","date":"2024-02-10","role":"nominal","before":{"id":"ev1-1ab6b09a727ce6f1914d9cf9f0121e41169c70f7917b081ecae8ab5489afd72e","date":"2024-02-10","name":"Spring Festival","role":"nominal","icsUid":"20240210-Spring%20Festival-CN@global-holiday-calendar"},"correctionId":null},
         {"key":"spring-day2","officialId":"of1-914e8d7ea8f8eda92f27f069212d7dee1cea2a6991cb21172817badb42867d1b","name":"Spring Festival","date":"2024-02-11","role":"nominal","before":{"id":"ev1-3c9243b4699a46f09495b0fea7c27d808f224628ebf038eb22876c94d7388b7b","date":"2024-02-11","name":"Spring Festival","role":"nominal","icsUid":"20240211-Spring%20Festival-CN@global-holiday-calendar"},"correctionId":null},
-        {"key":"spring-day3","officialId":"of1-7a06c6253726f29f70fc7c5838b954b411dc4ef1eebe18e6914414c5f837259b","name":"Spring Festival","date":"2024-02-12","role":"nominal","before":null,"correctionId":"cn-2024-national-statutory-add-spring-day3","newIdentity":{"id":"ev1-7a06c6253726f29f70fc7c5838b954b411dc4ef1eebe18e6914414c5f837259b","holidayKey":"hk1-6cf339a480a2f7f621d2e99a9fc27c8ac4cd68eb1b6744f299a02fcdac44adf4","occurrenceId":"oc1-9a503c367485d233744c977eb28bdf2eeba4e79c777ab7ba106bb6530832a77c","role":"nominal","slot":1}},
+        {"key":"spring-day3","officialId":"of1-7a06c6253726f29f70fc7c5838b954b411dc4ef1eebe18e6914414c5f837259b","name":"Spring Festival","date":"2024-02-12","role":"nominal","before":{"id":"ev1-c487a47a4097cadd0beb158455fd7d9e3174d09114bf84a6ee4c82891ef441b8","date":"2024-02-12","name":"Spring Festival","role":"nominal","icsUid":"20240212-Spring%20Festival-CN@global-holiday-calendar"},"correctionId":null,"retainedUid":"ev1-7a06c6253726f29f70fc7c5838b954b411dc4ef1eebe18e6914414c5f837259b@global-holiday-calendar"},
         {"key":"qingming","officialId":"of1-4cbcef10ec948eeb79766c526f35b0e8d50e4c1bed2851f056d13433dfa94151","name":"Qingming Festival","date":"2024-04-04","role":"nominal","before":{"id":"ev1-cdaf3752ecbd399ae74ef27aa8cd585970c623e0c33b9110b3a0441767248366","date":"2024-04-04","name":"Qingming Festival","role":"nominal","icsUid":"20240404-Qingming%20Festival-CN@global-holiday-calendar"},"correctionId":null},
         {"key":"labor-1","officialId":"of1-08caa6d2c338f0fc72a967b88c8f636aa771c50aa3b1b87779ce123e1c22ce2b","name":"Labour Day","date":"2024-05-01","role":"nominal","before":{"id":"ev1-bafb0aaa9cc7e045282c7e6e2afde13d03033ca41bc5db063f75c17b1dc6ca4b","date":"2024-05-01","name":"Labour Day","role":"nominal","icsUid":"20240501-Labour%20Day-CN@global-holiday-calendar"},"correctionId":null},
         {"key":"dragon-boat","officialId":"of1-b35e15bdf9e9c3fbed66ac87285d6ac973e9f1f2b6869853cbcf4f137beac224","name":"Dragon Boat Festival","date":"2024-06-10","role":"nominal","before":{"id":"ev1-9f26f88e9fe9cdeb6ec012b170f1b8a92be31f97f29eb086a48f13e63414bf36","date":"2024-06-10","name":"Dragon Boat Festival","role":"nominal","icsUid":"20240610-Dragon%20Boat%20Festival-CN@global-holiday-calendar"},"correctionId":null},
@@ -342,11 +342,50 @@
         {"key":"national-3","officialId":"of1-1a782320b78be2e8efa9d7a1b3b6f5671eff7a0e6f7d2ce07d794b3c04b20d84","name":"National Day","date":"2024-10-03","role":"nominal","before":{"id":"ev1-aed118853dac9ae99bf4ae744238b22ae560bef29a825ba2dcdc1fdfbe640a8b","date":"2024-10-03","name":"National Day","role":"nominal","icsUid":"20241003-National%20Day-CN@global-holiday-calendar"},"correctionId":null}
       ],
       "exclusions": [
-        {"before":{"id":"ev1-a5884a2d0872daeda20df6d878aea7279ff000caabfa661a42ea6e1bb27548bb","date":"2024-02-09","name":"Spring Festival","role":"nominal","icsUid":"20240209-Spring%20Festival-CN@global-holiday-calendar"},"correctionId":"cn-2024-national-statutory-exclude-02-09","reason":"2024 regulation does not designate lunar eve a statutory holiday; the notice only encouraged paid annual leave."},
-        {"before":{"id":"ev1-17f65f6d7f64c6d717e3c8e794564c41f08aa665d31e2b20964eb2655a6237dd","date":"2024-03-08","name":"International Women's Day","role":"nominal","icsUid":"20240308-International%20Women's%20Day-CN@global-holiday-calendar"},"correctionId":"cn-2024-national-statutory-exclude-03-08","reason":"Article 3 is a partial-population entitlement, not an all-citizen statutory holiday; retain the underlying observance."},
-        {"before":{"id":"ev1-cff170cb67d93e05c53e839f4952967f96cf1f67ab8e9ec533ca73c1928ec21c","date":"2024-05-04","name":"Youth Day","role":"nominal","icsUid":"20240504-Youth%20Day-CN@global-holiday-calendar"},"correctionId":"cn-2024-national-statutory-exclude-05-04","reason":"Article 3 is a partial-population entitlement, not an all-citizen statutory holiday; retain the underlying observance."},
-        {"before":{"id":"ev1-2f86adf3385f23af4886781966dbb1ab084194185f54a7559caedae607866357","date":"2024-06-01","name":"Children's Day","role":"nominal","icsUid":"20240601-Children's%20Day-CN@global-holiday-calendar"},"correctionId":"cn-2024-national-statutory-exclude-06-01","reason":"Article 3 is a partial-population entitlement, not an all-citizen statutory holiday; retain the underlying observance."},
-        {"before":{"id":"ev1-fb4dfd4cc17374e121ea15bf97c0876b6e59588efc08049e8581ecd5e9b8a45b","date":"2024-08-01","name":"Army Day","role":"nominal","icsUid":"20240801-Army%20Day-CN@global-holiday-calendar"},"correctionId":"cn-2024-national-statutory-exclude-08-01","reason":"Article 3 is a partial-population entitlement, not an all-citizen statutory holiday; retain the underlying observance."}
+        {
+          "before": {
+            "id": "ev1-17f65f6d7f64c6d717e3c8e794564c41f08aa665d31e2b20964eb2655a6237dd",
+            "date": "2024-03-08",
+            "name": "International Women's Day",
+            "role": "nominal",
+            "icsUid": "20240308-International%20Women's%20Day-CN@global-holiday-calendar"
+          },
+          "correctionId": "cn-2024-national-statutory-exclude-03-08",
+          "reason": "Article 3 is a partial-population entitlement, not an all-citizen statutory holiday; retain the underlying observance."
+        },
+        {
+          "before": {
+            "id": "ev1-cff170cb67d93e05c53e839f4952967f96cf1f67ab8e9ec533ca73c1928ec21c",
+            "date": "2024-05-04",
+            "name": "Youth Day",
+            "role": "nominal",
+            "icsUid": "20240504-Youth%20Day-CN@global-holiday-calendar"
+          },
+          "correctionId": "cn-2024-national-statutory-exclude-05-04",
+          "reason": "Article 3 is a partial-population entitlement, not an all-citizen statutory holiday; retain the underlying observance."
+        },
+        {
+          "before": {
+            "id": "ev1-2f86adf3385f23af4886781966dbb1ab084194185f54a7559caedae607866357",
+            "date": "2024-06-01",
+            "name": "Children's Day",
+            "role": "nominal",
+            "icsUid": "20240601-Children's%20Day-CN@global-holiday-calendar"
+          },
+          "correctionId": "cn-2024-national-statutory-exclude-06-01",
+          "reason": "Article 3 is a partial-population entitlement, not an all-citizen statutory holiday; retain the underlying observance."
+        },
+        {
+          "before": {
+            "id": "ev1-fb4dfd4cc17374e121ea15bf97c0876b6e59588efc08049e8581ecd5e9b8a45b",
+            "date": "2024-08-01",
+            "name": "Army Day",
+            "role": "nominal",
+            "icsUid": "20240801-Army%20Day-CN@global-holiday-calendar"
+          },
+          "correctionId": "cn-2024-national-statutory-exclude-08-01",
+          "reason": "Article 3 is a partial-population entitlement, not an all-citizen statutory holiday; retain the underlying observance."
+        }
       ]
     },
     {"id":"cn-2026-national-statutory","country":"CN","year":2026,"path":"CN","basis":"national-statutory","verification":"official-rule-derived","scopeNote":"All-citizen statutory dates, not days of the annual rest block; article 3 partial-population entitlements excluded.","sourceIds":["cn-law-2025","cn-notice-2026","cn-statutory-2026"],
@@ -355,10 +394,10 @@
         {"key":"spring-eve","officialId":"of1-6e00b42ddf33a750a2617b3923b887709950bd3b8768fefe14723b31b4244eda","name":"Spring Festival","date":"2026-02-16","role":"nominal","before":{"id":"ev1-a9d5f4ecc65b947f76a2a9115b8e1062ed663bc92b24641990aa0792849bbfe2","date":"2026-02-16","name":"Spring Festival","role":"nominal","icsUid":"20260216-Spring%20Festival-CN@global-holiday-calendar"},"correctionId":null},
         {"key":"spring-day1","officialId":"of1-eee3a85d2a025c0b70f1b9685ea644307ea58e61ec1d434df8af4e0e7fdec841","name":"Spring Festival","date":"2026-02-17","role":"nominal","before":{"id":"ev1-9e01fa266982fcfe8ecf947b6f3582b86206bdcef43b71b759bf481f7ff1e2f6","date":"2026-02-17","name":"Spring Festival","role":"nominal","icsUid":"20260217-Spring%20Festival-CN@global-holiday-calendar"},"correctionId":null},
         {"key":"spring-day2","officialId":"of1-d14b1b4f25a0d5de82d9e2c7e288af81f98b6f4ed5642d427a4722cc826a8872","name":"Spring Festival","date":"2026-02-18","role":"nominal","before":{"id":"ev1-058d484fbe400ac3d10a9e793286acbc6ff8f70671ed7bf59bdf5f1fd34444a8","date":"2026-02-18","name":"Spring Festival","role":"nominal","icsUid":"20260218-Spring%20Festival-CN@global-holiday-calendar"},"correctionId":null},
-        {"key":"spring-day3","officialId":"of1-d20cb4cfddbaecd2ed0e2691b3e4361e5373f665c3c268d4cf5f6aafdd0ea89b","name":"Spring Festival","date":"2026-02-19","role":"nominal","before":null,"correctionId":"cn-2026-national-statutory-add-spring-day3","newIdentity":{"id":"ev1-d20cb4cfddbaecd2ed0e2691b3e4361e5373f665c3c268d4cf5f6aafdd0ea89b","holidayKey":"hk1-6cf339a480a2f7f621d2e99a9fc27c8ac4cd68eb1b6744f299a02fcdac44adf4","occurrenceId":"oc1-a1036f005867994d5df5d6457e18506efbf5ff57c64f4f99c320e5227e66c30f","role":"nominal","slot":1}},
+        {"key":"spring-day3","officialId":"of1-d20cb4cfddbaecd2ed0e2691b3e4361e5373f665c3c268d4cf5f6aafdd0ea89b","name":"Spring Festival","date":"2026-02-19","role":"nominal","before":{"id":"ev1-18865980b04f704179c7facecb6b89ce1803431731a57e4a34a0e15d7da94d89","date":"2026-02-19","name":"Spring Festival","role":"nominal","icsUid":"20260219-Spring%20Festival-CN@global-holiday-calendar"},"correctionId":null,"retainedUid":"ev1-d20cb4cfddbaecd2ed0e2691b3e4361e5373f665c3c268d4cf5f6aafdd0ea89b@global-holiday-calendar"},
         {"key":"qingming","officialId":"of1-85479ed67332271b43619a32c34b6641202ab2e6418706663e46f7b6f9ac27e4","name":"Qingming Festival","date":"2026-04-05","role":"nominal","before":{"id":"ev1-6b7e535228eaa97d1ca083470f722a1a8f03aa1d205e3f3a225a9f205d1d37de","date":"2026-04-05","name":"Qingming Festival","role":"nominal","icsUid":"20260405-Qingming%20Festival-CN@global-holiday-calendar"},"correctionId":null},
         {"key":"labor-1","officialId":"of1-c69c1311ed0656f7318948d80acc9b8e30861312fb1e1247ddcfcf4e0d1b761b","name":"Labour Day","date":"2026-05-01","role":"nominal","before":{"id":"ev1-fac05939093b59cf062c9695374fc621cad18c4dd8bbd96f3db0d3b1225d4d97","date":"2026-05-01","name":"Labour Day","role":"nominal","icsUid":"20260501-Labour%20Day-CN@global-holiday-calendar"},"correctionId":null},
-        {"key":"labor-2","officialId":"of1-fa973b86e8a8488468a632767bb05481e336cf12096bc1addf91433d79d46101","name":"Labour Day","date":"2026-05-02","role":"nominal","before":null,"correctionId":"cn-2026-national-statutory-add-labor-2","newIdentity":{"id":"ev1-fa973b86e8a8488468a632767bb05481e336cf12096bc1addf91433d79d46101","holidayKey":"hk1-1cfb7adb6217b696918e825475f797082e0562f811a1a2493687a63bd2fc3d42","occurrenceId":"oc1-6bab234a95a2b1dc59bcf13815884fd4cce4a039178af3fdef3e034e7e065fc5","role":"nominal","slot":1}},
+        {"key":"labor-2","officialId":"of1-fa973b86e8a8488468a632767bb05481e336cf12096bc1addf91433d79d46101","name":"Labour Day","date":"2026-05-02","role":"nominal","before":{"id":"ev1-047f7c6bb55bead3096edd78d716f1929ba4b1463443f47d2f29aea19a32ef16","date":"2026-05-02","name":"Labour Day","role":"nominal","icsUid":"20260502-Labour%20Day-CN@global-holiday-calendar"},"correctionId":null,"retainedUid":"ev1-fa973b86e8a8488468a632767bb05481e336cf12096bc1addf91433d79d46101@global-holiday-calendar"},
         {"key":"dragon-boat","officialId":"of1-c51195b6df5f774ec1f0362eb6327945d13705a688c3aeef31f0eacea2fd8dae","name":"Dragon Boat Festival","date":"2026-06-19","role":"nominal","before":{"id":"ev1-186030ffe0e872515c2e1c1a259178a8091b35301fe5b1e7ec20e9135c2ce631","date":"2026-06-19","name":"Dragon Boat Festival","role":"nominal","icsUid":"20260619-Dragon%20Boat%20Festival-CN@global-holiday-calendar"},"correctionId":null},
         {"key":"mid-autumn","officialId":"of1-7c0267a7a8c4021a99e5ae1f93070bffcba1a5bbc2a1d4a5ef5ca0220fb2d3fb","name":"Mid-Autumn Festival","date":"2026-09-25","role":"nominal","before":{"id":"ev1-383566919a5f554c4b8178f145268f909ad8a02580e60c147ef5c124c4233d1b","date":"2026-09-25","name":"Mid-Autumn Festival","role":"nominal","icsUid":"20260925-Mid-Autumn%20Festival-CN@global-holiday-calendar"},"correctionId":null},
         {"key":"national-1","officialId":"of1-d2031ccb253e649ee6947ff2ca042f44833fe31a8c2a2b98f5300b8c76a79183","name":"National Day","date":"2026-10-01","role":"nominal","before":{"id":"ev1-3e0623d4bfa29791c157736e3345cb6c5b72b94ebc00d5635affb9117e117ba4","date":"2026-10-01","name":"National Day","role":"nominal","icsUid":"20261001-National%20Day-CN@global-holiday-calendar"},"correctionId":null},
@@ -378,10 +417,10 @@
         {"key":"spring-eve","officialId":"of1-c9e23814e48604983f93bef65470d0a2de220fb1be9c750b1db9ab4a9402c2d9","name":"Spring Festival","date":"2027-02-05","role":"nominal","before":{"id":"ev1-10587330e1462b1302b137bde4d07875d72ed2e14efaa9d8d832ef4513a95d4f","date":"2027-02-05","name":"Spring Festival","role":"nominal","icsUid":"20270205-Spring%20Festival-CN@global-holiday-calendar"},"correctionId":null},
         {"key":"spring-day1","officialId":"of1-8b6390d3ddd6ae90dd90475c1fb57c1ee8536c9169382018a72d65c96c72d491","name":"Spring Festival","date":"2027-02-06","role":"nominal","before":{"id":"ev1-ac4582dcc075e88de1709dc92dad0c0fb8947598777a0c0a23bf86f317ac03b6","date":"2027-02-06","name":"Spring Festival","role":"nominal","icsUid":"20270206-Spring%20Festival-CN@global-holiday-calendar"},"correctionId":null},
         {"key":"spring-day2","officialId":"of1-6a4c3be1d5af589293c039c932b2d717a4ccfec6c4a1feb49f09b73cc2e8fbcc","name":"Spring Festival","date":"2027-02-07","role":"nominal","before":{"id":"ev1-f411e05f696b2604fe881ecea9ab6d188b5d52c80fa0d535f6de372661ba39f0","date":"2027-02-07","name":"Spring Festival","role":"nominal","icsUid":"20270207-Spring%20Festival-CN@global-holiday-calendar"},"correctionId":null},
-        {"key":"spring-day3","officialId":"of1-473c4cd0194dd97e84e5ebb204714a137ad421bce9f11eee80fc78d9cde51c96","name":"Spring Festival","date":"2027-02-08","role":"nominal","before":null,"correctionId":"cn-2027-national-statutory-add-spring-day3","newIdentity":{"id":"ev1-473c4cd0194dd97e84e5ebb204714a137ad421bce9f11eee80fc78d9cde51c96","holidayKey":"hk1-6cf339a480a2f7f621d2e99a9fc27c8ac4cd68eb1b6744f299a02fcdac44adf4","occurrenceId":"oc1-1d68859d7f58bd8622228ff6e78b12dc716ff21e08a529549ec263e789ce60f2","role":"nominal","slot":1}},
+        {"key":"spring-day3","officialId":"of1-473c4cd0194dd97e84e5ebb204714a137ad421bce9f11eee80fc78d9cde51c96","name":"Spring Festival","date":"2027-02-08","role":"nominal","before":{"id":"ev1-ab0f12137e6c1c806ea50fdda152c29ac9f379b9b8e99f432a1c819a967689a0","date":"2027-02-08","name":"Spring Festival","role":"nominal","icsUid":"20270208-Spring%20Festival-CN@global-holiday-calendar"},"correctionId":null,"retainedUid":"ev1-473c4cd0194dd97e84e5ebb204714a137ad421bce9f11eee80fc78d9cde51c96@global-holiday-calendar"},
         {"key":"qingming","officialId":"of1-93c8895b23ef3f9c39062c59b79a147e8294485dbc4dbe06ffd7cab197dd9881","name":"Qingming Festival","date":"2027-04-05","role":"nominal","before":{"id":"ev1-e6be1ae4feea56d4a2f7a4e7ec5dbcde30e9a77f971159479df64816d2b0df03","date":"2027-04-05","name":"Qingming Festival","role":"nominal","icsUid":"20270405-Qingming%20Festival-CN@global-holiday-calendar"},"correctionId":null},
         {"key":"labor-1","officialId":"of1-ca44f067fe59899dfd8995bdbfb437e3ff08fe49bd993a1b6709c8181886bf41","name":"Labour Day","date":"2027-05-01","role":"nominal","before":{"id":"ev1-761a1a697d470b87c28910d7e7dc9785d2814408b533feb618ec6832240cb5dc","date":"2027-05-01","name":"Labour Day","role":"nominal","icsUid":"20270501-Labour%20Day-CN@global-holiday-calendar"},"correctionId":null},
-        {"key":"labor-2","officialId":"of1-073c87f7a74033c910feca57af5068375ec696b4850393c107c4c550864b706c","name":"Labour Day","date":"2027-05-02","role":"nominal","before":null,"correctionId":"cn-2027-national-statutory-add-labor-2","newIdentity":{"id":"ev1-073c87f7a74033c910feca57af5068375ec696b4850393c107c4c550864b706c","holidayKey":"hk1-1cfb7adb6217b696918e825475f797082e0562f811a1a2493687a63bd2fc3d42","occurrenceId":"oc1-767f4ebad24405c520dd2d36b61746f5b4534eb37a50d39976b8c10a41b8cc67","role":"nominal","slot":1}},
+        {"key":"labor-2","officialId":"of1-073c87f7a74033c910feca57af5068375ec696b4850393c107c4c550864b706c","name":"Labour Day","date":"2027-05-02","role":"nominal","before":{"id":"ev1-9e6af9fc3822d0bd62838d3e23f049c21631ce15ad630d38108a9c3d3bad5281","date":"2027-05-02","name":"Labour Day","role":"nominal","icsUid":"20270502-Labour%20Day-CN@global-holiday-calendar"},"correctionId":null,"retainedUid":"ev1-073c87f7a74033c910feca57af5068375ec696b4850393c107c4c550864b706c@global-holiday-calendar"},
         {"key":"dragon-boat","officialId":"of1-60119a24e89679503d8ce6fec0c8ca1d1d6d132ee45d2ed9d92b07436f1a1eb6","name":"Dragon Boat Festival","date":"2027-06-09","role":"nominal","before":{"id":"ev1-94dee69af04ff66c22f46256976f56657f9cbeb99b739d04944cb8ba5047fb39","date":"2027-06-09","name":"Dragon Boat Festival","role":"nominal","icsUid":"20270609-Dragon%20Boat%20Festival-CN@global-holiday-calendar"},"correctionId":null},
         {"key":"mid-autumn","officialId":"of1-857fa49304881726a7b0cbcfcd211c81ef2dd6052328af03b6d2977240666eff","name":"Mid-Autumn Festival","date":"2027-09-15","role":"nominal","before":{"id":"ev1-48f6a2d8742efc8fb41635c74302e27f9d13151b5aba495865f99a1ee39b3d3f","date":"2027-09-15","name":"Mid-Autumn Festival","role":"nominal","icsUid":"20270915-Mid-Autumn%20Festival-CN@global-holiday-calendar"},"correctionId":null},
         {"key":"national-1","officialId":"of1-654eb36810396ba25462f6a87c550277f2cb0932e9c205d3bde5abbef3d244c2","name":"National Day","date":"2027-10-01","role":"nominal","before":{"id":"ev1-875b9c83bd2100e7cee04c0951d1eb6f362c1150442344723f643905e7a9682c","date":"2027-10-01","name":"National Day","role":"nominal","icsUid":"20271001-National%20Day-CN@global-holiday-calendar"},"correctionId":null},
@@ -463,7 +502,7 @@
       "events": [
         {"key":"new-year","officialId":"of1-142b2b63baa515b1900de4fb7773eb236a65bfba1b078f6088abd34ffff8a130","name":"New Year's Day","date":"2023-01-02","role":"substitute","before":{"id":"ev1-725ead056055845bde7b2d866bb456586977d6be4e0d0d1552073373d8039ad0","date":"2023-01-02","name":"New Year's Day (substitute day)","role":"substitute","icsUid":"ev1-725ead056055845bde7b2d866bb456586977d6be4e0d0d1552073373d8039ad0@global-holiday-calendar"},"correctionId":null},
         {"key":"good-friday","officialId":"of1-dce9bfb119d8b185311114ad0de5721535d964f673a9fe20e27af390f68fad9d","name":"Good Friday","date":"2023-04-07","role":"nominal","before":{"id":"ev1-4ddab03953200452441b8a5c4957e6730227e1f74a3483e342b9be946dab631c","date":"2023-04-07","name":"Good Friday","role":"nominal","icsUid":"20230407-Good%20Friday-GB@global-holiday-calendar"},"correctionId":null},
-        {"key":"easter-monday","officialId":"of1-ce532c9ca0638f458661d36af215c7f79745272a36a09e754f8e73c5939ede14","name":"Easter Monday","date":"2023-04-10","role":"nominal","before":{"id":"ev1-54fd0613d1a9e795cd4f5ccf968cff27091dcbac18cdf65e6ebef1ab490e6f08","date":"2023-04-10","name":"Easter Monday","role":"nominal","icsUid":"20230410-Easter%20Monday-GB@global-holiday-calendar"},"correctionId":null},
+        {"key":"easter-monday","officialId":"of1-ce532c9ca0638f458661d36af215c7f79745272a36a09e754f8e73c5939ede14","name":"Easter Monday","date":"2023-04-10","role":"nominal","before":{"id":"ev1-e6eed3d52d38f3fb2da75a0e3c2cb07da682662532ea4086b9191384247bbc5b","date":"2023-04-10","name":"Easter Monday","role":"nominal","icsUid":"ev1-e6eed3d52d38f3fb2da75a0e3c2cb07da682662532ea4086b9191384247bbc5b@global-holiday-calendar"},"correctionId":null,"retainedUid":"20230410-Easter%20Monday-GB@global-holiday-calendar"},
         {"key":"early-may","officialId":"of1-dad86b2e5e3e24b6ace968dc9ded89c5020f4cc83321f98663693c2bd1b9b7c3","name":"Early May bank holiday","date":"2023-05-01","role":"nominal","before":{"id":"ev1-035f876920dd1de348e1f6f1de01ed777759f4e31819fdbf3ebdc97424f7891b","date":"2023-05-01","name":"Early May bank holiday","role":"nominal","icsUid":"20230501-Early%20May%20bank%20holiday-GB@global-holiday-calendar"},"correctionId":null},
         {"key":"coronation","officialId":"of1-7526920c6003953a7e35215fdd5b890aaf8ad715a2f326b0edf2b347df88fbc9","name":"Coronation bank holiday","date":"2023-05-08","role":"one-off","before":{"id":"ev1-469e99bdb0302e4bbb09a8830e47b689b721eef7919479fd7a38b1b8914011c2","date":"2023-05-08","name":"King Charles III's Coronation","role":"nominal","icsUid":"20230508-King%20Charles%20III's%20Coronation-GB@global-holiday-calendar"},"correctionId":null},
         {"key":"spring","officialId":"of1-ecb2f51ddae98892d93bf635d0289b085bd4c1f20201bee9bc89be478b29ef7c","name":"Spring bank holiday","date":"2023-05-29","role":"nominal","before":{"id":"ev1-f1c406bbf632dbb473c9ece281748a07db7997476fb1cd85c43c02dbb9d9eead","date":"2023-05-29","name":"Spring bank holiday","role":"nominal","icsUid":"20230529-Spring%20bank%20holiday-GB@global-holiday-calendar"},"correctionId":null},
@@ -479,7 +518,7 @@
       "events": [
         {"key":"new-year","officialId":"of1-1c32fa7058c9c1dce14d47bc79b83fe228df9f363723475a74db91f3092a33bc","name":"New Year's Day","date":"2026-01-01","role":"nominal","before":{"id":"ev1-99f4b9538447552ec6858de4211e86fdf102e85aa08551c5ad798a56a735a795","date":"2026-01-01","name":"New Year's Day","role":"nominal","icsUid":"20260101-New%20Year's%20Day-GB@global-holiday-calendar"},"correctionId":null},
         {"key":"good-friday","officialId":"of1-471bbf48de28e12102f7113e60cbdf1bab21b16d0d4491529a60b6ea9424d11d","name":"Good Friday","date":"2026-04-03","role":"nominal","before":{"id":"ev1-0fa0527b82b9edda37ecca9f22156c39c952685a4b98983324b97ca4764e994f","date":"2026-04-03","name":"Good Friday","role":"nominal","icsUid":"20260403-Good%20Friday-GB@global-holiday-calendar"},"correctionId":null},
-        {"key":"easter-monday","officialId":"of1-3780e309944f3240de42d2e97404f7d91c8e3c05c32b92b19e37f3f9c3ec69b9","name":"Easter Monday","date":"2026-04-06","role":"nominal","before":{"id":"ev1-a9a2afba48d1a4a406eb77e98b42430e6c2518157494a27b25ca4f791558257d","date":"2026-04-06","name":"Easter Monday","role":"nominal","icsUid":"20260406-Easter%20Monday-GB@global-holiday-calendar"},"correctionId":null},
+        {"key":"easter-monday","officialId":"of1-3780e309944f3240de42d2e97404f7d91c8e3c05c32b92b19e37f3f9c3ec69b9","name":"Easter Monday","date":"2026-04-06","role":"nominal","before":{"id":"ev1-807d10b3bcd5f9ec37f5b63c8126ebcdae8c2758994cefd94c2d98095f14820b","date":"2026-04-06","name":"Easter Monday","role":"nominal","icsUid":"ev1-807d10b3bcd5f9ec37f5b63c8126ebcdae8c2758994cefd94c2d98095f14820b@global-holiday-calendar"},"correctionId":null,"retainedUid":"20260406-Easter%20Monday-GB@global-holiday-calendar"},
         {"key":"early-may","officialId":"of1-f0d51d4204d33662c3dc91390a3836b7ceb2caf2b7c702c9efdb8e1badd75d53","name":"Early May bank holiday","date":"2026-05-04","role":"nominal","before":{"id":"ev1-a20534b39baefa43729e544e044301315ce5942e73d8012b31b6a6815544c74b","date":"2026-05-04","name":"Early May bank holiday","role":"nominal","icsUid":"20260504-Early%20May%20bank%20holiday-GB@global-holiday-calendar"},"correctionId":null},
         {"key":"spring","officialId":"of1-944f6b96b3add329a4bec54a44455993c99e5d5d32c1eb82f2180bb212f724aa","name":"Spring bank holiday","date":"2026-05-25","role":"nominal","before":{"id":"ev1-7687b6811fd352c86cf4d94be16cc1415017f94d323af0d812025577b5dcc137","date":"2026-05-25","name":"Spring bank holiday","role":"nominal","icsUid":"20260525-Spring%20bank%20holiday-GB@global-holiday-calendar"},"correctionId":null},
         {"key":"summer","officialId":"of1-ebf24bdf06ee6b8ffba6f747b06800228b498bfee9fd503bead67981e702c50f","name":"Summer bank holiday","date":"2026-08-31","role":"nominal","before":{"id":"ev1-ed81f2704b6cb1db955179a5769f56a5d00f0da3e39cfca8a2b406866d27bcdd","date":"2026-08-31","name":"Summer bank holiday","role":"nominal","icsUid":"20260831-Summer%20bank%20holiday-GB@global-holiday-calendar"},"correctionId":null},
@@ -495,7 +534,7 @@
         {"key":"new-year","officialId":"of1-69766dd1e3869c1e95fd6f25d10a7a2d2f5e8568523aea7d35804ca9bc02bc09","name":"New Year's Day","date":"2026-01-01","role":"nominal","before":{"id":"ev1-99f4b9538447552ec6858de4211e86fdf102e85aa08551c5ad798a56a735a795","date":"2026-01-01","name":"New Year's Day","role":"nominal","icsUid":"20260101-New%20Year's%20Day-GB@global-holiday-calendar"},"correctionId":null},
         {"key":"stpatrick","officialId":"of1-5ce715dd5756f501c9dbc8e33a65490d13e95948a69113d31ac69db0b7c0afa0","name":"St Patrick's Day","date":"2026-03-17","role":"nominal","before":{"id":"ev1-164b5124665df5aa85f513046d92ff46a7548074072f86c6cb477d4c2de40c77","date":"2026-03-17","name":"St Patrick's Day","role":"nominal","icsUid":"20260317-St%20Patrick's%20Day-GB@global-holiday-calendar"},"correctionId":null},
         {"key":"good-friday","officialId":"of1-75a0ea9a241ab15d099aee85c87d96055753342198de6a6a376ce9a83c433df4","name":"Good Friday","date":"2026-04-03","role":"nominal","before":{"id":"ev1-0fa0527b82b9edda37ecca9f22156c39c952685a4b98983324b97ca4764e994f","date":"2026-04-03","name":"Good Friday","role":"nominal","icsUid":"20260403-Good%20Friday-GB@global-holiday-calendar"},"correctionId":null},
-        {"key":"easter-monday","officialId":"of1-aafa3a75ddd5d8cc6024b8e6c884536c33bd705b3eafeccf72ff9392dde88291","name":"Easter Monday","date":"2026-04-06","role":"nominal","before":{"id":"ev1-a9a2afba48d1a4a406eb77e98b42430e6c2518157494a27b25ca4f791558257d","date":"2026-04-06","name":"Easter Monday","role":"nominal","icsUid":"20260406-Easter%20Monday-GB@global-holiday-calendar"},"correctionId":null},
+        {"key":"easter-monday","officialId":"of1-aafa3a75ddd5d8cc6024b8e6c884536c33bd705b3eafeccf72ff9392dde88291","name":"Easter Monday","date":"2026-04-06","role":"nominal","before":{"id":"ev1-9267a673450b83b6d38e930c0ea3bc9c7f2fb30fc1c2657c95dad7c336b13ee1","date":"2026-04-06","name":"Easter Monday","role":"nominal","icsUid":"ev1-9267a673450b83b6d38e930c0ea3bc9c7f2fb30fc1c2657c95dad7c336b13ee1@global-holiday-calendar"},"correctionId":null,"retainedUid":"20260406-Easter%20Monday-GB@global-holiday-calendar"},
         {"key":"early-may","officialId":"of1-e9e4a466c720a813259507c73aff9629d5e99077d2ea849648e5acfa1ab2b4d1","name":"Early May bank holiday","date":"2026-05-04","role":"nominal","before":{"id":"ev1-a20534b39baefa43729e544e044301315ce5942e73d8012b31b6a6815544c74b","date":"2026-05-04","name":"Early May bank holiday","role":"nominal","icsUid":"20260504-Early%20May%20bank%20holiday-GB@global-holiday-calendar"},"correctionId":null},
         {"key":"spring","officialId":"of1-aa347c833922ba2b362e772647a8875984fca79fd80a3ea43ea05c11cbfe3d6e","name":"Spring bank holiday","date":"2026-05-25","role":"nominal","before":{"id":"ev1-7687b6811fd352c86cf4d94be16cc1415017f94d323af0d812025577b5dcc137","date":"2026-05-25","name":"Spring bank holiday","role":"nominal","icsUid":"20260525-Spring%20bank%20holiday-GB@global-holiday-calendar"},"correctionId":null},
         {"key":"boyne","officialId":"of1-52507227952754edcae4bc4245ecc197bf8b26ca0e4f9ccb56d25ab007dee95b","name":"Battle of the Boyne (substitute day)","date":"2026-07-13","role":"substitute","before":{"id":"ev1-4a51c7f915621421702a9cf61f7001187c95e0a6f3cf579cbebce876b4bf4b71","date":"2026-07-13","name":"Battle of the Boyne (substitute day)","role":"substitute","icsUid":"20260713-Battle%20of%20the%20Boyne%20(substitute%20day)-GB@global-holiday-calendar"},"correctionId":null},
@@ -515,22 +554,31 @@
         {"key":"good-friday","officialId":"of1-3617296d0156792c0ba60be2c0748d06064741e199e1d22cf093f3fbbfd2d198","name":"Good Friday","date":"2026-04-03","role":"nominal","before":{"id":"ev1-0fa0527b82b9edda37ecca9f22156c39c952685a4b98983324b97ca4764e994f","date":"2026-04-03","name":"Good Friday","role":"nominal","icsUid":"20260403-Good%20Friday-GB@global-holiday-calendar"},"correctionId":null},
         {"key":"early-may","officialId":"of1-22b6f08f18547548dad029ea756db46f654e787337587e999707084b4fbc4493","name":"Early May bank holiday","date":"2026-05-04","role":"nominal","before":{"id":"ev1-a20534b39baefa43729e544e044301315ce5942e73d8012b31b6a6815544c74b","date":"2026-05-04","name":"Early May bank holiday","role":"nominal","icsUid":"20260504-Early%20May%20bank%20holiday-GB@global-holiday-calendar"},"correctionId":null},
         {"key":"spring","officialId":"of1-e424915e722b0293f24ef83230f952c10362bc5b6e95a86b8e24914a170f9355","name":"Spring bank holiday","date":"2026-05-25","role":"nominal","before":{"id":"ev1-7687b6811fd352c86cf4d94be16cc1415017f94d323af0d812025577b5dcc137","date":"2026-05-25","name":"Spring bank holiday","role":"nominal","icsUid":"20260525-Spring%20bank%20holiday-GB@global-holiday-calendar"},"correctionId":null},
-        {"key":"world-cup","officialId":"of1-d604eea7cf75cf24b9d690eed2996443d8ffcae4e605c98fd915ac59844847fa","name":"World Cup bank holiday","date":"2026-06-15","role":"one-off","before":null,"correctionId":"gb-2026-regional-bank-sct-add-world-cup","newIdentity":{"id":"ev1-d604eea7cf75cf24b9d690eed2996443d8ffcae4e605c98fd915ac59844847fa","holidayKey":"hk1-3a3c49aa424cd02a6b7ef600eaf92d7aa49729ee2c7abeae912175a5b27786f7","occurrenceId":"oc1-87bfe94e795a2bfefb3dd8bca028497792c7e1b3caf48a3b3607d9feb0ea667f","role":"nominal","slot":1}},
+        {"key":"world-cup","officialId":"of1-d604eea7cf75cf24b9d690eed2996443d8ffcae4e605c98fd915ac59844847fa","name":"World Cup bank holiday","date":"2026-06-15","role":"one-off","before":{"id":"ev1-5810362cb624f43cfbda9da22b36820c74eac0407924abf03cae766798ce2178","date":"2026-06-15","name":"World Cup bank holiday","role":"nominal","icsUid":"20260615-World%20Cup%20bank%20holiday-GB@global-holiday-calendar"},"correctionId":null,"retainedUid":"ev1-d604eea7cf75cf24b9d690eed2996443d8ffcae4e605c98fd915ac59844847fa@global-holiday-calendar"},
         {"key":"summer","officialId":"of1-8979f1fb1c07cc0b92b87d41c109f4ee58c8b18574b5283ee8adf0af73fd8596","name":"Summer bank holiday","date":"2026-08-03","role":"nominal","before":{"id":"ev1-fd5f1555a060695ea69edc319fbfc43d8879111011f5fe29e186a4a9e0742e55","date":"2026-08-03","name":"Summer bank holiday","role":"nominal","icsUid":"20260803-Summer%20bank%20holiday-GB@global-holiday-calendar"},"correctionId":null},
         {"key":"standrew","officialId":"of1-b15bd6c3eeff1bba9f0ba25ab077edb024e8ae82172977a3dbe3ade555a0bad3","name":"St Andrew's Day","date":"2026-11-30","role":"nominal","before":{"id":"ev1-d27e390d17163af9eee429d967656f372a1baf97edb45c988edb7e1b73a6467f","date":"2026-11-30","name":"St Andrew’s Day","role":"nominal","icsUid":"20261130-St%20Andrew%E2%80%99s%20Day-GB@global-holiday-calendar"},"correctionId":null},
         {"key":"christmas","officialId":"of1-cfcdc3ef534989c880d1d226193452da260439ed961194e1952cec9940038113","name":"Christmas Day","date":"2026-12-25","role":"nominal","before":{"id":"ev1-3c5ac1848af6c4638a899a6a5e6f6e66e43f2bc12b63c64bad621c4e2605b94a","date":"2026-12-25","name":"Christmas Day","role":"nominal","icsUid":"20261225-Christmas%20Day-GB@global-holiday-calendar"},"correctionId":null},
         {"key":"boxing","officialId":"of1-d5990b4ce70d3c36568ed17dd8ce8ebc8e6bb729cd66458c230c27597ab913f7","name":"Boxing Day","date":"2026-12-28","role":"substitute","before":{"id":"ev1-9657d36944d15ec991a6924281256a8df16b126c08a28a8e60bffabaed7c7b5b","date":"2026-12-28","name":"Boxing Day (substitute day)","role":"substitute","icsUid":"20261228-Boxing%20Day%20(substitute%20day)-GB@global-holiday-calendar"},"correctionId":null}
       ],
       "exclusions": [
-        {"before":{"id":"ev1-a9a2afba48d1a4a406eb77e98b42430e6c2518157494a27b25ca4f791558257d","date":"2026-04-06","name":"Easter Monday","role":"nominal","icsUid":"20260406-Easter%20Monday-GB@global-holiday-calendar"},"correctionId":"gb-2026-regional-bank-sct-exclude-04-06","reason":"Not a Scottish national bank holiday in the official schedule; do not remove local or cultural observances."},
-        {"before":{"id":"ev1-454695165fc646706b62b941b609387dd4946e6e80d5561b70846d5a448d68cb","date":"2026-12-26","name":"Boxing Day","role":"nominal","icsUid":"20261226-Boxing%20Day-GB@global-holiday-calendar"},"correctionId":"gb-2026-regional-bank-sct-exclude-12-26","reason":"Weekend nominal occasion is not in this region’s published bank holiday schedule; its substitute day is retained."}
+        {
+          "before": {
+            "id": "ev1-454695165fc646706b62b941b609387dd4946e6e80d5561b70846d5a448d68cb",
+            "date": "2026-12-26",
+            "name": "Boxing Day",
+            "role": "nominal",
+            "icsUid": "20261226-Boxing%20Day-GB@global-holiday-calendar"
+          },
+          "correctionId": "gb-2026-regional-bank-sct-exclude-12-26",
+          "reason": "Weekend nominal occasion is not in this region’s published bank holiday schedule; its substitute day is retained."
+        }
       ]
     },
     {"id":"gb-2026-regional-bank-wls","country":"GB","year":2026,"path":"GB/WLS","basis":"regional-bank","verification":"official-confirmed","scopeNote":"Bank holidays for the named region; neither guaranteed days off nor national UK legal entitlement. Local Scottish holidays excluded.","sourceIds":["gb-gov"],
       "events": [
         {"key":"new-year","officialId":"of1-e9af8791274a70e51c2d80ce2c0a6cf80984baad08e64949e720b5f1e205e211","name":"New Year's Day","date":"2026-01-01","role":"nominal","before":{"id":"ev1-99f4b9538447552ec6858de4211e86fdf102e85aa08551c5ad798a56a735a795","date":"2026-01-01","name":"New Year's Day","role":"nominal","icsUid":"20260101-New%20Year's%20Day-GB@global-holiday-calendar"},"correctionId":null},
         {"key":"good-friday","officialId":"of1-8e7eb9dcb40b6189558e7171a52304c7ae82b401b13eb8dace8e428985858083","name":"Good Friday","date":"2026-04-03","role":"nominal","before":{"id":"ev1-0fa0527b82b9edda37ecca9f22156c39c952685a4b98983324b97ca4764e994f","date":"2026-04-03","name":"Good Friday","role":"nominal","icsUid":"20260403-Good%20Friday-GB@global-holiday-calendar"},"correctionId":null},
-        {"key":"easter-monday","officialId":"of1-528bd2b9865f8edd13af7f2d3b23404063d13366363a254d4606a626df0e7acc","name":"Easter Monday","date":"2026-04-06","role":"nominal","before":{"id":"ev1-a9a2afba48d1a4a406eb77e98b42430e6c2518157494a27b25ca4f791558257d","date":"2026-04-06","name":"Easter Monday","role":"nominal","icsUid":"20260406-Easter%20Monday-GB@global-holiday-calendar"},"correctionId":null},
+        {"key":"easter-monday","officialId":"of1-528bd2b9865f8edd13af7f2d3b23404063d13366363a254d4606a626df0e7acc","name":"Easter Monday","date":"2026-04-06","role":"nominal","before":{"id":"ev1-f0f2232f27a6cce6546f2ae521ca49979f0731c0fd71f7771b8d584f5c73fe29","date":"2026-04-06","name":"Easter Monday","role":"nominal","icsUid":"ev1-f0f2232f27a6cce6546f2ae521ca49979f0731c0fd71f7771b8d584f5c73fe29@global-holiday-calendar"},"correctionId":null,"retainedUid":"20260406-Easter%20Monday-GB@global-holiday-calendar"},
         {"key":"early-may","officialId":"of1-450b22d324d6cf522824abe67338c432a37303814f92fe9768ec0025fdca0c60","name":"Early May bank holiday","date":"2026-05-04","role":"nominal","before":{"id":"ev1-a20534b39baefa43729e544e044301315ce5942e73d8012b31b6a6815544c74b","date":"2026-05-04","name":"Early May bank holiday","role":"nominal","icsUid":"20260504-Early%20May%20bank%20holiday-GB@global-holiday-calendar"},"correctionId":null},
         {"key":"spring","officialId":"of1-0aa4e0546e3e949f0f327d88e70f7dc0b66bbba8ba3c04746bbbdd7220e09fa1","name":"Spring bank holiday","date":"2026-05-25","role":"nominal","before":{"id":"ev1-7687b6811fd352c86cf4d94be16cc1415017f94d323af0d812025577b5dcc137","date":"2026-05-25","name":"Spring bank holiday","role":"nominal","icsUid":"20260525-Spring%20bank%20holiday-GB@global-holiday-calendar"},"correctionId":null},
         {"key":"summer","officialId":"of1-82bfbde023d0a133de76e9320ad3c9ac85dfe3e23f48e5bba7e653e11a52582d","name":"Summer bank holiday","date":"2026-08-31","role":"nominal","before":{"id":"ev1-ed81f2704b6cb1db955179a5769f56a5d00f0da3e39cfca8a2b406866d27bcdd","date":"2026-08-31","name":"Summer bank holiday","role":"nominal","icsUid":"20260831-Summer%20bank%20holiday-GB@global-holiday-calendar"},"correctionId":null},
@@ -545,7 +593,7 @@
       "events": [
         {"key":"new-year","officialId":"of1-9046035bce6a66347b2893d8eb6d0f7bf3d4c00c6d3460a9b14d270fc700ac25","name":"New Year's Day","date":"2027-01-01","role":"nominal","before":{"id":"ev1-5a8550543a7a090f48b006de2738064410836f0fe1e1dc83eb9328d5f966e414","date":"2027-01-01","name":"New Year's Day","role":"nominal","icsUid":"20270101-New%20Year's%20Day-GB@global-holiday-calendar"},"correctionId":null},
         {"key":"good-friday","officialId":"of1-62a065978a44fef730d2b728ccf43fa8dc4f552214f7d6da7828e966bb7563b8","name":"Good Friday","date":"2027-03-26","role":"nominal","before":{"id":"ev1-f58a0b69d3346420822801cb199e979fcb04dead732959dc12def7f6963492aa","date":"2027-03-26","name":"Good Friday","role":"nominal","icsUid":"20270326-Good%20Friday-GB@global-holiday-calendar"},"correctionId":null},
-        {"key":"easter-monday","officialId":"of1-7b245c8b41a5663537e435e0f8c7eebec84c15b01926b5b1ee229d7c2970e1b1","name":"Easter Monday","date":"2027-03-29","role":"nominal","before":{"id":"ev1-a7e99232e9496e4a850ff8db122a8aa205fc48fb652fe9367c485220607443a6","date":"2027-03-29","name":"Easter Monday","role":"nominal","icsUid":"20270329-Easter%20Monday-GB@global-holiday-calendar"},"correctionId":null},
+        {"key":"easter-monday","officialId":"of1-7b245c8b41a5663537e435e0f8c7eebec84c15b01926b5b1ee229d7c2970e1b1","name":"Easter Monday","date":"2027-03-29","role":"nominal","before":{"id":"ev1-82ac1208402ae0fb953acf0a68a4f5da81fc337f08c3c08fc53364f3e293d5d3","date":"2027-03-29","name":"Easter Monday","role":"nominal","icsUid":"ev1-82ac1208402ae0fb953acf0a68a4f5da81fc337f08c3c08fc53364f3e293d5d3@global-holiday-calendar"},"correctionId":null,"retainedUid":"20270329-Easter%20Monday-GB@global-holiday-calendar"},
         {"key":"early-may","officialId":"of1-ef7004a9268c75849bf0361ab6b8c94d65e7591c95bce2eb35e786a3b51305a9","name":"Early May bank holiday","date":"2027-05-03","role":"nominal","before":{"id":"ev1-e41f025452845dd4fc21458c25e48a496d17b4c27ed2510957a159315dea92d9","date":"2027-05-03","name":"Early May bank holiday","role":"nominal","icsUid":"20270503-Early%20May%20bank%20holiday-GB@global-holiday-calendar"},"correctionId":null},
         {"key":"spring","officialId":"of1-b9eed1b87496975084f38d539689b756cd84e1e14d68fa44ec52ece20bd2dfc1","name":"Spring bank holiday","date":"2027-05-31","role":"nominal","before":{"id":"ev1-7a232a588f853aee5f0b5cad05203806831c632e81ee6f4277f9f6d57bfa2986","date":"2027-05-31","name":"Spring bank holiday","role":"nominal","icsUid":"20270531-Spring%20bank%20holiday-GB@global-holiday-calendar"},"correctionId":null},
         {"key":"summer","officialId":"of1-1694bfaf34f880687398180600ce45cd33142f5730c5b17f0b7e219733f37d97","name":"Summer bank holiday","date":"2027-08-30","role":"nominal","before":{"id":"ev1-e3b0393da165e2b520e4ed4e8bcd02f3bc6dfe69c4b97c94d2bf2b022c6d676d","date":"2027-08-30","name":"Summer bank holiday","role":"nominal","icsUid":"20270830-Summer%20bank%20holiday-GB@global-holiday-calendar"},"correctionId":null},
@@ -562,7 +610,7 @@
         {"key":"new-year","officialId":"of1-f59a597f2ab9c40fd54d7a8a6112f245d34334f6edb11977d212dbc16b52312f","name":"New Year's Day","date":"2027-01-01","role":"nominal","before":{"id":"ev1-5a8550543a7a090f48b006de2738064410836f0fe1e1dc83eb9328d5f966e414","date":"2027-01-01","name":"New Year's Day","role":"nominal","icsUid":"20270101-New%20Year's%20Day-GB@global-holiday-calendar"},"correctionId":null},
         {"key":"stpatrick","officialId":"of1-8917bb481d1dffa06828e822257c730b90c99e141f3a7d71ffcf96e80a3a7e76","name":"St Patrick's Day","date":"2027-03-17","role":"nominal","before":{"id":"ev1-cfc6d118c32d2813c04165d166a2aeb3b2910d6e565a256cabd3e6205f8bd105","date":"2027-03-17","name":"St Patrick's Day","role":"nominal","icsUid":"20270317-St%20Patrick's%20Day-GB@global-holiday-calendar"},"correctionId":null},
         {"key":"good-friday","officialId":"of1-4c9a00cb87e7f937bbc64a94c770b5def9a2372e116665da35af14004aafc9bd","name":"Good Friday","date":"2027-03-26","role":"nominal","before":{"id":"ev1-f58a0b69d3346420822801cb199e979fcb04dead732959dc12def7f6963492aa","date":"2027-03-26","name":"Good Friday","role":"nominal","icsUid":"20270326-Good%20Friday-GB@global-holiday-calendar"},"correctionId":null},
-        {"key":"easter-monday","officialId":"of1-ac7886a8ecd544a8b85ae65ce928b18701f0373ef1b484b4b074e37dd65b00c2","name":"Easter Monday","date":"2027-03-29","role":"nominal","before":{"id":"ev1-a7e99232e9496e4a850ff8db122a8aa205fc48fb652fe9367c485220607443a6","date":"2027-03-29","name":"Easter Monday","role":"nominal","icsUid":"20270329-Easter%20Monday-GB@global-holiday-calendar"},"correctionId":null},
+        {"key":"easter-monday","officialId":"of1-ac7886a8ecd544a8b85ae65ce928b18701f0373ef1b484b4b074e37dd65b00c2","name":"Easter Monday","date":"2027-03-29","role":"nominal","before":{"id":"ev1-349c0fe41b302c97f7cd7d6e05dd405173e794bf8fd82504c35b3dc237699d4a","date":"2027-03-29","name":"Easter Monday","role":"nominal","icsUid":"ev1-349c0fe41b302c97f7cd7d6e05dd405173e794bf8fd82504c35b3dc237699d4a@global-holiday-calendar"},"correctionId":null,"retainedUid":"20270329-Easter%20Monday-GB@global-holiday-calendar"},
         {"key":"early-may","officialId":"of1-30779ac32e8296a773de3c838cd0b58955858093af8753bcdc062b5d432cc55f","name":"Early May bank holiday","date":"2027-05-03","role":"nominal","before":{"id":"ev1-e41f025452845dd4fc21458c25e48a496d17b4c27ed2510957a159315dea92d9","date":"2027-05-03","name":"Early May bank holiday","role":"nominal","icsUid":"20270503-Early%20May%20bank%20holiday-GB@global-holiday-calendar"},"correctionId":null},
         {"key":"spring","officialId":"of1-86c603155ab11b19878ff2b8e57514cf33ec3609057a9da88a4c5ac73107e060","name":"Spring bank holiday","date":"2027-05-31","role":"nominal","before":{"id":"ev1-7a232a588f853aee5f0b5cad05203806831c632e81ee6f4277f9f6d57bfa2986","date":"2027-05-31","name":"Spring bank holiday","role":"nominal","icsUid":"20270531-Spring%20bank%20holiday-GB@global-holiday-calendar"},"correctionId":null},
         {"key":"boyne","officialId":"of1-00c1138cf967e24724ef330970ccbd2f84ea0cde92e66bf45be39a0f8e102f40","name":"Battle of the Boyne","date":"2027-07-12","role":"nominal","before":{"id":"ev1-7f62e8ea49eb53fafab535781a4b27c66ecda6a568d2ae3afe307bccf6ff8e6a","date":"2027-07-12","name":"Battle of the Boyne, Orangemen’s Day","role":"nominal","icsUid":"20270712-Battle%20of%20the%20Boyne%2C%20Orangemen%E2%80%99s%20Day-GB@global-holiday-calendar"},"correctionId":null},
@@ -588,17 +636,46 @@
         {"key":"boxing","officialId":"of1-3d8e9e7bef48be36bdbd7c0f56087168e23e89398d50c4e750065770f076ae8d","name":"Boxing Day","date":"2027-12-28","role":"substitute","before":{"id":"ev1-6901024dc87b6be7bc3f826b0a8145edb53774ee8041a08179aeab393b937939","date":"2027-12-28","name":"Boxing Day (substitute day)","role":"substitute","icsUid":"20271228-Boxing%20Day%20(substitute%20day)-GB@global-holiday-calendar"},"correctionId":null}
       ],
       "exclusions": [
-        {"before":{"id":"ev1-f326760fc4fedb7a6a11c489ad1ba1ee2a06936209209f22e77ef36e85f02b4a","date":"2027-01-02","name":"January 2nd","role":"nominal","icsUid":"20270102-January%202nd-GB@global-holiday-calendar"},"correctionId":"gb-2027-regional-bank-sct-exclude-01-02","reason":"Weekend nominal occasion is not in this region’s published bank holiday schedule; its substitute day is retained."},
-        {"before":{"id":"ev1-a7e99232e9496e4a850ff8db122a8aa205fc48fb652fe9367c485220607443a6","date":"2027-03-29","name":"Easter Monday","role":"nominal","icsUid":"20270329-Easter%20Monday-GB@global-holiday-calendar"},"correctionId":"gb-2027-regional-bank-sct-exclude-03-29","reason":"Not a Scottish national bank holiday in the official schedule; do not remove local or cultural observances."},
-        {"before":{"id":"ev1-9709d6620ef11bce78d29f6c7dd0b9478e72093c7fcc5032a27b54faba5185a9","date":"2027-12-25","name":"Christmas Day","role":"nominal","icsUid":"20271225-Christmas%20Day-GB@global-holiday-calendar"},"correctionId":"gb-2027-regional-bank-sct-exclude-12-25","reason":"Weekend nominal occasion is not in this region’s published bank holiday schedule; its substitute day is retained."},
-        {"before":{"id":"ev1-5a172455c5163484352756f49f1d74650fed7227fc1783dc51396520b885c772","date":"2027-12-26","name":"Boxing Day","role":"nominal","icsUid":"20271226-Boxing%20Day-GB@global-holiday-calendar"},"correctionId":"gb-2027-regional-bank-sct-exclude-12-26","reason":"Weekend nominal occasion is not in this region’s published bank holiday schedule; its substitute day is retained."}
+        {
+          "before": {
+            "id": "ev1-f326760fc4fedb7a6a11c489ad1ba1ee2a06936209209f22e77ef36e85f02b4a",
+            "date": "2027-01-02",
+            "name": "January 2nd",
+            "role": "nominal",
+            "icsUid": "20270102-January%202nd-GB@global-holiday-calendar"
+          },
+          "correctionId": "gb-2027-regional-bank-sct-exclude-01-02",
+          "reason": "Weekend nominal occasion is not in this region’s published bank holiday schedule; its substitute day is retained."
+        },
+        {
+          "before": {
+            "id": "ev1-9709d6620ef11bce78d29f6c7dd0b9478e72093c7fcc5032a27b54faba5185a9",
+            "date": "2027-12-25",
+            "name": "Christmas Day",
+            "role": "nominal",
+            "icsUid": "20271225-Christmas%20Day-GB@global-holiday-calendar"
+          },
+          "correctionId": "gb-2027-regional-bank-sct-exclude-12-25",
+          "reason": "Weekend nominal occasion is not in this region’s published bank holiday schedule; its substitute day is retained."
+        },
+        {
+          "before": {
+            "id": "ev1-5a172455c5163484352756f49f1d74650fed7227fc1783dc51396520b885c772",
+            "date": "2027-12-26",
+            "name": "Boxing Day",
+            "role": "nominal",
+            "icsUid": "20271226-Boxing%20Day-GB@global-holiday-calendar"
+          },
+          "correctionId": "gb-2027-regional-bank-sct-exclude-12-26",
+          "reason": "Weekend nominal occasion is not in this region’s published bank holiday schedule; its substitute day is retained."
+        }
       ]
     },
     {"id":"gb-2027-regional-bank-wls","country":"GB","year":2027,"path":"GB/WLS","basis":"regional-bank","verification":"official-confirmed","scopeNote":"Bank holidays for the named region; neither guaranteed days off nor national UK legal entitlement. Local Scottish holidays excluded.","sourceIds":["gb-gov"],
       "events": [
         {"key":"new-year","officialId":"of1-d54df51dc28e3bd917b472d061724a82cd3c8a29bf054bc7d7bc6a644d584ee5","name":"New Year's Day","date":"2027-01-01","role":"nominal","before":{"id":"ev1-5a8550543a7a090f48b006de2738064410836f0fe1e1dc83eb9328d5f966e414","date":"2027-01-01","name":"New Year's Day","role":"nominal","icsUid":"20270101-New%20Year's%20Day-GB@global-holiday-calendar"},"correctionId":null},
         {"key":"good-friday","officialId":"of1-6e00352990fbcdae73ffdda8ce70462cc14096e11cd64fb89a413d01142f9c00","name":"Good Friday","date":"2027-03-26","role":"nominal","before":{"id":"ev1-f58a0b69d3346420822801cb199e979fcb04dead732959dc12def7f6963492aa","date":"2027-03-26","name":"Good Friday","role":"nominal","icsUid":"20270326-Good%20Friday-GB@global-holiday-calendar"},"correctionId":null},
-        {"key":"easter-monday","officialId":"of1-27688a5e6120981d1a11433a791c32db4f9de7a20bb1e1fa378a0a2653096fec","name":"Easter Monday","date":"2027-03-29","role":"nominal","before":{"id":"ev1-a7e99232e9496e4a850ff8db122a8aa205fc48fb652fe9367c485220607443a6","date":"2027-03-29","name":"Easter Monday","role":"nominal","icsUid":"20270329-Easter%20Monday-GB@global-holiday-calendar"},"correctionId":null},
+        {"key":"easter-monday","officialId":"of1-27688a5e6120981d1a11433a791c32db4f9de7a20bb1e1fa378a0a2653096fec","name":"Easter Monday","date":"2027-03-29","role":"nominal","before":{"id":"ev1-5cdd013c754b75844bb9471a4e9b25c7fedab07876b5fbf3fe55e6f45a79c05d","date":"2027-03-29","name":"Easter Monday","role":"nominal","icsUid":"ev1-5cdd013c754b75844bb9471a4e9b25c7fedab07876b5fbf3fe55e6f45a79c05d@global-holiday-calendar"},"correctionId":null,"retainedUid":"20270329-Easter%20Monday-GB@global-holiday-calendar"},
         {"key":"early-may","officialId":"of1-7cb048c3b09bbdef376df0da6c6f29d6c172ae58860b4da4a0279f7a349b183d","name":"Early May bank holiday","date":"2027-05-03","role":"nominal","before":{"id":"ev1-e41f025452845dd4fc21458c25e48a496d17b4c27ed2510957a159315dea92d9","date":"2027-05-03","name":"Early May bank holiday","role":"nominal","icsUid":"20270503-Early%20May%20bank%20holiday-GB@global-holiday-calendar"},"correctionId":null},
         {"key":"spring","officialId":"of1-e4466025eb775fa64cd1a758c37c2df41ab8cb469a35c98279e679ebae100df1","name":"Spring bank holiday","date":"2027-05-31","role":"nominal","before":{"id":"ev1-7a232a588f853aee5f0b5cad05203806831c632e81ee6f4277f9f6d57bfa2986","date":"2027-05-31","name":"Spring bank holiday","role":"nominal","icsUid":"20270531-Spring%20bank%20holiday-GB@global-holiday-calendar"},"correctionId":null},
         {"key":"summer","officialId":"of1-f70f41dfd122cd8cb41e79174b0e0c218efd97037cd2a78f2b138c2d5bfdaaa2","name":"Summer bank holiday","date":"2027-08-30","role":"nominal","before":{"id":"ev1-e3b0393da165e2b520e4ed4e8bcd02f3bc6dfe69c4b97c94d2bf2b022c6d676d","date":"2027-08-30","name":"Summer bank holiday","role":"nominal","icsUid":"20270830-Summer%20bank%20holiday-GB@global-holiday-calendar"},"correctionId":null},
@@ -759,7 +836,7 @@
         {"key":"australia","officialId":"of1-eeb2cb0e2eb5e110ceeae0dc933b652b41c3584cc3d92dffc0e5c25a83b96610","name":"Australia Day","date":"2027-01-26","role":"nominal","before":{"id":"ev1-2a5b4ed219523becf51e8e35c0a726cc6807ac60a5b597c95b7fb6c2d5e646cb","date":"2027-01-26","name":"Australia Day","role":"nominal","icsUid":"20270126-Australia%20Day-AU@global-holiday-calendar"},"correctionId":null},
         {"key":"good-friday","officialId":"of1-ac92e3b234f034dc1ddd9b4b19fbce2bb245198214d46ada811f2c5dc48e2fcb","name":"Good Friday","date":"2027-03-26","role":"nominal","before":{"id":"ev1-4c7718e7e1277bb2839743be7ff72d2a1f8da0d371e81c12b2c56ac365e62223","date":"2027-03-26","name":"Good Friday","role":"nominal","icsUid":"20270326-Good%20Friday-AU@global-holiday-calendar"},"correctionId":null},
         {"key":"easter-saturday","officialId":"of1-ea416ba5f9dfebe53bfad314a86c8ffe6e1922f803e9fa248512769e29011ddb","name":"Easter Saturday","date":"2027-03-27","role":"nominal","before":{"id":"ev1-88845d5806eed58b67d929ea5ef234cbce8b4442dfcee68def6a8dea9fd23361","date":"2027-03-27","name":"Easter Saturday","role":"nominal","icsUid":"ev1-88845d5806eed58b67d929ea5ef234cbce8b4442dfcee68def6a8dea9fd23361@global-holiday-calendar"},"correctionId":null},
-        {"key":"easter-sunday","officialId":"of1-4b94e1e8f64d58dc5d39181f50723d831125254c0d7b09722b8c684ed618d375","name":"Easter Sunday","date":"2027-03-28","role":"nominal","before":{"id":"ev1-4ba6f0de2c4050bf4ae30644e8f64c951fdf483f44ef794cf63b9c33f9fa7c89","date":"2027-03-28","name":"Easter Sunday","role":"nominal","icsUid":"ev1-4ba6f0de2c4050bf4ae30644e8f64c951fdf483f44ef794cf63b9c33f9fa7c89@global-holiday-calendar"},"correctionId":null},
+        {"key":"easter-sunday","officialId":"of1-4b94e1e8f64d58dc5d39181f50723d831125254c0d7b09722b8c684ed618d375","name":"Easter Sunday","date":"2027-03-28","role":"nominal","before":{"id":"ev1-7c0fde4044e5070ff9f3a15aae8ff6698133d9f5a10ee7d12d2632163440cc8d","date":"2027-03-28","name":"Easter Sunday","role":"nominal","icsUid":"20270328-Easter%20Sunday-AU@global-holiday-calendar"},"correctionId":null,"retainedUid":"ev1-4ba6f0de2c4050bf4ae30644e8f64c951fdf483f44ef794cf63b9c33f9fa7c89@global-holiday-calendar"},
         {"key":"easter-monday","officialId":"of1-4f0ae5a8fe299bbf75d446fe3d3fc5667417b04c29db81197d539abce7ea1d59","name":"Easter Monday","date":"2027-03-29","role":"nominal","before":{"id":"ev1-ecdfd5df306722fcc162a5064f863e87fad124535c3916ca018c7bcadfeba63a","date":"2027-03-29","name":"Easter Monday","role":"nominal","icsUid":"20270329-Easter%20Monday-AU@global-holiday-calendar"},"correctionId":null},
         {"key":"anzac-substitute","officialId":"of1-c87af08602595b2dea5e7b0733bc2d8e9d91586ed1709d3b5339a9b7e6802103","name":"Anzac Day (substitute day)","date":"2027-04-26","role":"substitute","before":{"id":"ev1-548b778ab53bccc5409f3485fc019420e070334f3be1067ce6a67152a23379eb","date":"2027-04-26","name":"Anzac Day","role":"nominal","icsUid":"20270426-Anzac%20Day-AU@global-holiday-calendar"},"correctionId":null},
         {"key":"labour","officialId":"of1-1e5535197ab6ce7b1e6d74053729b6a5ff748f49bea9ebeb1fd36e1ac6b46d79","name":"Labour Day","date":"2027-05-03","role":"nominal","before":{"id":"ev1-2ca0667f25ba896efdd7d6e1d508d8bd26c77bd9f433385b25af3f862c2e952f","date":"2027-05-03","name":"Labour Day","role":"nominal","icsUid":"ev1-2ca0667f25ba896efdd7d6e1d508d8bd26c77bd9f433385b25af3f862c2e952f@global-holiday-calendar"},"correctionId":null},
@@ -779,13 +856,13 @@
         {"key":"australia","officialId":"of1-6462ba5f9bd6ee5d8851ed5e86612037c700982af78ee56469413d5f5dbf3d48","name":"Australia Day","date":"2027-01-26","role":"nominal","before":{"id":"ev1-2a5b4ed219523becf51e8e35c0a726cc6807ac60a5b597c95b7fb6c2d5e646cb","date":"2027-01-26","name":"Australia Day","role":"nominal","icsUid":"20270126-Australia%20Day-AU@global-holiday-calendar"},"correctionId":null},
         {"key":"eight-hours","officialId":"of1-5734c1d024520dfed3e094b939f8b190c4a25316f055e043a12a6315fe44c084","name":"Eight Hours Day","date":"2027-03-08","role":"nominal","before":{"id":"ev1-defd0b4527cd4015d06d9a35122e921a7fcf267b9cca20787b9b53e4acfc3601","date":"2027-03-08","name":"Eight Hours Day","role":"nominal","icsUid":"ev1-defd0b4527cd4015d06d9a35122e921a7fcf267b9cca20787b9b53e4acfc3601@global-holiday-calendar"},"correctionId":null},
         {"key":"good-friday","officialId":"of1-7e2a70cc1642f6e83cba9f60339e74d5ea955f6dd96e15304d74e850eab3341f","name":"Good Friday","date":"2027-03-26","role":"nominal","before":{"id":"ev1-4c7718e7e1277bb2839743be7ff72d2a1f8da0d371e81c12b2c56ac365e62223","date":"2027-03-26","name":"Good Friday","role":"nominal","icsUid":"20270326-Good%20Friday-AU@global-holiday-calendar"},"correctionId":null},
-        {"key":"easter-sunday","officialId":"of1-9245704fa1b87573a89001fa004c6ea00fac720e08b024e4cd865ea55ee54799","name":"Easter Sunday","date":"2027-03-28","role":"nominal","before":null,"correctionId":"au-2027-regional-expansion-tas-add-easter-sunday","newIdentity":{"id":"ev1-9245704fa1b87573a89001fa004c6ea00fac720e08b024e4cd865ea55ee54799","holidayKey":"hk1-3883bfe44350f3fa06ce5bf05c0238c10d1be8449e0392f7c2647f5ddbc52e2a","occurrenceId":"oc1-77464c7d95bc8aee4b154637cfa37e676b7a2ded7c8e4ffd0b1e688deca5244d","role":"nominal","slot":1}},
+        {"key":"easter-sunday","officialId":"of1-9245704fa1b87573a89001fa004c6ea00fac720e08b024e4cd865ea55ee54799","name":"Easter Sunday","date":"2027-03-28","role":"nominal","before":{"id":"ev1-7c0fde4044e5070ff9f3a15aae8ff6698133d9f5a10ee7d12d2632163440cc8d","date":"2027-03-28","name":"Easter Sunday","role":"nominal","icsUid":"20270328-Easter%20Sunday-AU@global-holiday-calendar"},"correctionId":null,"retainedUid":"ev1-9245704fa1b87573a89001fa004c6ea00fac720e08b024e4cd865ea55ee54799@global-holiday-calendar"},
         {"key":"easter-monday","officialId":"of1-e5dabab1dc5cc7f4f8a11402235f66b962337a9fbab4213ddfc4e236687c0cae","name":"Easter Monday","date":"2027-03-29","role":"nominal","before":{"id":"ev1-ecdfd5df306722fcc162a5064f863e87fad124535c3916ca018c7bcadfeba63a","date":"2027-03-29","name":"Easter Monday","role":"nominal","icsUid":"20270329-Easter%20Monday-AU@global-holiday-calendar"},"correctionId":null},
         {"key":"anzac","officialId":"of1-805a58238640e267164c88e583fb6d202a8de2638b14eb165aac8faf90f4b2b8","name":"Anzac Day","date":"2027-04-25","role":"nominal","before":{"id":"ev1-646eaa91c27548127287f7c0ba17dd15b8f3c8e6bf04b97722a4579dae578341","date":"2027-04-25","name":"Anzac Day","role":"nominal","icsUid":"ev1-646eaa91c27548127287f7c0ba17dd15b8f3c8e6bf04b97722a4579dae578341@global-holiday-calendar"},"correctionId":null},
         {"key":"king","officialId":"of1-bafdcdc4bcb21a05457303a0188320a421aa24937ea43605b5666e3d7b8ef4b0","name":"King's Birthday","date":"2027-06-14","role":"nominal","before":{"id":"ev1-f3865738590b3a1feb796a5647021708f3241af1a4897687e84d8a2809360a1f","date":"2027-06-14","name":"King's Birthday","role":"nominal","icsUid":"20270614-King's%20Birthday-AU@global-holiday-calendar"},"correctionId":null},
         {"key":"christmas","officialId":"of1-dab48adef519f8e5d1a1892f01bbe2cfda346bc48b9487148861b7e8bfcc10d5","name":"Christmas Day","date":"2027-12-25","role":"nominal","before":{"id":"ev1-4a584e9f3ea83b06633333e2ef41c2af8bca58261fab0345569071d751e7c012","date":"2027-12-25","name":"Christmas Day","role":"nominal","icsUid":"ev1-4a584e9f3ea83b06633333e2ef41c2af8bca58261fab0345569071d751e7c012@global-holiday-calendar"},"correctionId":null},
         {"key":"christmas-additional","officialId":"of1-19adab8e610389c09ca81f340c2cc3e33c0144691ceedd4e125b78f4672b92c9","name":"Christmas Day (additional day)","date":"2027-12-27","role":"additional","before":{"id":"ev1-9915908ba52cd429f13c3b9b2b1cb89a600f88da520d267c2cb2518d164c26e3","date":"2027-12-27","name":"Christmas Day (substitute day)","role":"substitute","icsUid":"ev1-9915908ba52cd429f13c3b9b2b1cb89a600f88da520d267c2cb2518d164c26e3@global-holiday-calendar"},"correctionId":null},
-        {"key":"boxing-substitute","officialId":"of1-c13e1d4359115b16dcac90724340589a7f1012231917e2c49c9dbccbdb678303","name":"Boxing Day (substitute day)","date":"2027-12-28","role":"substitute","before":{"id":"ev1-16f4fe3cee2b9ad4226308c26f924ee1e9106a4a764aea83c95cb1c029cf9619","date":"2027-12-28","name":"Boxing Day","role":"nominal","icsUid":"ev1-16f4fe3cee2b9ad4226308c26f924ee1e9106a4a764aea83c95cb1c029cf9619@global-holiday-calendar"},"correctionId":null}
+        {"key":"boxing-substitute","officialId":"of1-c13e1d4359115b16dcac90724340589a7f1012231917e2c49c9dbccbdb678303","name":"Boxing Day (substitute day)","date":"2027-12-28","role":"substitute","before":{"id":"ev1-f8fdb3834fef712835231695d153566032ffe32c39cdc110580324269ebd0bb8","date":"2027-12-28","name":"Boxing Day","role":"nominal","icsUid":"20271228-Boxing%20Day-AU@global-holiday-calendar"},"correctionId":null,"retainedUid":"ev1-16f4fe3cee2b9ad4226308c26f924ee1e9106a4a764aea83c95cb1c029cf9619@global-holiday-calendar"}
       ],
       "exclusions": [
       ]
@@ -2409,13 +2486,14 @@
           "date": "2028-04-17",
           "role": "nominal",
           "before": {
-            "id": "ev1-8f631dce151d99317145560b7feced85de52357b9e8e38a9e385d6472cb18815",
+            "id": "ev1-9aa61df3d4a8e06883c2615a4e7610cac3373a0cc3352dc34a0e2a0e100d2540",
             "date": "2028-04-17",
             "name": "Easter Monday",
             "role": "nominal",
-            "icsUid": "20280417-Easter%20Monday-GB@global-holiday-calendar"
+            "icsUid": "ev1-9aa61df3d4a8e06883c2615a4e7610cac3373a0cc3352dc34a0e2a0e100d2540@global-holiday-calendar"
           },
-          "correctionId": null
+          "correctionId": null,
+          "retainedUid": "20280417-Easter%20Monday-GB@global-holiday-calendar"
         },
         {
           "key": "early-may",
@@ -2571,13 +2649,14 @@
           "date": "2028-04-17",
           "role": "nominal",
           "before": {
-            "id": "ev1-8f631dce151d99317145560b7feced85de52357b9e8e38a9e385d6472cb18815",
+            "id": "ev1-49b4102157821aecde6ccd330d4257e02a8ae97a82d633cfbe8b057c3f9a4eb5",
             "date": "2028-04-17",
             "name": "Easter Monday",
             "role": "nominal",
-            "icsUid": "20280417-Easter%20Monday-GB@global-holiday-calendar"
+            "icsUid": "ev1-49b4102157821aecde6ccd330d4257e02a8ae97a82d633cfbe8b057c3f9a4eb5@global-holiday-calendar"
           },
-          "correctionId": null
+          "correctionId": null,
+          "retainedUid": "20280417-Easter%20Monday-GB@global-holiday-calendar"
         },
         {
           "key": "early-may",
@@ -2879,17 +2958,6 @@
           },
           "correctionId": "gb-2028-regional-bank-sct-exclude-01-04",
           "reason": "The official schedule lists New Year’s Day on January 3 and 2nd January on January 4, both as substitute days; the engine gives these two dates the opposite names. Exclude only this mislabelled claim from the reviewed scope."
-        },
-        {
-          "before": {
-            "id": "ev1-8f631dce151d99317145560b7feced85de52357b9e8e38a9e385d6472cb18815",
-            "date": "2028-04-17",
-            "name": "Easter Monday",
-            "role": "nominal",
-            "icsUid": "20280417-Easter%20Monday-GB@global-holiday-calendar"
-          },
-          "correctionId": "gb-2028-regional-bank-sct-exclude-04-17",
-          "reason": "Not a Scottish national bank holiday in the official schedule; do not remove local or cultural observances."
         }
       ]
     },
@@ -2942,13 +3010,14 @@
           "date": "2028-04-17",
           "role": "nominal",
           "before": {
-            "id": "ev1-8f631dce151d99317145560b7feced85de52357b9e8e38a9e385d6472cb18815",
+            "id": "ev1-edb4a49392ac44007f88de3d4633a19fc20bd8ede3382fcd69353dccdd16b36b",
             "date": "2028-04-17",
             "name": "Easter Monday",
             "role": "nominal",
-            "icsUid": "20280417-Easter%20Monday-GB@global-holiday-calendar"
+            "icsUid": "ev1-edb4a49392ac44007f88de3d4633a19fc20bd8ede3382fcd69353dccdd16b36b@global-holiday-calendar"
           },
-          "correctionId": null
+          "correctionId": null,
+          "retainedUid": "20280417-Easter%20Monday-GB@global-holiday-calendar"
         },
         {
           "key": "early-may",
@@ -3134,13 +3203,14 @@
           "date": "2028-04-16",
           "role": "nominal",
           "before": {
-            "id": "ev1-b3c0c5cd7aba0dae75f35776a498798b46ba9c26802ca9f082a20aa3320244c3",
+            "id": "ev1-c6e6a8e04cac734144e6e14873581d8c3f60c8ed8bd2f8fac586d10f0e8dd107",
             "date": "2028-04-16",
             "name": "Easter Sunday",
             "role": "nominal",
-            "icsUid": "ev1-b3c0c5cd7aba0dae75f35776a498798b46ba9c26802ca9f082a20aa3320244c3@global-holiday-calendar"
+            "icsUid": "20280416-Easter%20Sunday-AU@global-holiday-calendar"
           },
-          "correctionId": null
+          "correctionId": null,
+          "retainedUid": "ev1-b3c0c5cd7aba0dae75f35776a498798b46ba9c26802ca9f082a20aa3320244c3@global-holiday-calendar"
         },
         {
           "key": "easter-monday",
@@ -3565,13 +3635,14 @@
           "date": "2028-04-16",
           "role": "nominal",
           "before": {
-            "id": "ev1-f39c27f36404653634cbac6ebec771cd9da8eecc823972ecc200127164cc269d",
+            "id": "ev1-c6e6a8e04cac734144e6e14873581d8c3f60c8ed8bd2f8fac586d10f0e8dd107",
             "date": "2028-04-16",
             "name": "Easter Sunday",
             "role": "nominal",
-            "icsUid": "ev1-f39c27f36404653634cbac6ebec771cd9da8eecc823972ecc200127164cc269d@global-holiday-calendar"
+            "icsUid": "20280416-Easter%20Sunday-AU@global-holiday-calendar"
           },
-          "correctionId": null
+          "correctionId": null,
+          "retainedUid": "ev1-f39c27f36404653634cbac6ebec771cd9da8eecc823972ecc200127164cc269d@global-holiday-calendar"
         },
         {
           "key": "easter-monday",
@@ -3595,13 +3666,14 @@
           "date": "2028-04-25",
           "role": "nominal",
           "before": {
-            "id": "ev1-18b8f2e62f29ccfe3d46efd442da1236d4bccdd2bd5787cb223381d2458baf05",
+            "id": "ev1-f6b03cf19099bcf1c89b553a7f96ca46001547abef9f6059dffbde81ac7e99d1",
             "date": "2028-04-25",
             "name": "Anzac Day",
             "role": "nominal",
-            "icsUid": "ev1-18b8f2e62f29ccfe3d46efd442da1236d4bccdd2bd5787cb223381d2458baf05@global-holiday-calendar"
+            "icsUid": "ev1-f6b03cf19099bcf1c89b553a7f96ca46001547abef9f6059dffbde81ac7e99d1@global-holiday-calendar"
           },
-          "correctionId": null
+          "correctionId": null,
+          "retainedUid": "ev1-18b8f2e62f29ccfe3d46efd442da1236d4bccdd2bd5787cb223381d2458baf05@global-holiday-calendar"
         },
         {
           "key": "reconciliation",
@@ -3760,15 +3832,15 @@
           "name": "Easter Sunday",
           "date": "2028-04-16",
           "role": "nominal",
-          "before": null,
-          "correctionId": "au-2028-regional-expansion-tas-add-easter-sunday",
-          "newIdentity": {
-            "id": "ev1-ce4d64b11a523ba7bdb9e82a207348625be6273b7227a76f7fdee5b13d8a0b23",
-            "holidayKey": "hk1-3883bfe44350f3fa06ce5bf05c0238c10d1be8449e0392f7c2647f5ddbc52e2a",
-            "occurrenceId": "oc1-ae65b726f42777449962fae692021d7b3f9136c67c4418900cd83279a9cd9fe8",
+          "before": {
+            "id": "ev1-c6e6a8e04cac734144e6e14873581d8c3f60c8ed8bd2f8fac586d10f0e8dd107",
+            "date": "2028-04-16",
+            "name": "Easter Sunday",
             "role": "nominal",
-            "slot": 1
-          }
+            "icsUid": "20280416-Easter%20Sunday-AU@global-holiday-calendar"
+          },
+          "correctionId": null,
+          "retainedUid": "ev1-ce4d64b11a523ba7bdb9e82a207348625be6273b7227a76f7fdee5b13d8a0b23@global-holiday-calendar"
         },
         {
           "key": "easter-monday",

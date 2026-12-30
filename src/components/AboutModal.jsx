@@ -67,7 +67,7 @@ const AboutModal = ({ isOpen, onClose, getFallbackFocus }) => {
               <p className="text-sm leading-relaxed">{t('about.dataSourceBody')}</p>
               <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
                 <a className="focus-ring rounded text-teal-700 underline dark:text-teal-300" href="https://github.com/commenthol/date-holidays" target="_blank" rel="noopener noreferrer">date-holidays</a>
-                <a className="focus-ring rounded text-teal-700 underline dark:text-teal-300" href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>
+                <a className="focus-ring rounded text-teal-700 underline dark:text-teal-300" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>
                 <a className="focus-ring rounded text-teal-700 underline dark:text-teal-300" href="/data/ATTRIBUTION.txt" target="_blank" rel="noopener noreferrer">Attribution</a>
               </p>
             </div>

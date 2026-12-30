@@ -165,8 +165,8 @@ test('an error injected into the publication is caught against evidence and rule
   assert.equal(delta(noOfficialId, 'DE', 2027, 'national-statutory', 'evidence', 'publication', 'identity'), 1);
   const noBinding = mutated(i => { delete pub('fr-2026-national-statutory', 'new-year')(i).before; });
   assert.ok(delta(noBinding, 'FR', 2026, 'national-statutory', 'engine', 'publication', 'identity') >= 1);
-  const newEvent = mutated(i => { pub('au-2026-regional-statutory-act', 'anzac-add')(i).newIdentity.id = 'ev1-' + 'b'.repeat(64); });
-  assert.equal(delta(newEvent, 'AU/ACT', 2026, 'regional-statutory', 'evidence', 'publication', 'identity'), 1);
+  const newEvent = mutated(i => { pub('gb-2028-regional-bank-sct', 'jan2')(i).newIdentity.id = 'ev1-' + 'b'.repeat(64); });
+  assert.equal(delta(newEvent, 'GB/SCT', 2028, 'regional-bank', 'evidence', 'publication', 'identity'), 1);
   const removed = mutated(i => { const s = i.publication.scopes.find(s => s.id === 'cn-2026-national-statutory'); assert.ok(s.events.some(e => e.key === 'national-1')); s.events = s.events.filter(e => e.key !== 'national-1'); });
   assert.equal(delta(removed, 'CN', 2026, 'national-statutory', 'evidence', 'publication', 'onlyInA'), 1);
   assert.equal(delta(removed, 'CN', 2026, 'national-statutory', 'rules', 'publication', 'onlyInA'), 1);
@@ -247,9 +247,9 @@ test('committed layers: real cross-layer disagreements are reported and none is 
   // A real designation change in the regional register is still caught against official evidence.
   const regionalRole = mutated(i => { const e = i.regional.scopes.find(s => s.id === 'au-2027-regional-expansion-qld').events.find(e => e.key === 'anzac-substitute'); e.role = 'nominal'; });
   assert.equal(pairOf(unitOf(regionalRole, 'AU/QLD', 2027, 'regional-statutory'), 'evidence', 'regional-evidence').role.length, 1);
-  // Tasmania: Easter Sunday is statutory from 9 October 2026 but absent from the engine.
+  // Tasmania: Easter Sunday is statutory from 9 October 2026, and the engine lists it.
   const tas = pairOf(unitOf(baseline, 'AU/TAS', 2027, 'regional-statutory'), 'engine', 'evidence');
-  assert.deepEqual(tas.onlyInB.map(x => x.name), ['Easter Sunday']);
+  assert.deepEqual(tas.onlyInB, []);
   assert.ok(!pairOf(unitOf(baseline, 'AU/TAS', 2026, 'regional-statutory'), 'regional-evidence', 'rules').findings, 'effective interval honoured in 2026');
   // Rules agree with every bound evidence scope.
   assert.deepEqual(baseline.units.filter(u => pairOf(u, 'evidence', 'rules')?.findings).map(u => u.path + ' ' + u.year), []);

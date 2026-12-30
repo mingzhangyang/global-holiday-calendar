@@ -13,7 +13,7 @@ import { evaluateRuleSet, validateRuleRegistry, legalRoleClass } from './semanti
 import { digest as evidenceDigest } from '../lib/official-evidence.mjs';
 import { eventUid } from '../lib/contract.mjs';
 import { validCivilDate, dayNumber } from './calendar-rules.mjs';
-import { generateCountryYear, appendObservances } from '../lib/generator.mjs';
+import { generateCountryYear, appendObservances, adaptPublished } from '../lib/generator.mjs';
 import { buildIdentityShard } from '../lib/identity-candidates.mjs';
 import { adoptIdentityRows } from '../lib/identity-adoption.mjs';
 import { buildRegionalLedger, regionalReviewIndex } from '../lib/regional-adoption.mjs';
@@ -77,7 +77,7 @@ export function engineIdentity(ledger, path, date, name) {
 }
 
 const engineCache = new Map();
-/** Raw date-holidays rows for one exact path and civil year (public, plus bank for a bank basis). */
+/** Date-holidays rows, as this app reads them, for one exact path and civil year (public, plus bank for a bank basis). */
 export function engineItems(path, year, basis, Engine = Holidays) {
   const cacheKey = [path, year, basis].join('|');
   if (Engine === Holidays && engineCache.has(cacheKey)) return engineCache.get(cacheKey);
@@ -87,12 +87,15 @@ export function engineItems(path, year, basis, Engine = Holidays) {
   if (state && !Object.hasOwn(catalog.getStates(country, 'en') ?? {}, state)) return null;
   if (region && !Object.hasOwn(catalog.getRegions(country, state, 'en') ?? {}, region)) return null;
   const engine = new Engine(country, state, region, { languages: ['en'] });
+  if (Engine === Holidays) adaptPublished.prepare(engine, country, path);
   const types = basis.includes('bank') ? ['public', 'bank'] : ['public'];
   const rows = new Map();
   for (const y of [year - 1, year, year + 1]) for (const h of engine.getHolidays(y)) {
-    const date = h.date.slice(0, 10);
+    const event = adaptPublished(country, h);
+    if (!event) continue;
+    const { date, name } = event;
     if (+date.slice(0, 4) !== year || !types.includes(h.type)) continue;
-    const name = h.name.trim(), k = date + '|' + name;
+    const k = date + '|' + name;
     if (rows.has(k)) continue;
     rows.set(k, item('engine', { date, names: [name], roles: { engine: h.substitute ? 'substitute' : 'nominal' },
       // A rule with a clock time (for example "12-24 18:00") is a part-day holiday.

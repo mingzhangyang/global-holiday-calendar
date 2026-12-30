@@ -109,7 +109,7 @@ export default {
   'about.button': 'について',
   'about.title': 'グローバル祝日カレンダーについて',
   'about.dataSource': 'データの出典',
-  'about.dataSourceBody': '祝日はオープンソースの date-holidays（v3.26.0）のルールから計算され、CC BY-SA 3.0 で提供されています。ルールに基づく計算のため、後から発表された公式の日程と異なる場合があります。',
+  'about.dataSourceBody': '祝日はオープンソースの date-holidays（v3.40.1）のルールから計算され、CC BY-SA 4.0 で提供されています。ルールに基づく計算のため、後から発表された公式の日程と異なる場合があります。',
   'about.description': '世界中の祝日や伝統を通じて文化の多様性を探求し、祝いましょう。私たちのインタラクティブなカレンダーは、グローバルな祝祭の豊かなタペストリーを発見し、異文化理解と感謝を促進します。',
   'about.howToUse': '使用方法：',
   'about.usage': [

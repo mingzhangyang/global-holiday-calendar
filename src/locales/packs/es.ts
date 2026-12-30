@@ -109,7 +109,7 @@ export default {
   'about.button': 'Acerca de',
   'about.title': 'Acerca del Calendario de Fiestas Globales',
   'about.dataSource': 'Fuente de datos',
-  'about.dataSourceBody': 'Las fechas se calculan con las reglas de código abierto de date-holidays (v3.26.0) y se comparten bajo CC BY-SA 3.0. Se basan en reglas y pueden diferir de anuncios oficiales posteriores.',
+  'about.dataSourceBody': 'Las fechas se calculan con las reglas de código abierto de date-holidays (v3.40.1) y se comparten bajo CC BY-SA 4.0. Se basan en reglas y pueden diferir de anuncios oficiales posteriores.',
   'about.description': 'Explore y celebre la diversidad cultural a través de fiestas y tradiciones de todo el mundo. Nuestro calendario interactivo le ayuda a descubrir el rico tapiz de celebraciones globales, fomentando la comprensión y apreciación intercultural.',
   'about.howToUse': 'Cómo usar:',
   'about.usage': [

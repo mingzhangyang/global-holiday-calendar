@@ -90,7 +90,7 @@ test('subscription UID uses an explicit allocation independent of mutable displa
 
 test('registry pins the real evidence digest, coverage and migration cohort', () => {
   const digest = 'a'.repeat(64);
-  const registry = {version:IDENTITY_REGISTRY, sourceVersion:'3.26.0', evidenceSha256:digest, countries:1, shards:1, rows:2, adopted:1, held:1, candidates:3, sourceClaims:3, calculatedClaims:0};
+  const registry = {version:IDENTITY_REGISTRY, sourceVersion:'3.40.1', evidenceSha256:digest, countries:1, shards:1, rows:2, adopted:1, held:1, candidates:3, sourceClaims:3, calculatedClaims:0};
   const manifest = { schema:PUBLIC_SCHEMA, identityRegistry:IDENTITY_REGISTRY, countryCount:1, shardCount:1, rowCount:2 };
   const summary = { sha256:digest, publishedRows:2, oneToOneCandidates:1, publishedReviewRows:1, candidates:3, sourceClaims:3, calculatedClaims:0 };
   assert.equal(validRegistry(registry, summary, manifest, digest), true);

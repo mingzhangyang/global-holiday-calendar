@@ -6,8 +6,8 @@ export const SCHEMA = 'global-holiday-dataset-v2';
 export const MIN_YEAR = 2015;
 export const MAX_YEAR = 2035;
 export const SOURCE = 'date-holidays';
-export const SOURCE_VERSION = '3.26.0';
-export const LICENSE = 'CC-BY-SA-3.0';
+export const SOURCE_VERSION = '3.40.1';
+export const LICENSE = 'CC-BY-SA-4.0';
 export const TYPES = new Set(['public', 'bank', 'school', 'optional', 'observance']);
 export const CANONICAL = new Set(['public', 'religious', 'cultural', 'seasonal', 'observance']);
 

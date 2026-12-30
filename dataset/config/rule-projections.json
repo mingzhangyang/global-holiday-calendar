@@ -179,11 +179,11 @@
           "date": "2028-04-16",
           "role": "nominal",
           "before": {
-            "id": "ev1-f2d66c012577a1e756678e1be0b6858880e1e74dfbd51e6b396637119e5a8aa5",
+            "id": "ev1-c6e6a8e04cac734144e6e14873581d8c3f60c8ed8bd2f8fac586d10f0e8dd107",
             "date": "2028-04-16",
             "name": "Easter Sunday",
             "role": "nominal",
-            "icsUid": "ev1-f2d66c012577a1e756678e1be0b6858880e1e74dfbd51e6b396637119e5a8aa5@global-holiday-calendar"
+            "icsUid": "20280416-Easter%20Sunday-AU@global-holiday-calendar"
           },
           "correctionId": null
         },

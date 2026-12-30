@@ -89,7 +89,7 @@ force, CI builds the exact PR event base, retaining the v1-to-v2 scope gate
 and requiring **zero added, removed or changed rows and no coverage changes**
 for a v2 base. This intentionally prevents publication changes; B2 must replace
 it with explicit reviewed migration gates when adopting the candidate model.
-The NDJSON uses date-holidays data under CC BY-SA 3.0; provider version and
+The NDJSON uses date-holidays data under CC BY-SA 4.0; provider version and
 license are recorded on the provider records, with source attributions in
 `public/data/ATTRIBUTION.txt` and `LICENSE-date-holidays.txt`.
 

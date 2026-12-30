@@ -109,7 +109,7 @@ export default {
   'about.button': '정보',
   'about.title': '글로벌 휴일 달력 정보',
   'about.dataSource': '데이터 출처',
-  'about.dataSourceBody': '공휴일은 오픈소스 date-holidays(v3.26.0) 규칙으로 계산되며 CC BY-SA 3.0으로 제공됩니다. 규칙 기반 계산이므로 나중에 발표된 공식 일정과 다를 수 있습니다.',
+  'about.dataSourceBody': '공휴일은 오픈소스 date-holidays(v3.40.1) 규칙으로 계산되며 CC BY-SA 4.0으로 제공됩니다. 규칙 기반 계산이므로 나중에 발표된 공식 일정과 다를 수 있습니다.',
   'about.description': '전 세계의 휴일과 전통을 통해 문화적 다양성을 탐구하고 축하하세요. 우리의 대화형 달력은 글로벌 축제의 풍부한 태피스트리를 발견하고 문화 간 이해와 감사를 촉진합니다.',
   'about.howToUse': '사용 방법:',
   'about.usage': [

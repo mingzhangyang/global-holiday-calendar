@@ -1,0 +1,284 @@
+{
+  "schema": "global-holiday-engine-adapter-v1",
+  "engineVersion": "3.40.1",
+  "previousVersion": "3.26.0",
+  "names": {
+    "AR": {
+      "Anniversary of the Passing to Immortality of General Manuel Belgrano": "National Flag Day",
+      "Day of the May Revolution": "Day of the First National Government",
+      "Immaculate Conception of Mary": "Immaculate Conception"
+    },
+    "BJ": {
+      "National Day": "Independence Day"
+    },
+    "BW": {
+      "President's Day": "President’s Day",
+      "President's Day Holiday": "President’s Day Holiday"
+    },
+    "BZ": {
+      "Indigenous People's Resistance Day": "Day of the Americas",
+      "National Heroes and Benefactor Day": "Baron Bliss Day",
+      "St. George's Caye Day": "Saint George's Caye Day, National Day"
+    },
+    "CA": {
+      "St. Patrick's Day": "St. Patrick’s Day"
+    },
+    "GB": {
+      "Battle of the Boyne (Orangemen's Day)": "Battle of the Boyne, Orangemen’s Day",
+      "Battle of the Boyne (Orangemen's Day) (substitute day)": "Battle of the Boyne (substitute day)",
+      "Queen's Platinum Jubilee": "Queen’s Platinum Jubilee",
+      "St Andrew's Day": "St Andrew’s Day"
+    },
+    "GG": {
+      "Queen's Platinum Jubilee": "Queen’s Platinum Jubilee"
+    },
+    "GI": {
+      "Queen's Platinum Jubilee": "Queen’s Platinum Jubilee"
+    },
+    "GR": {
+      "Ohi Day": "National Holiday"
+    },
+    "HK": {
+      "Lunar New Year's Day": "Lunar New Year’s Day"
+    },
+    "IE": {
+      "First Monday in May": "May Day",
+      "Last Monday in October": "October Bank Holiday",
+      "St. Brigid's Day": "St. Brigid’s Day",
+      "St. Patrick's Day": "St. Patrick’s Day"
+    },
+    "IM": {
+      "Queen's Platinum Jubilee": "Queen’s Platinum Jubilee"
+    },
+    "IT": {
+      "Liberation from Nazi-Fascism (1945)": "Liberation Day"
+    },
+    "JE": {
+      "Queen's Platinum Jubilee": "Queen’s Platinum Jubilee",
+      "Spring Bank Holiday": "Spring bank holiday"
+    },
+    "MA": {
+      "Green March Day": "Anniversary of the Green March",
+      "Oued Ed-Dahab Day": "Anniversary of the Recovery Oued Ed-Dahab",
+      "Proclamation of Independence Day": "Anniversary of the Independence Manifesto",
+      "Revolution Day": "Anniversary of the Revolution of the King and the People",
+      "Throne Day": "Feast of the Throne"
+    },
+    "MZ": {
+      "Defense Force's Day": "Defense Force’s Day",
+      "Heroes' Day": "Heroes’ Day",
+      "Women's Day": "Women’s Day"
+    },
+    "NA": {
+      "Heroes Day": "Heroes' Day"
+    },
+    "TO": {
+      "Anniversary of the Coronation of H.M. King George Tupou I": "Tupou I Day"
+    },
+    "VG": {
+      "Heroes' and Forefathers Day": "Heroes’ and Forefathers Day",
+      "Sovereign's Birthday": "Sovereign’s Birthday",
+      "St. Ursula's Day": "St. Ursula’s Day"
+    },
+    "VN": {
+      "Kitchen Gods' Day": "Kitchen guardians",
+      "Seventh Lunar Month Full Moon / Vu Lan Festival": "Ghost Festival",
+      "Vietnam Book and Reading Culture Day": "Vietnam Book Day",
+      "Vietnam People's Army Foundation Anniversary / National Defence Day": "National Defence Day"
+    },
+    "ZM": {
+      "Women's Day": "Women’s Day"
+    }
+  },
+  "ruleNames": {
+    "CN": {
+      "chinese 01-0-00": "Spring Festival"
+    }
+  },
+  "rules": {
+    "AD": {
+      "1st saturday in August P3D since 2026 and prior to 2027": "1st saturday in August P3D"
+    },
+    "AI": {
+      "friday after 1st monday in August": "1st friday in August",
+      "thursday after 1st monday in August": "1st thursday in August"
+    },
+    "AL": {
+      "01-01 and if saturday then next monday if sunday then next tuesday": "01-01 and if sunday then next tuesday",
+      "01-02 and if saturday then next monday if sunday then next tuesday": "01-02 and if sunday then next monday",
+      "03-14 and if saturday,sunday then next monday": "03-14 and if sunday then next monday",
+      "03-22 and if saturday,sunday then next monday": "03-22 and if sunday then next monday",
+      "05-01 and if saturday,sunday then next monday": "05-01 and if sunday then next monday",
+      "10-19 and if saturday,sunday then next monday": "10-19 and if sunday then next monday",
+      "11-28 and if saturday,sunday then next monday": "11-28 and if sunday then next monday",
+      "11-29 and if saturday,sunday then next monday": "11-29 and if sunday then next monday",
+      "12-08 and if saturday,sunday then next monday": "12-08 and if sunday then next monday",
+      "12-25 and if saturday,sunday then next monday": "12-25 and if sunday then next monday"
+    },
+    "AR": {
+      "06-17 if tuesday,wednesday then previous monday if thursday,friday then next monday": "06-17 if tuesday,wednesday then previous monday if thursday then next monday",
+      "06-20 #2": "06-20"
+    },
+    "AU": {
+      "01-01 if saturday,sunday then next monday": "01-01 if saturday then next monday if sunday then next tuesday"
+    },
+    "BD": {
+      "02-21": "bengali-revised 11-9",
+      "12-16": "bengali-revised 9-2",
+      "12-25": "bengali-revised 9-11"
+    },
+    "BJ": {
+      "01-10 since 1998 and prior to 2025": "01-10",
+      "2nd Friday in January since 2025": "01-10",
+      "Thursday before 2nd Friday after 01-01 since 2025": "01-10"
+    },
+    "BR": {
+      "easter -50 PT48H": "easter -50 PT110H"
+    },
+    "BS": {
+      "2nd monday in October since 2013": "10-12 and if saturday,sunday then next monday"
+    },
+    "DO": {
+      "11-06 if tuesday,wednesday then previous monday if thursday,friday then next monday": "11-06 if tuesday,wednesday,thursday,friday,saturday then next monday"
+    },
+    "ER": {
+      "julian 01-06 every 4 years since 1902": "julian 01-06",
+      "julian 01-06 in odd years": "julian 01-06",
+      "julian 08-29 every 4 years since 1901": "09-11 in non-leap years",
+      "julian 08-29 in even years": "09-11 in non-leap years",
+      "julian 09-14 every 4 years since 1901": "09-27 in non-leap years",
+      "julian 09-14 in even years": "09-27 in non-leap years"
+    },
+    "ET": {
+      "julian 01-06 every 4 years since 1902": "01-19",
+      "julian 01-06 in odd years": "01-19",
+      "julian 08-29 every 4 years since 1901": "09-11 in non-leap years",
+      "julian 08-29 in even years": "09-11 in non-leap years",
+      "julian 09-14 every 4 years since 1901": "09-27 in non-leap years",
+      "julian 09-14 in even years": "09-27 in non-leap years",
+      "julian 12-25": "01-07 in leap years"
+    },
+    "KR": {
+      "07-17 prior to 2026": "07-17",
+      "07-17 since 2026": "07-17",
+      "1 day before korean 01-0-01 P3D": "korean 01-0-01 P3D",
+      "korean 4-0-8 prior to 2018": "korean 4-0-8",
+      "korean 4-0-8 since 2018": "korean 4-0-8",
+      "korean 8-0-14 P3D": "korean 8-0-15 P3D"
+    },
+    "KY": {
+      "1st Monday in July": "07-02"
+    },
+    "PH": {
+      "02-25 since 2002 prior to 2024": "02-25",
+      "02-25 since 2024": "02-25"
+    },
+    "RU": {
+      "03-08 and if sunday then next monday": "03-08"
+    },
+    "SE": {
+      "06-06 since 2005": "06-06"
+    },
+    "SK": {
+      "05-08 prior to 2026": "05-08",
+      "05-08 since 2026": "05-08",
+      "09-15 prior to 2026": "09-15",
+      "09-15 since 2026": "09-15",
+      "11-17 prior to 2025": "11-17",
+      "11-17 since 2025": "11-17"
+    },
+    "TO": {
+      "09-17": "09-17 if thursday,friday,saturday,sunday then next monday and if tuesday then previous monday",
+      "11-04 if thursday,friday,saturday,sunday then next monday if tuesday,wednesday then previous monday": "11-04 if thursday,friday,saturday,sunday then next monday and if tuesday then previous monday"
+    },
+    "TR": {
+      "1 Shawwal PT78H": "1 Shawwal PT90H",
+      "10 Dhu al-Hijjah PT102H": "10 Dhu al-Hijjah PT114H"
+    },
+    "TW": {
+      "02-28 and if Saturday then previous Friday if Sunday then next Monday": "02-28 and if Sunday then next Monday",
+      "1 day before chinese 5-01 solarterm and if Saturday then previous Friday if Sunday then next Tuesday": "04-04 and if Sunday then next Monday",
+      "10-10 and if Saturday then previous Friday if Sunday then next Monday": "10-10 and if Sunday then next Monday",
+      "chinese 05-0-05 and if Saturday then previous Friday if Sunday then next Monday": "chinese 05-0-05 and if Sunday then next Monday",
+      "chinese 08-0-15 and if Saturday then previous Friday if Sunday then next Monday": "chinese 08-0-15 and if Sunday then next Monday",
+      "chinese 5-01 solarterm and if Saturday then previous Thursday if Sunday then next Monday": "chinese 5-01 solarterm and if Sunday then next Monday"
+    },
+    "UA": {
+      "orthodox 49 and if sunday then next monday since 2000": "orthodox 49 and if sunday then next monday",
+      "orthodox and if sunday then next monday since 2000": "orthodox and if sunday then next monday"
+    },
+    "VN": {
+      "04-21 prior to 2022": "04-21",
+      "04-21 since 2022": "04-21"
+    },
+    "ZW": {
+      "tuesday after 2nd monday in August": "2nd tuesday in August"
+    }
+  },
+  "shiftDays": {
+    "KR": {
+      "1 day before korean 01-0-01 P3D": 1,
+      "korean 8-0-14 P3D": 1
+    }
+  },
+  "drop": {
+    "AU": {
+      "reason": "Victorian school terms last weeks; the calendar shows start days only and would mislabel them as one-day holidays.",
+      "rules": [
+        "2026-04-03 P17D",
+        "2026-06-27 P16D",
+        "2026-09-19 P16D",
+        "2026-12-19 P12D",
+        "2027-01-01 P27D",
+        "2027-03-26 P17D",
+        "2027-06-26 P16D",
+        "2027-09-18 P16D",
+        "2027-12-18 P13D",
+        "2028-01-01 P27D",
+        "2028-04-01 P17D",
+        "2028-07-01 P16D",
+        "2028-09-23 P16D",
+        "2028-12-22 P9D",
+        "2029-01-01 P29D",
+        "2029-03-30 P17D",
+        "2029-06-30 P16D",
+        "2029-09-22 P16D",
+        "2029-12-22 P9D",
+        "2030-01-01 P29D",
+        "2030-04-06 P17D",
+        "2030-06-29 P16D",
+        "2030-09-21 P16D",
+        "2030-12-21 P10D",
+        "2031-01-01 P27D"
+      ]
+    },
+    "CN": {
+      "reason": "The app already publishes its own calculated solar terms (worker/observances.js) under existing subscription UIDs.",
+      "rules": [
+        "chinese 23-01 solarterm",
+        "chinese 24-01 solarterm",
+        "chinese 1-01 solarterm",
+        "chinese 2-01 solarterm",
+        "chinese 3-01 solarterm",
+        "chinese 4-01 solarterm",
+        "chinese 6-01 solarterm",
+        "chinese 7-01 solarterm",
+        "chinese 8-01 solarterm",
+        "chinese 9-01 solarterm",
+        "chinese 10-01 solarterm",
+        "chinese 11-01 solarterm",
+        "chinese 12-01 solarterm",
+        "chinese 13-01 solarterm",
+        "chinese 14-01 solarterm",
+        "chinese 15-01 solarterm",
+        "chinese 16-01 solarterm",
+        "chinese 17-01 solarterm",
+        "chinese 18-01 solarterm",
+        "chinese 19-01 solarterm",
+        "chinese 20-01 solarterm",
+        "chinese 21-01 solarterm",
+        "chinese 22-01 solarterm"
+      ]
+    }
+  }
+}

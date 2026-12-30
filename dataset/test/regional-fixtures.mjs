@@ -34,6 +34,6 @@ export function fixture(country = 'US', year = 2027, inventory = ['US','US/CA','
   const holidays = adoptIdentityRows(rows, evidence).map(({countryCode,...row})=>row);
   const regionalLedger = buildRegionalLedger(evidence, holidays, reviews);
   return { evidence, claims, rows, holidays, regionalLedger, shard:{ schema:PUBLIC_SCHEMA, identityRegistry:IDENTITY_REGISTRY,
-    country, countryName:country, year, source:SOURCE, sourceVersion:SOURCE_VERSION, license:'CC-BY-SA-3.0',
+    country, countryName:country, year, source:SOURCE, sourceVersion:SOURCE_VERSION, license:'CC-BY-SA-4.0',
     jurisdictionInventory:inventory, holidays, regionalLedger } };
 }

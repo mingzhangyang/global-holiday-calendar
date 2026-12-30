@@ -205,10 +205,10 @@ test('evidence collection does not change the existing candidate or national pro
 });
 
 // Real built-in source declarations: no third-party engine needed here.
-test('every calculated source key is explicit, unique within its source and stable across all 199 countries and 21 supported years', async () => {
+test('every calculated source key is explicit, unique within its source and stable across all 207 countries and 21 supported years', async () => {
   const { ruleCountries } = JSON.parse(await readFile(new URL('../config/countries.json', import.meta.url), 'utf8'));
   const countries = ruleCountries.split(' ');
-  assert.equal(countries.length, 199);
+  assert.equal(countries.length, 207);
   for (const country of countries) {
     let previous;
     for (let year = 2015; year <= 2035; year++) {

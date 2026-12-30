@@ -14,7 +14,7 @@ import { readFile } from 'node:fs/promises';
 import { createInterface } from 'node:readline';
 import { join } from 'node:path';
 import { validateEvidence, engineScopeRows, publishedScopeRows, compareScope, reconcileScope, digest } from '../lib/official-evidence.mjs';
-import { indexOfficialPlans, buildOfficialPublication } from '../../shared/official-publication.js';
+import { indexOfficialPlans, buildOfficialPublication, officialUid } from '../../shared/official-publication.js';
 import { patchJsonText, sameJson } from './json-text.mjs';
 import { evaluateRuleSet } from './semantics.mjs';
 
@@ -211,6 +211,9 @@ export function planPublication(evidence, corrections, publication, ctx, { reaso
       if (row) {
         entry = { key: event.key, officialId, name: event.name, date: event.date, role: event.role,
           before: { id: row.id, date: row.date, name: row.name, role: row.role, icsUid: row.icsUid }, correctionId: null };
+        // An engine update can move an event to another row; its published UID and name stay.
+        const kept = plan?.events.find(e => e.key === event.key && e.before?.id === row.id);
+        for (const field of ['retainedUid', 'retainedName']) if (kept?.[field]) entry[field] = kept[field];
       } else {
         const existing = decisions.find(d => d.scopeId === scope.id && d.action === 'add-to-scope' && d.eventKey === event.key);
         const want = { key: event.key, date: event.date, name: event.name, role: event.role };
@@ -277,8 +280,8 @@ export function planPublication(evidence, corrections, publication, ctx, { reaso
       const next = byKey.get(old.key);
       if (!next) { block(scope.id, `published official event ${old.key} (${old.officialId}) would be removed`); continue; }
       byKey.delete(old.key);
-      const oldIdentity = { before: old.before ?? null, correctionId: old.correctionId, newIdentity: old.newIdentity ?? null, officialId: old.officialId };
-      const newIdentity = { before: next.before, correctionId: next.correctionId, newIdentity: next.newIdentity ?? null, officialId: next.officialId };
+      const oldIdentity = { retainedUid: old.retainedUid ?? null, retainedName: old.retainedName ?? null, before: old.before ?? null, correctionId: old.correctionId, newIdentity: old.newIdentity ?? null, officialId: old.officialId };
+      const newIdentity = { retainedUid: next.retainedUid ?? null, retainedName: next.retainedName ?? null, before: next.before, correctionId: next.correctionId, newIdentity: next.newIdentity ?? null, officialId: next.officialId };
       if (!sameJson(oldIdentity, newIdentity)) { block(scope.id, `published identity of ${old.key} would change`); continue; }
       for (const field of ['name', 'date', 'role']) if (old[field] !== next[field]) {
         if (field === 'date') { block(scope.id, `published event ${old.key} would move to another date`); continue; }
@@ -338,7 +341,7 @@ export function planPublication(evidence, corrections, publication, ctx, { reaso
   return { after, edits: { corrections: cEdits, publication: pEdits }, identities, affected: [...affected.values()], blocked };
 }
 function identityRow(scope, next, old) {
-  const ids = e => e ? { eventId: e.before?.id ?? e.newIdentity.id, icsUid: e.before?.icsUid ?? e.newIdentity.id + '@global-holiday-calendar' } : null;
+  const ids = e => e ? { eventId: e.before?.id ?? e.newIdentity.id, icsUid: officialUid(e) } : null;
   const status = old ? 'retained' : next.before ? 'bound-existing-row' : 'new-allocation';
   return { ...tupleOf(scope), scopeId: scope.id, key: next.key, name: next.name, date: next.date, officialId: next.officialId, old: ids(old), new: ids(next), status };
 }
@@ -354,14 +357,14 @@ export function identityRetentionViolations(base, after) {
     for (const e of plan.events) {
       const n = next.events.find(x => x.key === e.key);
       if (!n) { out.push(`event ${plan.id}/${e.key} removed`); continue; }
-      for (const field of ['officialId', 'date', 'before', 'correctionId', 'newIdentity']) if (!sameJson(e[field] ?? null, n[field] ?? null)) out.push(`event ${plan.id}/${e.key} ${field} changed`);
+      for (const field of ['officialId', 'date', 'before', 'retainedUid', 'retainedName', 'correctionId', 'newIdentity']) if (!sameJson(e[field] ?? null, n[field] ?? null)) out.push(`event ${plan.id}/${e.key} ${field} changed`);
     }
     for (const x of plan.exclusions) if (!next.exclusions.some(n => sameJson(n.before, x.before) && n.correctionId === x.correctionId)) out.push(`exclusion ${plan.id}/${x.correctionId} removed or rebound`);
   }
   for (const [k, v] of Object.entries(base.defaultScopes ?? {})) if ((after.defaultScopes ?? {})[k] !== v) out.push(`default scope ${k} changed`);
   const ids = new Map();
   for (const plan of after.scopes) for (const e of plan.events) {
-    const id = e.before?.id ?? e.newIdentity?.id, uid = e.before?.icsUid ?? (e.newIdentity ? e.newIdentity.id + '@global-holiday-calendar' : null);
+    const id = e.before?.id ?? e.newIdentity?.id, uid = e.before || e.newIdentity ? officialUid(e) : null;
     if (e.newIdentity && e.newIdentity.id !== 'ev1-' + e.officialId.slice(4)) out.push(`event ${plan.id}/${e.key} new identity is not derived from its official ID`);
     const k = `${plan.country}/${plan.year}/${uid}`;
     if (e.newIdentity && ids.has(k) && ids.get(k) !== id) out.push(`UID ${uid} reused`);

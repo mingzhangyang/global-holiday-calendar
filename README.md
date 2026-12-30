@@ -19,8 +19,8 @@ Live: [https://holidays.orangely.xyz](https://holidays.orangely.xyz)
   shared by the API, the calendar dots, the category chips and the legend, so a colour on
   screen always means the same thing
 - **Self-contained holiday dataset** generated at build time from the open-source
-  [date-holidays](https://github.com/commenthol/date-holidays) rules (199 countries, 2015–2035,
-  CC BY-SA 3.0) and served from the Worker's own static assets: no third-party holiday API at runtime
+  [date-holidays](https://github.com/commenthol/date-holidays) rules (207 countries, 2015–2035,
+  CC BY-SA 4.0) and served from the Worker's own static assets: no third-party holiday API at runtime
 - **AI-powered detailed information** using Cloudflare Workers AI (GLM-4.7-Flash, with Llama 3.3 70B fallback)
 - **Calculated observances** no provider offers: the 24 Chinese solar terms (China Standard
   Time), equinoxes and solstices (Meeus, resolved to each country's local date), and regional
@@ -317,7 +317,7 @@ selections remain supported.
 ### Holiday Database
 The application provides comprehensive global holiday coverage:
 - **Offline-generated data** with reviewed corrections and explicit quality states
-- **199 countries/territories**, 2015-2035
+- **207 countries/territories**, 2015-2035
 - **Cultural significance** and historical context via AI
 - **Traditional customs** and celebration methods
 - **Color-coded indicators** for easy identification
@@ -352,6 +352,16 @@ Each component is modular and can be easily customized:
 - Modify component props for different behaviors
 - Adjust styling classes for visual changes
 - Extend functionality with additional features
+
+## 🩺 Maintenance
+
+A [monthly check](.github/workflows/maintenance.yml) tests the live site, known
+vulnerabilities, the age of the holiday database, and whether an authority has
+published a calendar that is still missing or calculated here. If something needs a
+person it opens one issue, labelled `monthly-check`, and closes it when nothing is left.
+Try it with `node dataset/maintenance.mjs`. Sources are listed in
+`dataset/config/official-watch.json`; sites that refuse automated access become a yearly
+reminder. See [updating date-holidays](docs/H2-engine-updates.md) for the holiday database.
 
 ## 📱 Browser Support
 
