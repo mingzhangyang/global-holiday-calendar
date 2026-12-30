@@ -9,7 +9,6 @@ import { handleHolidays } from './holidays.js';
 import { handleHolidaySearch } from './search.js';
 import { handleIcsFeed } from './ics.js';
 import { holiday, shard, datasetEnv } from './test-helpers.js';
-import { fixture as rawFixture, raw } from '../dataset/test/regional-fixtures.mjs';
 
 const country = 'GB', year = 2026, scotland = 'GB/SCT', england = 'GB/ENG';
 // Real registry tuples and historical UIDs, with a synthetic but fully linked
@@ -172,8 +171,8 @@ test('explicit reviewed basis binds API, search and ICS and never falls back', a
 // Region-only ev1 UIDs are new ledger variants, not historical public rows.
 // National dataset-* tuples retain their legacy UID with an unresolved v3
 // identity and a separate exact-path candidate, as required by the ledger.
-function nhFixture(year, additionalPaths=[]) {
-  const code='US', plans=officialPlans(code,year), records=new Map();
+function nhFixture(year, additionalPaths=[], code='US') {
+  const plans=officialPlans(code,year), records=new Map();
   const inventory=[...new Set([code,...plans.map(plan=>plan.path),...additionalPaths])].sort();
   const rows=[],decisions=[];
   for(const plan of plans)for(const before of [...plan.events.filter(e=>e.before).map(e=>e.before),...plan.exclusions.map(e=>e.before)]){
@@ -203,6 +202,15 @@ function nhFixture(year, additionalPaths=[]) {
     }
     records.set(before.id,entry);
   }
+  // Without a federal plan, one root-only claim leaves an ancestor gap in every state.
+  const federal=plans.some(plan=>plan.path===code);
+  if(!federal){
+    const id='ev1-'+'f'.repeat(64),date=year+'-02-01',name='Fixture ancestor claim';
+    records.set(id,{id,date,name,role:'nominal',icsUid:legacySubscriptionUid({date,name,countryCode:code}),candidateId:id,
+      holidayKey:'hk1-'+id.slice(4),occurrenceId:'oc1-'+id.slice(4),slot:1,source:'date-holidays',sourceVersion:'3.26.0',
+      sourceKey:'fixture:'+id,localName:name,providerType:'public',type:'public',legalNature:'statutory',verification:'rule-predicted',
+      applicability:'exact-engine-paths',allocation:'retained',paths:[code],labels:[{name,localName:name,paths:[code]}],reviewReasons:[],legacyIds:[]});
+  }
   for(const record of records.values()){
     if(record.allocation==='new')continue;
     const name=record.labels.find(label=>label.paths.includes(code))?.name??record.name;
@@ -216,7 +224,7 @@ function nhFixture(year, additionalPaths=[]) {
     decisions.push({legacyId,publishedUid:record.icsUid,action:'retain-adopted-uid',
       variantIds:[record.id],candidateIds:[record.candidateId],reasons:[]});
   }
-  const data=shard(code,year,rows,'United States',inventory);
+  const data=shard(code,year,rows,code==='US'?'United States':'United Kingdom',inventory);
   data.regionalLedger={schema:REGIONAL_SCHEMA,country:code,year,records:[...records.values()],
     recordCount:records.size,sourceClaims:[...records.values()].reduce((sum,row)=>sum+row.paths.length,0),
     calculatedClaims:0,legacyDecisions:decisions,reviewedDecisions:[]};
@@ -226,7 +234,7 @@ function nhFixture(year, additionalPaths=[]) {
   // The real federal plan includes unresolved national rows. They must keep
   // the historical UID and link to a separate, valid exact-path candidate.
   const unresolvedRows=data.holidays.filter(row=>row.identity.status==='needs-review');
-  assert(unresolvedRows.length>0);
+  assert.equal(unresolvedRows.length>0,federal);
   for(const row of unresolvedRows){
     const candidate=data.regionalLedger.records.find(record=>record.id===row.identity.candidateIds[0]);
     assert.equal(row.id,row.legacyId);
@@ -376,9 +384,9 @@ test('Alabama two bases select independently and refuse unsupported years or emp
  const national=await handleHolidays(new Request(base+'holidays?country=US&year=2026&scope=all'),env);assert.equal(national.status,200);assert(!(await national.json()).holidays.some(r=>r.officialEvidence?.path===path));
 });
 
-// A verified 2028 shard that lists these regions but holds no calendar for them.
-const HELD_PATHS=['US/AL','US/DE','US/MD','US/NH'];
-const held2028=()=>rawFixture('US',2028,['US',...HELD_PATHS],[raw('US','2028-02-01','root-only','Unresolved')]).shard;
+// The verified 2028 shard publishes Delaware and three calculated states, and lists Alabama without a calendar.
+const HELD_PATHS=['US/AL'];
+const held2028=(paths=HELD_PATHS)=>nhFixture(2028,paths);
 const usFeed=(path,year,extra='',years=2)=>new Request('https://example.test/api/holidays.ics?country=US&year='+year+'&years='+years+'&jurisdiction='+encodeURIComponent(path)+'&regionMode=rule-predicted'+extra);
 const refusedFeed=async(response,label)=>{
  assert.equal(response.status,503,label);assert.match(response.headers.get('Cache-Control'),/no-store/);
@@ -387,9 +395,7 @@ const refusedFeed=async(response,label)=>{
 
 test('on 1 January official rolling feeds keep serving the published year and say where they end',async()=>{
  const env=datasetEnv([nhFixture(2027),held2028()]);
- const cases=[['US/AL','regional-statutory'],['US/NH','regional-statutory'],['US/NH','regional-state-employee'],
-  ['US/DE','regional-state-employee'],['US/MD','regional-state-employee'],['US/DE',null],['US/MD',null]];
- for(const [path,basis] of cases){
+ for(const [path,basis] of [['US/AL','regional-statutory'],['US/AL',null]]){
   const plan=officialPlans('US',2027).find(p=>p.path===path&&(!basis||p.basis===basis)),label=path+' '+basis;
   const response=await handleIcsFeed(usFeed(path,2027,basis?'&calendarBasis='+basis:''),env);
   assert.equal(response.status,200,label);const text=unfold(await response.text());
@@ -405,11 +411,77 @@ test('on 1 January official rolling feeds keep serving the published year and sa
  await refusedFeed(await handleIcsFeed(usFeed('US/AL',2027,'&scope=all'),env),'extended scope');
 });
 
+test('on 1 January a next year calculated from the rules completes the feed as tentative dates',async()=>{
+ const us=datasetEnv([nhFixture(2027),held2028()]),au=datasetEnv([nhFixture(2027,[],'AU'),nhFixture(2028,[],'AU')]);
+ const employee='regional-state-employee',legal='regional-statutory';
+ // [region, basis, explicit choice, calculated years, a calculated date, a day off that is not observed]
+ for(const [path,basis,explicit,years,present,absent] of [['US/NH',legal,true,[2028],'20280101','20281110'],['US/NH',employee,true,[2028],'20281110','20280101'],
+  ['US/MD',employee,true,[2028],'20281110','20280101'],['US/MD',employee,false,[2028],'20281107','20281111'],
+  ['US/CA',employee,true,[2027,2028],'20270705','20270704'],['US/CA',employee,false,[2027,2028],'20280101','20271231'],
+  ['AU/NSW',legal,true,[2028],'20280103','20280807']]){
+  const code=path.slice(0,2),label=path+' '+basis+' '+explicit;
+  const url='https://example.test/api/holidays.ics?country='+code+'&year=2027&years=2&jurisdiction='+encodeURIComponent(path)+'&regionMode=rule-predicted'+(explicit?'&calendarBasis='+basis:'');
+  const response=await handleIcsFeed(new Request(url),code==='US'?us:au);assert.equal(response.status,200,label);
+  const text=unfold(await response.text()),events=text.split('BEGIN:VEVENT').slice(1);
+  const plans=[2027,2028].map(y=>officialPlans(code,y).find(p=>p.path===path&&p.basis===basis));
+  assert.equal(events.length,plans.flatMap(p=>p.events).length,label);
+  for(const plan of plans)for(const e of plan.events){
+   const event=events.find(v=>v.includes('UID:'+(e.before?.icsUid??e.newIdentity.id+'@global-holiday-calendar')+'\r\n')),calculated=years.includes(plan.year);
+   assert(event,label+' '+e.date);assert.equal(event.includes('STATUS:TENTATIVE'),calculated,label);
+   assert.equal(event.includes('X-HOLIDAY-VERIFICATION:rule-projected\r\n'),calculated,label);
+   assert.equal(event.includes('await official confirmation'),calculated,label);
+  }
+  assert(text.includes('DTSTART;VALUE=DATE:'+present),label);assert(!text.includes('DTSTART;VALUE=DATE:'+absent),label);
+  assert(text.includes('X-WR-CALDESC:Dates for '+years.join(' and ')+' are calculated from the holiday rules and await official confirmation. They may change.\r\n'),label);
+  assert.doesNotMatch(text,/COVERED-THROUGH/,label);
+ }
+ // New Hampshire has two calendars in both years, so an address must still name one.
+ assert.equal((await handleIcsFeed(usFeed('US/NH',2027),us)).status,400);
+});
+
+test('the API and search mark calculated calendars, and the country list ignores them',async()=>{
+ const env=datasetEnv([held2028()]),query='?country=US&year=2028&jurisdiction=US%2FMD&regionMode=rule-predicted';
+ for(const [handler,endpoint] of [[handleHolidays,'holidays'],[handleHolidaySearch,'holidays/search']]){
+  const response=await handler(new Request('https://example.test/api/'+endpoint+query+'&q=day'),env);assert.equal(response.status,200);
+  const data=await response.json(),rows=data.holidays??data.results,scope=data.qualityByCountry.US.officialScope;
+  assert.equal(scope.projected,true);assert.deepEqual(data.qualityByCountry.US.officialScopes,[scope]);
+  assert(rows.length>0&&rows.every(r=>r.verification==='rule-projected'&&r.officialEvidence.status==='rule-projected'&&r.source!=='official-evidence'));
+ }
+ const official=await (await handleHolidays(new Request('https://example.test/api/holidays'+query.replace('MD','DE')),env)).json();
+ assert.equal('projected' in official.qualityByCountry.US.officialScope,false);
+ const national=await (await handleHolidays(new Request('https://example.test/api/holidays?country=US&year=2028&scope=all'),env)).json();
+ assert(!national.holidays.some(r=>r.verification==='rule-projected'||r.officialEvidence?.status==='rule-projected'));
+});
+
+test('on 1 January a region with a published next year keeps a complete two-year feed',async()=>{
+ const complete=async(response,plans,label)=>{
+  assert.equal(response.status,200,label);const text=unfold(await response.text()),events=plans.flatMap(p=>p.events);
+  assert.equal((text.match(/BEGIN:VEVENT/g)||[]).length,events.length,label);
+  for(const e of events)assert(text.includes('UID:'+(e.before?.icsUid??e.newIdentity.id+'@global-holiday-calendar')+'\r\n'),label+' '+e.key);
+  assert.doesNotMatch(text,/COVERED-THROUGH|X-WR-CALDESC/,label);return text;
+ };
+ const us=datasetEnv([nhFixture(2027),held2028()]),gb=datasetEnv([nhFixture(2027,[],'GB'),nhFixture(2028,[],'GB')]);
+ const plansFor=(code,path)=>[2027,2028].map(y=>officialPlans(code,y).find(p=>p.path===path));
+ for(const extra of ['','&calendarBasis=regional-state-employee']){
+  const text=await complete(await handleIcsFeed(usFeed('US/DE',2027,extra),us),plansFor('US','US/DE'),'US/DE'+extra);
+  assert(text.includes('DTSTART;VALUE=DATE:20281110'));assert(!text.includes('DTSTART;VALUE=DATE:20281111'));assert(!text.includes('DTSTART;VALUE=DATE:20280101'));
+ }
+ for(const path of ['GB/ENG','GB/WLS','GB/NIR',scotland])for(const extra of ['','&calendarBasis=regional-bank']){
+  const url='https://example.test/api/holidays.ics?country=GB&year=2027&years=2&jurisdiction='+encodeURIComponent(path)+'&regionMode=rule-predicted'+extra;
+  const text=await complete(await handleIcsFeed(new Request(url),gb),plansFor('GB',path),path+extra);
+  assert(!text.includes('DTSTART;VALUE=DATE:20280101'));
+  if(path===scotland){
+   const event=date=>text.split('BEGIN:VEVENT').find(part=>part.includes('DTSTART;VALUE=DATE:'+date));
+   assert(event('20280103').includes("SUMMARY:New Year's Day (substitute day)"));assert(event('20280104').includes('SUMMARY:2nd January (substitute day)'));
+  }
+ }
+});
+
 test('an official rolling feed is never shortened by a failed, forged or missing year, or across a gap',async()=>{
  const statutory='&calendarBasis=regional-statutory',bank='&calendarBasis=regional-bank',first=nhFixture(2026),second=nhFixture(2027);
  const forged=held2028();forged.officialPublication={revision:'forged',scopes:[]};
  const corrupt=held2028();corrupt.regionalLedger.recordCount++;
- const elsewhere=rawFixture('US',2028,['US','US/CA','US/NY'],[raw('US','2028-02-01','root-only','Unresolved')]).shard;
+ const elsewhere=held2028(['US/CA','US/NY']);
  for(const [label,env] of Object.entries({missing:datasetEnv([second]),failing:datasetEnv([second,held2028()],{failing:['US/2028']}),
   throwing:datasetEnv([second,held2028()],{throwing:['US/2028']}),forged:datasetEnv([second,forged]),corrupt:datasetEnv([second,corrupt]),
   'region not listed':datasetEnv([second,elsewhere])}))

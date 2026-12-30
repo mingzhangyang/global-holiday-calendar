@@ -1,7 +1,8 @@
 // Runtime validation for provenance received from API responses or caches.
+import { OFFICIAL_VERIFICATIONS, PROJECTED_VERIFICATION } from './official-status.js';
 const text = value => typeof value === 'string' && value.trim().length > 0;
 const bases = ['national-statutory', 'federal-observed', 'regional-bank', 'regional-statutory', 'regional-state-employee'];
-const statuses = ['official-confirmed', 'official-rule-derived', 'official-announced'];
+const statuses = [...OFFICIAL_VERIFICATIONS, PROJECTED_VERIFICATION];
 const nullableText = value => value === null || text(value);
 const secureUrl = value => {
   if (!text(value) || !/^https:\/\/[^\s]+$/.test(value)) return false;
@@ -11,6 +12,7 @@ const secureUrl = value => {
 /** @param {any} scope @param {string} path */
 export function validOfficialRegionScope(scope, path) {
   return !!scope && scope.path === path && text(scope.id) && text(scope.revision) &&
+    (scope.projected === undefined || scope.projected === true) &&
     ['regional-bank', 'regional-statutory', 'regional-state-employee'].includes(scope.basis);
 }
 

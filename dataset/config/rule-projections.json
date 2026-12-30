@@ -1,0 +1,1384 @@
+{
+  "schema": "global-holiday-rule-projections-v1",
+  "generatedBy": "node dataset/project.mjs",
+  "sources": {
+    "au-2027": {
+      "authority": "Fair Work Ombudsman",
+      "url": "https://www.fairwork.gov.au/employment-conditions/public-holidays/2027-public-holidays",
+      "document": "State and territory guide; ACT and NSW territory/state-wide full-day entries only"
+    },
+    "au-nsw": {
+      "authority": "NSW Government",
+      "url": "https://www.nsw.gov.au/about-nsw/public-holidays",
+      "document": "2026–2027 NSW public holiday table, state-wide public holidays; sector bank holiday and local holidays excluded"
+    },
+    "ca-ab2156-signed": {
+      "authority": "Governor of California",
+      "url": "https://www.gov.ca.gov/2026/03/26/governor-newsom-signs-legislation-3-26-26/",
+      "document": "AB 2156 signed March 26, 2026"
+    },
+    "ca-calhr-excluded-2026": {
+      "authority": "California Department of Human Resources",
+      "url": "https://hrmanual.calhr.ca.gov/ManualItem/HistoricalView/1/22?date=03%2F27%2F2026+09%3A01%3A57",
+      "document": "Human Resources Manual 2109, revision effective 2026-03-27: 2026 excluded employee schedule and holiday credit rules"
+    },
+    "ca-calhr-names-2026": {
+      "authority": "California Department of Human Resources",
+      "url": "https://www.calhr.ca.gov/state-employees/",
+      "document": "2026 state employee calendar names (March 31 legacy name superseded by March 2026 proclamation)"
+    },
+    "ca-farmworkers-proclamation-2026": {
+      "authority": "Governor of California",
+      "url": "https://www.gov.ca.gov/2026/03/31/governor-newsom-proclaims-farmworkers-day/",
+      "document": "March 31, 2026 Farmworkers Day proclamation"
+    },
+    "ca-sb1394-text": {
+      "authority": "LegiScan (reproduction of California chaptered act)",
+      "url": "https://legiscan.com/CA/text/SB1394/id/3460377",
+      "document": "SB 1394, Chapter 708, including §§5.3, 6, 9.3 and conditional chaptering provisions; April 10 and contingent employee changes"
+    },
+    "md-dbm-2027": {
+      "authority": "Maryland Department of Budget and Management",
+      "url": "https://dbm.maryland.gov/employees/Pages/StateHolidays2027-a.aspx",
+      "document": "State Personnel Management System: 2027 holiday schedule"
+    },
+    "md-employee-law": {
+      "authority": "Maryland General Assembly",
+      "url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsp&enactments=false&section=9-201",
+      "document": "State Personnel and Pensions §9-201: employee holidays"
+    },
+    "md-general-law": {
+      "authority": "Maryland General Assembly",
+      "url": "https://mgaleg.maryland.gov/mgawebsite/laws/StatuteText?article=ggp&enactments=false&section=1-111",
+      "document": "General Provisions §1-111: distinct legal holiday definition"
+    },
+    "md-observed-law": {
+      "authority": "Maryland General Assembly",
+      "url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsp&enactments=false&section=9-204",
+      "document": "State Personnel and Pensions §9-204: weekend holiday leave"
+    },
+    "nh-election-law": {
+      "authority": "New Hampshire General Court",
+      "url": "https://www.gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm",
+      "document": "RSA 653:7: biennial statewide general election"
+    },
+    "nh-legal-holidays": {
+      "authority": "New Hampshire General Court",
+      "url": "https://gc.nh.gov/rsa/html/XXV/288/288-mrg.htm",
+      "document": "RSA 288:1–2: named legal holidays and Sunday observation"
+    },
+    "nh-personnel-rules": {
+      "authority": "New Hampshire General Court",
+      "url": "https://gc.nh.gov/rules/state_agencies/per100-1500.html",
+      "document": "Division of Personnel Per 1301.01–1301.02, 1302.01 and 1303.01: named calendar holidays, standard work period and floating leave (effective December 1, 2025)"
+    },
+    "us-opm": {
+      "authority": "US Office of Personnel Management",
+      "url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
+      "document": "Federal holiday schedules; typical Monday-Friday federal employees; include next-year schedule when it observes a day in December"
+    }
+  },
+  "defaultScopes": {
+    "US/NH/2028": "us-2028-nh-statutory"
+  },
+  "scopes": [
+    {
+      "id": "au-2028-regional-statutory-nsw",
+      "country": "AU",
+      "year": 2028,
+      "path": "AU/NSW",
+      "basis": "regional-statutory",
+      "verification": "rule-projected",
+      "ruleSet": "au-nsw-statutory@1",
+      "scopeNote": "Dates calculated from the holiday rules and earlier official calendars. They await official confirmation and may change. New South Wales Public Holidays Act 2010 state-wide full-day public holidays as listed in the Fair Work Ombudsman guide; excludes the Bank Holiday, part-day and local holidays.",
+      "sourceIds": [
+        "au-2027",
+        "au-nsw"
+      ],
+      "countryInventory": "exclude",
+      "events": [
+        {
+          "key": "new-year",
+          "officialId": "of1-eecc4445dfd7c6437d3cc58f3f731d56c0256100af6fcd502ffbd6e4365fc05f",
+          "name": "New Year's Day",
+          "date": "2028-01-01",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-56e316f5cf861f36eec1d1df745b877ff99017003ea4450a7dc3534ca3819962",
+            "date": "2028-01-01",
+            "name": "New Year's Day",
+            "role": "nominal",
+            "icsUid": "ev1-56e316f5cf861f36eec1d1df745b877ff99017003ea4450a7dc3534ca3819962@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "new-year-add",
+          "officialId": "of1-b4e8c2d01d0464037e4f3aa07608de9d5236bbff44466245f7705dddadc49b9c",
+          "name": "Additional public holiday for New Year's Day",
+          "date": "2028-01-03",
+          "role": "additional",
+          "before": {
+            "id": "ev1-81586f80a2a80f07c0df03d8cc9fa8f6452f8070966411e2bbbbb3d045b2dee8",
+            "date": "2028-01-03",
+            "name": "New Year's Day",
+            "role": "nominal",
+            "icsUid": "ev1-81586f80a2a80f07c0df03d8cc9fa8f6452f8070966411e2bbbbb3d045b2dee8@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "australia",
+          "officialId": "of1-f42ee5d0e422072aaae21e264d942da79320254a711f72ccd3b981f02e5f93a4",
+          "name": "Australia Day",
+          "date": "2028-01-26",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-7559d59de19e621bb7e9dbe8baa8ebd9916d0050fba10f69d79f5e5d0a511520",
+            "date": "2028-01-26",
+            "name": "Australia Day",
+            "role": "nominal",
+            "icsUid": "20280126-Australia%20Day-AU@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "good-friday",
+          "officialId": "of1-8041811554d225bcb4b4d28effa3d5bc82b5d66d4d9d9ffeebaf4d7d86b9933c",
+          "name": "Good Friday",
+          "date": "2028-04-14",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-6b87fb614cd3978aaf41e19947cce1d08d1f65bd301e818f27e300a71b460b28",
+            "date": "2028-04-14",
+            "name": "Good Friday",
+            "role": "nominal",
+            "icsUid": "20280414-Good%20Friday-AU@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "easter-saturday",
+          "officialId": "of1-10b2b8dda7fb431787c219c83b01cfa1b791e4e08e8636c80cc132388599e58c",
+          "name": "Easter Saturday",
+          "date": "2028-04-15",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-c757d41d1be720cb8ded5742efd897fe8893de7c3d3924583ab1e94dff7932d6",
+            "date": "2028-04-15",
+            "name": "Easter Saturday",
+            "role": "nominal",
+            "icsUid": "ev1-c757d41d1be720cb8ded5742efd897fe8893de7c3d3924583ab1e94dff7932d6@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "easter-sunday",
+          "officialId": "of1-feb5310fff0466d96f5ea3666078ba3b94e4a578f9626042a5afbb81b60b4705",
+          "name": "Easter Sunday",
+          "date": "2028-04-16",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-f2d66c012577a1e756678e1be0b6858880e1e74dfbd51e6b396637119e5a8aa5",
+            "date": "2028-04-16",
+            "name": "Easter Sunday",
+            "role": "nominal",
+            "icsUid": "ev1-f2d66c012577a1e756678e1be0b6858880e1e74dfbd51e6b396637119e5a8aa5@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "easter-monday",
+          "officialId": "of1-de494a539dd712c73e33b2b2fcd419c832d2c95cf5bd1f3b3edd84e16258c98c",
+          "name": "Easter Monday",
+          "date": "2028-04-17",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-d7767b15db581fe669585ec0f9ae0441d5a98ea6acb56480f43adee61daaab80",
+            "date": "2028-04-17",
+            "name": "Easter Monday",
+            "role": "nominal",
+            "icsUid": "20280417-Easter%20Monday-AU@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "anzac",
+          "officialId": "of1-16b891d173047da5b028a04772f8e713401bff323f759993ef89cfcb233ac9b1",
+          "name": "Anzac Day",
+          "date": "2028-04-25",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-f663ffaface94bfaea9fa86de98a1b79e3b1092c6a75e98e7ffed818c2018c1f",
+            "date": "2028-04-25",
+            "name": "Anzac Day",
+            "role": "nominal",
+            "icsUid": "ev1-f663ffaface94bfaea9fa86de98a1b79e3b1092c6a75e98e7ffed818c2018c1f@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "king",
+          "officialId": "of1-ef4f9762d414acfbc37981d3968bf8455e83d064ff28d42cf57d4bf93deaa7f3",
+          "name": "King's Birthday",
+          "date": "2028-06-12",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-f6705e3f81ea4c1f2595cdeaec9fd27f55eca03f439b32ae962af447ac754175",
+            "date": "2028-06-12",
+            "name": "King's Birthday",
+            "role": "nominal",
+            "icsUid": "20280612-King's%20Birthday-AU@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "labour",
+          "officialId": "of1-839a6b4996c1a149c071311f9d6b81728dee7401122ccde34f7a1bd2906b5633",
+          "name": "Labour Day",
+          "date": "2028-10-02",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-672740baedbb14a5dbd6c10912eb971ccafa567274d8403b43af1362c375593e",
+            "date": "2028-10-02",
+            "name": "Labour Day",
+            "role": "nominal",
+            "icsUid": "20281002-Labour%20Day-AU@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "christmas",
+          "officialId": "of1-20af84c98edd768408613ce8aafffdd96d6994c0395ddca98621dabd93209624",
+          "name": "Christmas Day",
+          "date": "2028-12-25",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-743910388794f8eca391a01a3b176ba8d06339daefaf3ae601a2783812f70f19",
+            "date": "2028-12-25",
+            "name": "Christmas Day",
+            "role": "nominal",
+            "icsUid": "ev1-743910388794f8eca391a01a3b176ba8d06339daefaf3ae601a2783812f70f19@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "boxing",
+          "officialId": "of1-6881ef0bc176fd83e1902ccfc6f8a9d17ee5921ae7480a1fe5a047d1dfcdf956",
+          "name": "Boxing Day",
+          "date": "2028-12-26",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-bfb3c8f10f0b868fcd8a99f22fb73f1f968048b4b4bc7e22e2e47c252a8596c2",
+            "date": "2028-12-26",
+            "name": "Boxing Day",
+            "role": "nominal",
+            "icsUid": "ev1-bfb3c8f10f0b868fcd8a99f22fb73f1f968048b4b4bc7e22e2e47c252a8596c2@global-holiday-calendar"
+          },
+          "correctionId": null
+        }
+      ],
+      "exclusions": []
+    },
+    {
+      "id": "us-2027-ca-excluded-employee",
+      "country": "US",
+      "year": 2027,
+      "path": "US/CA",
+      "basis": "regional-state-employee",
+      "verification": "rule-projected",
+      "ruleSet": "us-ca-state-employee@2",
+      "scopeNote": "Dates calculated from the holiday rules and earlier official calendars. They await official confirmation and may change. California Government Code 19853 (Farmworkers Day is April 10 from 2027, SB 1394) and CalHR Manual 2109 named holidays for excluded state employees: a Sunday holiday moves to Monday, a Saturday holiday earns credit without a Friday closure; excludes bargaining-unit agreements and personal leave.",
+      "sourceIds": [
+        "ca-calhr-excluded-2026",
+        "ca-calhr-names-2026",
+        "ca-farmworkers-proclamation-2026",
+        "ca-ab2156-signed",
+        "ca-sb1394-text"
+      ],
+      "namePolicy": "official",
+      "countryInventory": "exclude",
+      "events": [
+        {
+          "key": "new-year",
+          "officialId": "of1-f7df0fa3939d7014c43b8779b30bff53abc3a66181e4c0016e02583907726922",
+          "name": "New Year's Day",
+          "date": "2027-01-01",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-05b9bbf41530939e8edba9bdc0623d925df058015c6211b48ecff970a6759b26",
+            "date": "2027-01-01",
+            "name": "New Year's Day",
+            "role": "nominal",
+            "icsUid": "20270101-New%20Year's%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "mlk",
+          "officialId": "of1-e1efa3dcafbe8027399df1267836fa77ec483c88facd9eef173aca9b2010f74b",
+          "name": "Martin Luther King Jr. Day",
+          "date": "2027-01-18",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-c366a6a76011cf0f8b02db1dd1a8711c704751a641236f25ace85d8c7f03adca",
+            "date": "2027-01-18",
+            "name": "Martin Luther King Jr. Day",
+            "role": "nominal",
+            "icsUid": "ev1-c366a6a76011cf0f8b02db1dd1a8711c704751a641236f25ace85d8c7f03adca@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "presidents",
+          "officialId": "of1-f6106a3c7047cdffbe4501b6a42f99570a26d0bff7ed79869335d1d5c912dcac",
+          "name": "Presidents' Day",
+          "date": "2027-02-15",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-1319ea4268a3ccc3b082186f4575ef2dae009aa776fbdaf4f01f05c9c76704a4",
+            "date": "2027-02-15",
+            "name": "Presidents' Day",
+            "role": "nominal",
+            "icsUid": "ev1-1319ea4268a3ccc3b082186f4575ef2dae009aa776fbdaf4f01f05c9c76704a4@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "farmworkers",
+          "officialId": "of1-8cedc5078cb602475e2cc3adf99ea1f2ca9ca2acb73a77b8cb8377b0a83af569",
+          "name": "Farmworkers Day",
+          "date": "2027-04-10",
+          "role": "nominal",
+          "before": null,
+          "correctionId": null,
+          "newIdentity": {
+            "id": "ev1-8cedc5078cb602475e2cc3adf99ea1f2ca9ca2acb73a77b8cb8377b0a83af569",
+            "holidayKey": "hk1-c5ab57c24c040c6a265652b3b0fa30a4aa66324ae14540a38cc50ff67d97a988",
+            "occurrenceId": "oc1-48e04d76edb780796731fa5f52df5868b6d5555c038011179223b887c4e3609a",
+            "role": "nominal",
+            "slot": 1
+          }
+        },
+        {
+          "key": "memorial",
+          "officialId": "of1-9d2a019f193683a9c89ae07929e6a23afcdc0860395381ee7bee5a3796fcba76",
+          "name": "Memorial Day",
+          "date": "2027-05-31",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-0d065937be25f0ee06df85de9bdcdcf665f11df4eb5e64c005b811bbd7cf4e96",
+            "date": "2027-05-31",
+            "name": "Memorial Day",
+            "role": "nominal",
+            "icsUid": "20270531-Memorial%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "independence",
+          "officialId": "of1-d8e859f803f45e967bb2df77034571a2e0e0660e9cbe115c0277d2c8aa5876a0",
+          "name": "Independence Day",
+          "date": "2027-07-05",
+          "role": "observed",
+          "before": {
+            "id": "ev1-8336a60c5906f625ccb39cbb7c50d96ce7b98abe7bc181d82f5c63c8428b4859",
+            "date": "2027-07-05",
+            "name": "Independence Day (substitute day)",
+            "role": "substitute",
+            "icsUid": "20270705-Independence%20Day%20(substitute%20day)-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "labor",
+          "officialId": "of1-5e260192e193ba03ce6990243e9f0bc7f704ec6acd7361765f419f6d40b97653",
+          "name": "Labor Day",
+          "date": "2027-09-06",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-b4b2fe277a7f7cb7989184d09db6db81c13c9f51600f2dabd37198b5dcc72cdf",
+            "date": "2027-09-06",
+            "name": "Labour Day",
+            "role": "nominal",
+            "icsUid": "20270906-Labour%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "veterans",
+          "officialId": "of1-247f24fe7721ee7684ecd206fa47c3e1269a96f5adea7ae2340219fecd49c236",
+          "name": "Veterans Day",
+          "date": "2027-11-11",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-dae26284d42d5e3178b76e8a8a7eaa3a14ac02b53638c24307a9198826e8f333",
+            "date": "2027-11-11",
+            "name": "Veterans Day",
+            "role": "nominal",
+            "icsUid": "20271111-Veterans%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "thanksgiving",
+          "officialId": "of1-ba6f406989b881f1d0ddbae7f817085dc4fff44c674bd0ba85e20dbcecc50dea",
+          "name": "Thanksgiving Day",
+          "date": "2027-11-25",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-4575d2cc589528167b5167ed5561dfaaa8c6a5423e5cdf216c4859029656fd4f",
+            "date": "2027-11-25",
+            "name": "Thanksgiving Day",
+            "role": "nominal",
+            "icsUid": "20271125-Thanksgiving%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "thanksgiving-after",
+          "officialId": "of1-a6e3d6c56b7b62c6ab1e62bd35b12b6d401f50cc6bc6e931fbd8c6c153f9affa",
+          "name": "Day after Thanksgiving",
+          "date": "2027-11-26",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-0a93532d9f5472bbdfc66aa0066b75331a6bee63e646452094a490e8fe406b60",
+            "date": "2027-11-26",
+            "name": "Day after Thanksgiving Day",
+            "role": "nominal",
+            "icsUid": "ev1-0a93532d9f5472bbdfc66aa0066b75331a6bee63e646452094a490e8fe406b60@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "christmas",
+          "officialId": "of1-4533eab562efc60e767936089a799b58031d8e08ae349d1f75adadfc137f4ab1",
+          "name": "Christmas Day",
+          "date": "2027-12-25",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-9541f26982f4afca7cb34873d67f515e81cee651570fdb06dc24d9f42bc05135",
+            "date": "2027-12-25",
+            "name": "Christmas Day",
+            "role": "nominal",
+            "icsUid": "20271225-Christmas%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        }
+      ],
+      "exclusions": [
+        {
+          "correctionId": "us-2027-ca-excluded-employee-exclude-03-31",
+          "before": {
+            "id": "ev1-18270cbb949e262d223db921724e28e4a3dcd36974fe313c978e6f637d0f494a",
+            "date": "2027-03-31",
+            "name": "César Chávez Day",
+            "role": "nominal",
+            "icsUid": "20270331-C%C3%A9sar%20Ch%C3%A1vez%20Day-US@global-holiday-calendar"
+          },
+          "reason": "Not a day off under the reviewed rules for this calendar (us-ca-state-employee). The original record and UID stay."
+        },
+        {
+          "correctionId": "us-2027-ca-excluded-employee-exclude-06-18",
+          "before": {
+            "id": "ev1-fe85369b56f07ca8ab0064c3bd06d2e1f5d22f30e5db2711c297ffb8dfb74220",
+            "date": "2027-06-18",
+            "name": "Juneteenth (substitute day)",
+            "role": "substitute",
+            "icsUid": "20270618-Juneteenth%20(substitute%20day)-US@global-holiday-calendar"
+          },
+          "reason": "Not a day off under the reviewed rules for this calendar (us-ca-state-employee). The original record and UID stay."
+        },
+        {
+          "correctionId": "us-2027-ca-excluded-employee-exclude-06-19",
+          "before": {
+            "id": "ev1-4acf8cf50cad57db0c1c7ae2f3222ba23ddf3e4eb05f5478f687a80b9cf32c92",
+            "date": "2027-06-19",
+            "name": "Juneteenth",
+            "role": "nominal",
+            "icsUid": "20270619-Juneteenth-US@global-holiday-calendar"
+          },
+          "reason": "Not a day off under the reviewed rules for this calendar (us-ca-state-employee). The original record and UID stay."
+        },
+        {
+          "correctionId": "us-2027-ca-excluded-employee-exclude-07-04",
+          "before": {
+            "id": "ev1-6074b806acb20506baed31d7863afbddb8565d8894cb1082582da8ab0b42c11a",
+            "date": "2027-07-04",
+            "name": "Independence Day",
+            "role": "nominal",
+            "icsUid": "20270704-Independence%20Day-US@global-holiday-calendar"
+          },
+          "reason": "Not a day off under the reviewed rules for this calendar (us-ca-state-employee). The original record and UID stay."
+        },
+        {
+          "correctionId": "us-2027-ca-excluded-employee-exclude-12-24",
+          "before": {
+            "id": "ev1-5c6aca02ab15f552b1295143c7bb088a1cbbc4fed8e61822d499d0c3eb0b7ced",
+            "date": "2027-12-24",
+            "name": "Christmas Day (substitute day)",
+            "role": "substitute",
+            "icsUid": "20271224-Christmas%20Day%20(substitute%20day)-US@global-holiday-calendar"
+          },
+          "reason": "Not a day off under the reviewed rules for this calendar (us-ca-state-employee). The original record and UID stay."
+        },
+        {
+          "correctionId": "us-2027-ca-excluded-employee-exclude-12-31",
+          "before": {
+            "id": "ev1-fb5a6391d32805ef3373fede37b6bc673badca8677c6edea66724afe9dcc1c94",
+            "date": "2027-12-31",
+            "name": "New Year's Day (substitute day)",
+            "role": "substitute",
+            "icsUid": "20271231-New%20Year's%20Day%20(substitute%20day)-US@global-holiday-calendar"
+          },
+          "reason": "Not a day off under the reviewed rules for this calendar (us-ca-state-employee). The original record and UID stay."
+        }
+      ]
+    },
+    {
+      "id": "us-2028-ca-excluded-employee",
+      "country": "US",
+      "year": 2028,
+      "path": "US/CA",
+      "basis": "regional-state-employee",
+      "verification": "rule-projected",
+      "ruleSet": "us-ca-state-employee@2",
+      "scopeNote": "Dates calculated from the holiday rules and earlier official calendars. They await official confirmation and may change. California Government Code 19853 (Farmworkers Day is April 10 from 2027, SB 1394) and CalHR Manual 2109 named holidays for excluded state employees: a Sunday holiday moves to Monday, a Saturday holiday earns credit without a Friday closure; excludes bargaining-unit agreements and personal leave.",
+      "sourceIds": [
+        "ca-calhr-excluded-2026",
+        "ca-calhr-names-2026",
+        "ca-farmworkers-proclamation-2026",
+        "ca-ab2156-signed",
+        "ca-sb1394-text"
+      ],
+      "namePolicy": "official",
+      "countryInventory": "exclude",
+      "events": [
+        {
+          "key": "new-year",
+          "officialId": "of1-3b26bcff4963210dc43fee4c44788579fae972e3682098012ee5197366b383fb",
+          "name": "New Year's Day",
+          "date": "2028-01-01",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-a72aa0ae49357d98fb0adae98f292f8c0158757ec4e5514582a746c259ee751b",
+            "date": "2028-01-01",
+            "name": "New Year's Day",
+            "role": "nominal",
+            "icsUid": "20280101-New%20Year's%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "mlk",
+          "officialId": "of1-34dfed4ae523b03482563182c92445a0bed04d775abf7bf3df950592b45b4070",
+          "name": "Martin Luther King Jr. Day",
+          "date": "2028-01-17",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-9267ab376a42c8645e270aaf1ea3f98258c1e8715121fa8e08bcb7a00bb7d845",
+            "date": "2028-01-17",
+            "name": "Martin Luther King Jr. Day",
+            "role": "nominal",
+            "icsUid": "ev1-9267ab376a42c8645e270aaf1ea3f98258c1e8715121fa8e08bcb7a00bb7d845@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "presidents",
+          "officialId": "of1-5717a75ba5a986c0dcb4bfbd3222fcc831781746a227cdbe7e47c21ae48325d2",
+          "name": "Presidents' Day",
+          "date": "2028-02-21",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-e8867e0e91309e1b5e122a651fb58d09a269e9de769d5a9fa09fa4913c4d78b2",
+            "date": "2028-02-21",
+            "name": "Presidents' Day",
+            "role": "nominal",
+            "icsUid": "ev1-e8867e0e91309e1b5e122a651fb58d09a269e9de769d5a9fa09fa4913c4d78b2@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "farmworkers",
+          "officialId": "of1-7bcca2df1a8c44d922f13cd0232447d1f9ee045ba5bb8aabe59dcc6516e4ca28",
+          "name": "Farmworkers Day",
+          "date": "2028-04-10",
+          "role": "nominal",
+          "before": null,
+          "correctionId": null,
+          "newIdentity": {
+            "id": "ev1-7bcca2df1a8c44d922f13cd0232447d1f9ee045ba5bb8aabe59dcc6516e4ca28",
+            "holidayKey": "hk1-c5ab57c24c040c6a265652b3b0fa30a4aa66324ae14540a38cc50ff67d97a988",
+            "occurrenceId": "oc1-591d26d6a430692d9f393e8b80e1f6a01aba901368a4801b80b47e0cec4a0bc6",
+            "role": "nominal",
+            "slot": 1
+          }
+        },
+        {
+          "key": "memorial",
+          "officialId": "of1-b19b2770ef154f2d229fc4f80a4760c2aa4fd4ed44d2f304cebb476dd6e2b165",
+          "name": "Memorial Day",
+          "date": "2028-05-29",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-9240c11a187ef13ba4db83395334aa210f8570791c45b68ed9f5959b4a141c8e",
+            "date": "2028-05-29",
+            "name": "Memorial Day",
+            "role": "nominal",
+            "icsUid": "20280529-Memorial%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "independence",
+          "officialId": "of1-7b56091d9b743d4349dda9d91f48a5dc6f5876557a650883e349ecfa834b5b40",
+          "name": "Independence Day",
+          "date": "2028-07-04",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-784d12b084af445439a386d3dbc8d830daebcdd121444783041c5985d0f564b7",
+            "date": "2028-07-04",
+            "name": "Independence Day",
+            "role": "nominal",
+            "icsUid": "20280704-Independence%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "labor",
+          "officialId": "of1-3b4618606f8178e01928f18b6cb1e38c50e93838f43c0fa3ce203f03c4d6d5d3",
+          "name": "Labor Day",
+          "date": "2028-09-04",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-8d4e268d1380fa0c01afff877811b1d9ba586345a9cd307e91533e41037d94dc",
+            "date": "2028-09-04",
+            "name": "Labour Day",
+            "role": "nominal",
+            "icsUid": "20280904-Labour%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "veterans",
+          "officialId": "of1-661dd4fd38c0ce26c9510f075573dd8dddfb9b98135116535f3ead70b644bc98",
+          "name": "Veterans Day",
+          "date": "2028-11-11",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-ba021822ccac5cc509f64e34e423b73e7d7bb1e2bd0bdae57e9ae977541fe302",
+            "date": "2028-11-11",
+            "name": "Veterans Day",
+            "role": "nominal",
+            "icsUid": "20281111-Veterans%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "thanksgiving",
+          "officialId": "of1-3ea2e2b106dcf020aa1804f3283947a57644a9f84322d087cd6c43395fed7c60",
+          "name": "Thanksgiving Day",
+          "date": "2028-11-23",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-86bd0173aadf325f8d7ddbb67a9c64f41fb2d73841b9d5e34effc1cb6e905cde",
+            "date": "2028-11-23",
+            "name": "Thanksgiving Day",
+            "role": "nominal",
+            "icsUid": "20281123-Thanksgiving%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "thanksgiving-after",
+          "officialId": "of1-dab42e9bf3d972e1709719e117554ad5eea26d138afc9e98e268d9ef6404965f",
+          "name": "Day after Thanksgiving",
+          "date": "2028-11-24",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-33c14efcc2536de70e0682a6d130810bcd83e11078591e8d6dfe44aa2106546f",
+            "date": "2028-11-24",
+            "name": "Day after Thanksgiving Day",
+            "role": "nominal",
+            "icsUid": "ev1-33c14efcc2536de70e0682a6d130810bcd83e11078591e8d6dfe44aa2106546f@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "christmas",
+          "officialId": "of1-504b1dc5b0e34b70b512fe41be2a657ff9a55e81b9aa7ea2cb5c8118b0ace839",
+          "name": "Christmas Day",
+          "date": "2028-12-25",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-7cb56d51af220c3b25044a28c577991bdc30ccae0c057956268d6856888e1017",
+            "date": "2028-12-25",
+            "name": "Christmas Day",
+            "role": "nominal",
+            "icsUid": "20281225-Christmas%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        }
+      ],
+      "exclusions": [
+        {
+          "correctionId": "us-2028-ca-excluded-employee-exclude-03-31",
+          "before": {
+            "id": "ev1-76348377ea0290386e3576d5a84e9ca79c4bad332dd15a65333b3de4a85ec0de",
+            "date": "2028-03-31",
+            "name": "César Chávez Day",
+            "role": "nominal",
+            "icsUid": "20280331-C%C3%A9sar%20Ch%C3%A1vez%20Day-US@global-holiday-calendar"
+          },
+          "reason": "Not a day off under the reviewed rules for this calendar (us-ca-state-employee). The original record and UID stay."
+        },
+        {
+          "correctionId": "us-2028-ca-excluded-employee-exclude-06-19",
+          "before": {
+            "id": "ev1-dbf70181b2ed7a4b6e49ef8d69c4cf18fe9f1dab9a283e2e1ceda333aee83fe2",
+            "date": "2028-06-19",
+            "name": "Juneteenth",
+            "role": "nominal",
+            "icsUid": "20280619-Juneteenth-US@global-holiday-calendar"
+          },
+          "reason": "Not a day off under the reviewed rules for this calendar (us-ca-state-employee). The original record and UID stay."
+        }
+      ]
+    },
+    {
+      "id": "us-2028-md-state-employee",
+      "country": "US",
+      "year": 2028,
+      "path": "US/MD",
+      "basis": "regional-state-employee",
+      "verification": "rule-projected",
+      "ruleSet": "us-md-state-employee@1",
+      "scopeNote": "Dates calculated from the holiday rules and earlier official calendars. They await official confirmation and may change. Maryland State Personnel Management System observed employee holiday leave (State Personnel and Pensions 9-201, 9-204); not the General Provisions 1-111 legal-holiday list, court, school, bank or private-employer calendar.",
+      "sourceIds": [
+        "md-dbm-2027",
+        "md-employee-law",
+        "md-observed-law",
+        "md-general-law"
+      ],
+      "countryInventory": "exclude",
+      "events": [
+        {
+          "key": "mlk",
+          "officialId": "of1-d5dc635047ef792089510fc5af05ff0e17e2fb1497c73c78ab621610d0f99d4f",
+          "name": "Birthday of Dr. Martin Luther King, Jr.",
+          "date": "2028-01-17",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-055f33d3ebbd3c766128bca1144bebd87118b03bba6ed11819d7fe824e984f3d",
+            "date": "2028-01-17",
+            "name": "Martin Luther King Jr. Day",
+            "role": "nominal",
+            "icsUid": "ev1-055f33d3ebbd3c766128bca1144bebd87118b03bba6ed11819d7fe824e984f3d@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "presidents",
+          "officialId": "of1-724a05f88bbb2eb73b4385fe376a274b2c423dfa4f7f73e431f62c0b9e7c4fe9",
+          "name": "Presidents' Day",
+          "date": "2028-02-21",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-cb302637e23acc63e5a7f47b1008496a63d2bed1f56ce6c51bc04b9342b0b972",
+            "date": "2028-02-21",
+            "name": "President's Day",
+            "role": "nominal",
+            "icsUid": "ev1-cb302637e23acc63e5a7f47b1008496a63d2bed1f56ce6c51bc04b9342b0b972@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "memorial",
+          "officialId": "of1-3351f97f92aa9c454e00cbe3b46de4b4b0675eeef7c19b0a484d8e7378287931",
+          "name": "Memorial Day",
+          "date": "2028-05-29",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-9240c11a187ef13ba4db83395334aa210f8570791c45b68ed9f5959b4a141c8e",
+            "date": "2028-05-29",
+            "name": "Memorial Day",
+            "role": "nominal",
+            "icsUid": "20280529-Memorial%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "juneteenth",
+          "officialId": "of1-449226ce8a315e88f17024792ecdf5d744a23893a055f4bba5b3a25dfe7c4a36",
+          "name": "Juneteenth",
+          "date": "2028-06-19",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-dbf70181b2ed7a4b6e49ef8d69c4cf18fe9f1dab9a283e2e1ceda333aee83fe2",
+            "date": "2028-06-19",
+            "name": "Juneteenth",
+            "role": "nominal",
+            "icsUid": "20280619-Juneteenth-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "independence",
+          "officialId": "of1-37c7f0a3f1c5516fe12f300e17e4d28e63d9c34e6dd9d07d901755029240be1f",
+          "name": "Independence Day",
+          "date": "2028-07-04",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-784d12b084af445439a386d3dbc8d830daebcdd121444783041c5985d0f564b7",
+            "date": "2028-07-04",
+            "name": "Independence Day",
+            "role": "nominal",
+            "icsUid": "20280704-Independence%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "labor",
+          "officialId": "of1-d5b7fb91ca784d447ba2a3bf2bdfcfb50fa60a3156dbc781b070a5e1b09111b4",
+          "name": "Labor Day",
+          "date": "2028-09-04",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-8d4e268d1380fa0c01afff877811b1d9ba586345a9cd307e91533e41037d94dc",
+            "date": "2028-09-04",
+            "name": "Labour Day",
+            "role": "nominal",
+            "icsUid": "20280904-Labour%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "columbus",
+          "officialId": "of1-33af90a0039a68494802dd3165fe5ce563115d86b20dd9e3bb41709bc9b51929",
+          "name": "Columbus Day",
+          "date": "2028-10-09",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-112bea8b24f4be5345d9be2acae939cc428ffc9bcc1929ad21b00c76a5ce7eb5",
+            "date": "2028-10-09",
+            "name": "Columbus Day",
+            "role": "nominal",
+            "icsUid": "ev1-112bea8b24f4be5345d9be2acae939cc428ffc9bcc1929ad21b00c76a5ce7eb5@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "election",
+          "officialId": "of1-10a10938d11eaa3729ee09ce16ab4464ea8d5ebf16bc6cc6f235a00cc93f2366",
+          "name": "Election Day",
+          "date": "2028-11-07",
+          "role": "nominal",
+          "before": null,
+          "correctionId": null,
+          "newIdentity": {
+            "id": "ev1-10a10938d11eaa3729ee09ce16ab4464ea8d5ebf16bc6cc6f235a00cc93f2366",
+            "holidayKey": "hk1-4b2338de093daa985fb9b9fca0703c2966ad1e63d6c69779a62a98f37104b272",
+            "occurrenceId": "oc1-6e07a79432f87b9bce547ca12d5bb7f15f4ca5347c80179390062dae73a6ba67",
+            "role": "nominal",
+            "slot": 1
+          }
+        },
+        {
+          "key": "veterans",
+          "officialId": "of1-423df08d410f5b2604d85e1ddb3bff976eb839c995efab552e9a364ee4a7923d",
+          "name": "Veterans Day",
+          "date": "2028-11-10",
+          "role": "observed",
+          "before": null,
+          "correctionId": null,
+          "newIdentity": {
+            "id": "ev1-423df08d410f5b2604d85e1ddb3bff976eb839c995efab552e9a364ee4a7923d",
+            "holidayKey": "hk1-56797ed8636271f68700e975b8acdf6f1b273149a4b767e900bac5279710f33f",
+            "occurrenceId": "oc1-d55e88312610509b53e75c3b06c91e0ca387afcfc6e823d11e20672fe0480a93",
+            "role": "substitute",
+            "slot": 1
+          }
+        },
+        {
+          "key": "thanksgiving",
+          "officialId": "of1-b474efb45ec59bd77f930e7f8b99c8e0099d9021fa19c72470936ea5ebad11ed",
+          "name": "Thanksgiving Day",
+          "date": "2028-11-23",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-86bd0173aadf325f8d7ddbb67a9c64f41fb2d73841b9d5e34effc1cb6e905cde",
+            "date": "2028-11-23",
+            "name": "Thanksgiving Day",
+            "role": "nominal",
+            "icsUid": "20281123-Thanksgiving%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "heritage",
+          "officialId": "of1-035fca0c1c7bd3f652a58d8e9045c558b6122f0971868c5aa5308908a757ebbf",
+          "name": "American Indian Heritage Day",
+          "date": "2028-11-24",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-1cc2421c210ce2789ce31dd345e63e34bf07e07b855faa9d09bcc1c4eab48d43",
+            "date": "2028-11-24",
+            "name": "Native American Heritage Day",
+            "role": "nominal",
+            "icsUid": "ev1-1cc2421c210ce2789ce31dd345e63e34bf07e07b855faa9d09bcc1c4eab48d43@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "christmas",
+          "officialId": "of1-6885001d3f352ffa87d0e04dac5ba382f151bbfddef632544af6c5bfdc678dea",
+          "name": "Christmas Day",
+          "date": "2028-12-25",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-7cb56d51af220c3b25044a28c577991bdc30ccae0c057956268d6856888e1017",
+            "date": "2028-12-25",
+            "name": "Christmas Day",
+            "role": "nominal",
+            "icsUid": "20281225-Christmas%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        }
+      ],
+      "exclusions": [
+        {
+          "correctionId": "us-2028-md-state-employee-exclude-01-01",
+          "before": {
+            "id": "ev1-a72aa0ae49357d98fb0adae98f292f8c0158757ec4e5514582a746c259ee751b",
+            "date": "2028-01-01",
+            "name": "New Year's Day",
+            "role": "nominal",
+            "icsUid": "20280101-New%20Year's%20Day-US@global-holiday-calendar"
+          },
+          "reason": "Not a day off under the reviewed rules for this calendar (us-md-state-employee). The original record and UID stay."
+        },
+        {
+          "correctionId": "us-2028-md-state-employee-exclude-11-11",
+          "before": {
+            "id": "ev1-ba021822ccac5cc509f64e34e423b73e7d7bb1e2bd0bdae57e9ae977541fe302",
+            "date": "2028-11-11",
+            "name": "Veterans Day",
+            "role": "nominal",
+            "icsUid": "20281111-Veterans%20Day-US@global-holiday-calendar"
+          },
+          "reason": "Not a day off under the reviewed rules for this calendar (us-md-state-employee). The original record and UID stay."
+        }
+      ]
+    },
+    {
+      "id": "us-2028-nh-named-employee",
+      "country": "US",
+      "year": 2028,
+      "path": "US/NH",
+      "basis": "regional-state-employee",
+      "verification": "rule-projected",
+      "ruleSet": "us-nh-state-employee@1",
+      "scopeNote": "Dates calculated from the holiday rules and earlier official calendars. They await official confirmation and may change. New Hampshire Per 1301.02 named holidays observed under Per 1302.01 by full-time Monday-Friday state employees (Saturday to Friday, Sunday to Monday); excludes floating holidays, executive designations, alternate shifts and bargaining agreements.",
+      "sourceIds": [
+        "nh-personnel-rules",
+        "us-opm"
+      ],
+      "namePolicy": "official",
+      "countryInventory": "exclude",
+      "events": [
+        {
+          "key": "mlk",
+          "officialId": "of1-1db1641e53b858c98a56e0de25b517d32c0c54fc79e16a80a5b88931be810725",
+          "name": "Martin Luther King, Jr. Civil Rights Day",
+          "date": "2028-01-17",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-93ccd2d03a419bcf888406a770bbe59cc57466f5477d708ba47dd5fe9f15c62e",
+            "date": "2028-01-17",
+            "name": "Martin Luther King, Jr./ Civil Rights Day",
+            "role": "nominal",
+            "icsUid": "ev1-93ccd2d03a419bcf888406a770bbe59cc57466f5477d708ba47dd5fe9f15c62e@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "washington",
+          "officialId": "of1-5744b2d5fd81160a1f75c2ffdd9532960592e3cbb0125567a6110809899931ac",
+          "name": "President's Day",
+          "date": "2028-02-21",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-d690c4782ba34dfc49fa97b41dcc610f50f4c13c1289869745cd8928e769e648",
+            "date": "2028-02-21",
+            "name": "President's Day",
+            "role": "nominal",
+            "icsUid": "ev1-d690c4782ba34dfc49fa97b41dcc610f50f4c13c1289869745cd8928e769e648@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "memorial",
+          "officialId": "of1-3f9d3a80b9fb0606cb8d92be9bbed5ed2e4bf292489e2d226b7e47bb7f26f9e1",
+          "name": "Memorial Day",
+          "date": "2028-05-29",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-9240c11a187ef13ba4db83395334aa210f8570791c45b68ed9f5959b4a141c8e",
+            "date": "2028-05-29",
+            "name": "Memorial Day",
+            "role": "nominal",
+            "icsUid": "20280529-Memorial%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "independence",
+          "officialId": "of1-be16b1756c3dbce480c79a966ca43a4f523054987267e725c59a3f8d8ca538ca",
+          "name": "Independence Day",
+          "date": "2028-07-04",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-784d12b084af445439a386d3dbc8d830daebcdd121444783041c5985d0f564b7",
+            "date": "2028-07-04",
+            "name": "Independence Day",
+            "role": "nominal",
+            "icsUid": "20280704-Independence%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "labor",
+          "officialId": "of1-501b51be3ce3478057c3f70a1ec7d639185ddba2f59eaf98602e3b6e30eeed48",
+          "name": "Labor Day",
+          "date": "2028-09-04",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-8d4e268d1380fa0c01afff877811b1d9ba586345a9cd307e91533e41037d94dc",
+            "date": "2028-09-04",
+            "name": "Labour Day",
+            "role": "nominal",
+            "icsUid": "20280904-Labour%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "veterans-observed",
+          "officialId": "of1-ca5afbb334aa26d569033f7298ae6386a669758e3564a228049e70066d79ad06",
+          "name": "Veterans Day",
+          "date": "2028-11-10",
+          "role": "observed",
+          "before": null,
+          "correctionId": null,
+          "newIdentity": {
+            "id": "ev1-ca5afbb334aa26d569033f7298ae6386a669758e3564a228049e70066d79ad06",
+            "holidayKey": "hk1-49b3b498487c2f81f36c773fffa3836d5a91a3f5ad67766722f16284b5cb3402",
+            "occurrenceId": "oc1-9f06b1e79f04e848163d66662fb4251a66de76c7da5a27e327833f68242fce4b",
+            "role": "substitute",
+            "slot": 1
+          }
+        },
+        {
+          "key": "thanksgiving",
+          "officialId": "of1-b809fcffd94496ef64ded8f8b83ae3c2e3844400a06dac9bd591a1c24a9535e2",
+          "name": "Thanksgiving Day",
+          "date": "2028-11-23",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-86bd0173aadf325f8d7ddbb67a9c64f41fb2d73841b9d5e34effc1cb6e905cde",
+            "date": "2028-11-23",
+            "name": "Thanksgiving Day",
+            "role": "nominal",
+            "icsUid": "20281123-Thanksgiving%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "thanksgiving-after",
+          "officialId": "of1-d175a824bbd03586793bf08eb222dd52e5bd14ce5643c91bd3f6d0eb4163c5ee",
+          "name": "Day after Thanksgiving",
+          "date": "2028-11-24",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-4b9fff7b5982e84eb0024829be574f1c32c8550fafe4904d44ffacaf19cfe69f",
+            "date": "2028-11-24",
+            "name": "Day after Thanksgiving",
+            "role": "nominal",
+            "icsUid": "ev1-4b9fff7b5982e84eb0024829be574f1c32c8550fafe4904d44ffacaf19cfe69f@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "christmas",
+          "officialId": "of1-6aac0ee9f121656fee78c52c6220d7cf4a669a19da9a214ffd62089f4904e251",
+          "name": "Christmas Day",
+          "date": "2028-12-25",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-7cb56d51af220c3b25044a28c577991bdc30ccae0c057956268d6856888e1017",
+            "date": "2028-12-25",
+            "name": "Christmas Day",
+            "role": "nominal",
+            "icsUid": "20281225-Christmas%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        }
+      ],
+      "exclusions": [
+        {
+          "correctionId": "us-2028-nh-named-employee-exclude-01-01",
+          "before": {
+            "id": "ev1-a72aa0ae49357d98fb0adae98f292f8c0158757ec4e5514582a746c259ee751b",
+            "date": "2028-01-01",
+            "name": "New Year's Day",
+            "role": "nominal",
+            "icsUid": "20280101-New%20Year's%20Day-US@global-holiday-calendar"
+          },
+          "reason": "Not a day off under the reviewed rules for this calendar (us-nh-state-employee). The original record and UID stay."
+        },
+        {
+          "correctionId": "us-2028-nh-named-employee-exclude-06-19",
+          "before": {
+            "id": "ev1-dbf70181b2ed7a4b6e49ef8d69c4cf18fe9f1dab9a283e2e1ceda333aee83fe2",
+            "date": "2028-06-19",
+            "name": "Juneteenth",
+            "role": "nominal",
+            "icsUid": "20280619-Juneteenth-US@global-holiday-calendar"
+          },
+          "reason": "Not a day off under the reviewed rules for this calendar (us-nh-state-employee). The original record and UID stay."
+        },
+        {
+          "correctionId": "us-2028-nh-named-employee-exclude-11-07",
+          "before": {
+            "id": "ev1-0bdf7cdcc174da1b0e1548fdde805c38d9d2178414429cee769197be2d13d30c",
+            "date": "2028-11-07",
+            "name": "Election Day",
+            "role": "nominal",
+            "icsUid": "ev1-0bdf7cdcc174da1b0e1548fdde805c38d9d2178414429cee769197be2d13d30c@global-holiday-calendar"
+          },
+          "reason": "Not a day off under the reviewed rules for this calendar (us-nh-state-employee). The original record and UID stay."
+        },
+        {
+          "correctionId": "us-2028-nh-named-employee-exclude-11-11",
+          "before": {
+            "id": "ev1-ba021822ccac5cc509f64e34e423b73e7d7bb1e2bd0bdae57e9ae977541fe302",
+            "date": "2028-11-11",
+            "name": "Veterans Day",
+            "role": "nominal",
+            "icsUid": "20281111-Veterans%20Day-US@global-holiday-calendar"
+          },
+          "reason": "Not a day off under the reviewed rules for this calendar (us-nh-state-employee). The original record and UID stay."
+        }
+      ]
+    },
+    {
+      "id": "us-2028-nh-statutory",
+      "country": "US",
+      "year": 2028,
+      "path": "US/NH",
+      "basis": "regional-statutory",
+      "verification": "rule-projected",
+      "ruleSet": "us-nh-statutory@1",
+      "scopeNote": "Dates calculated from the holiday rules and earlier official calendars. They await official confirmation and may change. New Hampshire RSA 288:1 legal holidays with the RSA 288:2 following-Monday observation of a Sunday holiday and the biennial RSA 653:7 election; Saturday dates are retained; Thanksgiving follows the federal date and annual appointment changes require review.",
+      "sourceIds": [
+        "nh-legal-holidays",
+        "nh-election-law",
+        "us-opm"
+      ],
+      "namePolicy": "official",
+      "countryInventory": "exclude",
+      "events": [
+        {
+          "key": "new-year",
+          "officialId": "of1-59222554fb5b109b243cca265f576a9df39382aa02dd134b82edd8184b1aba06",
+          "name": "New Year's Day",
+          "date": "2028-01-01",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-a72aa0ae49357d98fb0adae98f292f8c0158757ec4e5514582a746c259ee751b",
+            "date": "2028-01-01",
+            "name": "New Year's Day",
+            "role": "nominal",
+            "icsUid": "20280101-New%20Year's%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "mlk",
+          "officialId": "of1-4fc3438854a010bcee22afe3fbd44558b5d2e5d93f5cd6196ab3fb0e23e85dc3",
+          "name": "Martin Luther King, Jr. Civil Rights Day",
+          "date": "2028-01-17",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-93ccd2d03a419bcf888406a770bbe59cc57466f5477d708ba47dd5fe9f15c62e",
+            "date": "2028-01-17",
+            "name": "Martin Luther King, Jr./ Civil Rights Day",
+            "role": "nominal",
+            "icsUid": "ev1-93ccd2d03a419bcf888406a770bbe59cc57466f5477d708ba47dd5fe9f15c62e@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "washington",
+          "officialId": "of1-9ac88cd67998ed86d8270b56f847bf83b298cc236b3fe80b6883fe407110f985",
+          "name": "Washington's Birthday",
+          "date": "2028-02-21",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-d690c4782ba34dfc49fa97b41dcc610f50f4c13c1289869745cd8928e769e648",
+            "date": "2028-02-21",
+            "name": "President's Day",
+            "role": "nominal",
+            "icsUid": "ev1-d690c4782ba34dfc49fa97b41dcc610f50f4c13c1289869745cd8928e769e648@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "memorial",
+          "officialId": "of1-9d270d15a756be8fe73e87775723518bf3a1ffbbaac5a29c9d40d6b09757acb6",
+          "name": "Memorial Day",
+          "date": "2028-05-29",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-9240c11a187ef13ba4db83395334aa210f8570791c45b68ed9f5959b4a141c8e",
+            "date": "2028-05-29",
+            "name": "Memorial Day",
+            "role": "nominal",
+            "icsUid": "20280529-Memorial%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "independence",
+          "officialId": "of1-a1d009aeb8bc63cbf05bf06fca82142a1f6a0a2ed9baa3b0f6f479ec13a177c3",
+          "name": "Independence Day",
+          "date": "2028-07-04",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-784d12b084af445439a386d3dbc8d830daebcdd121444783041c5985d0f564b7",
+            "date": "2028-07-04",
+            "name": "Independence Day",
+            "role": "nominal",
+            "icsUid": "20280704-Independence%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "labor",
+          "officialId": "of1-2a1a6e49162beeac938804bda7edcc9c33e1b6cb9a291c3f0f5bd4a27bababc1",
+          "name": "Labor Day",
+          "date": "2028-09-04",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-8d4e268d1380fa0c01afff877811b1d9ba586345a9cd307e91533e41037d94dc",
+            "date": "2028-09-04",
+            "name": "Labour Day",
+            "role": "nominal",
+            "icsUid": "20280904-Labour%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "columbus",
+          "officialId": "of1-3eb7cf9effb3aebe5785fd47737925127ceb1778992388d02d2fcaa8b2e93f6d",
+          "name": "Columbus Day",
+          "date": "2028-10-09",
+          "role": "nominal",
+          "before": null,
+          "correctionId": null,
+          "newIdentity": {
+            "id": "ev1-3eb7cf9effb3aebe5785fd47737925127ceb1778992388d02d2fcaa8b2e93f6d",
+            "holidayKey": "hk1-4ede0c19e8ade7365680ba3c192ff89a0c74e3b577d91623e32bcf3ed4f2eaa0",
+            "occurrenceId": "oc1-6986e597a6b5eebd68079137c8576677331318c5d77d4a1c8ea541a6f1fc1d35",
+            "role": "nominal",
+            "slot": 1
+          }
+        },
+        {
+          "key": "election",
+          "officialId": "of1-80867778063686b9856268a5202d8431f63170d0461df9b57a83eba1486d12d3",
+          "name": "Election Day",
+          "date": "2028-11-07",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-0bdf7cdcc174da1b0e1548fdde805c38d9d2178414429cee769197be2d13d30c",
+            "date": "2028-11-07",
+            "name": "Election Day",
+            "role": "nominal",
+            "icsUid": "ev1-0bdf7cdcc174da1b0e1548fdde805c38d9d2178414429cee769197be2d13d30c@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "veterans",
+          "officialId": "of1-4747ff2165432f9903518aa54a337027b1366e5f4cd783e3a1becab12dfb6cfc",
+          "name": "Veterans Day",
+          "date": "2028-11-11",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-ba021822ccac5cc509f64e34e423b73e7d7bb1e2bd0bdae57e9ae977541fe302",
+            "date": "2028-11-11",
+            "name": "Veterans Day",
+            "role": "nominal",
+            "icsUid": "20281111-Veterans%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "thanksgiving",
+          "officialId": "of1-bd610031670b7a44680a2eff169f0453bbb3a7f6b95e40b934d6d1b0466afc4e",
+          "name": "Thanksgiving Day",
+          "date": "2028-11-23",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-86bd0173aadf325f8d7ddbb67a9c64f41fb2d73841b9d5e34effc1cb6e905cde",
+            "date": "2028-11-23",
+            "name": "Thanksgiving Day",
+            "role": "nominal",
+            "icsUid": "20281123-Thanksgiving%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "christmas",
+          "officialId": "of1-b1dd851f5f2d5a4a090355f1f460a17098c1290298983081535f746be545aa07",
+          "name": "Christmas Day",
+          "date": "2028-12-25",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-7cb56d51af220c3b25044a28c577991bdc30ccae0c057956268d6856888e1017",
+            "date": "2028-12-25",
+            "name": "Christmas Day",
+            "role": "nominal",
+            "icsUid": "20281225-Christmas%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        }
+      ],
+      "exclusions": [
+        {
+          "correctionId": "us-2028-nh-statutory-exclude-06-19",
+          "before": {
+            "id": "ev1-dbf70181b2ed7a4b6e49ef8d69c4cf18fe9f1dab9a283e2e1ceda333aee83fe2",
+            "date": "2028-06-19",
+            "name": "Juneteenth",
+            "role": "nominal",
+            "icsUid": "20280619-Juneteenth-US@global-holiday-calendar"
+          },
+          "reason": "Not a day off under the reviewed rules for this calendar (us-nh-statutory). The original record and UID stay."
+        },
+        {
+          "correctionId": "us-2028-nh-statutory-exclude-11-24",
+          "before": {
+            "id": "ev1-4b9fff7b5982e84eb0024829be574f1c32c8550fafe4904d44ffacaf19cfe69f",
+            "date": "2028-11-24",
+            "name": "Day after Thanksgiving",
+            "role": "nominal",
+            "icsUid": "ev1-4b9fff7b5982e84eb0024829be574f1c32c8550fafe4904d44ffacaf19cfe69f@global-holiday-calendar"
+          },
+          "reason": "Not a day off under the reviewed rules for this calendar (us-nh-statutory). The original record and UID stay."
+        }
+      ]
+    }
+  ]
+}

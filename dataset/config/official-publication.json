@@ -1,11 +1,11 @@
 {
   "schema": "global-holiday-official-publication-v1",
-  "revision": "h2-6b2-d7-al-bank-2026-12-29",
+  "revision": "h2-regional-2028-2026-12-29",
   "baselineCommit": "2fb7bd5cce88a019c80bd4b465c071a1e4a01e22",
   "baselineRun": 49419177950,
   "baselineArtifact": 16824070841,
-  "officialEvidenceSha256": "b7bd2ae53bdcbf15929889f32279344d3a1f5abaef108403ba11f566b5f33747",
-  "correctionsSha256": "23d973d0924c2e39668edcd949c03271011ab7cd71a432105152bdedebece967",
+  "officialEvidenceSha256": "15a1d24a42a322e74102cc6f295dc7b8bfaca6762d0095929c704b1a05ea74cb",
+  "correctionsSha256": "ad1d14c0dd07bcf8e5212383efde810645aab6c5b5890d9852bff9bed105e47c",
   "evidenceSha256": "dd9caf2419a1b5380efea133a379dff5fdc4cad14cf05066103c48dd46753c4e",
   "defaultScopes": {"US/NH/2026":"us-2026-nh-statutory","US/NH/2027":"us-2027-nh-statutory","US/AL/2026":"us-2026-al-enumerated-statutory"},
   "sources": {
@@ -232,6 +232,16 @@
       "authority": "Alabama State Banking Department",
       "url": "https://banking.alabama.gov/wp-content/uploads/2026/10/Holiday-Schedule-10-01-2026.pdf",
       "document": "Signed October 1, 2026 memorandum: additional authorized banking holiday November 27, 2026 by the Governor's declaration under §1-3-8; also restates December 25, 2026, January 1, 2027 and optional noon closings"
+    },
+    "au-act-2028": {
+      "authority": "ACT Government, Chief Minister, Treasury and Economic Development Directorate",
+      "url": "https://www.act.gov.au/__data/assets/pdf_file/0016/3003712/ACT-Public-Holidays-2028.pdf",
+      "document": "ACT Public Holidays 2028; information correct as of 9 December 2025; Holidays Act 1958"
+    },
+    "de-dhr-2028": {
+      "authority": "Delaware Department of Human Resources",
+      "url": "https://dhr.delaware.gov/holidays/2028.shtml",
+      "document": "2028 State Holidays"
     }
   },
   "scopes": [
@@ -2349,6 +2359,1494 @@
           "reason": "Section 1-3-8(b) moves a Saturday holiday to the preceding Friday and a Sunday holiday to the following Monday in the observed legal calendar, and the 2027 Personnel schedule lists only the moved date. Retain the nominal raw record and UID for other bases."
         }
       ]
+    },
+    {
+      "id": "gb-2028-regional-bank-eng",
+      "country": "GB",
+      "year": 2028,
+      "path": "GB/ENG",
+      "basis": "regional-bank",
+      "verification": "official-confirmed",
+      "scopeNote": "Bank holidays for the named region; neither guaranteed days off nor national UK legal entitlement. Local Scottish holidays excluded.",
+      "sourceIds": [
+        "gb-gov"
+      ],
+      "events": [
+        {
+          "key": "new-year",
+          "officialId": "of1-e5fb81b5209565c5cfa1895b0fe9e7c056d8dd5256673bdfe911c6d8d7316edc",
+          "name": "New Year's Day",
+          "date": "2028-01-03",
+          "role": "substitute",
+          "before": {
+            "id": "ev1-24230e785f8abecbf4af23318e7470b72e0ac8fe152b058b418f1204b12f96b2",
+            "date": "2028-01-03",
+            "name": "New Year's Day (substitute day)",
+            "role": "substitute",
+            "icsUid": "ev1-24230e785f8abecbf4af23318e7470b72e0ac8fe152b058b418f1204b12f96b2@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "good-friday",
+          "officialId": "of1-42032844e0598dec55bec9919d16e73abb0297aa4b3f8e97f807f654db19fa7b",
+          "name": "Good Friday",
+          "date": "2028-04-14",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-2ec0a80c749569960754ababdd098d0cf279e0392657d10a1ad51643bcfe767b",
+            "date": "2028-04-14",
+            "name": "Good Friday",
+            "role": "nominal",
+            "icsUid": "20280414-Good%20Friday-GB@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "easter-monday",
+          "officialId": "of1-89858cf3b8a369e597703e6c0fda060e35383b87628a1f3f268b082ea816fc04",
+          "name": "Easter Monday",
+          "date": "2028-04-17",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-8f631dce151d99317145560b7feced85de52357b9e8e38a9e385d6472cb18815",
+            "date": "2028-04-17",
+            "name": "Easter Monday",
+            "role": "nominal",
+            "icsUid": "20280417-Easter%20Monday-GB@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "early-may",
+          "officialId": "of1-2233e9bf716adb72a896e2e26b521f57996d1babd2e988d62a226ff064567215",
+          "name": "Early May bank holiday",
+          "date": "2028-05-01",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-b8ee056df9d54faf86023b06504cbe169107b398b082270b6a721eeb0f7c051e",
+            "date": "2028-05-01",
+            "name": "Early May bank holiday",
+            "role": "nominal",
+            "icsUid": "20280501-Early%20May%20bank%20holiday-GB@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "spring",
+          "officialId": "of1-354105bbb1cbacbb8a6aa0ca30f369c6e97641bac60522958f2833a41f200ef1",
+          "name": "Spring bank holiday",
+          "date": "2028-05-29",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-a577b9af9864c9248d6fc5e665fae4d900ce462cf3b6c34eb7a50db010df88c3",
+            "date": "2028-05-29",
+            "name": "Spring bank holiday",
+            "role": "nominal",
+            "icsUid": "20280529-Spring%20bank%20holiday-GB@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "summer",
+          "officialId": "of1-2f707f168a499ae72ef8f3e5841c15ccdd8ec299a8c8cf723604cc122b94a9e1",
+          "name": "Summer bank holiday",
+          "date": "2028-08-28",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-5590cb1907ec9e07960c9689289bef35dbf4d18fc1727d725aac401e6f426325",
+            "date": "2028-08-28",
+            "name": "Summer bank holiday",
+            "role": "nominal",
+            "icsUid": "20280828-Summer%20bank%20holiday-GB@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "christmas",
+          "officialId": "of1-fd6bce056a6bec285069c1d9dccb9d557f8beddfefd2550d8779e10940478d3a",
+          "name": "Christmas Day",
+          "date": "2028-12-25",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-b4bdd227387be5c8a81a65434e43d5e7092119ecc1e3ef862ee91498e128e41d",
+            "date": "2028-12-25",
+            "name": "Christmas Day",
+            "role": "nominal",
+            "icsUid": "20281225-Christmas%20Day-GB@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "boxing",
+          "officialId": "of1-aec0a9f9f9f11ee3cf5e927d80dce53e848669a294130585af95d82d62c51db6",
+          "name": "Boxing Day",
+          "date": "2028-12-26",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-daa325da608bd078793c452d117cc79bbd5b9a0fdc21fe8be03aa03b00ff9545",
+            "date": "2028-12-26",
+            "name": "Boxing Day",
+            "role": "nominal",
+            "icsUid": "20281226-Boxing%20Day-GB@global-holiday-calendar"
+          },
+          "correctionId": null
+        }
+      ],
+      "exclusions": [
+        {
+          "before": {
+            "id": "ev1-2ed4b71073b1653a1258241f7360c182841d74c9bd27b55b063055f4db50422a",
+            "date": "2028-01-01",
+            "name": "New Year's Day",
+            "role": "nominal",
+            "icsUid": "20280101-New%20Year's%20Day-GB@global-holiday-calendar"
+          },
+          "correctionId": "gb-2028-regional-bank-eng-exclude-01-01",
+          "reason": "Weekend nominal occasion is not in this region’s published bank holiday schedule; its substitute day is retained."
+        }
+      ]
+    },
+    {
+      "id": "gb-2028-regional-bank-nir",
+      "country": "GB",
+      "year": 2028,
+      "path": "GB/NIR",
+      "basis": "regional-bank",
+      "verification": "official-confirmed",
+      "scopeNote": "Bank holidays for the named region; neither guaranteed days off nor national UK legal entitlement. Local Scottish holidays excluded.",
+      "sourceIds": [
+        "gb-gov"
+      ],
+      "events": [
+        {
+          "key": "new-year",
+          "officialId": "of1-e47e040467e5b80f8721d9e40621ccb2c4f673a5d9822283d9470fde3ab9bf58",
+          "name": "New Year's Day",
+          "date": "2028-01-03",
+          "role": "substitute",
+          "before": {
+            "id": "ev1-526cf7438c5f384326ab7774e10cc2da979c0e18cf68a07fb78ec43fd176bc6d",
+            "date": "2028-01-03",
+            "name": "New Year's Day (substitute day)",
+            "role": "substitute",
+            "icsUid": "ev1-526cf7438c5f384326ab7774e10cc2da979c0e18cf68a07fb78ec43fd176bc6d@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "stpatrick",
+          "officialId": "of1-7640f704db587ee6e6fc7c8183da773f18de36d2a343646db571ba7af0d4a063",
+          "name": "St Patrick's Day",
+          "date": "2028-03-17",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-99a1ccdcb2838547cc18499b724773f42bb3a7b2025104c8e0b1a9f48d021b95",
+            "date": "2028-03-17",
+            "name": "St Patrick's Day",
+            "role": "nominal",
+            "icsUid": "20280317-St%20Patrick's%20Day-GB@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "good-friday",
+          "officialId": "of1-b6ec90542b0f217d81d48d6b1f5aaaf858cb84325d4f9d72763585920f0d6e26",
+          "name": "Good Friday",
+          "date": "2028-04-14",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-2ec0a80c749569960754ababdd098d0cf279e0392657d10a1ad51643bcfe767b",
+            "date": "2028-04-14",
+            "name": "Good Friday",
+            "role": "nominal",
+            "icsUid": "20280414-Good%20Friday-GB@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "easter-monday",
+          "officialId": "of1-bca45b4f7faa5e3cc69a58b8e3775f3cac82eb19efeecaa0041269248a48ae37",
+          "name": "Easter Monday",
+          "date": "2028-04-17",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-8f631dce151d99317145560b7feced85de52357b9e8e38a9e385d6472cb18815",
+            "date": "2028-04-17",
+            "name": "Easter Monday",
+            "role": "nominal",
+            "icsUid": "20280417-Easter%20Monday-GB@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "early-may",
+          "officialId": "of1-715b6c81906ae41d1e80139708dc96f49ffc3584994d276d6a6d615f31d2941a",
+          "name": "Early May bank holiday",
+          "date": "2028-05-01",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-b8ee056df9d54faf86023b06504cbe169107b398b082270b6a721eeb0f7c051e",
+            "date": "2028-05-01",
+            "name": "Early May bank holiday",
+            "role": "nominal",
+            "icsUid": "20280501-Early%20May%20bank%20holiday-GB@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "spring",
+          "officialId": "of1-66b9b7e30426840af7bb4aea4829cc06cbeacce829e114490f800d8e2b8fc208",
+          "name": "Spring bank holiday",
+          "date": "2028-05-29",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-a577b9af9864c9248d6fc5e665fae4d900ce462cf3b6c34eb7a50db010df88c3",
+            "date": "2028-05-29",
+            "name": "Spring bank holiday",
+            "role": "nominal",
+            "icsUid": "20280529-Spring%20bank%20holiday-GB@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "boyne",
+          "officialId": "of1-5bd3b511209906c74d4cf722d87cd85b542bc5d0c1936fd47e26a3cf605ef8ec",
+          "name": "Battle of the Boyne",
+          "date": "2028-07-12",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-451672f0e76cd8405ae7eb3f8d6e41ea8bc4349c5cdf906b519bd693dae25641",
+            "date": "2028-07-12",
+            "name": "Battle of the Boyne, Orangemen’s Day",
+            "role": "nominal",
+            "icsUid": "20280712-Battle%20of%20the%20Boyne%2C%20Orangemen%E2%80%99s%20Day-GB@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "summer",
+          "officialId": "of1-e205a7b53d86663f89f8e4c767bfc413c650821e86e4eb5888348015d6c52f03",
+          "name": "Summer bank holiday",
+          "date": "2028-08-28",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-5590cb1907ec9e07960c9689289bef35dbf4d18fc1727d725aac401e6f426325",
+            "date": "2028-08-28",
+            "name": "Summer bank holiday",
+            "role": "nominal",
+            "icsUid": "20280828-Summer%20bank%20holiday-GB@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "christmas",
+          "officialId": "of1-860270a1e8c00eeaf49df8d30976fa853cb5a10064dd9cc1a4623c0ab0444927",
+          "name": "Christmas Day",
+          "date": "2028-12-25",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-b4bdd227387be5c8a81a65434e43d5e7092119ecc1e3ef862ee91498e128e41d",
+            "date": "2028-12-25",
+            "name": "Christmas Day",
+            "role": "nominal",
+            "icsUid": "20281225-Christmas%20Day-GB@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "boxing",
+          "officialId": "of1-4387cc46f59d3f2a5966ad52bfc999ac8ad1ddb8349e4ca4f521a234d7f1ba7d",
+          "name": "Boxing Day",
+          "date": "2028-12-26",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-daa325da608bd078793c452d117cc79bbd5b9a0fdc21fe8be03aa03b00ff9545",
+            "date": "2028-12-26",
+            "name": "Boxing Day",
+            "role": "nominal",
+            "icsUid": "20281226-Boxing%20Day-GB@global-holiday-calendar"
+          },
+          "correctionId": null
+        }
+      ],
+      "exclusions": [
+        {
+          "before": {
+            "id": "ev1-2ed4b71073b1653a1258241f7360c182841d74c9bd27b55b063055f4db50422a",
+            "date": "2028-01-01",
+            "name": "New Year's Day",
+            "role": "nominal",
+            "icsUid": "20280101-New%20Year's%20Day-GB@global-holiday-calendar"
+          },
+          "correctionId": "gb-2028-regional-bank-nir-exclude-01-01",
+          "reason": "Weekend nominal occasion is not in this region’s published bank holiday schedule; its substitute day is retained."
+        }
+      ]
+    },
+    {
+      "id": "gb-2028-regional-bank-sct",
+      "country": "GB",
+      "year": 2028,
+      "path": "GB/SCT",
+      "basis": "regional-bank",
+      "verification": "official-confirmed",
+      "scopeNote": "Bank holidays for the named region; neither guaranteed days off nor national UK legal entitlement. Local Scottish holidays excluded.",
+      "sourceIds": [
+        "gb-gov"
+      ],
+      "countryInventory": "exclude",
+      "events": [
+        {
+          "key": "new-year",
+          "officialId": "of1-5882fa30192483c7b8b63551cbbabb7044153e95d9d63618372fec2c88ad4449",
+          "name": "New Year's Day (substitute day)",
+          "date": "2028-01-03",
+          "role": "substitute",
+          "before": null,
+          "correctionId": "gb-2028-regional-bank-sct-add-new-year",
+          "newIdentity": {
+            "id": "ev1-5882fa30192483c7b8b63551cbbabb7044153e95d9d63618372fec2c88ad4449",
+            "holidayKey": "hk1-cae60a56c5b2d8adeaaff2228807d18c90dd62237470988c2172c9e4347b32ae",
+            "occurrenceId": "oc1-9bf7bc446c4a3266ad2fc9447c5098cd0685502b09ff2f78b3bee36100aaac22",
+            "role": "substitute",
+            "slot": 1
+          }
+        },
+        {
+          "key": "jan2",
+          "officialId": "of1-5cfce92bfe80a3dd424e5de8ba57e3e53a038d0b3ad6e95900d8c169b88882e3",
+          "name": "2nd January (substitute day)",
+          "date": "2028-01-04",
+          "role": "substitute",
+          "before": null,
+          "correctionId": "gb-2028-regional-bank-sct-add-jan2",
+          "newIdentity": {
+            "id": "ev1-5cfce92bfe80a3dd424e5de8ba57e3e53a038d0b3ad6e95900d8c169b88882e3",
+            "holidayKey": "hk1-8d5d1028606adf203eaeee1a23b9686abe2a6c6c8af5e84ae8e50cec5e67922e",
+            "occurrenceId": "oc1-581e78ce2c8b7369067067a8a21cc80a26e3248874d2a37619dba0a393c822c8",
+            "role": "substitute",
+            "slot": 1
+          }
+        },
+        {
+          "key": "good-friday",
+          "officialId": "of1-7ccc49cff2fac548a3cb3204e48fd9a16d25fd5d7f0aff9cb130dd58bf010417",
+          "name": "Good Friday",
+          "date": "2028-04-14",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-2ec0a80c749569960754ababdd098d0cf279e0392657d10a1ad51643bcfe767b",
+            "date": "2028-04-14",
+            "name": "Good Friday",
+            "role": "nominal",
+            "icsUid": "20280414-Good%20Friday-GB@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "early-may",
+          "officialId": "of1-e94ddbab92cace12a52a3428b6a904ff349ca9a31d72b6adf0a5c8347960dd45",
+          "name": "Early May bank holiday",
+          "date": "2028-05-01",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-b8ee056df9d54faf86023b06504cbe169107b398b082270b6a721eeb0f7c051e",
+            "date": "2028-05-01",
+            "name": "Early May bank holiday",
+            "role": "nominal",
+            "icsUid": "20280501-Early%20May%20bank%20holiday-GB@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "spring",
+          "officialId": "of1-a2ad54180de10b1b4ed291b504c308effedea25d94e63e841444c456bfad5b54",
+          "name": "Spring bank holiday",
+          "date": "2028-05-29",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-a577b9af9864c9248d6fc5e665fae4d900ce462cf3b6c34eb7a50db010df88c3",
+            "date": "2028-05-29",
+            "name": "Spring bank holiday",
+            "role": "nominal",
+            "icsUid": "20280529-Spring%20bank%20holiday-GB@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "summer",
+          "officialId": "of1-1bb49a95b639905695966210fe8e383c5d028d2160d98fd7216bc9348fa2bc22",
+          "name": "Summer bank holiday",
+          "date": "2028-08-07",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-a95a241cdc5cfbafb75f2af9728f0a6a59022cfae416407583880f3bd7ec1bb0",
+            "date": "2028-08-07",
+            "name": "Summer bank holiday",
+            "role": "nominal",
+            "icsUid": "20280807-Summer%20bank%20holiday-GB@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "standrew",
+          "officialId": "of1-afb2782736ddc5cbbfc5efedee81b5c4ac637d7e3ebed23d02da9ac9408feb6c",
+          "name": "St Andrew's Day",
+          "date": "2028-11-30",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-624d9e7b485c1484d5366e4c28cd62ea6a5ca2a9c08756fc15bcc07f61080a51",
+            "date": "2028-11-30",
+            "name": "St Andrew’s Day",
+            "role": "nominal",
+            "icsUid": "20281130-St%20Andrew%E2%80%99s%20Day-GB@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "christmas",
+          "officialId": "of1-95e7cc4559d2f70f76e617a6190f72768f5d9007219afa12eb54d4b94a3d07d7",
+          "name": "Christmas Day",
+          "date": "2028-12-25",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-b4bdd227387be5c8a81a65434e43d5e7092119ecc1e3ef862ee91498e128e41d",
+            "date": "2028-12-25",
+            "name": "Christmas Day",
+            "role": "nominal",
+            "icsUid": "20281225-Christmas%20Day-GB@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "boxing",
+          "officialId": "of1-9dd979204074d2033e63fa18c0412321b3a8123a8ca66d4dbaac6d40f7db2bec",
+          "name": "Boxing Day",
+          "date": "2028-12-26",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-daa325da608bd078793c452d117cc79bbd5b9a0fdc21fe8be03aa03b00ff9545",
+            "date": "2028-12-26",
+            "name": "Boxing Day",
+            "role": "nominal",
+            "icsUid": "20281226-Boxing%20Day-GB@global-holiday-calendar"
+          },
+          "correctionId": null
+        }
+      ],
+      "exclusions": [
+        {
+          "before": {
+            "id": "ev1-2ed4b71073b1653a1258241f7360c182841d74c9bd27b55b063055f4db50422a",
+            "date": "2028-01-01",
+            "name": "New Year's Day",
+            "role": "nominal",
+            "icsUid": "20280101-New%20Year's%20Day-GB@global-holiday-calendar"
+          },
+          "correctionId": "gb-2028-regional-bank-sct-exclude-01-01",
+          "reason": "Weekend nominal occasion is not in this region’s published bank holiday schedule; its substitute day is retained."
+        },
+        {
+          "before": {
+            "id": "ev1-90ce381a1dac84f2bcd66a73a4da3e6936eabecc4449ff5a9a6f99f07a3a9f8c",
+            "date": "2028-01-02",
+            "name": "January 2nd",
+            "role": "nominal",
+            "icsUid": "20280102-January%202nd-GB@global-holiday-calendar"
+          },
+          "correctionId": "gb-2028-regional-bank-sct-exclude-01-02",
+          "reason": "Weekend nominal occasion is not in this region’s published bank holiday schedule; its substitute day is retained."
+        },
+        {
+          "before": {
+            "id": "ev1-242191e98e198a4e4091c62a415df30630763f490bb1d83d371dfd105155510e",
+            "date": "2028-01-03",
+            "name": "January 2nd (substitute day)",
+            "role": "substitute",
+            "icsUid": "20280103-January%202nd%20(substitute%20day)-GB@global-holiday-calendar"
+          },
+          "correctionId": "gb-2028-regional-bank-sct-exclude-01-03",
+          "reason": "The official schedule lists New Year’s Day on January 3 and 2nd January on January 4, both as substitute days; the engine gives these two dates the opposite names. Exclude only this mislabelled claim from the reviewed scope."
+        },
+        {
+          "before": {
+            "id": "ev1-fbad9b42796049f71d894cff033d40df9e3ff1eae8a49fac8b59b174bc549ba8",
+            "date": "2028-01-04",
+            "name": "New Year's Day (substitute day)",
+            "role": "substitute",
+            "icsUid": "20280104-New%20Year's%20Day%20(substitute%20day)-GB@global-holiday-calendar"
+          },
+          "correctionId": "gb-2028-regional-bank-sct-exclude-01-04",
+          "reason": "The official schedule lists New Year’s Day on January 3 and 2nd January on January 4, both as substitute days; the engine gives these two dates the opposite names. Exclude only this mislabelled claim from the reviewed scope."
+        },
+        {
+          "before": {
+            "id": "ev1-8f631dce151d99317145560b7feced85de52357b9e8e38a9e385d6472cb18815",
+            "date": "2028-04-17",
+            "name": "Easter Monday",
+            "role": "nominal",
+            "icsUid": "20280417-Easter%20Monday-GB@global-holiday-calendar"
+          },
+          "correctionId": "gb-2028-regional-bank-sct-exclude-04-17",
+          "reason": "Not a Scottish national bank holiday in the official schedule; do not remove local or cultural observances."
+        }
+      ]
+    },
+    {
+      "id": "gb-2028-regional-bank-wls",
+      "country": "GB",
+      "year": 2028,
+      "path": "GB/WLS",
+      "basis": "regional-bank",
+      "verification": "official-confirmed",
+      "scopeNote": "Bank holidays for the named region; neither guaranteed days off nor national UK legal entitlement. Local Scottish holidays excluded.",
+      "sourceIds": [
+        "gb-gov"
+      ],
+      "events": [
+        {
+          "key": "new-year",
+          "officialId": "of1-f2001b36455fc7c19fa6b193d7b5c16c63006afe21df01b981d1fee0dd7a58eb",
+          "name": "New Year's Day",
+          "date": "2028-01-03",
+          "role": "substitute",
+          "before": {
+            "id": "ev1-1d136205c03b0ed929afa0356dd9510def077d4242090affdb14ac3867954bc4",
+            "date": "2028-01-03",
+            "name": "New Year's Day (substitute day)",
+            "role": "substitute",
+            "icsUid": "ev1-1d136205c03b0ed929afa0356dd9510def077d4242090affdb14ac3867954bc4@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "good-friday",
+          "officialId": "of1-bd01ed9cffc05a6fa405a54bdbaa80fc41134365fb70287e3fe2cdd4eda29adc",
+          "name": "Good Friday",
+          "date": "2028-04-14",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-2ec0a80c749569960754ababdd098d0cf279e0392657d10a1ad51643bcfe767b",
+            "date": "2028-04-14",
+            "name": "Good Friday",
+            "role": "nominal",
+            "icsUid": "20280414-Good%20Friday-GB@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "easter-monday",
+          "officialId": "of1-f30fd25fdf5c14a478ebd17362c95e2a488a332138a6c27b2318d718290ceaed",
+          "name": "Easter Monday",
+          "date": "2028-04-17",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-8f631dce151d99317145560b7feced85de52357b9e8e38a9e385d6472cb18815",
+            "date": "2028-04-17",
+            "name": "Easter Monday",
+            "role": "nominal",
+            "icsUid": "20280417-Easter%20Monday-GB@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "early-may",
+          "officialId": "of1-77cd97526944f8fb5121806aff837e611df17feb5915a9d32a5004f6b071b2a4",
+          "name": "Early May bank holiday",
+          "date": "2028-05-01",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-b8ee056df9d54faf86023b06504cbe169107b398b082270b6a721eeb0f7c051e",
+            "date": "2028-05-01",
+            "name": "Early May bank holiday",
+            "role": "nominal",
+            "icsUid": "20280501-Early%20May%20bank%20holiday-GB@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "spring",
+          "officialId": "of1-4b91805d486975ff60ddc76bb64479a37e0765cc7965d13a98509cd77c992111",
+          "name": "Spring bank holiday",
+          "date": "2028-05-29",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-a577b9af9864c9248d6fc5e665fae4d900ce462cf3b6c34eb7a50db010df88c3",
+            "date": "2028-05-29",
+            "name": "Spring bank holiday",
+            "role": "nominal",
+            "icsUid": "20280529-Spring%20bank%20holiday-GB@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "summer",
+          "officialId": "of1-608d0e8b578c20acb980261949d272f434dee552a2b47b7185395e02fbed1ad9",
+          "name": "Summer bank holiday",
+          "date": "2028-08-28",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-5590cb1907ec9e07960c9689289bef35dbf4d18fc1727d725aac401e6f426325",
+            "date": "2028-08-28",
+            "name": "Summer bank holiday",
+            "role": "nominal",
+            "icsUid": "20280828-Summer%20bank%20holiday-GB@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "christmas",
+          "officialId": "of1-e06d33d4a1f1526438c6c77607d6394bc8e44fcdd08b967d86e7a08b7eab8206",
+          "name": "Christmas Day",
+          "date": "2028-12-25",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-b4bdd227387be5c8a81a65434e43d5e7092119ecc1e3ef862ee91498e128e41d",
+            "date": "2028-12-25",
+            "name": "Christmas Day",
+            "role": "nominal",
+            "icsUid": "20281225-Christmas%20Day-GB@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "boxing",
+          "officialId": "of1-578887934ab52e8b216d23a36dab837e27ed30de96c2a7cc8ad7c17376831468",
+          "name": "Boxing Day",
+          "date": "2028-12-26",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-daa325da608bd078793c452d117cc79bbd5b9a0fdc21fe8be03aa03b00ff9545",
+            "date": "2028-12-26",
+            "name": "Boxing Day",
+            "role": "nominal",
+            "icsUid": "20281226-Boxing%20Day-GB@global-holiday-calendar"
+          },
+          "correctionId": null
+        }
+      ],
+      "exclusions": [
+        {
+          "before": {
+            "id": "ev1-2ed4b71073b1653a1258241f7360c182841d74c9bd27b55b063055f4db50422a",
+            "date": "2028-01-01",
+            "name": "New Year's Day",
+            "role": "nominal",
+            "icsUid": "20280101-New%20Year's%20Day-GB@global-holiday-calendar"
+          },
+          "correctionId": "gb-2028-regional-bank-wls-exclude-01-01",
+          "reason": "Weekend nominal occasion is not in this region’s published bank holiday schedule; its substitute day is retained."
+        }
+      ]
+    },
+    {
+      "id": "au-2028-regional-expansion-qld",
+      "country": "AU",
+      "year": 2028,
+      "path": "AU/QLD",
+      "basis": "regional-statutory",
+      "verification": "official-confirmed",
+      "scopeNote": "Statewide full-day public holidays only; Christmas Eve is a part-day holiday from 18:00, not an all-day holiday. Local show holidays are outside this statewide calendar.",
+      "sourceIds": [
+        "qld"
+      ],
+      "events": [
+        {
+          "key": "new-year",
+          "officialId": "of1-c8ca84578e215a44a0b660085cfdca24755d318abfdf539ae8141b876286bf0a",
+          "name": "New Year's Day",
+          "date": "2028-01-01",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-07e53df897cf80d5cae63f4a5cfe95bff583f3fa857550b4aab3f3dd15a95d71",
+            "date": "2028-01-01",
+            "name": "New Year's Day",
+            "role": "nominal",
+            "icsUid": "ev1-07e53df897cf80d5cae63f4a5cfe95bff583f3fa857550b4aab3f3dd15a95d71@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "new-year-add",
+          "officialId": "of1-2f52ef0a44754be6420aa3cef0a92343180e112a1d29785fde90d83ccdfb5b0b",
+          "name": "New Year's Day (additional day)",
+          "date": "2028-01-03",
+          "role": "additional",
+          "before": {
+            "id": "ev1-8d4a806e23a34e8e1082a611344d245fc9fb11eea8699676d554610455958fdd",
+            "date": "2028-01-03",
+            "name": "New Year's Day",
+            "role": "nominal",
+            "icsUid": "ev1-8d4a806e23a34e8e1082a611344d245fc9fb11eea8699676d554610455958fdd@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "australia",
+          "officialId": "of1-0b779816152024024861f27f5ec3c3fb768e291319480582e91ebd91c7e7a140",
+          "name": "Australia Day",
+          "date": "2028-01-26",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-7559d59de19e621bb7e9dbe8baa8ebd9916d0050fba10f69d79f5e5d0a511520",
+            "date": "2028-01-26",
+            "name": "Australia Day",
+            "role": "nominal",
+            "icsUid": "20280126-Australia%20Day-AU@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "good-friday",
+          "officialId": "of1-61b08f867f5d7183e61a63dddfb09addb00fabd1a8b1f570191f56e9542b499e",
+          "name": "Good Friday",
+          "date": "2028-04-14",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-6b87fb614cd3978aaf41e19947cce1d08d1f65bd301e818f27e300a71b460b28",
+            "date": "2028-04-14",
+            "name": "Good Friday",
+            "role": "nominal",
+            "icsUid": "20280414-Good%20Friday-AU@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "easter-saturday",
+          "officialId": "of1-83d621cf5cc523c8aa260c2eba85cfba2d8acd498b0b4aa3cbe1d64dbb65b97c",
+          "name": "Easter Saturday",
+          "date": "2028-04-15",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-acfea5c3451f2d3470b17a57a7d34b06791701bc93e9f256eafe559ec48890d8",
+            "date": "2028-04-15",
+            "name": "Easter Saturday",
+            "role": "nominal",
+            "icsUid": "ev1-acfea5c3451f2d3470b17a57a7d34b06791701bc93e9f256eafe559ec48890d8@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "easter-sunday",
+          "officialId": "of1-a9fd0af50f3cad025857dd07bf0041f519042de070c909fe55cbf188a3865bd3",
+          "name": "Easter Sunday",
+          "date": "2028-04-16",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-b3c0c5cd7aba0dae75f35776a498798b46ba9c26802ca9f082a20aa3320244c3",
+            "date": "2028-04-16",
+            "name": "Easter Sunday",
+            "role": "nominal",
+            "icsUid": "ev1-b3c0c5cd7aba0dae75f35776a498798b46ba9c26802ca9f082a20aa3320244c3@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "easter-monday",
+          "officialId": "of1-4cc1c0bc631c8c9173199537aa8d3cee3c46b6da3cb118881072a071442b2e28",
+          "name": "Easter Monday",
+          "date": "2028-04-17",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-d7767b15db581fe669585ec0f9ae0441d5a98ea6acb56480f43adee61daaab80",
+            "date": "2028-04-17",
+            "name": "Easter Monday",
+            "role": "nominal",
+            "icsUid": "20280417-Easter%20Monday-AU@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "anzac",
+          "officialId": "of1-7fc69f591eef78755e842924ae18c02fcbfa4e0a422409c167f635736b6d9392",
+          "name": "Anzac Day",
+          "date": "2028-04-25",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-dec158de1b1dafbeb93eb4ff674de917bf54ae9ec51d76f14be9aeb09d2a6e75",
+            "date": "2028-04-25",
+            "name": "Anzac Day",
+            "role": "nominal",
+            "icsUid": "ev1-dec158de1b1dafbeb93eb4ff674de917bf54ae9ec51d76f14be9aeb09d2a6e75@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "labour",
+          "officialId": "of1-8d0e1329ff4a580c445b392107c962a3ae5c43cc9e5f2974dad6057644459809",
+          "name": "Labour Day",
+          "date": "2028-05-01",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-64acbc8a7e5f4324896d9a04f4171fc14d2fb4f430dbc082c84c226f9bc8f2d7",
+            "date": "2028-05-01",
+            "name": "Labour Day",
+            "role": "nominal",
+            "icsUid": "ev1-64acbc8a7e5f4324896d9a04f4171fc14d2fb4f430dbc082c84c226f9bc8f2d7@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "king",
+          "officialId": "of1-b2e548aff58e774ae91d2cc0cbc67a5cafbff4e9b52b3accfbe517fed7a8fe05",
+          "name": "King's Birthday",
+          "date": "2028-10-02",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-8ce2d9db0f6afcc2a0482fc55ba4e01cd21e563cdcc9a4a8aebee042de140d1a",
+            "date": "2028-10-02",
+            "name": "King's Birthday",
+            "role": "nominal",
+            "icsUid": "20281002-King's%20Birthday-AU@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "christmas",
+          "officialId": "of1-84dc6d819789a6088feab61205c1fa0c08ca20e2037d8788f668a6a799d18c1e",
+          "name": "Christmas Day",
+          "date": "2028-12-25",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-33297e5b74745ba2a381e4dd397d4ee6bf1e09c0d09eae03dfaaacde38bfe3fc",
+            "date": "2028-12-25",
+            "name": "Christmas Day",
+            "role": "nominal",
+            "icsUid": "ev1-33297e5b74745ba2a381e4dd397d4ee6bf1e09c0d09eae03dfaaacde38bfe3fc@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "boxing",
+          "officialId": "of1-b36801bfa026e9444d3521e9689df912de31da7500b05378b005ff73e9f0d184",
+          "name": "Boxing Day",
+          "date": "2028-12-26",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-dc30cdbdce4acb4720f645488439458f3c6f3e63a8213754eb048eed33bec44d",
+            "date": "2028-12-26",
+            "name": "Boxing Day",
+            "role": "nominal",
+            "icsUid": "ev1-dc30cdbdce4acb4720f645488439458f3c6f3e63a8213754eb048eed33bec44d@global-holiday-calendar"
+          },
+          "correctionId": null
+        }
+      ],
+      "exclusions": [
+        {
+          "before": {
+            "id": "ev1-b1e81b2365acf5b6a9551964476e329dd8f4025c31eb116f93760c6efacb3f51",
+            "date": "2028-12-24",
+            "name": "Christmas Eve",
+            "role": "nominal",
+            "icsUid": "ev1-b1e81b2365acf5b6a9551964476e329dd8f4025c31eb116f93760c6efacb3f51@global-holiday-calendar"
+          },
+          "correctionId": "au-2028-regional-expansion-qld-exclude-12-24",
+          "reason": "Queensland Christmas Eve is a part-day holiday from 18:00 to midnight. Exclude only from the full-day statewide calendar; retain its original identity in extended inventory."
+        }
+      ]
+    },
+    {
+      "id": "us-2028-de-state-employee",
+      "country": "US",
+      "year": 2028,
+      "path": "US/DE",
+      "basis": "regional-state-employee",
+      "verification": "official-confirmed",
+      "scopeNote": "DHR annual standard full-day statewide state-employee holiday schedule; dated observations only, including applicable previous/next-year observation. Not universal leave entitlement or statutory, judicial, bank or private-employer calendar. Excludes Sussex County half-day Return Day, individually scheduled floating leave, alternative 24/7 and seven-day schedules, and other special or emergency designations.",
+      "sourceIds": [
+        "de-code",
+        "de-dhr-2028",
+        "de-merit-4",
+        "de-merit-5"
+      ],
+      "namePolicy": "official",
+      "countryInventory": "exclude",
+      "events": [
+        {
+          "key": "mlk",
+          "officialId": "of1-5787ca4ebd41de02a353e919c3ba48452e0f41ee451998d66d1ab29eff605115",
+          "name": "Martin Luther King Jr. Day",
+          "date": "2028-01-17",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-52c38624a6a963a51ccf3990fec4c8f7b96ce79d287626527ebc8a9cd954bbdd",
+            "date": "2028-01-17",
+            "name": "Martin Luther King Jr. Day",
+            "role": "nominal",
+            "icsUid": "ev1-52c38624a6a963a51ccf3990fec4c8f7b96ce79d287626527ebc8a9cd954bbdd@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "good-friday",
+          "officialId": "of1-6e8edb05fe26bbf7c97d9397da443c15cd9a08799c3cb73783297ad1322c046e",
+          "name": "Good Friday",
+          "date": "2028-04-14",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-44a128a9d025cefe2f84fddb5a631bc952111dcf5291b85f339b9f8ec649fd73",
+            "date": "2028-04-14",
+            "name": "Good Friday",
+            "role": "nominal",
+            "icsUid": "ev1-44a128a9d025cefe2f84fddb5a631bc952111dcf5291b85f339b9f8ec649fd73@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "memorial",
+          "officialId": "of1-2638cd41ed24ec341a023872dba146bb078e1e8b32343de85ef19ac0a0b9b5c3",
+          "name": "Memorial Day",
+          "date": "2028-05-29",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-9240c11a187ef13ba4db83395334aa210f8570791c45b68ed9f5959b4a141c8e",
+            "date": "2028-05-29",
+            "name": "Memorial Day",
+            "role": "nominal",
+            "icsUid": "20280529-Memorial%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "juneteenth",
+          "officialId": "of1-8229c24477b654c7a801d7991fb7b191c099decaee067a4affeb560366be9c5f",
+          "name": "Juneteenth",
+          "date": "2028-06-19",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-dbf70181b2ed7a4b6e49ef8d69c4cf18fe9f1dab9a283e2e1ceda333aee83fe2",
+            "date": "2028-06-19",
+            "name": "Juneteenth",
+            "role": "nominal",
+            "icsUid": "20280619-Juneteenth-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "independence",
+          "officialId": "of1-0c93e486351c62f2fa33ce9f6d3a786f254b94348974d419de8e0fbd24e7664b",
+          "name": "Independence Day",
+          "date": "2028-07-04",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-784d12b084af445439a386d3dbc8d830daebcdd121444783041c5985d0f564b7",
+            "date": "2028-07-04",
+            "name": "Independence Day",
+            "role": "nominal",
+            "icsUid": "20280704-Independence%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "labor",
+          "officialId": "of1-17994e1ce9c0cc7698530ddde893894213115dc242cf6062bf88f2db47f52502",
+          "name": "Labor Day",
+          "date": "2028-09-04",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-8d4e268d1380fa0c01afff877811b1d9ba586345a9cd307e91533e41037d94dc",
+            "date": "2028-09-04",
+            "name": "Labour Day",
+            "role": "nominal",
+            "icsUid": "20280904-Labour%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "election",
+          "officialId": "of1-53f8aa7f1b7de2a9518a7bce590dae8b288564eac14dab43b472608fbd01be54",
+          "name": "Election Day",
+          "date": "2028-11-07",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-d8600ca0afcbabb6fcdc2357e21be70a606526810136c6fbce9a830dc3f65889",
+            "date": "2028-11-07",
+            "name": "Election Day",
+            "role": "nominal",
+            "icsUid": "ev1-d8600ca0afcbabb6fcdc2357e21be70a606526810136c6fbce9a830dc3f65889@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "veterans",
+          "officialId": "of1-1a5cf35317ec1cdb80fdd767fc7248ad4bfacee177da264beb35a86abf1e205a",
+          "name": "Veterans Day",
+          "date": "2028-11-10",
+          "role": "observed",
+          "before": null,
+          "correctionId": "us-2028-de-state-employee-add-veterans",
+          "newIdentity": {
+            "id": "ev1-1a5cf35317ec1cdb80fdd767fc7248ad4bfacee177da264beb35a86abf1e205a",
+            "holidayKey": "hk1-3e0f0e7f7f5c125ac59c1a42fe5a9104f28e3d0acaba3d80f0d3818cf131ae6d",
+            "occurrenceId": "oc1-f2f6be5327eea58d995f6c194aa893835f9e32bd2beeb5270a653b7283261631",
+            "role": "substitute",
+            "slot": 1
+          }
+        },
+        {
+          "key": "thanksgiving",
+          "officialId": "of1-4b8189999c4361bfb7d69d22865a7a464ddf9a3821d9d2e36f4680f195d343d1",
+          "name": "Thanksgiving Day",
+          "date": "2028-11-23",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-86bd0173aadf325f8d7ddbb67a9c64f41fb2d73841b9d5e34effc1cb6e905cde",
+            "date": "2028-11-23",
+            "name": "Thanksgiving Day",
+            "role": "nominal",
+            "icsUid": "20281123-Thanksgiving%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "day-after",
+          "officialId": "of1-fbc7a857a78c18c2a0c5568b35c653414f41157a86f06a0c470f7bd10769003b",
+          "name": "Day After Thanksgiving",
+          "date": "2028-11-24",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-3364d28d9338d8a91cceaa8ac25e6436554d8f576c15d2570e269e547b5c8be3",
+            "date": "2028-11-24",
+            "name": "Day After Thanksgiving",
+            "role": "nominal",
+            "icsUid": "ev1-3364d28d9338d8a91cceaa8ac25e6436554d8f576c15d2570e269e547b5c8be3@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "christmas",
+          "officialId": "of1-757054927dfcf8e6474d97856afceaae2077a6b833a3be3859f2b8acbe250c4b",
+          "name": "Christmas Day",
+          "date": "2028-12-25",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-7cb56d51af220c3b25044a28c577991bdc30ccae0c057956268d6856888e1017",
+            "date": "2028-12-25",
+            "name": "Christmas Day",
+            "role": "nominal",
+            "icsUid": "20281225-Christmas%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": null
+        }
+      ],
+      "exclusions": [
+        {
+          "before": {
+            "id": "ev1-a72aa0ae49357d98fb0adae98f292f8c0158757ec4e5514582a746c259ee751b",
+            "date": "2028-01-01",
+            "name": "New Year's Day",
+            "role": "nominal",
+            "icsUid": "20280101-New%20Year's%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": "us-2028-de-state-employee-exclude-01-01",
+          "reason": "The DHR dated standard full-day schedule observes this named holiday on the adjacent business day, not its nominal date. Title 1 §501(b) and Merit Rule 4.14 distinguish the legal/actual date and observed employee schedule; preserve the original claim and UID for other authorities."
+        },
+        {
+          "before": {
+            "id": "ev1-ba021822ccac5cc509f64e34e423b73e7d7bb1e2bd0bdae57e9ae977541fe302",
+            "date": "2028-11-11",
+            "name": "Veterans Day",
+            "role": "nominal",
+            "icsUid": "20281111-Veterans%20Day-US@global-holiday-calendar"
+          },
+          "correctionId": "us-2028-de-state-employee-exclude-11-11",
+          "reason": "The DHR dated standard full-day schedule observes this named holiday on the adjacent business day, not its nominal date. Title 1 §501(b) and Merit Rule 4.14 distinguish the legal/actual date and observed employee schedule; preserve the original claim and UID for other authorities."
+        }
+      ]
+    },
+    {
+      "id": "au-2028-regional-statutory-act",
+      "country": "AU",
+      "year": 2028,
+      "path": "AU/ACT",
+      "basis": "regional-statutory",
+      "verification": "official-confirmed",
+      "scopeNote": "ACT Government annual list of Territory-wide full-day public holidays under the Holidays Act 1958. Excludes the bank holiday on the first Monday in August, which does not apply to everyone.",
+      "sourceIds": [
+        "au-act-2028"
+      ],
+      "events": [
+        {
+          "key": "new-year",
+          "officialId": "of1-730e3ed1dd759d17f92986ac2e76b605ef3b3ee2cf7d3a72a8e0deb1732677c2",
+          "name": "New Year's Day",
+          "date": "2028-01-01",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-f675772369699c7724e20583dcc360ccaef39e45908d6a8755ffb9ad79f51e3f",
+            "date": "2028-01-01",
+            "name": "New Year's Day",
+            "role": "nominal",
+            "icsUid": "ev1-f675772369699c7724e20583dcc360ccaef39e45908d6a8755ffb9ad79f51e3f@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "new-year-add",
+          "officialId": "of1-bb473330d9e66a32bf2c731d7ab825396bc41d2a91d00dd51adc72454b10bf6c",
+          "name": "Additional public holiday for New Year's Day",
+          "date": "2028-01-03",
+          "role": "additional",
+          "before": {
+            "id": "ev1-e82f5dde397ff8d2d0b182f2968bc1fdb90d3f7717c3e8f55e4f743a947826f7",
+            "date": "2028-01-03",
+            "name": "New Year's Day",
+            "role": "nominal",
+            "icsUid": "ev1-e82f5dde397ff8d2d0b182f2968bc1fdb90d3f7717c3e8f55e4f743a947826f7@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "australia",
+          "officialId": "of1-723b84ae8aaf9987b48eaf061600a83158425fd84276069158d307199eb11802",
+          "name": "Australia Day",
+          "date": "2028-01-26",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-7559d59de19e621bb7e9dbe8baa8ebd9916d0050fba10f69d79f5e5d0a511520",
+            "date": "2028-01-26",
+            "name": "Australia Day",
+            "role": "nominal",
+            "icsUid": "20280126-Australia%20Day-AU@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "canberra",
+          "officialId": "of1-0776d980ad843d327fce2d6ea12830126804134363fff5bf02704b7b365ca492",
+          "name": "Canberra Day",
+          "date": "2028-03-13",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-db56db67acc2f3985ef005f3bdca0e9aa4e6982bdf49852ebcabd005764f005b",
+            "date": "2028-03-13",
+            "name": "Canberra Day",
+            "role": "nominal",
+            "icsUid": "ev1-db56db67acc2f3985ef005f3bdca0e9aa4e6982bdf49852ebcabd005764f005b@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "good-friday",
+          "officialId": "of1-07ec539e0670015805c032d400825bb0211944a36c2017a5573237164acaf736",
+          "name": "Good Friday",
+          "date": "2028-04-14",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-6b87fb614cd3978aaf41e19947cce1d08d1f65bd301e818f27e300a71b460b28",
+            "date": "2028-04-14",
+            "name": "Good Friday",
+            "role": "nominal",
+            "icsUid": "20280414-Good%20Friday-AU@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "easter-saturday",
+          "officialId": "of1-897b2935f4e4ad05a87cd66b80ebb7cd325f3e7c866b57b5d798923c2879013b",
+          "name": "Easter Saturday",
+          "date": "2028-04-15",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-044928617d8ac7f5ca5d11eda0b6cb86b5cf98eff4eb0e55dc2a7df75b1aafb0",
+            "date": "2028-04-15",
+            "name": "Easter Saturday",
+            "role": "nominal",
+            "icsUid": "ev1-044928617d8ac7f5ca5d11eda0b6cb86b5cf98eff4eb0e55dc2a7df75b1aafb0@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "easter-sunday",
+          "officialId": "of1-fc1d1970697eaf6709c49bf3cd53c3e3225c113f588dba721494ce2111e738b4",
+          "name": "Easter Sunday",
+          "date": "2028-04-16",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-f39c27f36404653634cbac6ebec771cd9da8eecc823972ecc200127164cc269d",
+            "date": "2028-04-16",
+            "name": "Easter Sunday",
+            "role": "nominal",
+            "icsUid": "ev1-f39c27f36404653634cbac6ebec771cd9da8eecc823972ecc200127164cc269d@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "easter-monday",
+          "officialId": "of1-30ddef45a8eb4df750fe0099ec8ce332d240e6ecc69bda050347d2e0f2fd70e0",
+          "name": "Easter Monday",
+          "date": "2028-04-17",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-d7767b15db581fe669585ec0f9ae0441d5a98ea6acb56480f43adee61daaab80",
+            "date": "2028-04-17",
+            "name": "Easter Monday",
+            "role": "nominal",
+            "icsUid": "20280417-Easter%20Monday-AU@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "anzac",
+          "officialId": "of1-e46312cb63cec4596081c559b513246e5d072c220e88e2ca943b1eea600624ea",
+          "name": "Anzac Day",
+          "date": "2028-04-25",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-18b8f2e62f29ccfe3d46efd442da1236d4bccdd2bd5787cb223381d2458baf05",
+            "date": "2028-04-25",
+            "name": "Anzac Day",
+            "role": "nominal",
+            "icsUid": "ev1-18b8f2e62f29ccfe3d46efd442da1236d4bccdd2bd5787cb223381d2458baf05@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "reconciliation",
+          "officialId": "of1-b450be1cc39abbaf7c9eab9979dd4a7b7bed0110726ed1083bf5d61d546ebf71",
+          "name": "Reconciliation Day",
+          "date": "2028-05-29",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-42d3c7cd9109372d7d9a30ce1b6d4e87496af262e9dada1d290912efc41bbb95",
+            "date": "2028-05-29",
+            "name": "Reconciliation Day",
+            "role": "nominal",
+            "icsUid": "20280529-Reconciliation%20Day-AU@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "king",
+          "officialId": "of1-f0dde52efedb32fd43bdf8a8c64eef468c60e86d08838bcf440c6a487b3bf75b",
+          "name": "King's Birthday",
+          "date": "2028-06-12",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-f6705e3f81ea4c1f2595cdeaec9fd27f55eca03f439b32ae962af447ac754175",
+            "date": "2028-06-12",
+            "name": "King's Birthday",
+            "role": "nominal",
+            "icsUid": "20280612-King's%20Birthday-AU@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "labour",
+          "officialId": "of1-a8f29e04fb3314cb074641f3061ec76282a80b2b0efe66818e7457900abbe9e5",
+          "name": "Labour Day",
+          "date": "2028-10-02",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-672740baedbb14a5dbd6c10912eb971ccafa567274d8403b43af1362c375593e",
+            "date": "2028-10-02",
+            "name": "Labour Day",
+            "role": "nominal",
+            "icsUid": "20281002-Labour%20Day-AU@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "christmas",
+          "officialId": "of1-9ba7f5ecc9eeafc11d66dc1537e7374001407b9c96e8310869a75c039b2d86fa",
+          "name": "Christmas Day",
+          "date": "2028-12-25",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-c2e2729348ca25cdb13919222bbb679f4aaa4b811c152097712e8dba3fa041fb",
+            "date": "2028-12-25",
+            "name": "Christmas Day",
+            "role": "nominal",
+            "icsUid": "ev1-c2e2729348ca25cdb13919222bbb679f4aaa4b811c152097712e8dba3fa041fb@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "boxing",
+          "officialId": "of1-d274a33204b562bf4c594e4fee1740976b214f952f3e7c63f9aa2ec6d6002f43",
+          "name": "Boxing Day",
+          "date": "2028-12-26",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-80eca3090072313786be3c83e6b293430f4086035b304a83cd449c7fb1139abb",
+            "date": "2028-12-26",
+            "name": "Boxing Day",
+            "role": "nominal",
+            "icsUid": "ev1-80eca3090072313786be3c83e6b293430f4086035b304a83cd449c7fb1139abb@global-holiday-calendar"
+          },
+          "correctionId": null
+        }
+      ],
+      "exclusions": []
+    },
+    {
+      "id": "au-2028-regional-expansion-tas",
+      "country": "AU",
+      "year": 2028,
+      "path": "AU/TAS",
+      "basis": "regional-statutory",
+      "verification": "official-confirmed",
+      "scopeNote": "Tasmania statewide full-day public holidays. New Year's Day 2028 falls on a Saturday, so section 4(a) of the Statutory Holidays Act 2000 moves the holiday to Monday, 3 January. Easter Tuesday and local holidays are outside this general calendar.",
+      "sourceIds": [
+        "tas",
+        "tas-law"
+      ],
+      "events": [
+        {
+          "key": "new-year-substitute",
+          "officialId": "of1-59bd67909085b4e1c648cce960b9f9d55fbf158abfff8cca1deeee34919fc138",
+          "name": "New Year's Day (substitute day)",
+          "date": "2028-01-03",
+          "role": "substitute",
+          "before": {
+            "id": "ev1-1e99bd369909f4a13c757b9eca227a1e7560874f8d6e832f0ddd3e6dedf3ef91",
+            "date": "2028-01-03",
+            "name": "New Year's Day",
+            "role": "nominal",
+            "icsUid": "ev1-1e99bd369909f4a13c757b9eca227a1e7560874f8d6e832f0ddd3e6dedf3ef91@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "australia",
+          "officialId": "of1-39b125e0bb9f24f69a8ad6f6a131df071e3e33d8eaf5824f87f2fc951824c7e7",
+          "name": "Australia Day",
+          "date": "2028-01-26",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-7559d59de19e621bb7e9dbe8baa8ebd9916d0050fba10f69d79f5e5d0a511520",
+            "date": "2028-01-26",
+            "name": "Australia Day",
+            "role": "nominal",
+            "icsUid": "20280126-Australia%20Day-AU@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "eight-hours",
+          "officialId": "of1-90802e4a19a19665bfd2f0e1f12d3079ee7030e48e82de80091ca92bec9c5785",
+          "name": "Eight Hours Day",
+          "date": "2028-03-13",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-d050b520806e4f1a450cb61d4aaa96437e027bb18eeeb076fecb340a27e6e775",
+            "date": "2028-03-13",
+            "name": "Eight Hours Day",
+            "role": "nominal",
+            "icsUid": "ev1-d050b520806e4f1a450cb61d4aaa96437e027bb18eeeb076fecb340a27e6e775@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "good-friday",
+          "officialId": "of1-b7a3c1380f644c3a4666b8ceb412cb7aa97f086402c2aea558af2e56119b0172",
+          "name": "Good Friday",
+          "date": "2028-04-14",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-6b87fb614cd3978aaf41e19947cce1d08d1f65bd301e818f27e300a71b460b28",
+            "date": "2028-04-14",
+            "name": "Good Friday",
+            "role": "nominal",
+            "icsUid": "20280414-Good%20Friday-AU@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "easter-sunday",
+          "officialId": "of1-ce4d64b11a523ba7bdb9e82a207348625be6273b7227a76f7fdee5b13d8a0b23",
+          "name": "Easter Sunday",
+          "date": "2028-04-16",
+          "role": "nominal",
+          "before": null,
+          "correctionId": "au-2028-regional-expansion-tas-add-easter-sunday",
+          "newIdentity": {
+            "id": "ev1-ce4d64b11a523ba7bdb9e82a207348625be6273b7227a76f7fdee5b13d8a0b23",
+            "holidayKey": "hk1-3883bfe44350f3fa06ce5bf05c0238c10d1be8449e0392f7c2647f5ddbc52e2a",
+            "occurrenceId": "oc1-ae65b726f42777449962fae692021d7b3f9136c67c4418900cd83279a9cd9fe8",
+            "role": "nominal",
+            "slot": 1
+          }
+        },
+        {
+          "key": "easter-monday",
+          "officialId": "of1-7f8448d8ec04121b0bda9d21d00a49c2904881b97ff1e0070bdf9e93029ea09b",
+          "name": "Easter Monday",
+          "date": "2028-04-17",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-d7767b15db581fe669585ec0f9ae0441d5a98ea6acb56480f43adee61daaab80",
+            "date": "2028-04-17",
+            "name": "Easter Monday",
+            "role": "nominal",
+            "icsUid": "20280417-Easter%20Monday-AU@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "anzac",
+          "officialId": "of1-2c34de7084ca2b49a4b84d6a7928df4c155ab763aee0e2ae250ff5f325785270",
+          "name": "Anzac Day",
+          "date": "2028-04-25",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-59d01963f9268eb249513ca2bfe74e043974adfd6831014162ab88c8088981e3",
+            "date": "2028-04-25",
+            "name": "Anzac Day",
+            "role": "nominal",
+            "icsUid": "ev1-59d01963f9268eb249513ca2bfe74e043974adfd6831014162ab88c8088981e3@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "king",
+          "officialId": "of1-4189dfb0b5a28e30b9d59ce492e7322dc8a62c6ca17e657c876ac5d9297b7a35",
+          "name": "King's Birthday",
+          "date": "2028-06-12",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-f6705e3f81ea4c1f2595cdeaec9fd27f55eca03f439b32ae962af447ac754175",
+            "date": "2028-06-12",
+            "name": "King's Birthday",
+            "role": "nominal",
+            "icsUid": "20280612-King's%20Birthday-AU@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "christmas",
+          "officialId": "of1-0a576ca48012afaf3d8d0505151863dd91cfe049d5e2b09977a68db513659e6d",
+          "name": "Christmas Day",
+          "date": "2028-12-25",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-ba290a2070a36f7e7f9da65b9477cb2f35d0be947fa038b1e944795ac0cff249",
+            "date": "2028-12-25",
+            "name": "Christmas Day",
+            "role": "nominal",
+            "icsUid": "ev1-ba290a2070a36f7e7f9da65b9477cb2f35d0be947fa038b1e944795ac0cff249@global-holiday-calendar"
+          },
+          "correctionId": null
+        },
+        {
+          "key": "boxing",
+          "officialId": "of1-53621d030c5f796cfae9a5537be0ac9879306a56e5797ca3c4804dc2f3f3fdfd",
+          "name": "Boxing Day",
+          "date": "2028-12-26",
+          "role": "nominal",
+          "before": {
+            "id": "ev1-76219cb7115fdb26868e7017f5c1c21e5e2bd383be62bd9e3d9bdc51f7a2af28",
+            "date": "2028-12-26",
+            "name": "Boxing Day",
+            "role": "nominal",
+            "icsUid": "ev1-76219cb7115fdb26868e7017f5c1c21e5e2bd383be62bd9e3d9bdc51f7a2af28@global-holiday-calendar"
+          },
+          "correctionId": null
+        }
+      ],
+      "exclusions": []
     }
   ]
 }

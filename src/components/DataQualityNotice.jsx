@@ -14,7 +14,7 @@ export default function DataQualityNotice({ qualityByCountry = {}, onRetry }) {
       {official.map(([code, quality]) => (
         <p key={code} className="flex items-start gap-2">
           <BadgeCheck size={15} className="mt-0.5 shrink-0 text-teal-700 dark:text-teal-400" aria-hidden="true" />
-          <span>{quality.officialScope.path}: {t(`official.${quality.officialScope.basis}`)} · {t('official.reviewed')}</span>
+          <span>{quality.officialScope.path}: {t(`official.${quality.officialScope.basis}`)} · {t(quality.officialScope.projected ? 'official.projected' : 'official.reviewed')}</span>
         </p>
       ))}
     </div>}

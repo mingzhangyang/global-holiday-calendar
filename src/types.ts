@@ -25,12 +25,14 @@ export interface CulturalInfo {
 }
 
 export type OfficialVerification = 'official-confirmed' | 'official-rule-derived' | 'official-announced';
+/** Reviewed calendars whose dates are official, or calculated and awaiting confirmation. */
+export type ScopeVerification = OfficialVerification | 'rule-projected';
 export type CalendarBasis = 'regional-bank' | 'regional-statutory' | 'regional-state-employee';
 export type OfficialBasis = 'national-statutory' | 'federal-observed' | CalendarBasis;
-export interface OfficialScope { id: string; path: string; basis: OfficialBasis; revision: string }
+export interface OfficialScope { id: string; path: string; basis: OfficialBasis; revision: string; projected?: boolean }
 export interface OfficialEvidence {
   revision: string; scopeId: string; path: string; basis: OfficialBasis;
-  status: OfficialVerification | 'outside-reviewed-scope';
+  status: ScopeVerification | 'outside-reviewed-scope';
   scopeNote: string; officialId: string | null; officialRole: string | null; correctionId: string | null;
   sourceIds: string[]; references: { id: string; authority: string; url: string; document: string }[];
   reason?: string;
@@ -40,7 +42,7 @@ export interface Holiday {
   id?: string;
   legacyId?: string;
   icsUid?: string;
-  verification?: 'rule-predicted' | OfficialVerification;
+  verification?: 'rule-predicted' | ScopeVerification;
   officialEvidence?: OfficialEvidence;
   applicability?: 'exact-engine-path' | 'official-scope';
   jurisdiction?: string;

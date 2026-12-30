@@ -3,7 +3,7 @@
 // signature instead of guessing a festival from its display name.
 import type { CulturalInfo } from '../types';
 
-export type ContentPack = { solarContext: string; solarOrigin: string; solarNonstatutory: string; equinox: string; solstice: string; japanese: string; indian: string; celtic: string; nordic: string; statutory: string; bank: string; other: string; predicted: string; official: string; excluded: string; original: string; source: string; regionalStatutory: string; regionalBank: string; regionalOther: string };
+export type ContentPack = { solarContext: string; solarOrigin: string; solarNonstatutory: string; equinox: string; solstice: string; japanese: string; indian: string; celtic: string; nordic: string; statutory: string; bank: string; other: string; predicted: string; official: string; projected: string; excluded: string; original: string; source: string; regionalStatutory: string; regionalBank: string; regionalOther: string };
 export const CONTENT_PACKS: Record<string, ContentPack> = {
   "en": {
     "solarContext": "One of the 24 solar terms in the traditional Chinese calendar.",
@@ -20,6 +20,7 @@ export const CONTENT_PACKS: Record<string, ContentPack> = {
     "other": "Calendar observance in the indicated jurisdiction.",
     "predicted": "Rule-predicted calendar entry; not officially confirmed.",
     "official": "Calendar entry within a reviewed official scope. Consult the source and scope below.",
+    "projected": "Date calculated from the holiday rules. It awaits official confirmation and may change. See the sources and scope below.",
     "excluded": "Outside the reviewed official scope; this entry is not certified by that review.",
     "original": "Original source text",
     "source": "Source: Global Holiday Calendar",
@@ -42,6 +43,7 @@ export const CONTENT_PACKS: Record<string, ContentPack> = {
     "other": "Observance du calendrier dans la juridiction indiquée.",
     "predicted": "Date calculée selon des règles ; non confirmée officiellement.",
     "official": "Entrée dans un périmètre officiel vérifié. Consultez les sources et le périmètre ci-dessous.",
+    "projected": "Date calculée selon les règles applicables, en attente de confirmation officielle ; elle peut changer. Consultez les sources et le périmètre ci-dessous.",
     "excluded": "Hors du périmètre officiel vérifié ; cette entrée n’est pas certifiée par cet examen.",
     "original": "Texte original de la source",
     "source": "Source : Global Holiday Calendar",
@@ -64,6 +66,7 @@ export const CONTENT_PACKS: Record<string, ContentPack> = {
     "other": "Kalendereintrag im angegebenen Geltungsbereich.",
     "predicted": "Nach Kalenderregeln berechnet; nicht offiziell bestätigt.",
     "official": "Eintrag innerhalb eines amtlich überprüften Geltungsbereichs. Siehe Quellen und Umfang unten.",
+    "projected": "Nach den Feiertagsregeln berechneter Termin. Die amtliche Bestätigung steht aus; Änderungen sind möglich. Siehe Quellen und Umfang unten.",
     "excluded": "Außerhalb des amtlich überprüften Geltungsbereichs; durch diese Prüfung nicht bestätigt.",
     "original": "Originaltext der Quelle",
     "source": "Quelle: Global Holiday Calendar",
@@ -86,6 +89,7 @@ export const CONTENT_PACKS: Record<string, ContentPack> = {
     "other": "Conmemoración del calendario en la jurisdicción indicada.",
     "predicted": "Fecha calculada según reglas; sin confirmación oficial.",
     "official": "Entrada dentro de un ámbito oficial revisado. Consulte las fuentes y el alcance indicados.",
+    "projected": "Fecha calculada según las normas de festivos, pendiente de confirmación oficial; puede cambiar. Consulte las fuentes y el alcance indicados.",
     "excluded": "Fuera del ámbito oficial revisado; esta entrada no está certificada por esa revisión.",
     "original": "Texto original de la fuente",
     "source": "Fuente: Global Holiday Calendar",
@@ -108,6 +112,7 @@ export const CONTENT_PACKS: Record<string, ContentPack> = {
     "other": "所示地区的日历纪念日或文化活动。",
     "predicted": "基于规则预测，尚未经官方确认。",
     "official": "此条目处于已核查的官方范围内，具体依据及范围见下方。",
+    "projected": "此日期按放假规则推算，待官方确认，可能会调整，具体依据及范围见下方。",
     "excluded": "此条目不在已核查的官方范围内，不能视为经该核查确认。",
     "original": "来源原文",
     "source": "来源：Global Holiday Calendar",
@@ -130,6 +135,7 @@ export const CONTENT_PACKS: Record<string, ContentPack> = {
     "other": "所示地區的曆法紀念日或文化活動。",
     "predicted": "依據規則預測，尚未獲官方確認。",
     "official": "此項目位於已查核的官方範圍內，具體依據及範圍見下方。",
+    "projected": "此日期依放假規則推算，待官方確認，可能會調整，具體依據及範圍見下方。",
     "excluded": "此項目不在已查核的官方範圍內，不能視為經該查核確認。",
     "original": "來源原文",
     "source": "來源：Global Holiday Calendar",
@@ -152,6 +158,7 @@ export const CONTENT_PACKS: Record<string, ContentPack> = {
     "other": "表示された地域の暦上の記念日または行事です。",
     "predicted": "暦の規則による予測で、公式に確認されていません。",
     "official": "公式資料に基づき検証した範囲内の項目です。下記の出典と範囲を確認してください。",
+    "projected": "祝日規則から算出した日付で、公式確認待ちです。変更される場合があります。下記の出典と範囲を確認してください。",
     "excluded": "公式資料に基づく検証の範囲外であり、今回の検証による確認はされていません。",
     "original": "出典の原文",
     "source": "出典：Global Holiday Calendar",
@@ -174,6 +181,7 @@ export const CONTENT_PACKS: Record<string, ContentPack> = {
     "other": "표시된 지역의 달력상 기념일 또는 행사입니다.",
     "predicted": "역법 규칙에 따른 예측이며 공식 확인되지 않았습니다.",
     "official": "공식 자료로 검토한 범위 내의 항목입니다. 아래 출처와 범위를 확인하세요.",
+    "projected": "휴일 규칙으로 계산한 날짜이며 공식 확인을 기다리고 있습니다. 변경될 수 있습니다. 아래 출처와 범위를 확인하세요.",
     "excluded": "공식 검토 범위 밖의 항목으로 해당 검토에서 확인되지 않았습니다.",
     "original": "출처 원문",
     "source": "출처: Global Holiday Calendar",

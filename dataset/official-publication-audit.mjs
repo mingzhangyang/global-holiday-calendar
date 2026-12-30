@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { compareScope, digest } from './lib/official-evidence.mjs';
 import { validatePublicationRegistry } from './lib/official-publication.mjs';
+import { verifyProjections } from './lib/rule-projections.mjs';
 import { verifyOfficialPublication, officialCountryRows, officialRegionSelection, officialPublicationRegistry as registry, samePublication, chooseOfficialScope, availableOfficialScopes } from '../shared/official-publication.js';
 const assert=(v,m)=>{if(!v)throw new Error(m);};
 const {values}=parseArgs({options:{'public-data':{type:'string',default:'public/data'},cache:{type:'string',default:'.cache/dataset'}}});
@@ -18,9 +19,12 @@ const summary=validatePublicationRegistry(evidence,corrections,report.identityAu
 assert(samePublication(summary,manifest.officialPublication)&&samePublication(report.manifest,manifest)&&
   prior.mode==='verified-public-snapshot-comparison'&&prior.summary.publishedComparisons===evidence.scopes.length&&
   prior.officialEvidenceSha256===digest(evidence)&&prior.correctionsSha256===digest(corrections)&&prior.evidenceSha256===registry.evidenceSha256,'official publication audit baseline mismatch');
-const uids=new Map(), additions=new Map(), results=[], seen=new Set();
-let shards=0,publicRows=0,regionalRecords=0;
 const dir=join(values['public-data'],'holidays');
+// Calculated calendars must follow from today's rules, evidence and engine data.
+const projected=new Map((await verifyProjections(await read(new URL('./config/rule-projections.json',import.meta.url)),{evidence,
+  rules:await read(new URL('./config/holiday-rules.json',import.meta.url)),intake:await read(new URL('./config/us-state-governance.json',import.meta.url))},(country,year)=>read(join(dir,country,`${year}.json`)))).scopes.map(p=>[p.id,p]));
+const uids=new Map(), additions=new Map(), results=[], seen=new Set(), calculated=new Map();
+let shards=0,publicRows=0,regionalRecords=0;
 for(const country of (await readdir(dir)).sort()) for(const file of (await readdir(join(dir,country))).sort()) {
   const shard=await read(join(dir,country,file));
   assert(shard.country===country&&`${shard.year}.json`===file,'shard path mismatch');shards++;
@@ -41,6 +45,15 @@ for(const country of (await readdir(dir)).sort()) for(const file of (await readd
       selected.officialScope?.id===choices[0]?.id,'default official basis drift');
   }
   for(const scoped of publication.scopes) {
+    const projection=projected.get(scoped.id);
+    if(scoped.projected) {
+      assert(projection&&!calculated.has(scoped.id)&&!evidence.scopes.some(s=>s.id===scoped.id),'calculated calendar without a projection');
+      const rows=officialRegionSelection(publication,scoped.path,'public',{status:'unavailable',holidays:[],issues:[]},scoped.basis).holidays;
+      assert(samePublication(rows.map(r=>[r.date,r.icsUid,r.verification]).sort(),projection.events.map(e=>[e.date,e.before?.icsUid??`${e.newIdentity.id}@global-holiday-calendar`,'rule-projected']).sort()),'calculated calendar differs from its projection');
+      calculated.set(scoped.id,scoped.additions.map(id=>`${id}@global-holiday-calendar`));
+      continue;
+    }
+    assert(!projection,'official calendar still marked as calculated');
     const plan=registry.scopes.find(p=>p.id===scoped.id),scope=evidence.scopes.find(s=>s.id===scoped.id);
     assert(!seen.has(scope.id),'duplicate official publication scope');seen.add(scope.id);
     const before=prior.scopes.find(s=>s.id===scope.id).publishedComparison.comparison;
@@ -63,7 +76,10 @@ for(const country of (await readdir(dir)).sort()) for(const file of (await readd
 }
 assert(shards===manifest.shardCount&&publicRows===manifest.rowCount&&regionalRecords===manifest.regionalVariantCount&&seen.size===summary.scopes&&additions.size===summary.added,'incomplete publication audit');
 for(const uid of additions.keys())assert(!uids.has(uid),'new official UID collides with historical allocation');
+const calculatedUids=[...calculated.values()].flat();
+assert(calculated.size===projected.size&&calculated.size===summary.projectedScopes&&new Set(calculatedUids).size===calculatedUids.length&&
+  calculatedUids.every(uid=>!uids.has(uid)&&!additions.has(uid)),'incomplete or colliding calculated calendars');
 await writeFile(join(values.cache,'official-publication-audit.json'),JSON.stringify({schema:'global-holiday-official-publication-audit-v1',summary,sourceShards:shards,
   historicalCountryRows:publicRows,historicalRegionalRecords:regionalRecords,historicalUniqueUids:uids.size,
   newAllocations:[...additions.entries()].map(([uid,row])=>({uid,...row})),results},null,2)+'\n');
-console.log(`Official publication verified: ${summary.scopes} exact scopes, ${summary.events} events, ${summary.added} new UIDs; ${uids.size} historical allocations retained.`);
+console.log(`Official publication verified: ${summary.scopes} exact scopes, ${summary.events} events, ${summary.added} new UIDs; ${calculated.size} calculated calendars; ${uids.size} historical allocations retained.`);

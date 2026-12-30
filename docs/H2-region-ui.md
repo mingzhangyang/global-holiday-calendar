@@ -43,6 +43,9 @@ an official legal source: 5,809/7,875 public path-years are structurally ready.
   `X-HOLIDAY-COVERED-THROUGH:<year>` and a matching `X-WR-CALDESC`, and the
   subscription control shows which year is still to come. The next year joins
   the same address once it is published.
+  - A next year with [calculated dates](H2-rule-projections.md) counts as
+    present: the feed is complete, those events are tentative, the description
+    names the year and the control shows a notice.
   - "Unpublished" means that the shard loads, passes every check and holds no
     calendar for the selection: the chosen basis has no reviewed scope, or the
     unreviewed regional rules are held. A missing, failing, malformed or

@@ -1,6 +1,7 @@
 import { test, vi } from 'vitest';
 // Synthetic raw-data fixture suite; real official registry is tested separately.
 vi.mock('../dataset/config/official-publication.json', () => ({ default: { revision: 'synthetic-fixtures', scopes: [], sources: {} } }));
+vi.mock('../dataset/config/rule-projections.json', () => ({ default: { scopes: [], defaultScopes: {}, sources: {} } }));
 
 import assert from 'node:assert/strict';
 import { isValidShard, handleHolidays } from './holidays.js';

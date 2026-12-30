@@ -74,7 +74,9 @@ const INPUT_FILES = [
   'dataset/config/official-evidence.json',
   'dataset/config/official-corrections.json',
   'dataset/config/official-publication.json',
+  'dataset/config/rule-projections.json',
   'shared/official-publication.js',
+  'shared/official-status.js',
   'dataset/lib/quality-audit.mjs',
   'dataset/lib/build-cache.mjs',
   'dataset/config/countries.json',
@@ -301,7 +303,7 @@ identityDigest = await hashIdentityEvidence(identityPath);
 report.identityAudit = { ...identitySummary, sha256: identityDigest };
 try {
   validatePublicationRegistry(publicationEvidence, publicationCorrections, identityDigest);
-  assert(publishedScopes === officialSummary.scopes && publishedShards === officialSummary.shards, 'official publication coverage drift');
+  assert(publishedScopes === officialSummary.scopes + officialSummary.projectedScopes && publishedShards === officialSummary.shards, 'official publication coverage drift');
 } catch (error) {
   failures.push(error.message);
 }

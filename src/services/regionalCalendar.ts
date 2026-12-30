@@ -2,7 +2,7 @@
 // Only identical in-flight requests are shared; a new request rechecks readiness.
 import type { CalendarBasis, Holiday, HolidayDataQuality, OfficialScope, RequestScope } from '../types';
 import { isCalendarBasis, parseCalendarBasis } from '../../shared/calendar-basis.js';
-import { isOfficialRegionRow, isOfficialVerification } from '../../shared/official-status.js';
+import { isOfficialVerification, isRegionScopeRow, PROJECTED_VERIFICATION } from '../../shared/official-status.js';
 import { validOfficialEvidence, validOfficialRegionScope } from '../../shared/official-evidence-shape.js';
 
 export const REGION_MODE = 'rule-predicted';
@@ -153,8 +153,10 @@ export async function fetchRegionalYear(year: number, country: string, path: str
         const evidence = row?.officialEvidence;
         if (evidence !== undefined && (!validOfficialEvidence(evidence) || !officialScope ||
             evidence.path !== path || evidence.scopeId !== officialScope.id ||
-            evidence.basis !== officialScope.basis || evidence.revision !== officialScope.revision)) return unavailable();
-        const official = row && evidence && isOfficialRegionRow(row) && row.applicability === 'official-scope';
+            evidence.basis !== officialScope.basis || evidence.revision !== officialScope.revision ||
+            // Calculated dates are always announced as such, and only those.
+            (evidence.status !== 'outside-reviewed-scope' && (evidence.status === PROJECTED_VERIFICATION) !== (officialScope.projected === true)))) return unavailable();
+        const official = row && evidence && isRegionScopeRow(row) && row.applicability === 'official-scope';
         const predicted = row?.verification === REGION_MODE && row.applicability === 'exact-engine-path' &&
           (evidence === undefined || evidence.status === 'outside-reviewed-scope');
         if (!row || row.countryCode !== country || row.jurisdiction !== path || (!official && !predicted) ||
@@ -186,19 +188,19 @@ export function buildSubscriptionUrl(country: string, scope: RequestScope, path?
   return url.toString();
 }
 
-/** `pendingYear` is the rolling year whose calendar is not published yet, if any. */
-export type SubscriptionCheck = { ok: boolean; pendingYear: number | null };
-const REFUSED: SubscriptionCheck = { ok: false, pendingYear: null };
+/** `pendingYear` is the rolling year without a calendar, if any; `projectedYears` are those with calculated dates. */
+export type SubscriptionCheck = { ok: boolean; pendingYear: number | null; projectedYears: number[] };
+const REFUSED: SubscriptionCheck = { ok: false, pendingYear: null, projectedYears: [] };
 
 // The Worker emits a flat, all-day calendar with a single exact path in its
 // escaped title. Fail closed on malformed components or incomplete year coverage.
 // Both rolling years are required, unless the feed itself declares that it ends
-// with the current one; then every event must be an official one of that year.
+// with the current one; then every event must belong to the reviewed calendar of that year.
 function validRegionalFeed(body: string, path: string, startYear: number, basis: CalendarBasis | null): SubscriptionCheck {
   const lines = body.replace(/\r\n[ \t]/g, '').split('\r\n');
-  const years = new Set<number>(), uids = new Set<string>();
+  const years = new Set<number>(), projectedYears = new Set<number>(), uids = new Set<string>();
   const calendar = new Map<string, string>();
-  let official = true;
+  let scopedOnly = true;
   let event: Map<string, string> | null = null;
   const required = ['UID', 'DTSTAMP', 'DTSTART;VALUE=DATE', 'DTEND;VALUE=DATE', 'SUMMARY', 'STATUS'];
   const dateKey = (compact: string) => compact.replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3');
@@ -213,16 +215,19 @@ function validRegionalFeed(body: string, path: string, startYear: number, basis:
       const uid = event.get('UID')!, stamp = event.get('DTSTAMP')!;
       const start = event.get('DTSTART;VALUE=DATE')!, end = event.get('DTEND;VALUE=DATE')!;
       const year = Number(start.slice(0, 4)), date = dateKey(start);
-      const confirmed = event.get('STATUS') === 'CONFIRMED' && event.get('X-HOLIDAY-SCOPE') === path &&
-        isOfficialVerification(event.get('X-HOLIDAY-VERIFICATION')) && ['regional-bank','regional-statutory','regional-state-employee'].includes(event.get('X-HOLIDAY-BASIS') || '');
+      const verification = event.get('X-HOLIDAY-VERIFICATION'), projected = verification === PROJECTED_VERIFICATION;
+      // Calculated dates must stay tentative; only official ones may be confirmed.
+      const scoped = event.get('STATUS') === (projected ? 'TENTATIVE' : 'CONFIRMED') && event.get('X-HOLIDAY-SCOPE') === path &&
+        (projected || isOfficialVerification(verification)) && ['regional-bank','regional-statutory','regional-state-employee'].includes(event.get('X-HOLIDAY-BASIS') || '');
       if (!UID.test(uid) || uids.has(uid) || !/^\d{8}T\d{6}Z$/.test(stamp) ||
           !/^\d{8}$/.test(start) || !validCalendarDate(date, year) ||
-          ![startYear, startYear + 1].includes(year) || (event.get('STATUS') !== 'TENTATIVE' && !confirmed)) return REFUSED;
-      if (basis && (!confirmed || event.get('X-HOLIDAY-BASIS') !== basis)) return REFUSED;
+          ![startYear, startYear + 1].includes(year) || (event.get('STATUS') !== 'TENTATIVE' && !scoped)) return REFUSED;
+      if (basis && (!scoped || event.get('X-HOLIDAY-BASIS') !== basis)) return REFUSED;
       const next = new Date(date + 'T00:00:00Z');
       next.setUTCDate(next.getUTCDate() + 1);
       if (end !== next.toISOString().slice(0, 10).replace(/-/g, '')) return REFUSED;
-      official &&= confirmed;
+      scopedOnly &&= scoped;
+      if (projected && scoped) projectedYears.add(year);
       years.add(year); uids.add(uid); event = null;
       continue;
     }
@@ -239,10 +244,10 @@ function validRegionalFeed(body: string, path: string, startYear: number, basis:
   const title = calendar.get('X-WR-CALNAME')?.replace(/\\([\\;,nN])/g, (_, c: string) => c.toLowerCase() === 'n' ? '\n' : c);
   const through = calendar.get('X-HOLIDAY-COVERED-THROUGH');
   const covered = through === undefined ? years.size === 2
-    : through === String(startYear) && official && years.size === 1 && years.has(startYear);
+    : through === String(startYear) && scopedOnly && years.size === 1 && years.has(startYear);
   const ok = !event && calendar.get('VERSION') === '2.0' && Boolean(calendar.get('PRODID')?.trim()) &&
     Boolean(title?.endsWith(' (' + path + ', ' + (basis || REGION_MODE) + ') holidays')) && covered;
-  return ok ? { ok, pendingYear: through === undefined ? null : startYear + 1 } : REFUSED;
+  return ok ? { ok, pendingYear: through === undefined ? null : startYear + 1, projectedYears: [...projectedYears].sort() } : REFUSED;
 }
 
 export async function checkSubscription(url: string, signal?: AbortSignal): Promise<SubscriptionCheck> {
@@ -260,7 +265,7 @@ export async function checkSubscription(url: string, signal?: AbortSignal): Prom
     if (!response.ok || !/^text\/calendar\b/i.test(response.headers.get('Content-Type') ?? '')) return REFUSED;
     const body = await response.text();
     if (!body.startsWith('BEGIN:VCALENDAR\r\n') || !body.endsWith('END:VCALENDAR\r\n')) return REFUSED;
-    return path ? validRegionalFeed(body, path, startYear, basis) : { ok: true, pendingYear: null };
+    return path ? validRegionalFeed(body, path, startYear, basis) : { ok: true, pendingYear: null, projectedYears: [] };
   } catch { return REFUSED; }
 }
 

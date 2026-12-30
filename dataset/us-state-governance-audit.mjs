@@ -13,7 +13,7 @@ import { scopeKey,validateIntake,compareDiagnostic,summarizeSlots,priorityStates
 import { validRegionalLedger,selectRegionalClaims } from '../shared/regional-ledger.js';
 import { validPublicIdentityRows } from '../shared/public-identity.js';
 import { isCalendarBasis } from '../shared/calendar-basis.js';
-import { availableOfficialScopes,officialPublicationRegistry as registry,officialRegionSelection,verifyOfficialPublication,samePublication } from '../shared/official-publication.js';
+import { availableOfficialScopes,officialPublicationRegistry as registry,servedRegistry,officialRegionSelection,verifyOfficialPublication,samePublication } from '../shared/official-publication.js';
 const {values}=parseArgs({options:{cache:{type:'string',default:'.cache/dataset'},'public-data':{type:'string',default:'public/data'}}});
 const json=async p=>JSON.parse(await readFile(p,'utf8'));
 const cfg=async name=>json(new URL('./config/'+name+'.json',import.meta.url));
@@ -38,7 +38,7 @@ for await(const line of createInterface({input:createReadStream(identityPath),cr
 }
 assert.equal(seen.size,identity.shards,'incomplete identity evidence');
 const slots=[],usedIntakes=new Set(),usedPublished=new Set(),usedLegal=new Set(),usedQueue=new Set();
-const selectionChecks={automaticDefaults:0,explicitPublicAvailable:0,explicitPublicRefused:0,explicitExtendedRefused:0};
+const selectionChecks={automaticDefaults:0,explicitPublicAvailable:0,explicitPublicCalculated:0,explicitPublicRefused:0,explicitExtendedRefused:0};
 const supportedBases=config.bases.filter(isCalendarBasis);
 const sourceRecords=(ids,catalog)=>ids.map(id=>({id,...catalog[id]}));
 const publishedKeys=new Set(registry.scopes.map(scopeKey));
@@ -58,23 +58,25 @@ for(let year=manifest.years[0];year<=manifest.years[1];year++){
    served[scope]=officialRegionSelection(publication,path,scope,selection).status;
   }
   served.browse=officialRegionSelection(publication,path,'public',selectRegionalClaims(shard.regionalLedger,path,'public',{allowPartial:true})).status;
-  const published=availableOfficialScopes(publication,path).map((choice,index)=>{
+  // Calculated calendars are served but are not reviewed coverage: their basis stays pending.
+  const choices=availableOfficialScopes(publication,path),calculated=choices.filter(choice=>choice.projected);
+  const published=choices.filter(choice=>!choice.projected).map(choice=>{
    const plan=registry.scopes.find(p=>p.id===choice.id),audited=resultMap.get(choice.id),sourceScope=evidence.scopes.find(s=>s.id===choice.id);
    assert(plan&&audited&&sourceScope&&plan.year===year&&plan.path===path&&plan.basis===choice.basis&&!usedPublished.has(plan.id),'invalid served scope '+choice.id);
    const selected=officialRegionSelection(publication,path,'public',{status:'unavailable',holidays:[],issues:[]},choice.basis);
    assert(selected.status==='complete'&&selected.officialScope?.id===choice.id&&selected.holidays.length===audited.matched&&audited.added===plan.events.filter(e=>!e.before).length&&audited.excluded===plan.exclusions.length&&audited.preserved===audited.matched-audited.added,'publication readback mismatch '+choice.id);
    usedPublished.add(plan.id);
-   return {...audited,basis:choice.basis,default:index===0,scopeNote:sourceScope.scopeNote,sources:sourceRecords(sourceScope.sourceIds,evidence.sources)};
+   return {...audited,basis:choice.basis,default:choice===choices[0],scopeNote:sourceScope.scopeNote,sources:sourceRecords(sourceScope.sourceIds,evidence.sources)};
   });
   // Cross-check every real path/year, including regions with no reviewed
   // authority. Use the real raw selection as fallback input so a refusal
   // cannot accidentally pass by returning an already empty synthetic value.
   const automatic=officialRegionSelection(publication,path,'public',rawSelections.public);
-  const planGroup=registry.scopes.filter(p=>p.path===path&&p.year===year);
-  const expectedDefault=planGroup.length===1?planGroup[0].id:registry.defaultScopes?.[path+'/'+year];
-  assert(planGroup.length===published.length&&published[0]?.id===expectedDefault&&automatic.officialScope?.id===expectedDefault,'default basis drift '+path+'/'+year);
+  const planGroup=servedRegistry.scopes.filter(p=>p.path===path&&p.year===year);
+  const expectedDefault=planGroup.length===1?planGroup[0].id:servedRegistry.defaultScopes[path+'/'+year];
+  assert(planGroup.length===published.length+calculated.length&&choices[0]?.id===expectedDefault&&automatic.officialScope?.id===expectedDefault,'default basis drift '+path+'/'+year);
   if(!expectedDefault)assert(samePublication(automatic,rawSelections.public),'unexpected automatic overlay '+path+'/'+year);
-  else assert(samePublication(automatic,officialRegionSelection(publication,path,'public',rawSelections.public,published[0].basis)),'automatic/explicit default mismatch '+path+'/'+year);
+  else assert(samePublication(automatic,officialRegionSelection(publication,path,'public',rawSelections.public,choices[0].basis)),'automatic/explicit default mismatch '+path+'/'+year);
   selectionChecks.automaticDefaults++;
   for(const basis of supportedBases){
    const selected=officialRegionSelection(publication,path,'public',rawSelections.public,basis);
@@ -82,6 +84,9 @@ for(let year=manifest.years[0];year<=manifest.years[1];year++){
    if(expected){
     assert(selected.status==='complete'&&selected.officialScope?.id===expected.id&&selected.holidays.length===expected.matched&&selected.holidays.every(r=>r.officialEvidence?.basis===basis),'explicit basis mismatch '+path+'/'+year+'/'+basis);
     selectionChecks.explicitPublicAvailable++;
+   }else if(calculated.some(c=>c.basis===basis)){
+    assert(selected.status==='complete'&&selected.officialScope?.projected===true&&selected.holidays.length>0&&selected.holidays.every(r=>r.verification==='rule-projected'&&r.officialEvidence?.basis===basis),'calculated basis mismatch '+path+'/'+year+'/'+basis);
+    selectionChecks.explicitPublicCalculated++;
    }else{
     assert(selected.status==='unavailable'&&!selected.holidays.length&&!selected.officialScope,'unreviewed public basis leaked '+path+'/'+year+'/'+basis);
     selectionChecks.explicitPublicRefused++;
@@ -119,7 +124,7 @@ assert(stateSlots.length===50*(manifest.years[1]-manifest.years[0]+1)&&config.fo
 assert(config.nextBatch.every(path=>slots.some(s=>s.path===path)),'unknown next batch path');
 assert.equal(selectionChecks.automaticDefaults,slots.length,'incomplete default acceptance');
 assert.equal(selectionChecks.explicitPublicAvailable,totals.publishedBases,'published basis acceptance mismatch');
-assert.equal(selectionChecks.explicitPublicAvailable+selectionChecks.explicitPublicRefused,slots.length*supportedBases.length,'incomplete public basis acceptance');
+assert.equal(selectionChecks.explicitPublicAvailable+selectionChecks.explicitPublicCalculated+selectionChecks.explicitPublicRefused,slots.length*supportedBases.length,'incomplete public basis acceptance');
 assert.equal(selectionChecks.explicitExtendedRefused,slots.length*supportedBases.length,'incomplete extended basis acceptance');
 const output={schema:'global-holiday-us-state-governance-v1',revision:config.revision,inputHash:report.inputHash,identitySha256:identity.evidenceSha256,intakeSha256:digest(config),officialEvidenceSha256:digest(evidence),correctionsSha256:digest(corrections),publicationRevision:registry.revision,mode:'verified-generated-ledger-and-publication-readback',focusYears:config.focusYears,nextBatch:config.nextBatch,
  coverage:{allRegions:totals,allRegionsFocus:summarizeSlots(slots.filter(focus)),states:summarizeSlots(stateSlots),statesFocus:summarizeSlots(stateSlots.filter(focus))},

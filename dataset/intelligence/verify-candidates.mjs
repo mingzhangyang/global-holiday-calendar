@@ -86,8 +86,8 @@ test('the derived new allocation equals every committed reviewed allocation', ()
     const scope = evidence.scopes.find(s => s.id === plan.id);
     assert.deepEqual(expectedNewIdentity(scope, scope.events.find(x => x.key === e.key)), e.newIdentity, `${plan.id}/${e.key}`); n++;
   }
-  assert.equal(n, 15);
-  // Role mapping, independently of the committed data (all 15 committed allocations are nominal).
+  assert.equal(n, 19);
+  // Role mapping, independently of the committed data (15 of 18 committed allocations are nominal).
   const scope = actScope();
   assert.equal(expectedNewIdentity(scope, { key: 'x', role: 'observed' }).role, 'substitute');
   assert.equal(expectedNewIdentity(scope, { key: 'x', role: 'substitute' }).role, 'substitute');
@@ -167,8 +167,8 @@ test('operations never fall back to another basis, path or year', () => {
 });
 
 test('findings from a unit without an exact reviewed scope are never eligible', () => {
-  const unit = { path: 'AU/ACT', year: 2028, basis: 'regional-statutory', pairs: [{ a: 'evidence', b: 'rules', findings: 1, authority: 'reviewed-official-evidence',
-    onlyInB: [{ key: 'x', date: '2028-11-06', name: 'X' }] }] };
+  const unit = { path: 'AU/ACT', year: 2035, basis: 'regional-statutory', pairs: [{ a: 'evidence', b: 'rules', findings: 1, authority: 'reviewed-official-evidence',
+    onlyInB: [{ key: 'x', date: '2035-11-06', name: 'X' }] }] };
   const report = { schema: 'holiday-intelligence-layer-comparison-v1', units: [unit, { ...unit, year: 2026, basis: 'regional-bank' }, { ...unit, path: 'AU', year: 2026 }] };
   const listed = listFindings(report, parsed().evidence);
   assert.equal(listed.length, 3);

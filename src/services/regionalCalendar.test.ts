@@ -122,7 +122,7 @@ test('out-of-range and inconsistent requests never hit the network', async () =>
   });
 });
 
-const complete = { ok: true, pendingYear: null }, refused = { ok: false, pendingYear: null };
+const complete = { ok: true, pendingYear: null, projectedYears: [] }, refused = { ok: false, pendingYear: null, projectedYears: [] };
 test('subscription is rolling, exact, and refused on incomplete or non-ICS responses', async () => {
   const url = buildSubscriptionUrl(country, 'public', path, 'https://example.test');
   const params = new URL(url).searchParams;
@@ -381,7 +381,7 @@ test('a feed may end with the current year only when it says so and every event 
   for (const [basis, label] of [[employee, employee], [null, 'rule-predicted']] as const) {
     const url = buildSubscriptionUrl(country, 'public', md, 'https://example.test', basis);
     await withFetch(async () => response(feed(label, [first], event(first))), async () => {
-      assert.deepEqual(await checkSubscription(url), { ok: true, pendingYear: first + 1 });
+      assert.deepEqual(await checkSubscription(url), { ok: true, pendingYear: first + 1, projectedYears: [] });
     });
     for (const bad of [feed(label, [], event(first)), feed(label, [first + 1], event(first)), feed(label, [first - 1], event(first)),
       feed(label, [first, first], event(first)), feed(label, [first]), feed(label, [first], event(first + 1)),
@@ -391,6 +391,45 @@ test('a feed may end with the current year only when it says so and every event 
   }
 });
 
+
+test('a feed with calculated dates is accepted only when they are tentative, and names their years', async () => {
+  const md = 'US/MD', employee = 'regional-state-employee' as const, first = new Date().getUTCFullYear();
+  const event = (y: number, verification: string, status: string) => ['BEGIN:VEVENT', 'UID:' + y + '@global-holiday-calendar', 'DTSTAMP:20260101T120000Z',
+    'DTSTART;VALUE=DATE:' + y + '0102', 'DTEND;VALUE=DATE:' + y + '0103', 'SUMMARY:Day', 'STATUS:' + status, 'X-HOLIDAY-VERIFICATION:' + verification,
+    'X-HOLIDAY-SCOPE:US/MD', 'X-HOLIDAY-BASIS:' + employee, 'END:VEVENT'];
+  const official = event(first, 'official-confirmed', 'CONFIRMED');
+  const feed = (label: string, ...events: string[][]) => ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Global Holiday Calendar//EN',
+    'X-WR-CALNAME:United States (US/MD\\, ' + label + ') holidays', ...events.flat(), 'END:VCALENDAR', ''].join('\r\n');
+  const response = (body: string) => new Response(body, { headers: { 'Content-Type': 'text/calendar' } });
+  for (const [basis, label] of [[employee, employee], [null, 'rule-predicted']] as const) {
+    const url = buildSubscriptionUrl(country, 'public', md, 'https://example.test', basis);
+    await withFetch(async () => response(feed(label, official, event(first + 1, 'rule-projected', 'TENTATIVE'))), async () => {
+      assert.deepEqual(await checkSubscription(url), { ok: true, pendingYear: null, projectedYears: [first + 1] });
+    });
+    // A calculated date must not claim confirmation.
+    await withFetch(async () => response(feed(label, official, event(first + 1, 'rule-projected', 'CONFIRMED'))), async () => {
+      assert.deepEqual(await checkSubscription(url), refused);
+    });
+  }
+  // Explicit calendars never mix official evidence with a tentative status.
+  await withFetch(async () => response(feed(employee, official, event(first + 1, 'official-confirmed', 'TENTATIVE'))), async () => {
+    assert.deepEqual(await checkSubscription(buildSubscriptionUrl(country, 'public', md, 'https://example.test', employee)), refused);
+  });
+});
+
+test('calculated calendars are accepted only when scope and events agree on their status', async () => {
+  const scope = { id: 'calculated', path, basis: 'regional-statutory', revision: 'test' };
+  const holiday = (status: string) => ({ ...row, verification: status, applicability: 'official-scope', officialEvidence: { ...scope, scopeId: scope.id, status,
+    scopeNote: 'Calculated', officialId: 'test', officialRole: 'nominal', correctionId: null, sourceIds: ['law'],
+    references: [{ id: 'law', authority: 'State', document: 'Law', url: 'https://example.test/law' }] } });
+  for (const [status, projected, expected] of [['rule-projected', true, 'complete'], ['official-confirmed', undefined, 'complete'],
+    ['rule-projected', undefined, 'unavailable'], ['official-confirmed', true, 'unavailable'], ['rule-projected', false, 'unavailable']] as const) {
+    const officialScope = { ...scope, ...(projected === undefined ? {} : { projected }) };
+    await withFetch(async () => json({ ...data, holidays: [holiday(status)], qualityByCountry: { US: { ...quality, officialScope } } }), async () => {
+      assert.equal((await fetchRegionalYear(year, country, path, 'public')).quality.status, expected, status + ' ' + projected);
+    });
+  }
+});
 
 test('verified alternative scopes are distinct, default-first and recoverable on a missing explicit basis',async()=>{
   const statutory={id:'legal',path,basis:'regional-statutory',revision:'test'};

@@ -17,6 +17,9 @@ registry must be revised deliberately alongside future reviewed source changes.
 
 ## Publication policy
 
+This page covers official calendars only. Years without an official list can be
+served from reviewed rules: see [calculated calendars](H2-rule-projections.md).
+
 - Keep original `holidays` and `regionalLedger` data and their allocations
   unchanged. Generate an `officialPublication` overlay in each reviewed
   country-year shard; the Worker independently reconstructs and verifies it.

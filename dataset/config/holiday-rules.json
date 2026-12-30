@@ -39,7 +39,8 @@
       "scopeRefs": [
         "official-evidence:gb-2023-regional-bank-eng",
         "official-evidence:gb-2026-regional-bank-eng",
-        "official-evidence:gb-2027-regional-bank-eng"
+        "official-evidence:gb-2027-regional-bank-eng",
+        "official-evidence:gb-2028-regional-bank-eng"
       ],
       "rules": [
         {
@@ -155,8 +156,8 @@
         }
       ],
       "review": {
-        "checkedOn": "2026-12-16",
-        "rulesSha256": "1c4c9c5e9700a1ad31c413aab7704abe09930657cc49e54a9819e80468a60f74"
+        "checkedOn": "2026-12-29",
+        "rulesSha256": "cf8d9bfc0701c75a692ccb5e4ca1e8098e907da243f9814dd0b64373b8b0f8d4"
       }
     },
     {
@@ -196,7 +197,8 @@
       },
       "scopeRefs": [
         "official-evidence:gb-2026-regional-bank-wls",
-        "official-evidence:gb-2027-regional-bank-wls"
+        "official-evidence:gb-2027-regional-bank-wls",
+        "official-evidence:gb-2028-regional-bank-wls"
       ],
       "rules": [
         {
@@ -296,8 +298,8 @@
         }
       ],
       "review": {
-        "checkedOn": "2026-12-16",
-        "rulesSha256": "53dad0442a65d1ad4b6cd444957e40441aecbcbce5c88665cdc08566e21fcd9c"
+        "checkedOn": "2026-12-29",
+        "rulesSha256": "6ebd8dfc87f0a78c9bd905b1c29267177961f2699f9f6381362dc50ccafbe84e"
       }
     },
     {
@@ -337,7 +339,8 @@
       },
       "scopeRefs": [
         "official-evidence:gb-2026-regional-bank-sct",
-        "official-evidence:gb-2027-regional-bank-sct"
+        "official-evidence:gb-2027-regional-bank-sct",
+        "official-evidence:gb-2028-regional-bank-sct"
       ],
       "rules": [
         {
@@ -462,8 +465,8 @@
         }
       ],
       "review": {
-        "checkedOn": "2026-12-16",
-        "rulesSha256": "105b40ac8974a4fa6146f8c07514c2c14c5f936679b449665b43216c7dcf7a54"
+        "checkedOn": "2026-12-29",
+        "rulesSha256": "f664effa8e6bfbb9b0d688d034e2e6949244bba83f298f748e746ead63ca5dbd"
       }
     },
     {
@@ -503,7 +506,8 @@
       },
       "scopeRefs": [
         "official-evidence:gb-2026-regional-bank-nir",
-        "official-evidence:gb-2027-regional-bank-nir"
+        "official-evidence:gb-2027-regional-bank-nir",
+        "official-evidence:gb-2028-regional-bank-nir"
       ],
       "rules": [
         {
@@ -631,8 +635,8 @@
         }
       ],
       "review": {
-        "checkedOn": "2026-12-16",
-        "rulesSha256": "21f8bb2d81d754f6cb1f3d43b7b46eea3505b70a0e919f81e7a0124e408be0ca"
+        "checkedOn": "2026-12-29",
+        "rulesSha256": "a0db3675938becca85f3a3f794f1924a287a99f7eae548602b8ec567e68a71a1"
       }
     },
     {
@@ -1924,7 +1928,8 @@
       },
       "scopeRefs": [
         "official-evidence:au-2026-regional-statutory-act",
-        "official-evidence:au-2027-regional-statutory-act"
+        "official-evidence:au-2027-regional-statutory-act",
+        "official-evidence:au-2028-regional-statutory-act"
       ],
       "rules": [
         {
@@ -2171,8 +2176,8 @@
         }
       ],
       "review": {
-        "checkedOn": "2026-12-17",
-        "rulesSha256": "1ad33ff0007b96c1c173c9af0e34aaaab8c977eec9cfe37b59b37fec87432a03"
+        "checkedOn": "2026-12-29",
+        "rulesSha256": "3dd037ac0133182de0c65b7d4f302cbda6a68f061301575420f81e732d1a199e"
       }
     },
     {
@@ -2463,7 +2468,8 @@
       },
       "scopeRefs": [
         "official-evidence:au-2026-regional-expansion-qld",
-        "official-evidence:au-2027-regional-expansion-qld"
+        "official-evidence:au-2027-regional-expansion-qld",
+        "official-evidence:au-2028-regional-expansion-qld"
       ],
       "rules": [
         {
@@ -2696,13 +2702,13 @@
         }
       ],
       "review": {
-        "checkedOn": "2026-12-17",
-        "rulesSha256": "d49cfd60cf99cad149f1695e8e8b75e092b9b9f6b6b0aae79646ce3bd6aeae49"
+        "checkedOn": "2026-12-29",
+        "rulesSha256": "4fd34bb93fdbac282b4d20f42882192c3511379b411281223b00058bd56b4eee"
       }
     },
     {
       "id": "au-tas-statutory",
-      "version": 1,
+      "version": 2,
       "country": "AU",
       "path": "AU/TAS",
       "basis": "regional-statutory",
@@ -2728,7 +2734,8 @@
         "to": 2030
       },
       "scopeRefs": [
-        "official-evidence:au-2027-regional-expansion-tas"
+        "official-evidence:au-2027-regional-expansion-tas",
+        "official-evidence:au-2028-regional-expansion-tas"
       ],
       "rules": [
         {
@@ -2750,13 +2757,12 @@
             "skip": [
               "saturday",
               "sunday"
-            ],
-            "keepNominal": true
+            ]
           },
           "substitute": {
-            "key": "new-year-add",
+            "key": "new-year-substitute",
             "names": {
-              "en": "Additional public holiday for New Year's Day"
+              "en": "New Year's Day (substitute day)"
             }
           }
         },
@@ -2926,8 +2932,8 @@
         }
       ],
       "review": {
-        "checkedOn": "2026-12-17",
-        "rulesSha256": "c4e5c16e53fd9ebe70ecc1a1df5eeeeca47d34850974aaf8288a38d9677a296e"
+        "checkedOn": "2026-12-29",
+        "rulesSha256": "9ee316a8519a0d140e7ddd498ba8c22048cd1d4b488d1aca6b54f5a4776b8de4"
       }
     },
     {
@@ -3465,11 +3471,11 @@
     },
     {
       "id": "us-ca-state-employee",
-      "version": 1,
+      "version": 2,
       "country": "US",
       "path": "US/CA",
       "basis": "regional-state-employee",
-      "legalScope": "California Government Code 19853 and CalHR Human Resources Manual 2109 named holidays for excluded state employees: a Sunday holiday is observed the following Monday, a Saturday holiday earns holiday credit without a Friday closure; excludes bargaining-unit agreements and personal leave.",
+      "legalScope": "California Government Code 19853 (Farmworkers Day is April 10 from 2027, SB 1394) and CalHR Manual 2109 named holidays for excluded state employees: a Sunday holiday moves to Monday, a Saturday holiday earns credit without a Friday closure; excludes bargaining-unit agreements and personal leave.",
       "weekend": [
         "saturday",
         "sunday"
@@ -3546,9 +3552,16 @@
           ],
           "date": {
             "kind": "fixed",
-            "month": 3,
-            "day": 31
-          }
+            "month": 4,
+            "day": 10
+          },
+          "exceptions": [
+            {
+              "year": 2026,
+              "date": "2026-03-31",
+              "reason": "SB 1394 (Chapter 708, 2026) moves the holiday from March 31 to April 10 from 2027."
+            }
+          ]
         },
         {
           "key": "memorial",
@@ -3642,8 +3655,8 @@
         }
       ],
       "review": {
-        "checkedOn": "2026-12-17",
-        "rulesSha256": "d712c426bf51c040d800be40794649995f2bd046996c5d70241f7ca29447655e"
+        "checkedOn": "2026-12-29",
+        "rulesSha256": "35e9792ecc6ec2ed0e80d0d30a1b5991567ad350d09a5c9c2067a9ce16fa8185"
       }
     },
     {
@@ -3681,7 +3694,8 @@
       },
       "scopeRefs": [
         "official-evidence:us-2026-de-state-employee",
-        "official-evidence:us-2027-de-state-employee"
+        "official-evidence:us-2027-de-state-employee",
+        "official-evidence:us-2028-de-state-employee"
       ],
       "rules": [
         {
@@ -3847,8 +3861,8 @@
         }
       ],
       "review": {
-        "checkedOn": "2026-12-17",
-        "rulesSha256": "50b54a54cb03dd7baeed791b051fb66b37ad321ae6462cddd3b081dfe7f6facc"
+        "checkedOn": "2026-12-29",
+        "rulesSha256": "cef18826512139c040bce667a3d3cd2d0b1c69679121f1fe6eefe7f2c6b63568"
       }
     },
     {
