@@ -1,0 +1,21 @@
+{
+  "schema": "global-holiday-official-watch-v1",
+  "sources": [
+    { "id": "gb", "name": "United Kingdom", "calendars": ["GB/ENG|regional-bank", "GB/WLS|regional-bank", "GB/NIR|regional-bank", "GB/SCT|regional-bank"], "url": "https://www.gov.uk/bank-holidays.json", "read": "govuk", "month": 10 },
+    { "id": "jp", "name": "Japan", "calendars": ["JP|national-statutory"], "url": "https://www8.cao.go.jp/chosei/shukujitsu/syukujitsu.csv", "read": "cao", "month": 10 },
+    { "id": "au-nsw", "name": "New South Wales", "calendars": ["AU/NSW|regional-statutory"], "url": "https://www.nsw.gov.au/about-nsw/public-holidays", "read": "page", "month": 10 },
+    { "id": "au-qld", "name": "Queensland", "calendars": ["AU/QLD|regional-statutory"], "url": "https://www.qld.gov.au/recreation/travel/holidays/public", "read": "page", "month": 10 },
+    { "id": "us-ca", "name": "California", "calendars": ["US/CA|regional-state-employee"], "url": "https://www.calhr.ca.gov/state-employees/", "read": "page", "month": 11 },
+    { "id": "us-md", "name": "Maryland", "calendars": ["US/MD|regional-state-employee"], "url": "https://dbm.maryland.gov/employees/Pages/StateHolidays2027-a.aspx", "read": "page", "month": 10 },
+    { "id": "us-de", "name": "Delaware", "calendars": ["US/DE|regional-state-employee"], "url": "https://dhr.delaware.gov/holidays/", "read": "page", "month": 10 },
+    { "id": "us-al-bank", "name": "Alabama banks", "calendars": ["US/AL|regional-bank"], "url": "https://banking.alabama.gov/", "read": "page", "near": "holiday", "month": 11 },
+    { "id": "us-al", "name": "Alabama", "calendars": ["US/AL|regional-statutory"], "url": "https://personnel.alabama.gov/", "read": "by-hand", "month": 10 },
+    { "id": "us-nh", "name": "New Hampshire", "calendars": ["US/NH|regional-statutory", "US/NH|regional-state-employee"], "url": "https://gc.nh.gov/rsa/html/XXV/288/288-mrg.htm", "read": "by-hand", "month": 10 },
+    { "id": "us", "name": "United States (federal)", "calendars": ["US|federal-observed"], "url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/", "read": "by-hand", "month": 10 },
+    { "id": "au-act", "name": "Australian Capital Territory", "calendars": ["AU/ACT|regional-statutory"], "url": "https://www.act.gov.au/living-in-the-act/public-holidays-school-terms-and-daylight-saving", "read": "by-hand", "month": 10 },
+    { "id": "au-tas", "name": "Tasmania", "calendars": ["AU/TAS|regional-statutory"], "url": "https://worksafe.tas.gov.au/topics/laws-and-compliance/public-holidays", "read": "by-hand", "month": 10 },
+    { "id": "de", "name": "Germany", "calendars": ["DE|national-statutory"], "url": "https://www.bundesbank.de/en/", "read": "by-hand", "month": 10 },
+    { "id": "fr", "name": "France", "calendars": ["FR|national-statutory"], "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2405", "read": "by-hand", "month": 10 },
+    { "id": "cn", "name": "China", "calendars": ["CN|national-statutory"], "url": "https://www.gov.cn/zhengce/", "read": "by-hand", "month": 12 }
+  ]
+}

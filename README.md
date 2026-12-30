@@ -353,6 +353,16 @@ Each component is modular and can be easily customized:
 - Adjust styling classes for visual changes
 - Extend functionality with additional features
 
+## 🩺 Maintenance
+
+A [monthly check](.github/workflows/maintenance.yml) tests the live site, known
+vulnerabilities, the age of the holiday database, and whether an authority has
+published a calendar that is still missing or calculated here. If something needs a
+person it opens one issue, labelled `monthly-check`, and closes it when nothing is left.
+Try it with `node dataset/maintenance.mjs`. Sources are listed in
+`dataset/config/official-watch.json`; sites that refuse automated access become a yearly
+reminder. See [updating date-holidays](docs/H2-engine-updates.md) for the holiday database.
+
 ## 📱 Browser Support
 
 - **Chrome** (latest)
