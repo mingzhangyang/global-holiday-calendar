@@ -46,6 +46,6 @@ id = "31a229543ae64b02a8bf7e941ebfdab4"
 # provider quotas/billing controls before production acceptance.
 [[ratelimits]]
 name = "HOLIDAY_INFO_RATE_LIMITER"
-namespace_id = "1001"
+namespace_id = "31000401"
 simple = { limit = 10, period = 60 }
 
